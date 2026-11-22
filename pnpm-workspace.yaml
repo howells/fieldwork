@@ -10,6 +10,7 @@ catalog:
   "@howells/lint": "^3.9.1"
   "@howells/typescript-config": "^0.1.8"
   "@mastra/core": "1.81.0"
+  "@mixmark-io/domino": "2.2.0"
   "@tailwindcss/postcss": "^4.3.3"
   "@types/node": "^26.6.2"
   "@types/react": "^19.3.0"

@@ -88,6 +88,10 @@
       "types": "./dist/reducto.d.ts",
       "import": "./dist/reducto.js"
     },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
+    },
     "./tools": {
       "types": "./dist/tools.d.ts",
       "import": "./dist/tools.js"
@@ -106,6 +110,7 @@
     "test:live": "vitest run --config vitest.live.config.ts"
   },
   "dependencies": {
+    "@mixmark-io/domino": "catalog:",
     "turndown": "catalog:",
     "zod": "catalog:"
   },

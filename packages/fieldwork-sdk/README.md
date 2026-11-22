@@ -266,6 +266,26 @@ const web = new Fieldwork({ adapter: exa({ retries: 4 }) }); // every call
 await web.search("tiles", { retries: 0 }); // this call only
 ```
 
+## Best images
+
+`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read`, so the request goes through the provider; Fieldwork fetches nothing itself. The instance's `read` must return raw HTML with `format: "raw"`: Kernel and Browserbase do, and any other instance fails to compile.
+
+```ts
+import { Fieldwork } from "@howells/fieldwork-sdk";
+import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { bestImages } from "@howells/fieldwork-sdk/image";
+
+const web = new Fieldwork({ adapter: kernel() });
+const { images } = await bestImages(web, "https://shop.example/linen-shirt", {
+  limit: 5,
+});
+images[0]; // { url, variants, width, height, measured: false, sources: ["img", "srcset"], score }
+```
+
+It finds images named by og:image and twitter:image, JSON-LD, `img` (src, srcset and lazy-loading attributes such as `data-src`), `picture` sources, `noscript` fallbacks and inline background images. A srcset's entries, an image's lazy attributes and its placeholder are one entry: the largest is `url` and the others are `variants`. Images rank by the pixel area the page declares. `rendered` is false: the page is read, not rendered (`render: "never"`). The result keeps the read's response in `raw` and its usage in `meta`. A page that answers with an error status or comes back empty throws `ProviderError` with the read's `meta`, so an empty `images` always means the page has no images.
+
+`collectImages(document, baseUrl)` is the collector on its own: give it any DOM document and it returns every candidate it finds. It is one self-contained function, so `collectImages.toString()` can run as a script inside a page.
+
 ## Agent tools
 
 `@howells/fieldwork-sdk/tools` turns an instance into tool definitions for a model, one per capability or group method: `search_web`, `search_images`, `search_by_image`, `read_page`, `read_pages`, `extract_values`, `read_product`, `map_site`, `crawl_site`, `answer_question`, `research_question`, `find_entities`, `make_decisions`, `parse_document`, `check_usage`, `run_browser_script`, `open_browser`, `close_browser`, `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. Each tool has:
@@ -335,4 +355,4 @@ On a router, `raw` is keyed by provider name.
 
 Pass `apiKey` (and Browserbase's `projectId`) to override, and `fetch` to supply your own. Requests follow redirects only within the provider's origin; a redirect to any other host, scheme or port fails before the key is sent there.
 
-ESM only, Node 22 or later. The dependencies are Zod and, for Kernel's Markdown, Turndown.
+ESM only, Node 22 or later. The dependencies are Zod, Turndown for Kernel's Markdown, and domino for parsing HTML in `/image`.
