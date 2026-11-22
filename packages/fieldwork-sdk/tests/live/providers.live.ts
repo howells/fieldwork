@@ -458,6 +458,16 @@ describe.skipIf(!has("KERNEL_API_KEY"))("kernel, live", () => {
     expect(page.markdown).toMatch(/Portmore Aqua/iu);
     expect(page.meta?.usage?.units?.uptime_ms).toBeGreaterThan(0);
   }, 200_000);
+  it("runs a script in a page and returns its value", async () => {
+    const result = await web().act(
+      `await page.goto(${JSON.stringify(PRODUCT)}, { waitUntil: "domcontentloaded" });
+return await page.evaluate(() => ({ title: document.title, images: document.images.length }));`,
+      { timeout: 120_000 }
+    );
+    expect(result.error).toBeUndefined();
+    expect(JSON.stringify(result.result)).toMatch(/Portmore Aqua/iu);
+    expect(result.meta?.usage?.units?.uptime_ms).toBeGreaterThan(0);
+  }, 200_000);
   it("opens and closes a browser", async () => {
     const session = await web().browser.open({ headless: true });
     try {

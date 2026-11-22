@@ -36,6 +36,7 @@ export const BROWSER_SPECS: Spec[] = [
           "bash",
         ]),
       },
+      stealth(["kernel"]),
     ],
     idempotent: false,
     name: "run_browser_script",

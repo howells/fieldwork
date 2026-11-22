@@ -39,7 +39,7 @@ Each instance has only the methods its provider offers, so a call the provider c
 | `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |
 | `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |
 | `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |
-| `act(code)` |  | yes |  |  |  |  |  |  |  |  |  |
+| `act(code)` |  | yes |  |  |  |  |  |  | yes |  |  |
 | `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  | yes | yes |  |  |
 | `parse(document)` |  | yes |  |  |  |  |  |  |  | yes | yes |
 | `download(url)` |  | yes |  |  |  |  |  | yes | yes |  |  |
@@ -51,7 +51,7 @@ Each instance has only the methods its provider offers, so a call the provider c
 - `answer` is a provider's own cited answer, returned in one call. `research` is a longer job of many steps, polled until it finishes.
 - `discover` returns a list of entities, such as companies or products, that meet every condition you give.
 - `decide` answers closed questions about a context: yes or no, a choice, or a score on a rubric, each with a probability.
-- `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer; `act(code)` runs one script in a fresh session.
+- `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer; `act(code)` runs one script in a fresh session; on Kernel it is a Playwright script with `page`, `context` and `browser` in scope, and what it returns comes back as `result`.
 - `download` returns a file's bytes, its content type and the final URL after redirects, fetched through the provider's network. See [Downloading files](#downloading-files).
 - `reverseImage` takes an image's URL and returns the pages it appears on. Only SerpApi offers it, because it is the only provider that accepts an image as input. `engine` chooses where it looks: `"google_lens"` (the default), `"google_reverse_image"`, `"bing_reverse_image"` or `"yandex_images"`. Each match has `sourceUrl`, the page, on every engine; `url` is the matched image, and is absent from a Lens exact match, which names only the page. `kind` is `"exact"` for the same image and `"visual"` for a similar one, and is left out where the engine does not say. See [Reverse image search](#reverse-image-search).
 - `monitor` repeats a search or a page check on a schedule and reports what changed. Exa and Parallel monitors watch a query; Firecrawl monitors also watch specific pages (`urls`).
