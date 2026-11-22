@@ -1,3 +1,5 @@
+import { env } from "node:process";
+
 import { describe, expect, it } from "vitest";
 
 import { browserbase } from "../../src/adapters/browserbase.js";
@@ -612,13 +614,13 @@ describe("browserbase adapter", () => {
   });
 
   it("refuses to build without an API key", () => {
-    const saved = process.env.BROWSERBASE_API_KEY;
-    delete process.env.BROWSERBASE_API_KEY;
+    const saved = env.BROWSERBASE_API_KEY;
+    delete env.BROWSERBASE_API_KEY;
     try {
       expect(() => browserbase()).toThrow(/BROWSERBASE_API_KEY/u);
     } finally {
       if (saved !== undefined) {
-        process.env.BROWSERBASE_API_KEY = saved;
+        env.BROWSERBASE_API_KEY = saved;
       }
     }
   });

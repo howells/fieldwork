@@ -254,9 +254,9 @@ export const researchFiles = (input: TavilyResearchOptions["files"]) => {
     }
     return {
       data: base64(
-        typeof file.data === "string"
-          ? new TextEncoder().encode(file.data)
-          : file.data
+        file.data instanceof Uint8Array
+          ? file.data
+          : new TextEncoder().encode(file.data)
       ),
       name: file.name,
       type: "base64",

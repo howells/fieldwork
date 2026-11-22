@@ -9,12 +9,6 @@ import type { Citation, CallOptions, Meta, Page } from "./types.js";
 /** An object with unchecked values: a parsed provider body, or a request body being built. */
 export type Json = Record<string, unknown>;
 
-const isJson = <V>(value: V): value is V & Json =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** The value as an object, or an empty one when it is null, an array or not an object, so a read of a missing body needs no guard. */
-export const record = (value: unknown): Json => (isJson(value) ? value : {});
-
 // SAFETY: only keys whose value is undefined are dropped, so every other key
 // keeps the type T gives it; callers read the dropped ones as absent.
 /** Drops the keys whose value is undefined, so a request body or result carries only what was set. Shallow: nested objects are not touched. */
@@ -215,12 +209,12 @@ export const refuseTogether = <T>(
  * up, so 1 second is 1 hour and 0 stays 0 (always fetch fresh). A negative age
  * (read only the cache) becomes -1. Undefined stays undefined.
  */
-export const hours = (seconds: number | undefined): number | undefined =>
-  seconds === undefined
-    ? undefined
-    : seconds < 0
-      ? -1
-      : Math.ceil(seconds / 3600);
+export const hours = (seconds: number | undefined): number | undefined => {
+  if (seconds === undefined) {
+    return undefined;
+  }
+  return seconds < 0 ? -1 : Math.ceil(seconds / 3600);
+};
 
 /** Statuses that mean the page is not there, so a read of it has no page to return. */
 const GONE = new Set([404, 410]);

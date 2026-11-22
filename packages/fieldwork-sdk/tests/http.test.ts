@@ -10,6 +10,19 @@ import { fakeFetch } from "./helpers.js";
 
 const KEY = "secret-key";
 
+/** A search that Exa redirects with a 307 to another path on its origin. */
+const redirectedSearch = async () => {
+  const { calls, fetch } = fakeFetch(
+    { headers: { location: "/v2/search" }, status: 307 },
+    { body: { results: [{ url: "https://a.test" }] } }
+  );
+  const web = new Fieldwork({
+    adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
+  });
+  const { results } = await web.search("tiles");
+  return { calls, results };
+};
+
 describe("redirects", () => {
   it("asks fetch not to follow redirects itself", async () => {
     const modes: RequestInit["redirect"][] = [];
@@ -71,19 +84,16 @@ describe("redirects", () => {
     ]);
   });
 
-  it("follows a 307 within the provider's origin with the same method, body and key", async () => {
-    const { calls, fetch } = fakeFetch(
-      { headers: { location: "/v2/search" }, status: 307 },
-      { body: { results: [{ url: "https://a.test" }] } }
-    );
-    const web = new Fieldwork({
-      adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
-    });
-    const { results } = await web.search("tiles");
+  it("follows a 307 within the provider's origin with the same method", async () => {
+    const { calls, results } = await redirectedSearch();
     expect(results[0]?.url).toBe("https://a.test");
     expect(calls).toHaveLength(2);
     expect(calls[1]?.method).toBe("POST");
     expect(calls[1]?.url.href).toBe("https://api.exa.ai/v2/search");
+  });
+
+  it("follows a 307 within the provider's origin with the same body and key", async () => {
+    const { calls } = await redirectedSearch();
     expect(calls[1]?.body).toStrictEqual(calls[0]?.body);
     expect(calls[1]?.headers["x-api-key"]).toBe(KEY);
   });

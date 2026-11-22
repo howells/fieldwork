@@ -47,6 +47,14 @@ export interface FieldworkErrorOptions {
   meta?: Meta;
 }
 
+/** Rate limits, timeouts and 5xx statuses can succeed on repeat. The HTTP client still does not repeat a call whose own deadline ran out. */
+const isRetryable = (code: FieldworkErrorCode, status: number | undefined) => {
+  if (code === "RateLimited" || code === "Timeout") {
+    return true;
+  }
+  return status !== undefined && status >= 500;
+};
+
 /** The one error type every adapter throws, with a normalized code. */
 export class FieldworkError extends Error {
   override readonly name = "FieldworkError";
@@ -107,14 +115,6 @@ export class FieldworkError extends Error {
     };
   }
 }
-
-/** Rate limits, timeouts and 5xx statuses can succeed on repeat. The HTTP client still does not repeat a call whose own deadline ran out. */
-const isRetryable = (code: FieldworkErrorCode, status: number | undefined) => {
-  if (code === "RateLimited" || code === "Timeout") {
-    return true;
-  }
-  return status !== undefined && status >= 500;
-};
 
 /**
  * The error with the job it belongs to attached. An error that is not a

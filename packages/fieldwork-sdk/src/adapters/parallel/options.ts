@@ -3,7 +3,10 @@
 // ../parallel.ts calls the encoders; they refuse what Parallel rejects or ignores
 // before anything is sent.
 
+import * as z from "zod/mini";
+
 import { invalidRequest } from "../../errors.js";
+import { anything, looseObject } from "../../parse.js";
 import { jsonSchemaOf } from "../../schema.js";
 import type { OutputSchema } from "../../schema.js";
 import type {
@@ -435,6 +438,9 @@ export const jsonOutput = (schema: OutputSchema<unknown>) => ({
   type: "json",
 });
 
+/** A question of a type the checks do not know: only its `type`, as it arrived. */
+const UntypedQuestion = looseObject({ type: anything });
+
 /**
  * Parallel's form of a normalized decision question: `yesno` is `noul`, `choice`
  * keeps its type and `score` takes the scale's labels, in order, as criteria.
@@ -476,11 +482,12 @@ export const decisionQuestion = (
       type: "score",
     };
   }
-  // SAFETY: the checks above leave `question` as never; an untyped caller can
-  // still pass another shape, and the message only reads its `type` to name it.
+  // The checks above leave `question` as never; an untyped caller can still
+  // pass another shape, so its `type` is read untyped to name it.
+  const { type } = z.parse(UntypedQuestion, question);
   throw invalidRequest(
     provider,
-    `does not know the question type "${String((question as { type?: unknown }).type)}" for "${name}"`
+    `does not know the question type "${String(type)}" for "${name}"`
   );
 };
 

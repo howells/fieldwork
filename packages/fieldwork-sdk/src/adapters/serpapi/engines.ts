@@ -147,8 +147,8 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
       "noCache",
     ],
     params: (o) => ({
-      type: "search",
       hl: str(o.language),
+      type: "search",
       ...mapsOrigin(o),
       start: count(o.start),
     }),

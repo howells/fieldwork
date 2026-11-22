@@ -10,6 +10,7 @@ import * as z from "zod/mini";
 import { defineAdapter } from "../adapter.js";
 import { FieldworkError, invalidRequest } from "../errors.js";
 import { createRawClient, requireKey } from "../http.js";
+import type { RawClient } from "../http.js";
 import { callSettings, compact, refuseTogether } from "../util.js";
 import type { Json } from "../util.js";
 import {
@@ -53,6 +54,165 @@ export type {
   SerpApiYandexReverseImageOptions,
 } from "./serpapi/options.js";
 
+/** One `/search` call: the response as received, and its parsed body. A failed search throws. */
+const searchCall = async (
+  raw: RawClient,
+  call: ReturnType<typeof callSettings>["call"],
+  query: Query
+) => {
+  const response = await raw.request("GET", "/search", { ...call, query });
+  const body = z.parse(SearchResponse, response);
+  const failure = searchFailure(body);
+  if (failure !== undefined) {
+    throw new FieldworkError("ProviderError", failure, {
+      cause: response,
+      provider,
+      retryable: true,
+    });
+  }
+  return { body, response };
+};
+
+/** `search` and `images`: one engine query each. */
+const searching = (
+  raw: RawClient
+): Pick<SerpApiOperations, "images" | "search"> => ({
+  async images(query, options) {
+    const { call, rest: o } = callSettings(options);
+    onlyAllowed("google_images", o, IMAGE_OPTIONS);
+    refuseTogether(provider, o, "recency", "publishedAfter");
+    refuseTogether(provider, o, "recency", "publishedBefore");
+    const { body, response } = await searchCall(
+      raw,
+      call,
+      compact({
+        device: o.device,
+        end_date: compactDate("publishedBefore", o.publishedBefore),
+        engine: "google_images",
+        gl: googleCountry(o.country),
+        hl: o.language,
+        ijn: o.page,
+        image_color: o.color,
+        image_type: o.imageType,
+        imgar: o.aspectRatio,
+        imgsz: o.size,
+        licenses: o.license,
+        location: o.location,
+        no_cache: o.noCache === true ? true : undefined,
+        period_unit:
+          o.recency === undefined ? undefined : RECENCY_CODE[o.recency],
+        q: query,
+        safe: o.safe,
+        start_date: compactDate("publishedAfter", o.publishedAfter),
+      })
+    );
+    return compact({
+      meta: searchMeta(body),
+      raw: response,
+      results: imageResults(body),
+    });
+  },
+
+  async search(query, options) {
+    const { call, rest } = callSettings(options);
+    const { engine = "google", ...chosen } = rest;
+    const o: Json = { ...chosen };
+    // The type limits `engine`, but callers without types can pass any name.
+    if (!Object.hasOwn(ENGINES, engine)) {
+      throw invalidRequest(provider, `does not offer the engine "${engine}"`);
+    }
+    const spec = ENGINES[engine];
+    onlyAllowed(engine, o, spec.allowed);
+    const { body, response } = await searchCall(
+      raw,
+      call,
+      compact({
+        engine,
+        q: query,
+        ...spec.params(o),
+        no_cache: o.noCache === true ? true : undefined,
+      })
+    );
+    return compact({
+      answer: engine === "google" ? answerText(body) : undefined,
+      meta: searchMeta(body),
+      raw: response,
+      results: spec.results(body),
+    });
+  },
+});
+
+/** `reverseImage`: the pages an image appears on, through Google Lens. */
+const matching = (raw: RawClient): Pick<SerpApiOperations, "reverseImage"> => ({
+  async reverseImage(imageUrl, options) {
+    const { call, rest } = callSettings(options);
+    const { engine = "google_lens", ...chosen } = rest;
+    const o: Json = { ...chosen };
+    // The type limits `engine`, but callers without types can pass any name.
+    if (!Object.hasOwn(REVERSE_ENGINES, engine)) {
+      throw invalidRequest(
+        provider,
+        `does not offer the reverse image engine "${engine}"`
+      );
+    }
+    if (
+      !URL.canParse(imageUrl) ||
+      !/^https?:$/u.test(new URL(imageUrl).protocol)
+    ) {
+      throw invalidRequest(provider, "imageUrl must be an http or https URL");
+    }
+    const spec = REVERSE_ENGINES[engine];
+    onlyAllowed(engine, o, spec.allowed);
+    const { body, response } = await searchCall(
+      raw,
+      call,
+      compact({
+        engine,
+        [spec.imageParam]: imageUrl,
+        ...spec.params(o),
+        no_cache: o.noCache === true ? true : undefined,
+      })
+    );
+    const results = spec.results(body);
+    return compact({
+      meta: reverseImageMeta(body, results),
+      raw: response,
+      results,
+    });
+  },
+});
+
+/** `usage`: the account's searches this month. */
+const accounting = (raw: RawClient): Pick<SerpApiOperations, "usage"> => ({
+  async usage(options) {
+    const { call } = callSettings(options);
+    const response = await raw.request("GET", "/account", call);
+    const body = z.parse(AccountResponse, response);
+    // The account response echoes the API key; the result must not carry it.
+    const fields = z.safeParse(z.record(z.string(), z.unknown()), response);
+    const safe = fields.success
+      ? Object.fromEntries(
+          Object.entries(fields.data).filter(([name]) => name !== "api_key")
+        )
+      : response;
+    const breakdown: Record<string, number> = {};
+    if (body.this_hour_searches !== undefined) {
+      breakdown.this_hour_searches = body.this_hour_searches;
+    }
+    if (body.last_hour_searches !== undefined) {
+      breakdown.last_hour_searches = body.last_hour_searches;
+    }
+    return compact({
+      breakdown: Object.keys(breakdown).length > 0 ? breakdown : undefined,
+      limit: body.searches_per_month,
+      periodEnd: body.plan_renewal_date,
+      raw: safe,
+      remaining: body.plan_searches_left,
+      used: body.this_month_usage,
+    });
+  },
+});
+
 /**
  * An adapter for SerpApi: search, images, reverse image and usage. Pass it to `new Fieldwork({ adapter })`.
  *
@@ -75,150 +235,10 @@ export const serpapi = (config: SerpApiConfig = {}) => {
     retries: config.retries,
   });
 
-  /** One `/search` call: the response as received, and its parsed body. A failed search throws. */
-  const searchCall = async (
-    call: ReturnType<typeof callSettings>["call"],
-    query: Query
-  ) => {
-    const response = await raw.request("GET", "/search", { ...call, query });
-    const body = z.parse(SearchResponse, response);
-    const failure = searchFailure(body);
-    if (failure !== undefined) {
-      throw new FieldworkError("ProviderError", failure, {
-        cause: response,
-        provider,
-        retryable: true,
-      });
-    }
-    return { body, response };
-  };
-
   const operations: SerpApiOperations = {
-    async images(query, options) {
-      const { call, rest: o } = callSettings(options);
-      onlyAllowed("google_images", o, IMAGE_OPTIONS);
-      refuseTogether(provider, o, "recency", "publishedAfter");
-      refuseTogether(provider, o, "recency", "publishedBefore");
-      const { body, response } = await searchCall(
-        call,
-        compact({
-          device: o.device,
-          end_date: compactDate("publishedBefore", o.publishedBefore),
-          engine: "google_images",
-          gl: googleCountry(o.country),
-          hl: o.language,
-          ijn: o.page,
-          image_color: o.color,
-          image_type: o.imageType,
-          imgar: o.aspectRatio,
-          imgsz: o.size,
-          licenses: o.license,
-          location: o.location,
-          no_cache: o.noCache === true ? true : undefined,
-          period_unit:
-            o.recency === undefined ? undefined : RECENCY_CODE[o.recency],
-          q: query,
-          safe: o.safe,
-          start_date: compactDate("publishedAfter", o.publishedAfter),
-        })
-      );
-      return compact({
-        meta: searchMeta(body),
-        raw: response,
-        results: imageResults(body),
-      });
-    },
-
-    async reverseImage(imageUrl, options) {
-      const { call, rest } = callSettings(options);
-      const { engine = "google_lens", ...chosen } = rest;
-      const o: Json = { ...chosen };
-      // The type limits `engine`, but callers without types can pass any name.
-      if (!Object.hasOwn(REVERSE_ENGINES, engine)) {
-        throw invalidRequest(
-          provider,
-          `does not offer the reverse image engine "${engine}"`
-        );
-      }
-      if (
-        !URL.canParse(imageUrl) ||
-        !/^https?:$/u.test(new URL(imageUrl).protocol)
-      ) {
-        throw invalidRequest(provider, "imageUrl must be an http or https URL");
-      }
-      const spec = REVERSE_ENGINES[engine];
-      onlyAllowed(engine, o, spec.allowed);
-      const { body, response } = await searchCall(
-        call,
-        compact({
-          engine,
-          [spec.imageParam]: imageUrl,
-          ...spec.params(o),
-          no_cache: o.noCache === true ? true : undefined,
-        })
-      );
-      const results = spec.results(body);
-      return compact({
-        meta: reverseImageMeta(body, results),
-        raw: response,
-        results,
-      });
-    },
-
-    async search(query, options) {
-      const { call, rest } = callSettings(options);
-      const { engine = "google", ...chosen } = rest;
-      const o: Json = { ...chosen };
-      // The type limits `engine`, but callers without types can pass any name.
-      if (!Object.hasOwn(ENGINES, engine)) {
-        throw invalidRequest(provider, `does not offer the engine "${engine}"`);
-      }
-      const spec = ENGINES[engine];
-      onlyAllowed(engine, o, spec.allowed);
-      const { body, response } = await searchCall(
-        call,
-        compact({
-          engine,
-          q: query,
-          ...spec.params(o),
-          no_cache: o.noCache === true ? true : undefined,
-        })
-      );
-      return compact({
-        answer: engine === "google" ? answerText(body) : undefined,
-        meta: searchMeta(body),
-        raw: response,
-        results: spec.results(body),
-      });
-    },
-
-    async usage(options) {
-      const { call } = callSettings(options);
-      const response = await raw.request("GET", "/account", call);
-      const body = z.parse(AccountResponse, response);
-      // The account response echoes the API key; the result must not carry it.
-      const fields = z.safeParse(z.record(z.string(), z.unknown()), response);
-      const safe = fields.success
-        ? Object.fromEntries(
-            Object.entries(fields.data).filter(([name]) => name !== "api_key")
-          )
-        : response;
-      const breakdown: Record<string, number> = {};
-      if (body.this_hour_searches !== undefined) {
-        breakdown.this_hour_searches = body.this_hour_searches;
-      }
-      if (body.last_hour_searches !== undefined) {
-        breakdown.last_hour_searches = body.last_hour_searches;
-      }
-      return compact({
-        breakdown: Object.keys(breakdown).length > 0 ? breakdown : undefined,
-        limit: body.searches_per_month,
-        periodEnd: body.plan_renewal_date,
-        raw: safe,
-        remaining: body.plan_searches_left,
-        used: body.this_month_usage,
-      });
-    },
+    ...accounting(raw),
+    ...matching(raw),
+    ...searching(raw),
   };
 
   return defineAdapter({ name: provider, operations, raw });

@@ -1,3 +1,5 @@
+import { env } from "node:process";
+
 import { describe, expect, it } from "vitest";
 
 import { exa } from "../src/adapters/exa.js";
@@ -93,11 +95,11 @@ describe("a Fieldwork instance", () => {
   });
 
   it("needs an API key", () => {
-    const saved = process.env.EXA_API_KEY;
-    delete process.env.EXA_API_KEY;
+    const saved = env.EXA_API_KEY;
+    delete env.EXA_API_KEY;
     expect(() => exa()).toThrow(FieldworkError);
     if (saved !== undefined) {
-      process.env.EXA_API_KEY = saved;
+      env.EXA_API_KEY = saved;
     }
   });
 

@@ -97,7 +97,8 @@ describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
       webhookUrl: HOOK,
     });
     try {
-      expect((await web().monitor.get(monitor.id)).id).toBe(monitor.id);
+      const found = await web().monitor.get(monitor.id);
+      expect(found.id).toBe(monitor.id);
       const all = await web().monitor.list();
       expect(all.some((item) => item.id === monitor.id)).toBe(true);
     } finally {
@@ -189,17 +190,17 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
       urls: [PAGE],
     });
     try {
-      expect((await web().monitor.get(monitor.id)).id).toBe(monitor.id);
-      expect(
-        Array.isArray((await web().monitor.events(monitor.id)).events)
-      ).toBe(true);
+      const found = await web().monitor.get(monitor.id);
+      expect(found.id).toBe(monitor.id);
+      const { events } = await web().monitor.events(monitor.id);
+      expect(Array.isArray(events)).toBe(true);
     } finally {
       await web().monitor.delete(monitor.id);
     }
   });
   it("reports credit usage", async () => {
     const usage = await web().usage();
-    expect(typeof usage.remaining).toBe("number");
+    expect(usage.remaining).toBeTypeOf("number");
   });
 });
 
@@ -321,10 +322,10 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
       schedule: { every: "day" },
     });
     try {
-      expect((await web().monitor.get(monitor.id)).id).toBe(monitor.id);
-      expect(
-        Array.isArray((await web().monitor.events(monitor.id)).events)
-      ).toBe(true);
+      const found = await web().monitor.get(monitor.id);
+      expect(found.id).toBe(monitor.id);
+      const { events } = await web().monitor.events(monitor.id);
+      expect(Array.isArray(events)).toBe(true);
     } finally {
       await web().monitor.delete(monitor.id);
     }
@@ -420,7 +421,7 @@ describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
   });
   it("reports usage without echoing the key", async () => {
     const usage = await web().usage();
-    expect(typeof usage.remaining).toBe("number");
+    expect(usage.remaining).toBeTypeOf("number");
     expect(JSON.stringify(usage.raw)).not.toContain("api_key");
   });
 });
