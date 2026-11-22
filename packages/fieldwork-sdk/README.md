@@ -268,7 +268,7 @@ await web.search("tiles", { retries: 0 }); // this call only
 
 ## Best images
 
-`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script: Kernel has both, and any other instance fails to compile.
+`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script: Kernel has both. An instance without a raw `read` and an `act` fails to compile, and one whose `act` is not Kernel's (Firecrawl's runs no Playwright script) throws `Unsupported` before any call, unless `render` is `"never"`.
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
@@ -294,7 +294,7 @@ Each image is then resolved to its largest original by the URL patterns of its i
 
 The render loads the page, notes its largest contentful paint before scrolling, scrolls in steps to wake lazy loading (8 seconds at most), collects the images with their rendered boxes, and loads the originals of the 12 likeliest as images to read their natural size (5 seconds at most); the whole script is limited to 90 seconds. A page whose own scripts keep the browser busy, as ads, trackers and chat widgets can, stops answering the script; each call into the page gets 10 seconds past its own cap, then the render fails with "the page stopped responding". An image that loaded has `measured: true` and its real size. After a render every `url` is one the page showed or one that loaded: a CDN original that did not load gives way to the page's own URL.
 
-Images rank by pixel area: measured, else declared, else the original's size named in the CDN's URL (Sanity and Storyblok). The largest contentful paint counts double. Images in the site's header, nav or footer, SVGs (by a `.svg` path; `data:` URLs are never kept), and images whose known size is under 100 pixels on a side (icons, badges, small logos, 1×1 tracking pixels), are left out.
+Images rank by pixel area: measured, else declared, else the original's size named in the CDN's URL (Sanity and Storyblok). The largest contentful paint counts double, and has `"lcp"` among its `sources`. Images in the site's header, nav or footer, SVGs (by a `.svg` path; `data:` URLs are never kept), and images whose known size is under 100 pixels on a side (icons, badges, small logos, 1×1 tracking pixels), are left out.
 
 `signal` cancels the read and the render, and `retries` applies to each, as on any call.
 

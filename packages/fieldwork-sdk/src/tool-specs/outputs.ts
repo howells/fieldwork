@@ -213,7 +213,7 @@ const bestImage = object(
     ),
     score: number("How good the image is; higher is better."),
     sources: texts(
-      "Where the page names the image, such as og:image, img or srcset."
+      "Where the page names the image, such as og:image, img or srcset, and lcp when it was the rendered page's largest contentful paint."
     ),
     url: str,
     variants: texts(
