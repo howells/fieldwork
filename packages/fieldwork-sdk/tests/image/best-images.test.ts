@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 
+import { createDocument } from "@mixmark-io/domino";
 import { describe, expect, it } from "vitest";
 
 import { brave } from "../../src/adapters/brave.js";
 import { browserbase } from "../../src/adapters/browserbase.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { kernel } from "../../src/adapters/kernel.js";
-import { bestImages } from "../../src/image.js";
+import { bestImages, collectImages, rankImages } from "../../src/image.js";
 import { fieldwork, FieldworkError, router } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 import { kernelReading } from "./kernel-reading.js";
@@ -137,6 +138,18 @@ describe("best images on a page", () => {
       "https://cdn.shop.test/files/linen-shirt_1600x.jpg",
       "https://cdn.shop.test/files/linen-shirt-card.jpg",
     ]);
+  });
+
+  it("ranks a document the caller already has the same way, through collectImages and rankImages", async () => {
+    const url = "https://shop.test/products/linen-shirt";
+    const html = fixture("shop.html");
+    const { web } = kernelReading(url, html);
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(rankImages(collectImages(createDocument(html), url))).toStrictEqual(
+      images
+    );
   });
 
   it("refuses a limit that is not a positive whole number before reading", async () => {
