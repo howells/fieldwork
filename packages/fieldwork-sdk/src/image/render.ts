@@ -1,7 +1,9 @@
 // The render path's script and its result. The script loads the page in the
-// provider's browser, reads the largest contentful paint before any scroll,
+// provider's browser (its document, then its load event up to a cap, since
+// some pages never finish loading), reads the largest contentful paint before any scroll,
 // scrolls to wake lazy loading, runs the collector with a layout probe, and
-// loads the originals of the likeliest images to measure them. Every step has
+// loads the originals of the images likeliest to rank first to measure them:
+// the largest shown, and those the page names without showing. Every step has
 // a time cap, so one slow page cannot hang a batch.
 
 import { z } from "zod/mini";
@@ -14,10 +16,16 @@ import { shownCandidate } from "./shown.js";
 
 /** The time caps, in milliseconds, and how many images the script measures. */
 export const RENDER_CAPS = {
-  /** How many images the script measures. */
+  /** Loading the page's document, to its DOMContentLoaded event. */
+  document: 30_000,
+  /**
+   * How many images the script measures: this many of the largest shown,
+   * and this many of those the page names without showing (sharing images
+   * and JSON-LD).
+   */
   images: 12,
-  /** Loading the page, to its load event. */
-  load: 45_000,
+  /** Waiting for the page's load event, after its document has loaded. */
+  load: 10_000,
   /** Loading the originals to measure them, all at once. */
   measure: 5000,
   /** Waiting for the largest contentful paint to be reported. */
@@ -40,7 +48,8 @@ export const RENDER_TIMEOUT = 90_000;
  */
 export const renderScript = (url: string) => `
 const caps = ${JSON.stringify(RENDER_CAPS)};
-const response = await page.goto(${JSON.stringify(url)}, { waitUntil: "load", timeout: caps.load });
+const response = await page.goto(${JSON.stringify(url)}, { waitUntil: "domcontentloaded", timeout: caps.document });
+await page.waitForLoadState("load", { timeout: caps.load }).catch(() => undefined);
 await page.waitForLoadState("networkidle", { timeout: caps.settle }).catch(() => undefined);
 await page.evaluate((wait) => new Promise((resolve) => {
   setTimeout(resolve, wait);
@@ -77,13 +86,16 @@ const found = await page.evaluate(async ({ images, measure }) => {
     if (candidate.context?.chrome === true) continue;
     groups.set(candidate.element, [...(groups.get(candidate.element) ?? []), candidate]);
   }
-  const likeliest = [...groups.values()].map((group) => {
-    const shown = shownCandidate(group);
+  const placed = [...groups.values()].map((group) => {
     const layout = group.find((candidate) => candidate.context?.layout !== undefined)?.context.layout;
-    const declared = shown.width !== undefined && shown.height !== undefined ? shown.width * shown.height : 0;
-    const rendered = layout === undefined ? 0 : layout.width * layout.height;
-    return { lcp: layout?.lcp === true ? 1 : 0, shown, size: Math.max(declared, rendered) };
-  }).sort((a, b) => b.lcp - a.lcp || b.size - a.size).slice(0, images);
+    return { layout, shown: shownCandidate(group) };
+  });
+  const laidOut = placed
+    .filter(({ layout }) => layout !== undefined && layout.width * layout.height > 0)
+    .sort((a, b) => Number(b.layout.lcp) - Number(a.layout.lcp) || b.layout.width * b.layout.height - a.layout.width * a.layout.height)
+    .slice(0, images);
+  const named = placed.filter(({ layout }) => layout === undefined).slice(0, images);
+  const likeliest = [...laidOut, ...named];
   const urls = new Set();
   for (const { shown } of likeliest) {
     const original = resolveOriginal(shown.url);

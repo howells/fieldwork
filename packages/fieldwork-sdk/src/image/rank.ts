@@ -1,6 +1,7 @@
 // Grouping and ranking, on the server only: candidates from one element, or
-// sharing a URL, become one image, and images are ordered by pixel area
-// weighted by the ranking rules in rules.ts.
+// sharing a URL, become one image, and images are ordered by area (pixels,
+// or on a rendered page the box shown) weighted by the ranking rules in
+// rules.ts.
 
 import type { ImageCandidate, ImageSource } from "./collect.js";
 import { resolveOriginal } from "./resolve.js";
@@ -34,7 +35,10 @@ export interface BestImage {
   measured: boolean;
   /** Where the page names the image, in the order first found. */
   sources: ImageSource[];
-  /** How good the image is; higher is better. Its pixel area, weighted by the ranking rules. */
+  /**
+   * How good the image is; higher is better. Its pixel area, or on a rendered
+   * page the box it is shown at, weighted by the ranking rules.
+   */
   score: number;
 }
 
@@ -70,26 +74,56 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   return [...groups.values()];
 };
 
+interface Size {
+  width?: number;
+  height?: number;
+}
+
+const areaOf = (size: Size) => (size.width ?? 0) * (size.height ?? 0);
+
+/** The width and height that are known. */
+const sized = (size: Size) => ({
+  ...(size.width !== undefined && { width: size.width }),
+  ...(size.height !== undefined && { height: size.height }),
+});
+
+/**
+ * Where an image is after a render: at the CDN original when it loaded at
+ * least as large as the page's own URL, else at the page's own URL, since a
+ * pattern URL that did not load, or loaded smaller (a CDN's placeholder),
+ * is not the original. Null when a verified original was not tried.
+ */
+const renderedPlace = (
+  shown: ImageCandidate,
+  original: ReturnType<typeof resolveOriginal>,
+  measured: Measured
+) => {
+  const loaded = measured.get(original.url);
+  const own = measured.get(shown.url);
+  if (loaded !== undefined && areaOf(loaded) >= areaOf(own ?? shown)) {
+    return { measured: true, url: original.url, verified: true, ...loaded };
+  }
+  if (loaded === undefined && original.verified) {
+    return null;
+  }
+  return {
+    measured: own !== undefined,
+    url: shown.url,
+    verified: true,
+    ...sized(own ?? shown),
+  };
+};
+
 /**
  * The URL an image is returned at and its size: measured, else declared,
- * else named by the CDN's URL. After a render, a pattern URL that did not
- * load gives way to the page's own.
+ * else named by the CDN's URL. See `renderedPlace` for a rendered page.
  */
 const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
   const original = resolveOriginal(shown.url);
-  const loaded = measured?.get(original.url);
-  if (loaded !== undefined) {
-    return { measured: true, url: original.url, verified: true, ...loaded };
-  }
-  if (measured !== undefined && !original.verified) {
-    const size = measured.get(shown.url) ?? shown;
-    return {
-      measured: measured.has(shown.url),
-      url: shown.url,
-      verified: true,
-      ...(size.width !== undefined && { width: size.width }),
-      ...(size.height !== undefined && { height: size.height }),
-    };
+  const rendered =
+    measured === undefined ? null : renderedPlace(shown, original, measured);
+  if (rendered !== null) {
+    return rendered;
   }
   const size =
     shown.width === undefined || shown.height === undefined ? original : shown;
@@ -97,8 +131,7 @@ const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
     measured: false,
     url: original.url,
     verified: original.verified,
-    ...(size.width !== undefined && { width: size.width }),
-    ...(size.height !== undefined && { height: size.height }),
+    ...sized(size),
   };
 };
 
@@ -112,11 +145,15 @@ const toImage = (
     throw new Error("an image group has no candidates");
   }
   const place = placeOf(shown, measured);
-  const score = judge(candidates, {
-    ...shown,
-    height: place.height,
-    width: place.width,
-  });
+  const score = judge(
+    candidates,
+    {
+      ...shown,
+      height: place.height,
+      width: place.width,
+    },
+    measured !== undefined
+  );
   if (score === undefined) {
     return undefined;
   }

@@ -18,8 +18,9 @@ import type * as Index from "../../src/index.js";
 const dist = (name: string) =>
   fileURLToPath(new URL(`../../dist/${name}.js`, import.meta.url));
 
-/** A page whose lead image comes from a Shopify URL whose original does not load, beside a logo in the header. */
-const PAGE = `<!doctype html><html><head><title>Shirt</title></head><body>
+/** A page whose lead image comes from a Shopify URL whose original does not load, beside a logo in the header, with a sharing image it does not show. */
+const PAGE = `<!doctype html><html><head><title>Shirt</title>
+<meta property="og:image" content="https://shop.test/img/share.jpg"></head><body>
 <header><img src="/logo.png" width="120" height="40" alt="Shop"></header>
 <main>
   <img id="lead" src="https://cdn.shopify.com/s/files/1/shirt_800x.jpg" alt="Shirt">
@@ -51,8 +52,8 @@ for (const element of document.querySelectorAll("*")) {
 const Execute = z.object({ code: z.string() });
 
 /** Runs `code` as the body of an async function, with `page` and the stub browser in scope. */
-const runInStubPage = async (code: string): Promise<object> => {
-  const document = createDocument(PAGE);
+const runInStubPage = async (code: string, html: string): Promise<object> => {
+  const document = createDocument(html);
   Object.assign(document.querySelector("html") ?? {}, { scrollHeight: 2000 });
   const page = {
     evaluate: async <A>(run: (arg: A) => Promise<object> | object, arg: A) =>
@@ -69,6 +70,13 @@ const runInStubPage = async (code: string): Promise<object> => {
     loads: {
       "https://cdn.shopify.com/s/files/1/shirt_800x.jpg": [800, 1000],
       "https://shop.test/img/detail.jpg": [400, 300],
+      "https://shop.test/img/share.jpg": [1200, 630],
+      ...Object.fromEntries(
+        Array.from({ length: 13 }, (_, n) => [
+          `https://shop.test/img/related-${n}.jpg`,
+          [3000, 3000],
+        ])
+      ),
     },
     location: { href: "https://shop.test/products/shirt" },
     page,
@@ -84,44 +92,54 @@ const runInStubPage = async (code: string): Promise<object> => {
     .parse(await runInContext(`(async () => {${code}\n})()`, sandbox));
 };
 
-/** Kernel over a fetch that runs each script in the stub page. */
-const kernelRunningScripts: typeof fetch = async (input, init = {}) => {
-  const url = new URL(input instanceof Request ? input.url : input);
-  if (url.pathname.endsWith("/playwright/execute")) {
-    const { code } = Execute.parse(JSON.parse(z.string().parse(init.body)));
-    return Response.json({ result: await runInStubPage(code), success: true });
+/** Kernel over a fetch that runs each script in the stub page over `html`. */
+const kernelRunningScripts =
+  (html: string): typeof fetch =>
+  async (input, init = {}) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname.endsWith("/playwright/execute")) {
+      const { code } = Execute.parse(JSON.parse(z.string().parse(init.body)));
+      return Response.json({
+        result: await runInStubPage(code, html),
+        success: true,
+      });
+    }
+    if (init.method === "DELETE") {
+      return new Response("");
+    }
+    return Response.json(
+      init.method === "POST"
+        ? { cdp_ws_url: "wss://cdp.test", session_id: "s1" }
+        : { usage: { uptime_ms: 9000 }, usage_status: "ready" }
+    );
+  };
+
+/** The built `bestImages`, rendering `html` in the stub page. */
+const renderInStub = async (html: string) => {
+  if (!existsSync(dist("image"))) {
+    throw new Error("dist/image.js is missing; run `pnpm build` first");
   }
-  if (init.method === "DELETE") {
-    return new Response("");
-  }
-  return Response.json(
-    init.method === "POST"
-      ? { cdp_ws_url: "wss://cdp.test", session_id: "s1" }
-      : { usage: { uptime_ms: 9000 }, usage_status: "ready" }
-  );
+  const { bestImages }: typeof Image = await import(dist("image"));
+  const { kernel }: typeof Kernel = await import(dist("kernel"));
+  const { fieldwork }: typeof Index = await import(dist("index"));
+  const web = fieldwork({
+    adapter: kernel({
+      apiKey: "k",
+      fetch: kernelRunningScripts(html),
+      retries: 0,
+    }),
+  });
+  return await bestImages(web, "https://shop.test/products/shirt", {
+    render: "always",
+  });
 };
 
 describe("the render script", () => {
   it("collects, lays out and measures the page's images with nothing in scope but the page", async () => {
-    if (!existsSync(dist("image"))) {
-      throw new Error("dist/image.js is missing; run `pnpm build` first");
-    }
-    const { bestImages }: typeof Image = await import(dist("image"));
-    const { kernel }: typeof Kernel = await import(dist("kernel"));
-    const { fieldwork }: typeof Index = await import(dist("index"));
-    const web = fieldwork({
-      adapter: kernel({ apiKey: "k", fetch: kernelRunningScripts, retries: 0 }),
-    });
-
-    const { images } = await bestImages(
-      web,
-      "https://shop.test/products/shirt",
-      {
-        render: "always",
-      }
-    );
+    const { images } = await renderInStub(PAGE);
 
     // The logo sits in the header; the Shopify original failed, so the page's URL stands, measured.
+    // The sharing image is not shown, but is measured all the same.
     expect(images.map(({ score: _score, ...image }) => image)).toStrictEqual([
       {
         height: 1000,
@@ -133,6 +151,15 @@ describe("the render script", () => {
         width: 800,
       },
       {
+        height: 630,
+        measured: true,
+        sources: ["og:image"],
+        url: "https://shop.test/img/share.jpg",
+        variants: [],
+        verified: true,
+        width: 1200,
+      },
+      {
         height: 300,
         measured: true,
         sources: ["img"],
@@ -141,6 +168,31 @@ describe("the render script", () => {
         verified: true,
         width: 400,
       },
+    ]);
+  });
+
+  it("measures the images that rank first, even past its cap on how many it measures", async () => {
+    // Thirteen related images declare huge sizes but show as small boxes far down the page.
+    const related = Array.from(
+      { length: 13 },
+      (_, n) =>
+        `<img src="https://shop.test/img/related-${n}.jpg" width="3000" height="3000">`
+    ).join("");
+    const { images } = await renderInStub(
+      PAGE.replace("</main>", `</main><section>${related}</section>`)
+    );
+
+    expect(
+      images
+        .slice(0, 2)
+        .map(({ measured, url, width }) => ({ measured, url, width }))
+    ).toStrictEqual([
+      {
+        measured: true,
+        url: "https://cdn.shopify.com/s/files/1/shirt_800x.jpg",
+        width: 800,
+      },
+      { measured: true, url: "https://shop.test/img/share.jpg", width: 1200 },
     ]);
   });
 });

@@ -1,10 +1,16 @@
-// precision@1 over the labelled corpus: saved pages, each read through the
-// Kernel adapter over a fake fetch, scored on whether `bestImages` puts the
-// labelled image first. The floor fails CI when ranking gets worse.
+// precision@1 over the labelled corpus, on both paths, scored on whether
+// `bestImages` puts the labelled image first. The floors fail CI when ranking
+// gets worse.
 //
-// The pages were rendered by Kernel's read and saved gzipped, without the
-// scripts (other than JSON-LD), styles and SVG path data that the collector
-// never reads. labels.json records where and when each page came from.
+// The cheap path reads saved pages through the Kernel adapter over a fake
+// fetch. The pages were rendered by Kernel's read and saved gzipped, without
+// the scripts (other than JSON-LD), styles and SVG path data that the
+// collector never reads. labels.json records where and when each came from.
+//
+// The render path answers the render script with what it returned in Kernel's
+// browser for the same pages, saved gzipped in renders/. renders.json records
+// where and when they came from, and the pages dropped because they timed out
+// or blocked the browser.
 
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -13,10 +19,14 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { bestImages } from "../../src/image.js";
-import { kernelReading } from "./kernel-reading.js";
+import type { BestImage } from "../../src/image.js";
+import { kernelReading, kernelRendering } from "./kernel-reading.js";
 
-/** precision@1 as measured when the floor was set (0.48 before the ranking rules); raise it as ranking improves. */
-const FLOOR = 0.69;
+/** The cheap path's precision@1 when its floor was set (0.48 before the ranking rules); raise it as ranking improves. */
+const CHEAP_FLOOR = 0.69;
+
+/** The render path's precision@1 when its floor was set; raise it as ranking improves. */
+const RENDER_FLOOR = 0.815;
 
 const Labels = z.object({
   pages: z.array(
@@ -33,38 +43,94 @@ const Labels = z.object({
   ),
 });
 
-const corpus = new URL("corpus/", import.meta.url);
-const { pages } = Labels.parse(
-  JSON.parse(readFileSync(new URL("labels.json", corpus), "utf-8"))
-);
+const Renders = z.object({
+  collected: z.string(),
+  /** Pages with no render, by file, with the reason. */
+  dropped: z.record(z.string(), z.string()),
+});
 
-/** Each page's top pick, and whether it is the labelled image or one of its URLs. */
-const picks = await Promise.all(
+/** What the render script returned in Kernel's browser, as saved. */
+const Render = z.object({
+  candidates: z.array(z.unknown()),
+  measured: z.array(
+    z.object({ height: z.number(), url: z.string(), width: z.number() })
+  ),
+  status: z.number(),
+  url: z.string(),
+});
+
+const corpus = new URL("corpus/", import.meta.url);
+const read = (name: string) => readFileSync(new URL(name, corpus));
+const { pages } = Labels.parse(JSON.parse(read("labels.json").toString()));
+const renders = Renders.parse(JSON.parse(read("renders.json").toString()));
+
+type Page = (typeof pages)[number];
+
+/** Whether the top pick is the labelled image, at any of its URLs. */
+const pick = (page: Page, images: BestImage[]) => {
+  const [top] = images;
+  return {
+    file: page.file,
+    hit:
+      top !== undefined &&
+      [top.url, ...top.variants].some((url) => page.best.includes(url)),
+    top: top?.url,
+  };
+};
+
+const cheap = await Promise.all(
   pages.map(async (page) => {
-    const html = gunzipSync(
-      readFileSync(new URL(`pages/${page.file}`, corpus))
-    ).toString("utf-8");
+    const html = gunzipSync(read(`pages/${page.file}`)).toString("utf-8");
     const { web } = kernelReading(page.url, html);
     const { images } = await bestImages(web, page.url, { render: "never" });
-    const [top] = images;
-    return {
-      file: page.file,
-      hit:
-        top !== undefined &&
-        [top.url, ...top.variants].some((url) => page.best.includes(url)),
-      top: top?.url,
-    };
+    return pick(page, images);
   })
 );
 
-const hits = picks.filter((pick) => pick.hit).length;
-const precision = Math.round((hits / picks.length) * 1000) / 1000;
+const renderFile = (page: Page) =>
+  `renders/${page.file.replace(/\.html\.gz$/u, ".json.gz")}`;
+
+const rendered = pages.filter(
+  (page) => renders.dropped[page.file] === undefined
+);
+
+const render = await Promise.all(
+  rendered.map(async (page) => {
+    const result = Render.parse(
+      JSON.parse(gunzipSync(read(renderFile(page))).toString("utf-8"))
+    );
+    const { web } = kernelRendering({ rendered: result });
+    const { images } = await bestImages(web, page.url, { render: "always" });
+    return pick(page, images);
+  })
+);
+
+const precision = (picks: { hit: boolean }[]) =>
+  Math.round((picks.filter((p) => p.hit).length / picks.length) * 1000) / 1000;
+
+const misses = (picks: ReturnType<typeof pick>[]) =>
+  picks
+    .filter((p) => !p.hit)
+    .map((p) => `${p.file}: ${p.top ?? "no images"}`)
+    .join("\n");
+
+const renderedFiles = new Set(rendered.map((page) => page.file));
+const cheapOnRendered = cheap.filter((p) => renderedFiles.has(p.file));
 
 describe("the labelled corpus", () => {
-  it(`puts the labelled image first on ${hits} of ${picks.length} pages: precision@1 ${precision}`, () => {
-    const misses = picks
-      .filter((pick) => !pick.hit)
-      .map((pick) => `${pick.file}: ${pick.top ?? "no images"}`);
-    expect(precision, misses.join("\n")).toBeGreaterThanOrEqual(FLOOR);
+  it(`cheap path puts the labelled image first on ${cheap.filter((p) => p.hit).length} of ${cheap.length} pages: precision@1 ${precision(cheap)}`, () => {
+    expect(precision(cheap), misses(cheap)).toBeGreaterThanOrEqual(CHEAP_FLOOR);
+  });
+
+  it(`render path puts the labelled image first on ${render.filter((p) => p.hit).length} of ${render.length} rendered pages: precision@1 ${precision(render)}, cheap ${precision(cheapOnRendered)} on the same pages`, () => {
+    expect(precision(render), misses(render)).toBeGreaterThanOrEqual(
+      RENDER_FLOOR
+    );
+  });
+
+  it("render path does at least as well as the cheap path on the same pages", () => {
+    expect(precision(render)).toBeGreaterThanOrEqual(
+      precision(cheapOnRendered)
+    );
   });
 });

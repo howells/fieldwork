@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { bestImages } from "../../src/image.js";
 import { nth } from "../helpers.js";
@@ -208,6 +209,20 @@ describe("render: never and always", () => {
     });
   });
 
+  it("starts on the page once its document has loaded, waiting for its load event only up to a cap", async () => {
+    const { calls, web } = kernelRendering({ rendered: RENDER_ONE });
+
+    await bestImages(web, URL_APP, { render: "always" });
+
+    const { code } = z.object({ code: z.string() }).parse(nth(calls, 1).body);
+    expect(code).toContain(
+      'waitUntil: "domcontentloaded", timeout: caps.document'
+    );
+    expect(code).toMatch(
+      /waitForLoadState\("load", \{ timeout: caps\.load \}\)\.catch/u
+    );
+  });
+
   it("throws, with the render's usage, when the rendered page answers an error status", async () => {
     const { web } = kernelRendering({
       rendered: { ...RENDER_ONE, status: 403 },
@@ -280,6 +295,34 @@ describe("what a render measures", () => {
       });
     }
   );
+
+  it("keeps the page's own URL when the CDN original loads smaller than it, as a placeholder", async () => {
+    // ABC News: its CDN answers an image URL without width and height with a 100×100 placeholder.
+    const own =
+      "https://cdn.abc.test/7ddb025a?impolicy=crop&cropW=1920&cropH=1080&width=862&height=485";
+    const stripped =
+      "https://cdn.abc.test/7ddb025a?impolicy=crop&cropW=1920&cropH=1080";
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [shown(own, 1, { height: 405, lcp: true, width: 720 })],
+        measured: [
+          { height: 100, url: stripped, width: 100 },
+          { height: 485, url: own, width: 862 },
+        ],
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(nth(images, 0)).toMatchObject({
+      height: 485,
+      measured: true,
+      url: own,
+      verified: true,
+      width: 862,
+    });
+  });
 
   it("puts the largest contentful paint ahead of a slightly larger image", async () => {
     const { web } = kernelRendering({

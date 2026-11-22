@@ -1,0 +1,24 @@
+{
+  "collected": "kernel act, 2026-11-22",
+  "dropped": {
+    "blog-figma.html.gz": "the render ran past its 90-second limit",
+    "blog-goodreads.html.gz": "the render ran past its 90-second limit",
+    "blog-hypebeast.html.gz": "the render ran past its 90-second limit",
+    "blog-pitchfork.html.gz": "the render ran past its 90-second limit",
+    "news-apnews2.html.gz": "the render ran past its 90-second limit",
+    "news-arstechnica.html.gz": "the render ran past its 90-second limit",
+    "news-engadget.html.gz": "the render ran past its 90-second limit",
+    "news-euronews.html.gz": "the render ran past its 90-second limit",
+    "news-gizmodo.html.gz": "the render ran past its 90-second limit",
+    "news-vox.html.gz": "the render ran past its 90-second limit",
+    "shop-dyson.html.gz": "the render ran past its 90-second limit",
+    "shop-everlane.html.gz": "the render ran past its 90-second limit",
+    "shop-fellow.html.gz": "the page did not load within the cap",
+    "shop-glossier.html.gz": "the render ran past its 90-second limit",
+    "shop-kith.html.gz": "the render ran past its 90-second limit",
+    "shop-nativeunion.html.gz": "the render ran past its 90-second limit",
+    "shop-nike.html.gz": "the render ran past its 90-second limit",
+    "shop-ridge.html.gz": "the render ran past its 90-second limit",
+    "shop-taylorstitch.html.gz": "the render ran past its 90-second limit"
+  }
+}

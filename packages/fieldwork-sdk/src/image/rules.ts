@@ -1,8 +1,11 @@
 // The ranking rules, after prior art (Postlight's parser, newspaper): which
-// images are left out, and how an image's pixel area is weighted. Each rule
-// is here because it changes a top pick in the labelled corpus
-// (tests/image/corpus.test.ts) for the better; rules that changed none, such
-// as URL words for logos and icons or a minimum size, were left out.
+// images are left out, and how an image's area is weighted. Read from HTML,
+// the area is the image's pixel area; on a rendered page, it is the box the
+// page shows the image at, less the further below the first viewport, since
+// a large original shown as a thumbnail or far down is rarely the page's own
+// image. Each rule is here because it changes a top pick in the labelled
+// corpus (tests/image/corpus.test.ts) for the better; rules that changed
+// none, such as URL words for logos and icons, were left out.
 
 import type { ImageCandidate, ImageContext } from "./collect.js";
 
@@ -23,6 +26,38 @@ const MIN_SIDE = 100;
 
 /** How much being the page's largest contentful paint raises an image. */
 const LCP_WEIGHT = 2;
+
+/** The bottom of a rendered page's first viewport, in CSS pixels from the top. */
+const FOLD = 800;
+
+/** How far below the first viewport, in CSS pixels, an image's weight halves. */
+const DEPTH = 500;
+
+/**
+ * The box area, in CSS pixels, assumed on a rendered page for an image the
+ * page names but does not show, such as a sharing image: a small content image.
+ */
+const UNSHOWN_BOX = 100_000;
+
+/**
+ * The area of the largest box the page shows the image at, weighted by how
+ * far below the first viewport it sits; `UNSHOWN_BOX` when no element of it
+ * is shown.
+ */
+const shownArea = (candidates: ImageCandidate[]) => {
+  let best = 0;
+  for (const { context } of candidates) {
+    const layout = context?.layout;
+    if (layout !== undefined) {
+      const below = Math.max(0, layout.top - FOLD);
+      best = Math.max(
+        best,
+        (layout.width * layout.height) / (1 + below / DEPTH)
+      );
+    }
+  }
+  return best === 0 ? UNSHOWN_BOX : best;
+};
 
 /** The declared pixel area, or the area assumed for an image named without one. */
 const areaOf = (candidates: ImageCandidate[], top: ImageCandidate) => {
@@ -52,13 +87,15 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
 
 /**
  * The score of an image, from its candidates and `top`, the largest of them:
- * its pixel area, weighted by the rules. Undefined when the image is left out:
- * it sits in the site's header, nav or footer, or its known size is too
- * small for content.
+ * its area, weighted by the rules. `rendered` says whether the page was
+ * rendered, and so whether its boxes rank it. Undefined when the image is
+ * left out: it sits in the site's header, nav or footer, or its known size
+ * is too small for content.
  */
 export const judge = (
   candidates: ImageCandidate[],
-  top: ImageCandidate
+  top: ImageCandidate,
+  rendered: boolean
 ): number | undefined => {
   const context = candidates.find(
     (candidate) => candidate.context !== undefined
@@ -71,7 +108,7 @@ export const judge = (
     return undefined;
   }
   return (
-    areaOf(candidates, top) *
+    (rendered ? shownArea(candidates) : areaOf(candidates, top)) *
     contentWeight(context) *
     sharingWeight(candidates, top) *
     (context?.layout?.lcp === true ? LCP_WEIGHT : 1)

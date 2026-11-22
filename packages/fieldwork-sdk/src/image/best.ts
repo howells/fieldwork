@@ -194,7 +194,8 @@ const renderImages = async (
  * names (og:image, JSON-LD, img, srcset, picture, lazy attributes, noscript
  * and inline backgrounds), groups the URLs of one image into one entry, and
  * ranks them by pixel area. With `render`, the page is rendered through
- * `web.act` instead or as well; see `BestImagesOptions`.
+ * `web.act` instead or as well, and ranked by the boxes it shows its images
+ * at; see `BestImagesOptions`.
  *
  * Throws what the read or act throws, `Unsupported` when `web` cannot read
  * or act, `ProviderError` for an error status, an empty page or a failed
