@@ -32,6 +32,7 @@ export const ExecuteResponse = looseObject({
   error: optionalString,
   result: anything,
   stderr: optionalAnyString,
+  stdout: optionalAnyString,
   success: optionalBoolean,
 });
 

@@ -51,7 +51,7 @@ A session also carries `liveViewUrl`, where a person can watch it, and `expiresA
 <Accordion>
 <AccordionItem title="Run one script">
 
-`act(code)` runs one script in a fresh browser session and returns what it printed and returned. Firecrawl offers it.
+`act(code)` runs one script in a fresh browser session and returns what it printed and returned. Firecrawl and Kernel offer it. On Kernel the script is the body of an async function with Playwright's `page`, `context` and `browser` in scope; its return value is `result`, and a script that throws comes back with `error` set.
 
 ```ts
 const run = await web.act(script);

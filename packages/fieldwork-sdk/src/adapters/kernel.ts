@@ -1,6 +1,7 @@
 // The Kernel adapter: read (a page loaded in a real Chromium, so JavaScript
-// runs) and browser sessions. A read creates a session, runs a script in it
-// and deletes it whether or not the script succeeded, under a deadline of its
+// runs), download, act (a caller's Playwright script) and browser sessions.
+// Each of read, download and act creates a session, runs a script in it and
+// deletes it whether or not the script succeeded, under a deadline of its
 // own. kernel/response.ts holds the response schemas.
 
 import TurndownService from "turndown";
@@ -19,6 +20,7 @@ import { FieldworkError, invalidRequest } from "../errors.js";
 import { createRawClient, requireKey, segment } from "../http.js";
 import type { RawClient } from "../http.js";
 import type {
+  ActResult,
   BrowserSession,
   CallOptions,
   DownloadedFile,
@@ -91,6 +93,22 @@ export interface KernelReadOptions extends CallOptions {
   proxy?: KernelProxy;
 }
 
+/**
+ * Options for `act`, which runs a Playwright script in a new headless browser
+ * and deletes the browser. The script is the body of an async function with
+ * `page`, `context` and `browser` in scope; what it returns comes back as
+ * `result`. The session bills for the seconds it ran, reported as
+ * `meta.usage.units.uptime_ms`. The call's `timeout` also limits the script,
+ * to at most 300 seconds; without one the script gets 120.
+ */
+export interface KernelActOptions extends CallOptions {
+  /** Kernel's stealth mode and CAPTCHA solver, for sites that block automated browsers. */
+  stealth?: boolean;
+  /** Load a saved profile's cookies and storage. The script never saves to it. */
+  profile?: KernelProfile;
+  proxy?: KernelProxy;
+}
+
 /** Options for `browser.open`. The session bills while it runs, until `browser.close` or its idle timeout. */
 export interface KernelOpenOptions extends CallOptions {
   /** A browser without a screen: cheaper, but with no live view. Kernel defaults to false. */
@@ -124,6 +142,8 @@ export interface KernelDownloadOptions extends DownloadOptions {
 
 /** What the Kernel adapter offers. */
 export interface KernelOperations {
+  /** Runs a Playwright script in a new Kernel browser and returns its value. */
+  act: (code: string, options?: KernelActOptions) => Promise<ActResult>;
   read: (url: string, options?: KernelReadOptions) => Promise<Page>;
   /** Fetches a file's bytes inside a Kernel browser, up to 50 MiB. */
   download: (
@@ -139,6 +159,12 @@ export interface KernelOperations {
 
 /** Seconds Kernel gives the read script, within its 300-second limit. */
 const READ_SCRIPT_SECONDS = 120;
+
+/** Seconds Kernel gives an `act` script when the call sets no timeout. */
+const ACT_SCRIPT_SECONDS = 120;
+
+/** The longest Kernel runs a script. */
+const MAX_SCRIPT_SECONDS = 300;
 
 /** The largest file `download` returns: what Kernel's script results carry reliably. */
 const DOWNLOAD_CEILING = 50 * MIB;
@@ -394,7 +420,67 @@ const downloadFile = async (
 };
 
 /**
- * An adapter for Kernel: read, download and browser. Pass it to `new Fieldwork({ adapter })`.
+ * The script's limit in seconds: the call's timeout (at least 1), or 120
+ * without one. Throws `InvalidRequest` for one over 300 seconds.
+ */
+const scriptSeconds = (provider: string, timeout: number | undefined) => {
+  if (timeout === undefined) {
+    return ACT_SCRIPT_SECONDS;
+  }
+  const seconds = Math.max(1, Math.ceil(timeout / 1000));
+  if (seconds > MAX_SCRIPT_SECONDS) {
+    throw invalidRequest(
+      provider,
+      `runs a script for at most ${MAX_SCRIPT_SECONDS} seconds`
+    );
+  }
+  return seconds;
+};
+
+/**
+ * Runs the caller's script in a new session. A script that fails comes back
+ * with Kernel's message as `error`, not thrown, with the billed time.
+ */
+const runScript = async (
+  raw: RawClient,
+  code: string,
+  options: KernelActOptions | undefined
+): Promise<ActResult> => {
+  const { provider } = raw;
+  const { call, rest: o } = callSettings(options);
+  const seconds = scriptSeconds(provider, call.timeout);
+  const { billed, created, id, value } = await inSession(
+    raw,
+    o,
+    call,
+    async (session) =>
+      await raw.request(
+        "POST",
+        `/browsers/${segment(session)}/playwright/execute`,
+        {
+          ...call,
+          body: { code, timeout_sec: seconds },
+          // A script can act on the page, so running it twice is not safe.
+          creates: true,
+        }
+      )
+  );
+  const body = z.parse(ExecuteResponse, value);
+  const failed = body.success !== true;
+  return compact({
+    error: failed
+      ? (body.error ?? "kernel reported that the script did not succeed")
+      : undefined,
+    meta: sessionMeta(id, billed),
+    raw: { browser: created, execute: value },
+    result: failed ? undefined : body.result,
+    stderr: body.stderr ?? "",
+    stdout: body.stdout ?? "",
+  });
+};
+
+/**
+ * An adapter for Kernel: read, download, act and browser. Pass it to `new Fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `KERNEL_API_KEY` is set.
  */
@@ -411,6 +497,8 @@ export const kernel = (config: KernelConfig = {}) => {
   });
 
   const operations: KernelOperations = {
+    act: async (code, options) => await runScript(raw, code, options),
+
     browser: {
       async close(id, options) {
         const { call } = callSettings(options);

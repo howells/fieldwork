@@ -112,7 +112,8 @@ describe("kernel adapter", () => {
     const { web } = client();
     expect(web.providerFor("read")).toBe("kernel");
     expect(web.providerFor("browser")).toBe("kernel");
-    const lacking = ["search", "act", "extract", "crawl", "usage"] as const;
+    expect(web.providerFor("act")).toBe("kernel");
+    const lacking = ["search", "extract", "crawl", "usage"] as const;
     expect(lacking.some((name) => web.supports(name))).toBe(false);
   });
 
@@ -423,6 +424,112 @@ describe("kernel adapter", () => {
       expect(page.markdown).toContain("Portmore Sand");
       expect(page.meta?.warnings?.[0]).toMatch(/billed time/u);
       expect(page.meta?.usage).toBeUndefined();
+    });
+  });
+
+  describe("act", () => {
+    const SCRIPT =
+      'await page.goto("https://shop.test/tile"); return await page.evaluate(() => ({ images: [...document.images].map((i) => i.src) }));';
+
+    it("runs the script in a new headless browser, deletes it and returns the value with the billed time", async () => {
+      const reply = {
+        result: { images: ["https://shop.test/a.jpg"] },
+        stderr: "",
+        stdout: "loaded\n",
+        success: true,
+      };
+      const { web, calls } = client(created, { body: reply }, deleted, billed);
+      const result = await web.act(SCRIPT, { stealth: true });
+      expect(nth(calls, 0).body).toStrictEqual({
+        headless: true,
+        stealth: true,
+        timeout_seconds: 60,
+      });
+      expect({
+        body: nth(calls, 1).body,
+        path: nth(calls, 1).url.pathname,
+      }).toStrictEqual({
+        body: { code: SCRIPT, timeout_sec: 120 },
+        path: "/browsers/s1/playwright/execute",
+      });
+      expect(nth(calls, 2)).toMatchObject({
+        method: "DELETE",
+        url: { pathname: "/browsers/s1" },
+      });
+      expect(result).toStrictEqual({
+        meta: { requestId: "s1", usage: { units: { uptime_ms: 4200 } } },
+        raw: { browser: created.body, execute: reply },
+        result: { images: ["https://shop.test/a.jpg"] },
+        stderr: "",
+        stdout: "loaded\n",
+      });
+    });
+
+    it("returns a script that throws as an error result with the billed time", async () => {
+      const reply = {
+        error: "Error: no gallery",
+        stderr: "Error: no gallery\n    at script",
+        success: false,
+      };
+      const { web, calls } = client(created, { body: reply }, deleted, billed);
+      const result = await web.act(SCRIPT);
+      expect(nth(calls, 2).method).toBe("DELETE");
+      expect(result).toStrictEqual({
+        error: "Error: no gallery",
+        meta: { requestId: "s1", usage: { units: { uptime_ms: 4200 } } },
+        raw: { browser: created.body, execute: reply },
+        stderr: "Error: no gallery\n    at script",
+        stdout: "",
+      });
+    });
+
+    it("says the script failed when Kernel gives no message", async () => {
+      const { web } = client(
+        created,
+        { body: { success: false } },
+        deleted,
+        billed
+      );
+      const result = await web.act(SCRIPT);
+      expect(result.error).toBe(
+        "kernel reported that the script did not succeed"
+      );
+    });
+
+    it("limits the script to the call's timeout", async () => {
+      const { web, calls } = client(
+        created,
+        executed({ ok: 1 }),
+        deleted,
+        billed
+      );
+      await web.act(SCRIPT, { timeout: 45_500 });
+      expect(nth(calls, 1).body).toMatchObject({ timeout_sec: 46 });
+    });
+
+    it("refuses a timeout over 300 seconds before creating a browser", async () => {
+      const { web, calls } = client();
+      await expect(web.act(SCRIPT, { timeout: 301_000 })).rejects.toMatchObject(
+        { code: "InvalidRequest" }
+      );
+      expect(calls).toHaveLength(0);
+    });
+
+    it("never repeats the script after a 5xx, and deletes the browser with the billed time", async () => {
+      const { web, calls } = client(
+        created,
+        { body: { message: "down" }, status: 502 },
+        deleted,
+        billed
+      );
+      await expect(web.act(SCRIPT, { retries: 1 })).rejects.toMatchObject({
+        meta: { requestId: "s1", usage: { units: { uptime_ms: 4200 } } },
+        retryable: false,
+      });
+      expect(
+        calls.filter((call) => call.url.pathname.endsWith("/execute"))
+      ).toHaveLength(1);
+      expect(nth(calls, 2).method).toBe("DELETE");
     });
   });
 

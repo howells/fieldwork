@@ -102,7 +102,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`.
 | `make_decisions` | Yes or no, choice and score answers about a context, with probabilities. | Parallel, Perplexity |
 | `parse_document` | A PDF, DOCX, XLSX, PPTX, HTML or CSV file as Markdown. | Firecrawl, LlamaParse, Reducto |
 | `check_usage` | Credits used and remaining. | Firecrawl, Tavily, SerpApi, Browserbase |
-| `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl |
+| `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl, Kernel |
 | `open_browser` | A remote browser to drive over CDP. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `close_browser` | Closes a browser opened with `open_browser`. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `create_monitor` | A monitor that checks the web on a schedule. Only with `--allow-monitor`. | Exa, Firecrawl, Parallel |

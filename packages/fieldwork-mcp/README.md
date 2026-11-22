@@ -37,7 +37,7 @@ Each provider reads its key from the environment.
 | `brave` | `BRAVE_API_KEY` | `search`, `images`, `answer` |
 | `serpapi` | `SERPAPI_API_KEY` | `search`, `images`, `reverseImage`, `usage` |
 | `browserbase` | `BROWSERBASE_API_KEY`; the project comes from `--browserbase-project` when the key has several | `search`, `read`, `browser`, `usage` |
-| `kernel` | `KERNEL_API_KEY` | `read`, `browser` |
+| `kernel` | `KERNEL_API_KEY` | `read`, `act`, `browser` |
 | `llamaparse` | `LLAMA_CLOUD_API_KEY` | `parse` |
 | `reducto` | `REDUCTO_API_KEY` | `parse` |
 
@@ -109,7 +109,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`. The la
 | `make_decisions` | Yes or no, choice and score answers about a context, with probabilities. | Parallel, Perplexity |
 | `parse_document` | A PDF, DOCX, XLSX, PPTX, HTML or CSV file as Markdown. | Firecrawl, LlamaParse, Reducto |
 | `check_usage` | Credits used and remaining. | Firecrawl, Tavily, SerpApi, Browserbase |
-| `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl |
+| `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl, Kernel |
 | `open_browser` | A remote browser to drive over CDP. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `close_browser` | Closes a browser opened with `open_browser`. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `create_monitor` | A monitor that checks the web on a schedule. Only with `--allow-monitor`. | Exa, Firecrawl, Parallel |
