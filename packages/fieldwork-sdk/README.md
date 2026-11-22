@@ -296,13 +296,17 @@ The render loads the page, notes its largest contentful paint before scrolling, 
 
 Images rank by pixel area: measured, else declared, else the original's size named in the CDN's URL (Sanity and Storyblok). The largest contentful paint counts double. Images in the site's header, nav or footer, and images whose known size is under 100 pixels on a side (icons, badges, small logos), are left out.
 
+`signal` cancels the read and the render, and `retries` applies to each, as on any call.
+
+The `find_images` tool runs `bestImages` with `url`, `limit` and `render`. `toolsFor` makes it only when the instance's `read` returns raw HTML (Browserbase or Kernel) and its `act` runs the render script (Kernel), so Kernel on its own or a router that reads with Browserbase and acts with Kernel. It is not left out with `act`: it runs only its own script.
+
 `rendered` says whether the page was rendered. `raw` holds each call's response, as `raw.read` and `raw.act`; `meta` adds up the usage of both calls, and keeps `requestId` only when one call ran. A page that answers with an error status or comes back empty, or a render that fails, throws `ProviderError` with the `meta` of the calls so far, so an empty `images` always means the page has no images.
 
 `collectImages(document, baseUrl, probe?)` is the collector on its own: give it any DOM document and it returns every candidate it finds; in a rendered page, `probe` lays out each element. It is one self-contained function, so `collectImages.toString()` can run as a script inside a page. `resolveOriginal` is self-contained the same way.
 
 ## Agent tools
 
-`@howells/fieldwork-sdk/tools` turns an instance into tool definitions for a model, one per capability or group method: `search_web`, `search_images`, `search_by_image`, `read_page`, `read_pages`, `extract_values`, `read_product`, `map_site`, `crawl_site`, `answer_question`, `research_question`, `find_entities`, `make_decisions`, `parse_document`, `check_usage`, `run_browser_script`, `open_browser`, `close_browser`, `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. Each tool has:
+`@howells/fieldwork-sdk/tools` turns an instance into tool definitions for a model, one per capability or group method: `search_web`, `search_images`, `search_by_image`, `read_page`, `read_pages`, `extract_values`, `read_product`, `find_images`, `map_site`, `crawl_site`, `answer_question`, `research_question`, `find_entities`, `make_decisions`, `parse_document`, `check_usage`, `run_browser_script`, `open_browser`, `close_browser`, `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. Each tool has:
 
 - a description that says when to use it and which tool to use instead;
 - a JSON Schema input that lists only the options its provider supports;

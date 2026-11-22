@@ -9,6 +9,7 @@ import {
   companions,
   isRequired,
   offeredFields,
+  providersServing,
   providersWith,
   requestsFor,
   sample,
@@ -22,18 +23,21 @@ import {
  * declared must be refused before any request is sent.
  */
 
-const declared = SPECS.flatMap((spec) =>
-  providersWith(spec.capability).flatMap((provider) =>
-    offeredFields(spec, provider).map((field) => ({
-      field,
-      provider,
-      spec,
-    }))
-  )
+// A tool with its own operation, such as find_images, takes options of that
+// operation rather than of the provider's method; its own tests cover them.
+const declared = SPECS.filter((spec) => spec.operation === undefined).flatMap(
+  (spec) =>
+    providersServing(spec).flatMap((provider) =>
+      offeredFields(spec, provider).map((field) => ({
+        field,
+        provider,
+        spec,
+      }))
+    )
 );
 
 const undeclared = SPECS.flatMap((spec) =>
-  providersWith(spec.capability).flatMap((provider) => {
+  providersServing(spec).flatMap((provider) => {
     const offered = new Set(
       offeredFields(spec, provider).map((field) => field.name)
     );
@@ -60,7 +64,7 @@ describe("the provider lists in the tool specs", () => {
 
   it("never offer one provider two fields of the same name", () => {
     for (const spec of SPECS) {
-      for (const provider of providersWith(spec.capability)) {
+      for (const provider of providersServing(spec)) {
         const names = offeredFields(spec, provider).map((field) => field.name);
         expect(new Set(names).size, `${spec.name} on ${provider}`).toBe(
           names.length
@@ -71,7 +75,7 @@ describe("the provider lists in the tool specs", () => {
 
   it.each(
     SPECS.flatMap((spec) =>
-      providersWith(spec.capability).map((provider) => ({ provider, spec }))
+      providersServing(spec).map((provider) => ({ provider, spec }))
     )
   )(
     "keeps maxCharacters out of $provider requests for $spec.name",

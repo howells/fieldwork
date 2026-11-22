@@ -94,7 +94,7 @@ const handle = gatewayFromEnvironment(process.env, (call) => {
 export default { fetch: handle };
 ```
 
-`createFieldworkGateway` takes the same parts as code: `agents`, the `clients` to serve, a default provider per capability, and the `apiPath` and `mcpPath` to mount at.
+`createFieldworkGateway` takes the same parts as code: `agents`, the `clients` to serve, a default provider per capability (`defaults`) and per tool where it differs (`toolDefaults`, such as `find_images` through Kernel), and the `apiPath` and `mcpPath` to mount at.
 
 </AccordionItem>
 </Accordion>

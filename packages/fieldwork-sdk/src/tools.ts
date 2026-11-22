@@ -318,7 +318,10 @@ export const toolsFor = (
   const dispatcher: Dispatcher = web;
   return SPECS.flatMap((spec) => {
     const provider = web.providerFor(spec.capability);
-    const operation = operationFor(dispatcher, spec);
+    const operation =
+      spec.operation === undefined
+        ? operationFor(dispatcher, spec)
+        : spec.operation(web);
     return wanted.has(spec.capability) &&
       provider !== undefined &&
       operation !== undefined

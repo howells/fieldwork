@@ -1,6 +1,9 @@
 // The shape of a tool declaration. `toolsFor` (tools.ts) builds an agent tool
 // from each `Spec`, keeping the `Field`s its provider offers.
 
+import type { AnyAdapter } from "../adapter.js";
+import type { Fieldwork } from "../fieldwork.js";
+import type { Operation } from "../tools/dispatch.js";
 import type { Capability } from "../types.js";
 import type { FieldSchema } from "./schema.js";
 
@@ -57,6 +60,12 @@ export interface Spec {
   idempotent: boolean;
   /** The method of a group capability, such as `create` for `monitor`. */
   method?: string;
+  /**
+   * Set when the tool runs a function over the instance rather than the
+   * capability's method: the function to call, or undefined when the
+   * instance's providers cannot serve it, which leaves the tool out.
+   */
+  operation?: (web: Fieldwork<AnyAdapter>) => Operation | undefined;
   /** The tool's name, a verb_noun such as `search_web`. */
   name: string;
   /** The result's shape, as `forModel` returns it, with no `raw`. */

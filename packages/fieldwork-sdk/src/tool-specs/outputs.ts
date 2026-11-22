@@ -205,6 +205,38 @@ export const IMAGE_MATCHES_OUTPUT: FieldSchema = object(
   ["results"]
 );
 
+const bestImage = object(
+  {
+    height: number(),
+    measured: flag(
+      "True when width and height were measured from loaded pixels; false when the page declared them or the CDN's URL names them."
+    ),
+    score: number("How good the image is; higher is better."),
+    sources: texts(
+      "Where the page names the image, such as og:image, img or srcset."
+    ),
+    url: str,
+    variants: texts(
+      "The image's other URLs, such as the page's own and smaller sizes."
+    ),
+    verified: flag(
+      "False when a CDN pattern built url and nothing loaded it; the page's own URL is then first in variants."
+    ),
+    width: number(),
+  },
+  ["url", "verified", "variants", "measured", "sources", "score"]
+);
+
+/** The result of `find_images`, a `BestImages`. */
+export const BEST_IMAGES_OUTPUT: FieldSchema = object(
+  {
+    images: list(bestImage, "The page's images, best first."),
+    meta,
+    rendered: flag("Whether the page was rendered in a browser."),
+  },
+  ["images", "rendered"]
+);
+
 /** The result of `read_page`, a `Page`. */
 export const PAGE_OUTPUT: FieldSchema = page;
 

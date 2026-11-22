@@ -1,3 +1,4 @@
+import { findImages } from "../tools/images.js";
 import {
   PAGE_URL,
   country,
@@ -10,6 +11,7 @@ import {
   urlField,
 } from "./fields.js";
 import {
+  BEST_IMAGES_OUTPUT,
   CRAWL_OUTPUT,
   EXTRACT_OUTPUT,
   MAP_OUTPUT,
@@ -17,7 +19,7 @@ import {
   PAGE_OUTPUT,
   PRODUCT_OUTPUT,
 } from "./outputs.js";
-import { list, text, url } from "./schema.js";
+import { choice, list, text, url, whole } from "./schema.js";
 import type { Field, ProviderName, Spec } from "./types.js";
 
 /** Providers whose read takes `query`, to return the passages of a page that answer it. */
@@ -130,6 +132,36 @@ export const READ_SPECS: Spec[] = [
     positional: ["url"],
     readOnly: true,
     title: "Read a product page",
+  },
+  {
+    capability: "read",
+    description:
+      "Find a page's images, best first: the largest, most prominent content images, each at its largest known original URL, with its size when known. Leaves out logos, icons and tracking pixels. Use when you need a page's main image or its photos. Do not use to find pictures of a subject across the web (use search_images), or for where an image appears (use search_by_image).",
+    destructive: false,
+    fields: [
+      urlField(PAGE_URL),
+      {
+        name: "limit",
+        schema: whole(
+          "The most images to return. Leave out for every image found.",
+          1
+        ),
+      },
+      {
+        name: "render",
+        schema: choice(
+          "auto (the default) reads the page's HTML and renders it in a browser only when that leaves no image or no clear best one; never only reads the HTML; always renders, which finds images JavaScript loads and measures real sizes, and is slower.",
+          ["auto", "never", "always"]
+        ),
+      },
+    ],
+    idempotent: true,
+    name: "find_images",
+    operation: findImages,
+    output: BEST_IMAGES_OUTPUT,
+    positional: ["url"],
+    readOnly: true,
+    title: "Find a page's images",
   },
   {
     capability: "map",

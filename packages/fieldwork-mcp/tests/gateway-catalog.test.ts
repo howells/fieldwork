@@ -15,7 +15,7 @@ const Branches = z.object({
 describe("gateway configuration and advertised options", () => {
   it("keeps provider-only search options in their own schema branch", () => {
     const { clients } = fixture();
-    const catalog = gatewayCatalog(clients, { search: "exa" }, 45_000);
+    const catalog = gatewayCatalog(clients, { search: "exa" }, {}, 45_000);
     const search = catalog.tools.find((tool) => tool.name === "search_web");
     const { oneOf } = z.parse(Branches, search?.inputSchema);
     const exa = oneOf.find(
@@ -47,6 +47,7 @@ describe("gateway configuration and advertised options", () => {
     const catalog = gatewayCatalog(
       [...clients, serp],
       { reverseImage: "serpapi" },
+      {},
       45_000
     );
     const tool = catalog.tools.find(

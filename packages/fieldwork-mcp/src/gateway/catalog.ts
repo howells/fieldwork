@@ -19,6 +19,13 @@ import { MAX_CHARACTERS } from "./limits.js";
 export type GatewayDefaults = Partial<Record<Capability, Provider>>;
 
 /**
+ * The provider a tool uses when a call names none, by tool name. It replaces
+ * the capability's default for that tool only, for a tool the capability's
+ * default cannot serve, such as `find_images` on a `read` default without HTML.
+ */
+export type GatewayToolDefaults = Readonly<Record<string, Provider>>;
+
+/**
  * A tool as the gateway advertises it: one entry per tool name, covering every
  * provider that serves it. Annotations and the output schema come from the
  * first provider's tool.
@@ -26,7 +33,7 @@ export type GatewayDefaults = Partial<Record<Capability, Provider>>;
 export interface GatewayTool {
   annotations: FieldworkTool["annotations"];
   capability: Capability;
-  /** Absent when `defaults` names no provider that serves the tool; every call must then set `provider`. */
+  /** Absent when the defaults name no provider that serves the tool; every call must then set `provider`. */
   defaultProvider?: string;
   description: string;
   /**
@@ -76,6 +83,7 @@ const schemaFor = (
 const describe = (
   variants: readonly FieldworkTool[],
   defaults: GatewayDefaults,
+  toolDefaults: GatewayToolDefaults,
   maxTimeout: number
 ): GatewayTool[] => {
   const [first] = variants;
@@ -83,7 +91,8 @@ const describe = (
     return [];
   }
   const defaultTool = variants.find(
-    (tool) => tool.provider === defaults[tool.capability]
+    (tool) =>
+      tool.provider === (toolDefaults[tool.name] ?? defaults[tool.capability])
   );
   const providers = variants.map((tool) => tool.provider);
   return [
@@ -131,6 +140,7 @@ const describe = (
 export const gatewayCatalog = (
   clients: readonly Fieldwork<AnyAdapter>[],
   defaults: GatewayDefaults,
+  toolDefaults: GatewayToolDefaults,
   maxTimeout: number,
   options: ToolsOptions = {}
 ) => {
@@ -150,7 +160,7 @@ export const gatewayCatalog = (
     }
   }
   const tools = [...entries.values()].flatMap((variants) =>
-    describe([...variants.values()], defaults, maxTimeout)
+    describe([...variants.values()], defaults, toolDefaults, maxTimeout)
   );
   const select = (name: string, provider?: string): FieldworkTool => {
     const variants = entries.get(name);
