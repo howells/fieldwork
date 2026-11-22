@@ -59,7 +59,7 @@ describe("best images on a rendered page", () => {
       {
         height: 2000,
         measured: true,
-        sources: ["img"],
+        sources: ["img", "lcp"],
         url: "https://app.test/img/dunes.jpg",
         variants: [],
         verified: true,
@@ -411,6 +411,10 @@ describe("what a render measures", () => {
     expect(images.map((image) => image.url)).toStrictEqual([
       "https://app.test/img/lead.jpg",
       "https://app.test/img/banner.jpg",
+    ]);
+    expect(images.map((image) => image.sources)).toStrictEqual([
+      ["img", "lcp"],
+      ["img"],
     ]);
   });
 

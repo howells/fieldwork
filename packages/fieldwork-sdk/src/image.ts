@@ -15,5 +15,5 @@ export {
   type ImageLayout,
   type ImageSource,
 } from "./image/collect.js";
-export type { BestImage } from "./image/rank.js";
+export type { BestImage, BestImageSource } from "./image/rank.js";
 export { type ResolvedOriginal, resolveOriginal } from "./image/resolve.js";

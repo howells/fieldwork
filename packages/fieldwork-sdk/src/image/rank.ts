@@ -8,6 +8,9 @@ import { resolveOriginal } from "./resolve.js";
 import { judge } from "./rules.js";
 import { shownCandidate } from "./shown.js";
 
+/** Where the page names an image: a candidate's source, or "lcp" when a render found it was the page's largest contentful paint. */
+export type BestImageSource = ImageSource | "lcp";
+
 /** Natural sizes by URL, measured in the rendered page; absent when the page was not rendered. */
 export type Measured = ReadonlyMap<string, { width: number; height: number }>;
 
@@ -33,8 +36,8 @@ export interface BestImage {
    * they are declared in markup or named by the CDN's URL.
    */
   measured: boolean;
-  /** Where the page names the image, in the order first found. */
-  sources: ImageSource[];
+  /** Where the page names the image, in the order first found, then "lcp" when it was the rendered page's largest contentful paint. */
+  sources: BestImageSource[];
   /**
    * How good the image is; higher is better. Its pixel area, or on a rendered
    * page the box it is shown at, weighted by the ranking rules.
@@ -160,7 +163,14 @@ const toImage = (
   return {
     ...place,
     score,
-    sources: [...new Set(candidates.map((candidate) => candidate.source))],
+    sources: [
+      ...new Set(candidates.map((candidate) => candidate.source)),
+      ...(candidates.some(
+        (candidate) => candidate.context?.layout?.lcp === true
+      )
+        ? (["lcp"] as const)
+        : []),
+    ],
     variants: [
       ...new Set(
         [shown, ...candidates]
