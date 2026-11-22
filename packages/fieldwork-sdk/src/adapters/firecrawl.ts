@@ -127,7 +127,7 @@ const scraping = (
     });
   },
 
-  async product(url, options) {
+  async product(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const { body, response } = await scrape(raw, url, ["product"], o, call);
     const product = toProduct(body);
@@ -142,7 +142,7 @@ const scraping = (
     return { ...product, raw: response };
   },
 
-  async read(url, options) {
+  async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const { body, data, response } = await scrape(
       raw,
@@ -167,7 +167,7 @@ const requesting = (
 > => ({
   download: async (url, options) => await downloadFile(raw, url, options),
 
-  async images(query, options) {
+  async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/search", {
       ...call,
@@ -179,7 +179,7 @@ const requesting = (
     };
   },
 
-  async map(url, options) {
+  async map(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/map", {
       ...call,
@@ -188,7 +188,7 @@ const requesting = (
     return { links: z.parse(MapResponse, response).links, raw: response };
   },
 
-  async parse(document, options) {
+  async parse(document, options = {}) {
     const { call, rest: o } = callSettings(options, REPORT_GRACE_MS);
     const form = parseForm(document, o, call.timeout);
     const response = await raw.request("POST", "/parse", {
@@ -203,7 +203,7 @@ const requesting = (
     };
   },
 
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/search", {
       ...call,
@@ -215,7 +215,7 @@ const requesting = (
     };
   },
 
-  async usage(options) {
+  async usage(options = {}) {
     const { call } = callSettings(options);
     const response = await raw.request("GET", "/team/credit-usage", call);
     return {
@@ -229,7 +229,10 @@ const requesting = (
 const researching = (
   raw: RawClient
 ): Pick<FirecrawlOperations, "research"> => ({
-  async research<T>(question: string, options?: FirecrawlResearchOptions<T>) {
+  async research<T>(
+    question: string,
+    options: FirecrawlResearchOptions<T> = {}
+  ) {
     const { call, rest: o } = callSettings(options);
     // A resumed run has no start response.
     let started = z.parse(RunStart, {});
@@ -269,7 +272,7 @@ const researching = (
 });
 
 /**
- * An adapter for Firecrawl: search, images, read, readMany, extract, product, map, crawl, research, act, browser, parse, download, monitor and usage. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Firecrawl: search, images, read, readMany, extract, product, map, crawl, research, act, browser, parse, download, monitor and usage. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `FIRECRAWL_API_KEY` is set.
  */

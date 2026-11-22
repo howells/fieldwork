@@ -66,7 +66,7 @@ const RESEARCH_STATES: JobStates = {
 const searching = (
   raw: RawClient
 ): Pick<TavilyOperations, "answer" | "images" | "search"> => ({
-  async answer(question, options) {
+  async answer(question, options = {}) {
     const { call, rest } = callSettings(options);
     const { answerDepth, ...o } = rest;
     const response = await raw.request("POST", "/search", {
@@ -101,7 +101,7 @@ const searching = (
     });
   },
 
-  async images(query, options) {
+  async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/search", {
       ...call,
@@ -123,7 +123,7 @@ const searching = (
     });
   },
 
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/search", {
       ...call,
@@ -144,7 +144,7 @@ const searching = (
 const reading = (
   raw: RawClient
 ): Pick<TavilyOperations, "crawl" | "map" | "read" | "readMany"> => ({
-  async crawl(url, options) {
+  async crawl(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     if (o.chunksPerSource !== undefined && o.instructions === undefined) {
       throw invalidRequest(provider, "chunksPerSource needs instructions");
@@ -171,7 +171,7 @@ const reading = (
     });
   },
 
-  async map(url, options) {
+  async map(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/map", {
       ...call,
@@ -185,7 +185,7 @@ const reading = (
     });
   },
 
-  async read(url, options) {
+  async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/extract", {
       ...call,
@@ -209,7 +209,7 @@ const reading = (
     });
   },
 
-  async readMany(urls, options) {
+  async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
     if (urls.length === 0 || urls.length > 20) {
       throw invalidRequest(provider, "reads 1 to 20 URLs in one call");
@@ -230,7 +230,7 @@ const reading = (
 
 /** `research`: a run Tavily works through, polled to its result. */
 const researching = (raw: RawClient): Pick<TavilyOperations, "research"> => ({
-  async research<T>(question: string, options?: TavilyResearchOptions<T>) {
+  async research<T>(question: string, options: TavilyResearchOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     const files = researchFiles(o.files);
     return await runJob(
@@ -307,7 +307,7 @@ const researching = (raw: RawClient): Pick<TavilyOperations, "research"> => ({
 
 /** `usage`: the account's and the key's credit use. */
 const accounting = (raw: RawClient): Pick<TavilyOperations, "usage"> => ({
-  async usage(options) {
+  async usage(options = {}) {
     const { call } = callSettings(options);
     const response = await raw.request("GET", "/usage", call);
     const { account, key } = z.parse(UsageResponse, response);
@@ -332,7 +332,7 @@ const accounting = (raw: RawClient): Pick<TavilyOperations, "usage"> => ({
 });
 
 /**
- * An adapter for Tavily: search, images, read, readMany, map, crawl, answer, research and usage. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Tavily: search, images, read, readMany, map, crawl, answer, research and usage. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `TAVILY_API_KEY` is set.
  */

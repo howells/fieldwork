@@ -6,6 +6,7 @@
 import * as z from "zod/mini";
 
 import { invalidRequest } from "../../errors.js";
+import type { JsonObject, JsonValue } from "../../json.js";
 import { anything, looseObject } from "../../parse.js";
 import { jsonSchemaOf } from "../../schema.js";
 import type { OutputSchema } from "../../schema.js";
@@ -27,7 +28,6 @@ import type {
   SearchResponse,
 } from "../../types.js";
 import { compact, refuseTogether } from "../../util.js";
-import type { Json } from "../../util.js";
 import { nonEmpty, provider } from "./parse.js";
 
 /** Settings for `parallel()`. */
@@ -232,7 +232,7 @@ export interface ParallelResearchOptions<T = unknown>
  * least one match returns `status: "partial"`; one that ends with no match throws
  * `JobFailed`.
  */
-export interface ParallelDiscoverOptions<T = unknown> extends CallOptions {
+export interface ParallelDiscoverOptions<T = JsonObject> extends CallOptions {
   /** What kind of entity to find, such as "companies" or "people". */
   entityType: string;
   /** Every discovered entity is tested against all of these. */
@@ -247,7 +247,7 @@ export interface ParallelDiscoverOptions<T = unknown> extends CallOptions {
    * Fills these fields for every match (Parallel's enrichment, run as a Task
    * after the run starts), returned in each entity's `data`.
    */
-  schema?: OutputSchema<T>;
+  schema?: OutputSchema<T, JsonObject>;
   /** The Task processor that fills `schema`. Parallel defaults to "core". */
   processor?: ParallelProcessor;
   metadata?: ParallelMetadata;
@@ -370,12 +370,12 @@ export interface ParallelOperations {
     question: string,
     options?: ParallelResearchOptions<T>
   ) => Promise<Research<T>>;
-  discover: <T = Record<string, unknown>>(
+  discover: <T = JsonObject>(
     objective: string,
     options: ParallelDiscoverOptions<T>
   ) => Promise<ParallelDiscovery<T>>;
   decide: (
-    context: unknown,
+    context: JsonValue,
     questions: Record<string, DecisionQuestion>,
     options?: ParallelDecideOptions
   ) => Promise<Decisions>;
@@ -449,7 +449,7 @@ const UntypedQuestion = looseObject({ type: anything });
 export const decisionQuestion = (
   name: string,
   question: DecisionQuestion
-): Json => {
+): JsonObject => {
   if (question.type === "yesno") {
     return { instructions: question.question, type: "noul" };
   }
@@ -487,7 +487,7 @@ export const decisionQuestion = (
   const { type } = z.parse(UntypedQuestion, question);
   throw invalidRequest(
     provider,
-    `does not know the question type "${String(type)}" for "${name}"`
+    `does not know the question type ${JSON.stringify(type)} for "${name}"`
   );
 };
 

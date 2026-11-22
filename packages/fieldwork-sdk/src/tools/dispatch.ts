@@ -1,9 +1,9 @@
 import { FieldworkError } from "../errors.js";
+import { isJsonObject, isText } from "../json.js";
+import type { JsonObject, JsonValue } from "../json.js";
 import type { Spec } from "../tool-specs/types.js";
 import type { CallOptions } from "../types.js";
 import { refuseTogether } from "../util.js";
-import { isJsonObject, isText } from "./json.js";
-import type { JsonObject, JsonValue } from "./json.js";
 
 // Finds the method a tool calls on a Fieldwork instance and builds the
 // arguments it takes: the positional fields, then one options object.

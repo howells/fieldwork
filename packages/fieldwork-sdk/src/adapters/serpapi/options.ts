@@ -13,7 +13,6 @@ import type {
   SearchResponse,
 } from "../../types.js";
 import { refuseTogether } from "../../util.js";
-import type { Json } from "../../util.js";
 import { provider } from "./parse.js";
 
 /** Settings for `serpapi()`. */
@@ -352,20 +351,42 @@ export const RECENCY_CODE: Record<Recency, string> = {
   year: "y",
 };
 
-/** The value if it is a string, else undefined. Engine specs read options as `Json`. */
-export const str = (value: unknown): string | undefined =>
-  typeof value === "string" ? value : undefined;
+/**
+ * Every field that any member of the union `U` has, each optional and typed as
+ * the union of its types across the members.
+ */
+type Merged<U> = {
+  [K in U extends unknown ? keyof U : never]?: U extends Partial<
+    Record<K, infer V>
+  >
+    ? V
+    : never;
+};
 
-/** The value if it is a number, else undefined. */
-export const count = (value: unknown): number | undefined =>
-  typeof value === "number" ? value : undefined;
+/**
+ * The fields of every `search` engine in one type, which the engine specs read.
+ * The public types limit each engine to its own options, and `allowed` refuses
+ * the rest at run time.
+ */
+export type SerpApiSearchFields = Omit<
+  Merged<SerpApiSearchOptions>,
+  keyof CallOptions | "engine"
+>;
+
+/** The fields of every `reverseImage` engine in one type, as `SerpApiSearchFields` is for `search`. */
+export type SerpApiReverseImageFields = Omit<
+  Merged<SerpApiReverseImageOptions>,
+  keyof CallOptions | "engine"
+>;
 
 /**
  * Google's `gl` code for a country: lower case, and "uk" for "gb", as SerpApi
  * documents.
  */
-export const googleCountry = (value: unknown): string | undefined => {
-  const code = str(value)?.toLowerCase();
+export const googleCountry = (
+  value: string | undefined
+): string | undefined => {
+  const code = value?.toLowerCase();
   return code === "gb" ? "uk" : code;
 };
 
@@ -373,25 +394,33 @@ export const googleCountry = (value: unknown): string | undefined => {
  * The value if it is shaped YYYY-MM-DD; refuses anything else. It does not check
  * that the date exists.
  */
-export const isoDate = (name: string, value: unknown): string | undefined => {
+export const isoDate = (
+  name: string,
+  value: string | undefined
+): string | undefined => {
   if (value === undefined) {
     return undefined;
   }
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) {
     throw invalidRequest(provider, `${name} must be YYYY-MM-DD`);
   }
   return value;
 };
 
 /** A YYYY-MM-DD date as YYYYMMDD. */
-export const compactDate = (name: string, value: unknown): string | undefined =>
-  isoDate(name, value)?.replaceAll("-", "");
+export const compactDate = (
+  name: string,
+  value: string | undefined
+): string | undefined => isoDate(name, value)?.replaceAll("-", "");
 
 /**
  * A YYYY-MM-DD date as M/D/YYYY with no leading zeros, the form of Google's custom
  * date range.
  */
-export const usDate = (name: string, value: unknown): string | undefined => {
+export const usDate = (
+  name: string,
+  value: string | undefined
+): string | undefined => {
   const [year, month, day] = isoDate(name, value)?.split("-") ?? [];
   return year === undefined
     ? undefined
@@ -401,19 +430,14 @@ export const usDate = (name: string, value: unknown): string | undefined => {
 /** A result count that is a whole number from `min` to `max`; refuses any other. */
 export const bounded = (
   engine: string,
-  value: unknown,
+  value: number | undefined,
   min: number,
   max: number
 ): number | undefined => {
   if (value === undefined) {
     return undefined;
   }
-  if (
-    typeof value !== "number" ||
-    !Number.isInteger(value) ||
-    value < min ||
-    value > max
-  ) {
+  if (!Number.isInteger(value) || value < min || value > max) {
     throw invalidRequest(
       provider,
       `${engine} limit must be a whole number from ${min} to ${max}`
@@ -423,7 +447,7 @@ export const bounded = (
 };
 
 /** The code for the recency window the caller set; undefined when it names none. */
-const recencyCode = (o: Json): string | undefined =>
+const recencyCode = (o: SerpApiSearchFields): string | undefined =>
   Object.entries(RECENCY_CODE).find(([name]) => name === o.recency)?.[1];
 
 /**
@@ -431,7 +455,7 @@ const recencyCode = (o: Json): string | undefined =>
  * `cdr:1,cd_min:<M/D/YYYY>,cd_max:<M/D/YYYY>` with either end optional. Refuses
  * `recency` with either date.
  */
-export const googleTbs = (o: Json): string | undefined => {
+export const googleTbs = (o: SerpApiSearchFields): string | undefined => {
   refuseTogether(provider, o, "recency", "publishedAfter");
   refuseTogether(provider, o, "recency", "publishedBefore");
   if (o.recency !== undefined) {
@@ -455,7 +479,9 @@ export const googleTbs = (o: Json): string | undefined => {
  * DuckDuckGo's `df`: a window code, or `YYYY-MM-DD..YYYY-MM-DD`. Refuses "hour",
  * `recency` with either date, and one date without the other.
  */
-export const duckDuckGoFilter = (o: Json): string | undefined => {
+export const duckDuckGoFilter = (
+  o: SerpApiSearchFields
+): string | undefined => {
   refuseTogether(provider, o, "recency", "publishedAfter");
   refuseTogether(provider, o, "recency", "publishedBefore");
   if (o.recency === "hour") {
@@ -480,7 +506,7 @@ export const duckDuckGoFilter = (o: Json): string | undefined => {
 };
 
 /** Google Patents' `after` or `before` value: `publication:YYYYMMDD`. */
-export const patentDate = (name: string, value: unknown) => {
+export const patentDate = (name: string, value: string | undefined) => {
   const date = compactDate(name, value);
   return date === undefined ? undefined : `publication:${date}`;
 };
@@ -490,7 +516,7 @@ export const patentDate = (name: string, value: unknown) => {
  * Refuses `location` with coordinates, a latitude or longitude without the other,
  * an origin without `zoom`, and `zoom` without an origin.
  */
-export const mapsOrigin = (o: Json) => {
+export const mapsOrigin = (o: SerpApiSearchFields) => {
   refuseTogether(provider, o, "location", "latitude");
   refuseTogether(provider, o, "location", "longitude");
   const coordinates = o.latitude !== undefined || o.longitude !== undefined;
@@ -514,9 +540,9 @@ export const mapsOrigin = (o: Json) => {
     );
   }
   return {
-    lat: count(o.latitude),
-    location: str(o.location),
-    lon: count(o.longitude),
-    z: count(o.zoom),
+    lat: o.latitude,
+    location: o.location,
+    lon: o.longitude,
+    z: o.zoom,
   };
 };

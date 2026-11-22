@@ -3,19 +3,25 @@
 // Per-call deadlines live here (`callSettings`); the HTTP client is in http.ts.
 
 import { FieldworkError } from "./errors.js";
+import { isText, parseJsonText } from "./json.js";
+import type { JsonValue } from "./json.js";
 import type { Original, SourceBlock } from "./parse.js";
 import type { Citation, CallOptions, Meta, Page } from "./types.js";
 
-/** An object with unchecked values: a parsed provider body, or a request body being built. */
-export type Json = Record<string, unknown>;
-
-// SAFETY: only keys whose value is undefined are dropped, so every other key
-// keeps the type T gives it; callers read the dropped ones as absent.
-/** Drops the keys whose value is undefined, so a request body or result carries only what was set. Shallow: nested objects are not touched. */
-export const compact = <T extends Json>(value: T): T =>
-  Object.fromEntries(
-    Object.entries(value).filter(([, item]) => item !== undefined)
-  ) as T;
+/**
+ * Drops the keys whose value is undefined, so a request body or result carries
+ * only what was set. Shallow: nested objects are not touched. Every key left
+ * keeps the type T gives it, and a dropped key reads as undefined, as before.
+ */
+export const compact = <T extends object>(value: T): T => {
+  const result = { ...value };
+  for (const [key, item] of Object.entries(result)) {
+    if (item === undefined) {
+      Reflect.deleteProperty(result, key);
+    }
+  }
+  return result;
+};
 
 /** The longest `timeout` a timer holds, in milliseconds: about 24.8 days. */
 const MAX_TIMEOUT = 2_147_483_647;
@@ -58,13 +64,8 @@ export const checkCallSettings = (
  * `grace` extends the deadline past `timeout` for an operation that sends the
  * timeout to the provider and needs a moment more to hear its report.
  */
-export const callSettings = <T extends CallOptions>(
-  options: T | undefined,
-  grace = 0
-) => {
-  // SAFETY: every operation interface makes `options` required when its type has
-  // required keys, so absent options reach here only for a T with none, and {} is a T.
-  const { retries, signal, timeout, ...rest } = options ?? ({} as T);
+export const callSettings = <T extends CallOptions>(options: T, grace = 0) => {
+  const { retries, signal, timeout, ...rest } = options;
   if ("resume" in rest && rest.resume === "") {
     throw new FieldworkError(
       "InvalidRequest",
@@ -90,12 +91,15 @@ export const callSettings = <T extends CallOptions>(
  * Throws `ProviderError` carrying the parse error as `cause` when the text is
  * not valid JSON.
  */
-export const parseJson = (provider: string, value: unknown): unknown => {
-  if (typeof value !== "string") {
+export const parseJson = (
+  provider: string,
+  value: JsonValue | undefined
+): JsonValue | undefined => {
+  if (!isText(value)) {
     return value;
   }
   try {
-    return JSON.parse(value);
+    return parseJsonText(value);
   } catch (error) {
     throw new FieldworkError(
       "ProviderError",

@@ -4,6 +4,7 @@
 // are in ./response.ts.
 
 import { FieldworkError } from "../../errors.js";
+import type { JsonObject } from "../../json.js";
 import type { Original } from "../../parse.js";
 import type {
   Citation,
@@ -22,7 +23,6 @@ import {
   requireJobId,
   uniqueCitations,
 } from "../../util.js";
-import type { Json } from "../../util.js";
 import type { ParallelDiscovery } from "./options.js";
 import type {
   AnswerBody,
@@ -46,7 +46,7 @@ export const provider = "parallel";
  * The object with undefined fields removed, or undefined when none is left, so an
  * empty settings block is not sent.
  */
-export const nonEmpty = <T extends Json>(value: T): T | undefined => {
+export const nonEmpty = <T extends object>(value: T): T | undefined => {
   const result = compact(value);
   return Object.keys(result).length > 0 ? result : undefined;
 };
@@ -175,14 +175,12 @@ export const FINISHED = new Set(["match_limit_met", "candidates_exhausted"]);
  * `matched` is true or false for the `matched` and `unmatched` statuses and unset
  * for any other. Only `enrichment` outputs reach `data`; the rest stay in `raw`.
  */
-export const candidate = (
-  item: CandidateBlock
-): Entity<unknown> | undefined => {
+export const candidate = (item: CandidateBlock): Entity | undefined => {
   const status = item.match_status;
   if (status === "discarded") {
     return undefined;
   }
-  const data: Json = {};
+  const data: JsonObject = {};
   for (const [key, output] of Object.entries(item.output)) {
     if (output.type === "enrichment") {
       data[key] = output.value;
@@ -309,14 +307,14 @@ export const extractMeta = (body: ExtractBody) =>
 export const discovery = (
   id: string,
   entry: FindAllResultBlock
-): ParallelDiscovery<unknown> => {
+): ParallelDiscovery<JsonObject> => {
   const run = entry.value.run.status;
   const { metrics } = run;
   const reason = run.termination_reason;
   const state = run.status ?? "unknown";
   const entities = entry.value.candidates
     .map((item) => candidate(item))
-    .filter((item): item is Entity<unknown> => item !== undefined);
+    .filter((item): item is Entity => item !== undefined);
   const stoppedEarly =
     state !== "completed" || (reason !== undefined && !FINISHED.has(reason));
   if (stoppedEarly && !entities.some((entity) => entity.matched === true)) {

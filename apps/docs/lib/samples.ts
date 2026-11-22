@@ -2,10 +2,10 @@
 // that provider offers; the capability table on the same page proves it.
 
 const imports = (factory: string) =>
-  `import { Fieldwork } from "@howells/fieldwork-sdk";
+  `import { fieldwork } from "@howells/fieldwork-sdk";
 import { ${factory} } from "@howells/fieldwork-sdk/${factory}";
 
-const web = new Fieldwork({ adapter: ${factory}() });
+const web = fieldwork({ adapter: ${factory}() });
 `;
 
 export interface HeroSample {
@@ -105,7 +105,7 @@ session.raw;       // Browserbase's own response`,
 ];
 
 export const HONEST_SAMPLE = `
-const web = new Fieldwork({ adapter: tavily() });
+const web = fieldwork({ adapter: tavily() });
 
 // @ts-expect-error Tavily has no browser
 await web.act(script);
@@ -121,7 +121,7 @@ try {
 }`;
 
 export const ROUTER_SAMPLE = `
-const web = new Fieldwork({
+const web = fieldwork({
   adapter: router({
     search: parallel(),
     read: firecrawl(),

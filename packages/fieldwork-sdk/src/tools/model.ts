@@ -1,9 +1,9 @@
 // Shapes a tool's result for a model: drops `raw` and cuts long text to a
 // shared character budget.
 
+import { isJsonObject, isList, isText } from "../json.js";
+import type { JsonObject, JsonValue } from "../json.js";
 import { joinPath } from "../path.js";
-import { isJsonObject, isList, isText } from "./json.js";
-import type { JsonObject, JsonValue } from "./json.js";
 
 /** Text of this length or less, such as titles, URLs and snippets, is never cut. */
 const SHORT_TEXT = 500;

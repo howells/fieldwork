@@ -25,7 +25,7 @@ Options are typed per provider, so your editor offers only the options the provi
 | `resume`, `interval` | On jobs: collect an earlier job by its id, and the milliseconds between status checks (unset: 500, doubling to 2000). See [Long jobs](/docs/long-jobs). |
 
 ```ts
-const web = new Fieldwork({ adapter: firecrawl() });
+const web = fieldwork({ adapter: firecrawl() });
 
 const { results } = await web.search("repairable laptops", {
   limit: 10,

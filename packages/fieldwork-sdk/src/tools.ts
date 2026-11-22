@@ -1,14 +1,14 @@
 import type { AnyAdapter } from "./adapter.js";
 import { FieldworkError } from "./errors.js";
 import type { Fieldwork } from "./fieldwork.js";
+import { isJsonObject } from "./json.js";
+import type { JsonObject, JsonValue } from "./json.js";
 import { SPECS } from "./tool-specs/index.js";
-import { list, object, str, whole } from "./tool-specs/schema.js";
+import { jsonOf, list, object, str, whole } from "./tool-specs/schema.js";
 import type { Field, Spec } from "./tool-specs/types.js";
 import { checkMaxCharacters, DEFAULT_MAX_CHARACTERS } from "./tools/budget.js";
 import { argumentsFor, operationFor } from "./tools/dispatch.js";
 import type { Dispatcher, Operation } from "./tools/dispatch.js";
-import { isJsonObject } from "./tools/json.js";
-import type { JsonObject, JsonValue } from "./tools/json.js";
 import { forModel } from "./tools/model.js";
 import { problem } from "./tools/validate.js";
 import { CAPABILITIES } from "./types.js";
@@ -197,16 +197,19 @@ const inputSchema = (
   const schema: JsonSchema = {
     additionalProperties: false,
     properties: Object.fromEntries([
-      ...fields.map((field) => [field.name, { ...field.schema }]),
+      ...fields.map((field): [string, JsonObject] => [
+        field.name,
+        jsonOf(field.schema),
+      ]),
       [
         "maxCharacters",
-        {
-          ...whole(
+        jsonOf(
+          whole(
             `Shared long-text budget for this call; defaults to ${budget}. Never sent to the provider.`,
             1,
             limit
-          ),
-        },
+          )
+        ),
       ],
     ]),
     required: fields
@@ -267,7 +270,7 @@ const toolFor = (
     inputSchema: inputSchema(fields, provider, budget, limit),
     method: spec.method,
     name: spec.name,
-    outputSchema: {
+    outputSchema: jsonOf({
       ...spec.output,
       properties: {
         ...spec.output.properties,
@@ -283,7 +286,7 @@ const toolFor = (
           "One entry for each cut text field; absent when nothing was cut."
         ),
       },
-    },
+    }),
     provider,
   };
 };

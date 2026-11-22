@@ -34,13 +34,7 @@ The error carries `jobId` when the call was a job, so you can [resume](/docs/lon
 </AccordionItem>
 <AccordionItem title="With plain JSON Schema">
 
-A plain JSON Schema is sent as written and the output is not checked. Pass the type yourself:
-
-```ts
-const page = await web.extract<{ price: number }>(url, { schema });
-```
-
-Without a type argument, `data` is `unknown`. [Agent tools](/docs/agent-tools) take plain JSON Schema only.
+A plain JSON Schema is sent as written and the output is not checked, so `data` is `unknown`. Narrow it before reading it, or pass a Standard Schema, which is the only way to give the result a type. [Agent tools](/docs/agent-tools) take plain JSON Schema only.
 
 </AccordionItem>
 <AccordionItem title="What providers accept">

@@ -8,7 +8,7 @@ import { parallel } from "../src/adapters/parallel.js";
 import { perplexity } from "../src/adapters/perplexity.js";
 import { tavily } from "../src/adapters/tavily.js";
 import {
-  Fieldwork,
+  fieldwork,
   FieldworkError,
   router,
   runtimeRouter,
@@ -24,7 +24,7 @@ interface MissingGroup {
 
 describe("a Fieldwork instance", () => {
   it("exposes only the capabilities its provider offers", () => {
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
     });
     expect(web.provider).toBe("tavily");
@@ -54,7 +54,7 @@ describe("a Fieldwork instance", () => {
 
   it("refuses an unsupported capability at runtime instead of falling back", async () => {
     const { fetch, calls } = fakeFetch();
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
     // @ts-expect-error Tavily has no browser, so act does not exist on this instance.
@@ -69,7 +69,7 @@ describe("a Fieldwork instance", () => {
 
   it("keeps a missing group inert to await and inspection, while its methods refuse", async () => {
     const { fetch, calls } = fakeFetch();
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
     // @ts-expect-error Tavily has no monitor, so the group does not exist on this instance.
@@ -85,7 +85,7 @@ describe("a Fieldwork instance", () => {
   });
 
   it("types each call with its provider's own options", () => {
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
     });
     // @ts-expect-error Exa search has no `topic`; that is a Tavily option.
@@ -113,7 +113,7 @@ describe("a Fieldwork instance", () => {
       { body: { detail: { error: "plan limit" } }, status: 432 },
       { body: { message: "bad key" }, status: 401 }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
     await expect(web.search("a")).rejects.toMatchObject({
@@ -145,7 +145,7 @@ describe("routing by capability", () => {
         success: true,
       },
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: router({
         read: firecrawl({ apiKey: "f", fetch: readFetch.fetch, retries: 0 }),
         search: parallel({ apiKey: "p", fetch: searchFetch.fetch, retries: 0 }),
@@ -181,7 +181,7 @@ describe("routing by capability", () => {
       crawl: perplexity({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
     };
     expect(() => runtimeRouter(routes)).toThrow(/does not offer crawl/u);
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: runtimeRouter({
         read: firecrawl({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
       }),
@@ -191,7 +191,7 @@ describe("routing by capability", () => {
 
   it("shares one adapter across routes but refuses two of one provider", () => {
     const shared = exa({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: router({ read: shared, search: shared }),
     });
     expect(Object.keys(web.raw)).toStrictEqual(["exa"]);

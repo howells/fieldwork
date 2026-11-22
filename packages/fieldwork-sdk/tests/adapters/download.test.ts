@@ -7,7 +7,7 @@ import { browserbase } from "../../src/adapters/browserbase.js";
 import { exa } from "../../src/adapters/exa.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { kernel } from "../../src/adapters/kernel.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 /** A real provider response, recorded 2026-11-17: `firecrawl` and `browserbase-*` download W3C's dummy.pdf (cookies and request ids removed), `firecrawl-html` scrapes example.com. */
@@ -31,7 +31,7 @@ const firecrawlWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: firecrawl({ apiKey: "fc-key", fetch, retries: 0 }),
     }),
   };
@@ -41,7 +41,7 @@ const browserbaseWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: browserbase({ apiKey: "bb-key", fetch, retries: 0 }),
     }),
   };
@@ -55,7 +55,7 @@ const kernelWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
     }),
   };
@@ -312,7 +312,7 @@ describe("kernel download", () => {
 
 describe("download on a provider without it", () => {
   it("is refused as Unsupported", async () => {
-    const web = new Fieldwork({ adapter: exa({ apiKey: "exa-key" }) });
+    const web = fieldwork({ adapter: exa({ apiKey: "exa-key" }) });
     expect(web.supports("download")).toBe(false);
     // @ts-expect-error Exa has no download, so the method does not exist on this instance.
     // oxlint-disable-next-line typescript/no-unsafe-call -- calling the missing method is the point of the test

@@ -1,6 +1,9 @@
 // Builders for the schemas of tool inputs and outputs, in the subset
 // `FieldSchema` names.
 
+import type { JsonObject } from "../json.js";
+import { compact } from "../util.js";
+
 /**
  * The JSON Schema keywords the tools use. Tool inputs are checked against
  * this subset, and the same objects are advertised to clients.
@@ -20,6 +23,35 @@ export interface FieldSchema {
   required?: readonly string[];
   type?: "array" | "boolean" | "integer" | "number" | "object" | "string";
 }
+
+/** The schema as a JSON object, to advertise it. Keywords that are absent stay absent. */
+export const jsonOf = (schema: FieldSchema): JsonObject =>
+  compact({
+    additionalProperties:
+      schema.additionalProperties instanceof Object
+        ? jsonOf(schema.additionalProperties)
+        : schema.additionalProperties,
+    description: schema.description,
+    enum: schema.enum,
+    format: schema.format,
+    items: schema.items === undefined ? undefined : jsonOf(schema.items),
+    maximum: schema.maximum,
+    minItems: schema.minItems,
+    minimum: schema.minimum,
+    oneOf: schema.oneOf?.map((item) => jsonOf(item)),
+    pattern: schema.pattern,
+    properties:
+      schema.properties === undefined
+        ? undefined
+        : Object.fromEntries(
+            Object.entries(schema.properties).map(([name, item]) => [
+              name,
+              jsonOf(item),
+            ])
+          ),
+    required: schema.required,
+    type: schema.type,
+  });
 
 const described = (
   schema: FieldSchema,

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { reducto } from "../src/adapters/reducto.js";
 import { createRawClient } from "../src/http.js";
-import { Fieldwork } from "../src/index.js";
+import { fieldwork } from "../src/index.js";
 
 const sheet = { data: new Uint8Array([37, 80, 68, 70]), name: "sheet.pdf" };
 
@@ -39,7 +39,7 @@ const client = (fetchImpl: typeof fetch) =>
 
 describe("a call's timeout", () => {
   it("bounds every request of a job, and keeps the job id", async () => {
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: reducto({
         apiKey: "k",
         fetch: stallingFetch(
@@ -100,7 +100,7 @@ describe("a call's settings", () => {
         calls += 1;
         return Response.json({ results: [] });
       };
-      const web = new Fieldwork({
+      const web = fieldwork({
         adapter: reducto({ apiKey: "k", fetch: fetchImpl }),
       });
       await expect(web.parse(sheet, { timeout })).rejects.toMatchObject({

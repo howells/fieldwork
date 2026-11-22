@@ -62,7 +62,7 @@ LlamaParse and Reducto parse documents, and only that.
 `web.capabilities` and `web.supports()` report the same table for the instance you have. `web.providerFor()` names the provider that serves a capability, which matters on a [router](/docs/router).
 
 ```ts
-const web = new Fieldwork({ adapter: tavily() });
+const web = fieldwork({ adapter: tavily() });
 
 web.supports("crawl"); // true
 web.supports("act"); // false

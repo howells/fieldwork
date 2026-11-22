@@ -9,6 +9,7 @@ import { jobState, requireOutput } from "../../job.js";
 import type { JobStates } from "../../job.js";
 import type { Original } from "../../parse.js";
 import { jsonSchemaOf } from "../../schema.js";
+import type { UncheckedOutput } from "../../schema.js";
 import type {
   FieldSource,
   JsonSchema,
@@ -394,7 +395,7 @@ export const researchResult = (
   id: string,
   entry: RunBlock,
   structured: boolean
-): Research<unknown> => {
+): Research<UncheckedOutput> => {
   const run = entry.value;
   const { stopReason } = run;
   const status = run.status ?? "unknown";

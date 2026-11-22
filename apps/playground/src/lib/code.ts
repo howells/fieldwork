@@ -269,7 +269,7 @@ export const compareCode = (
     plain(" Promise.all(["),
   ],
   ...providers.map((provider) => [
-    plain(`  new Fieldwork({ adapter: ${provider}() }).read(url),`),
+    plain(`  fieldwork({ adapter: ${provider}() }).read(url),`),
   ]),
   [plain("]);")],
 ];

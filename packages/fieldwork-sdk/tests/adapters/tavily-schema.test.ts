@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as z from "zod";
 
 import { tavily } from "../../src/adapters/tavily.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { jsonSchemaOf } from "../../src/schema.js";
 import type { JsonSchema } from "../../src/types.js";
 import { fakeFetch, nth } from "../helpers.js";
@@ -92,7 +92,7 @@ const cases: { schema: JsonSchema; path: string }[] = [
 describe("Tavily research output_schema", () => {
   it.each(cases)("refuses $path before sending", async ({ schema, path }) => {
     const { calls, fetch } = fakeFetch();
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "fake", fetch, retries: 0 }),
     });
     const original = structuredClone(schema);
@@ -129,7 +129,7 @@ describe("Tavily research output_schema", () => {
       { body: { request_id: "job" } },
       { body: { content: {}, sources: [], status: "completed" } }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "fake", fetch, retries: 0 }),
     });
     const original = structuredClone(schema);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { parallel } from "../../src/adapters/parallel.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
+import type { JsonObject } from "../../src/json.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const schema = {
@@ -16,13 +17,13 @@ const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
 };
 
-const run = (status: string, extra: Record<string, unknown> = {}) => ({
+const run = (status: string, extra: JsonObject = {}) => ({
   interaction_id: "trun_1_int",
   is_active: ["queued", "running", "cancelling"].includes(status),
   processor: "base",
@@ -142,7 +143,7 @@ describe("parallel answer", () => {
       ],
     };
     const { web, calls } = connect({ body: structured });
-    const answer = await web.answer<{ sku: string }>("SKU?", { schema });
+    const answer = await web.answer("SKU?", { schema });
     expect(nth(calls, 0).body).toMatchObject({
       text: { format: { name: "answer", schema, type: "json_schema" } },
     });
@@ -259,7 +260,7 @@ describe("parallel research", () => {
         },
       }
     );
-    const result = await web.research<{ sku: string }>("SKU?", {
+    const result = await web.research("SKU?", {
       interval: 1,
       processor: "pro-fast",
       schema,
@@ -268,7 +269,7 @@ describe("parallel research", () => {
       processor: "pro-fast",
       task_spec: { output_schema: { json_schema: schema, type: "json" } },
     });
-    expect(result.output.sku).toBe("X");
+    expect(result.output).toMatchObject({ sku: "X" });
   });
 
   it("keeps checking while the run is going", async () => {

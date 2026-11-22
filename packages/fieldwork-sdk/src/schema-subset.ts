@@ -1,7 +1,7 @@
 import { invalidRequest } from "./errors.js";
+import { isJsonObject, isText } from "./json.js";
+import type { JsonObject, JsonValue } from "./json.js";
 import { joinPath } from "./path.js";
-import { isJsonObject, isText } from "./tools/json.js";
-import type { JsonObject, JsonValue } from "./tools/json.js";
 import type { JsonSchema } from "./types.js";
 
 export type SchemaSubset = "exa" | "tavily";

@@ -10,12 +10,13 @@ import { perplexity } from "../../src/adapters/perplexity.js";
 import { reducto } from "../../src/adapters/reducto.js";
 import { serpapi } from "../../src/adapters/serpapi.js";
 import { tavily } from "../../src/adapters/tavily.js";
-import { Fieldwork } from "../../src/fieldwork.js";
+import { fieldwork } from "../../src/fieldwork.js";
+import type { Fieldwork } from "../../src/fieldwork.js";
+import { isJsonObject, isList, isText } from "../../src/json.js";
+import type { JsonObject, JsonValue } from "../../src/json.js";
 import type { Field, Spec } from "../../src/tool-specs/types.js";
 import { EXCLUDED_BY_DEFAULT, toolsFor } from "../../src/tools.js";
 import type { FieldworkTool } from "../../src/tools.js";
-import { isJsonObject, isList, isText } from "../../src/tools/json.js";
-import type { JsonObject, JsonValue } from "../../src/tools/json.js";
 import type { Capability } from "../../src/types.js";
 import { fakeFetch } from "../helpers.js";
 import type { RecordedCall } from "../helpers.js";
@@ -83,7 +84,7 @@ export const webFor = (
   if (factory === undefined) {
     throw new Error(`unknown provider ${provider}`);
   }
-  return new Fieldwork({ adapter: factory(fetchImpl) });
+  return fieldwork({ adapter: factory(fetchImpl) });
 };
 
 /** The tool with this name, or an error naming the one missing. */

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { parallel } from "../../src/adapters/parallel.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
+import type { JsonObject } from "../../src/json.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const schema = {
@@ -16,13 +17,13 @@ const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
 };
 
-const run = (status: string, extra: Record<string, unknown> = {}) => ({
+const run = (status: string, extra: JsonObject = {}) => ({
   interaction_id: "trun_1_int",
   is_active: ["queued", "running", "cancelling"].includes(status),
   processor: "base",
@@ -385,7 +386,7 @@ describe("parallel extract", () => {
         },
       }
     );
-    const result = await web.extract<{ sku: string }>(url, {
+    const result = await web.extract(url, {
       country: "GB",
       interval: 1,
       metadata: { source: "test" },

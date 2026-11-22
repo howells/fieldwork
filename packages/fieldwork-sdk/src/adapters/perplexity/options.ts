@@ -1,6 +1,7 @@
 // Perplexity's option types, as exported from `@howells/fieldwork-sdk/perplexity`.
 // ../perplexity.ts sends them; ./parse.ts encodes the filters and research setup.
 
+import type { JsonValue } from "../../json.js";
 import type { OutputSchema } from "../../schema.js";
 import type {
   Answer,
@@ -178,7 +179,7 @@ export interface PerplexityOperations {
     options?: PerplexityResearchOptions<T>
   ) => Promise<Research<T>>;
   decide: (
-    context: unknown,
+    context: JsonValue,
     questions: Record<string, DecisionQuestion>,
     options?: PerplexityDecideOptions
   ) => Promise<Decisions>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { firecrawl } from "../../src/adapters/firecrawl.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth, inSequence } from "../helpers.js";
 
 const url =
@@ -11,7 +11,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
     }),
   };

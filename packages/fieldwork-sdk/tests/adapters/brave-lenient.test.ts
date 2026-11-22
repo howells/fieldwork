@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { brave } from "../../src/adapters/brave.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
-  return new Fieldwork({
+  return fieldwork({
     adapter: brave({ apiKey: "k", fetch, retries: 0 }),
   });
 };

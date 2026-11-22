@@ -1,4 +1,4 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { describe, expect, it, vi } from "vitest";
 import * as z from "zod/mini";
@@ -41,7 +41,7 @@ describe("gateway configuration and advertised options", () => {
 
   it("serves search_by_image from SerpApi alone, as its default", () => {
     const { clients } = fixture();
-    const serp = new Fieldwork({
+    const serp = fieldwork({
       adapter: serpapi({ apiKey: "test-serpapi-key", retries: 0 }),
     });
     const catalog = gatewayCatalog(

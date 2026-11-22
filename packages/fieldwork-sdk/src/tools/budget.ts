@@ -1,7 +1,7 @@
 import * as z from "zod/mini";
 
 import { FieldworkError } from "../errors.js";
-import type { JsonValue } from "./json.js";
+import type { JsonValue } from "../json.js";
 
 export const DEFAULT_MAX_CHARACTERS = 20_000;
 

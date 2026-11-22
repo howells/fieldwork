@@ -3,10 +3,10 @@ title: The provider's own API
 description: Call any endpoint of the provider's HTTP API with authentication applied, through web.raw.request, for anything Fieldwork does not wrap.
 ---
 
-`web.raw.request(method, path, options)` calls the provider's HTTP API with authentication applied. Paths are relative to the provider's base URL.
+`web.raw.request(method, path, options)` calls the provider's HTTP API with authentication applied. Paths are relative to the provider's base URL. It returns the response's JSON as a `JsonValue`, unchecked; parse it before reading it.
 
 ```ts
-const check = await new Fieldwork({ adapter: firecrawl() }).raw.request(
+const check = await fieldwork({ adapter: firecrawl() }).raw.request(
   "GET",
   `/monitor/${monitorId}/checks/${checkId}`
 );

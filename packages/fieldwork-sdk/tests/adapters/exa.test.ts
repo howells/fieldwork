@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { exa } from "../../src/adapters/exa.js";
-import { Fieldwork } from "../../src/index.js";
+import type { ExaSearchOptions } from "../../src/adapters/exa.js";
+import { fieldwork } from "../../src/index.js";
+import type { JsonObject } from "../../src/json.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const schema = {
@@ -16,18 +18,18 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
+    web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
   };
 };
 
-const readFailing = async (error: Record<string, unknown>) =>
+const readFailing = async (error: JsonObject) =>
   await client({
     body: { results: [], statuses: [{ error, id: url, status: "error" }] },
   }).web.read(url);
 
 const refusesSearch = async (
   web: ReturnType<typeof client>["web"],
-  options: Record<string, unknown>,
+  options: ExaSearchOptions,
   pattern: RegExp
 ) => {
   await expect(web.search("tile", options)).rejects.toMatchObject({
@@ -187,10 +189,7 @@ describe("exa search", () => {
 
   it("refuses options Exa rejects, before sending anything", async () => {
     const { web, calls } = client();
-    const refused = async (
-      options: Record<string, unknown>,
-      pattern: RegExp
-    ) => {
+    const refused = async (options: ExaSearchOptions, pattern: RegExp) => {
       await refusesSearch(web, options, pattern);
     };
     await refused({ summary: true, type: "lite" }, /lite.*summary/u);
@@ -393,12 +392,12 @@ describe("exa extract", () => {
         statuses: [{ id: url, status: "success" }],
       },
     });
-    const result = await web.extract<{ sku: string }>(url, {
+    const result = await web.extract(url, {
       maxAge: 0,
       prompt: "the selected tile",
       schema,
     });
-    expect(result.data.sku).toBe("TLPRSRNAQU3X8");
+    expect(result.data).toStrictEqual({ sku: "TLPRSRNAQU3X8" });
     expect(result.meta).toStrictEqual({
       requestId: "req_4",
       usage: { costUsd: 0.001 },
@@ -466,7 +465,7 @@ describe("exa answer", () => {
     const { web, calls } = client({
       body: { answer: { sku: "T1" }, citations: [] },
     });
-    const result = await web.answer<{ sku: string }>("SKU?", { schema });
+    const result = await web.answer("SKU?", { schema });
     expect(nth(calls, 0).body).toMatchObject({ outputSchema: schema });
     expect(result.output).toStrictEqual({ sku: "T1" });
     expect(result.answer).toBe('{"sku":"T1"}');

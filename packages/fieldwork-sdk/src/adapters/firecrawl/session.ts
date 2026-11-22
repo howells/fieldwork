@@ -72,7 +72,7 @@ const closeSession = async (raw: RawClient, id: string, call: CallOptions) => {
 export const browsing = (
   raw: RawClient
 ): Pick<FirecrawlOperations, "act" | "browser"> => ({
-  async act(code, options) {
+  async act(code, options = {}) {
     // The script's limit goes to Firecrawl, which needs a moment more to report it.
     const { call, rest: o } = callSettings(options, REPORT_GRACE_MS);
     const seconds = checkAct(o, call.timeout);
@@ -127,12 +127,12 @@ export const browsing = (
   },
 
   browser: {
-    async close(id, options) {
+    async close(id, options = {}) {
       const { call } = callSettings(options);
       await raw.request("DELETE", `/interact/${segment(id)}`, call);
     },
 
-    async open(options) {
+    async open(options = {}) {
       const { call, rest: o } = callSettings(options);
       const { session } = await openSession(raw, o, call);
       return browserSession(session);

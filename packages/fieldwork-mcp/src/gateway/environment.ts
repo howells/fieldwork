@@ -1,7 +1,7 @@
 // Builds a gateway from environment variables: provider keys decide which clients
 // exist, and FIELDWORK_* keys name the agents. Wraps createFieldworkGateway.
 
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 
 import { adapterFor, PROVIDERS } from "../config.js";
 import type { Provider } from "../config.js";
@@ -94,7 +94,7 @@ export const gatewayFromEnvironment = (
       return [];
     }
     keys.push(apiKey);
-    return [new Fieldwork({ adapter: adapterFor(provider, apiKey) })];
+    return [fieldwork({ adapter: adapterFor(provider, apiKey) })];
   });
   const agents = agentsFrom(environment);
   return createFieldworkGateway({

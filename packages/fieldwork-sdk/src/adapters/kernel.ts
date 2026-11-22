@@ -314,7 +314,7 @@ const render = async (
 const readPage = async (
   raw: RawClient,
   url: string,
-  options: KernelReadOptions | undefined
+  options: KernelReadOptions = {}
 ): Promise<Page> => {
   const { provider } = raw;
   const { call, rest: o } = callSettings(options);
@@ -355,7 +355,7 @@ const readPage = async (
 const downloadFile = async (
   raw: RawClient,
   url: string,
-  options: KernelDownloadOptions | undefined
+  options: KernelDownloadOptions = {}
 ): Promise<DownloadedFile> => {
   const { provider } = raw;
   const { call, rest: o } = callSettings(options);
@@ -444,7 +444,7 @@ const scriptSeconds = (provider: string, timeout: number | undefined) => {
 const runScript = async (
   raw: RawClient,
   code: string,
-  options: KernelActOptions | undefined
+  options: KernelActOptions = {}
 ): Promise<ActResult> => {
   const { provider } = raw;
   const { call, rest: o } = callSettings(options);
@@ -480,7 +480,7 @@ const runScript = async (
 };
 
 /**
- * An adapter for Kernel: read, download, act and browser. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Kernel: read, download, act and browser. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `KERNEL_API_KEY` is set.
  */
@@ -500,12 +500,12 @@ export const kernel = (config: KernelConfig = {}) => {
     act: async (code, options) => await runScript(raw, code, options),
 
     browser: {
-      async close(id, options) {
+      async close(id, options = {}) {
         const { call } = callSettings(options);
         await raw.request("DELETE", `/browsers/${segment(id)}`, call);
       },
 
-      async open(options) {
+      async open(options = {}) {
         const { call, rest: o } = callSettings(options);
         const response = await raw.request("POST", "/browsers", {
           creates: true,

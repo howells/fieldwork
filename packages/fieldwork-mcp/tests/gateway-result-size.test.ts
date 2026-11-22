@@ -1,4 +1,4 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
 import {
   Client,
@@ -35,7 +35,7 @@ const fixture = () => {
   const handle = createFieldworkGateway({
     agents: [{ apiKey: ACCESS_KEY, id: "test" }],
     clients: [
-      new Fieldwork({
+      fieldwork({
         adapter: tavily({ apiKey: "fake-key", fetch: fakeFetch, retries: 0 }),
       }),
     ],

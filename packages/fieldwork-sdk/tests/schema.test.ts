@@ -5,7 +5,7 @@ import { exa } from "../src/adapters/exa.js";
 import { firecrawl } from "../src/adapters/firecrawl.js";
 import { parallel } from "../src/adapters/parallel.js";
 import { perplexity } from "../src/adapters/perplexity.js";
-import { Fieldwork, FieldworkError } from "../src/index.js";
+import { fieldwork, FieldworkError } from "../src/index.js";
 import { checkOutput, jsonSchemaOf } from "../src/schema.js";
 import { fakeFetch, nth } from "./helpers.js";
 
@@ -50,7 +50,7 @@ const withFirecrawl = (...replies: Replies) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -64,7 +64,7 @@ const withExa = (...replies: Replies) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
+    web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
   };
 };
 
@@ -99,7 +99,7 @@ const withParallel = (content: Fields) => {
   );
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -120,7 +120,7 @@ const withPerplexity = (value: string) => {
   });
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: perplexity({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -323,7 +323,7 @@ describe("perplexity answer with a Zod schema", () => {
 
 describe("inferring T", () => {
   const { fetch } = fakeFetch();
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
   });
 
@@ -334,10 +334,11 @@ describe("inferring T", () => {
       price: number;
       title: string;
     }>();
-    const fromArgument = await web.extract<{ price: number }>(url, {
+    // A plain JSON Schema checks nothing, so it cannot give the result a type.
+    await web.extract<{ price: number }>(url, {
+      // @ts-expect-error -- only a Standard Schema types `data`
       schema: plain,
     });
-    expectTypeOf(fromArgument.data).toEqualTypeOf<{ price: number }>();
     const fromJson = await web.extract(url, { schema: plain });
     expectTypeOf(fromJson.data).toBeUnknown();
     const research = await web.research("q", { schema: product });

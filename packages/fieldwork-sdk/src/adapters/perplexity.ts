@@ -12,6 +12,7 @@ import { createRawClient, requireKey, segment } from "../http.js";
 import type { RawClient } from "../http.js";
 import { jobState, runJob, startJob } from "../job.js";
 import type { JobStates } from "../job.js";
+import type { JsonValue } from "../json.js";
 import { checkOutput } from "../schema.js";
 import type {
   Answer,
@@ -72,7 +73,7 @@ export type {
 const search = async (
   raw: RawClient,
   query: string,
-  options: PerplexitySearchOptions | undefined
+  options: PerplexitySearchOptions = {}
 ): Promise<SearchResponse> => {
   const { call, rest: o } = callSettings(options);
   const queries = [query, ...(o.queries ?? [])];
@@ -126,7 +127,7 @@ const search = async (
 const answer = async <T>(
   raw: RawClient,
   question: string,
-  options: PerplexityAnswerOptions<T> | undefined
+  options: PerplexityAnswerOptions<T> = {}
 ): Promise<Answer<T>> => {
   const { call, rest: o } = callSettings(options);
   const run = z.parse(
@@ -213,7 +214,7 @@ const startResearch = async (
 const research = async <T>(
   raw: RawClient,
   question: string,
-  options: PerplexityResearchOptions<T> | undefined
+  options: PerplexityResearchOptions<T> = {}
 ): Promise<Research<T>> => {
   const { call, rest: o } = callSettings(options);
   return await runJob(
@@ -269,9 +270,9 @@ const research = async <T>(
  */
 const decide = async (
   raw: RawClient,
-  context: unknown,
+  context: JsonValue,
   questions: Record<string, DecisionQuestion>,
-  options: PerplexityDecideOptions | undefined
+  options: PerplexityDecideOptions = {}
 ): Promise<Decisions> => {
   const { call, rest: o } = callSettings(options);
   const response = await raw.request("POST", "/v1/decisions", {
@@ -324,7 +325,7 @@ const decide = async (
 };
 
 /**
- * An adapter for Perplexity: search, answer, research and decide. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Perplexity: search, answer, research and decide. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `PERPLEXITY_API_KEY` is set.
  */

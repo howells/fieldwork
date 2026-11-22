@@ -6,11 +6,11 @@ description: Fieldwork is one TypeScript API for searching the web, reading page
 Pick a provider by passing its adapter. The instance you get back has exactly the methods that provider offers.
 
 ```ts
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 
 // Reads FIRECRAWL_API_KEY
-const web = new Fieldwork({ adapter: firecrawl() });
+const web = fieldwork({ adapter: firecrawl() });
 
 const { results } = await web.search("Framework Laptop 13 specs");
 const page = await web.read(results[0].url);
@@ -29,7 +29,7 @@ Nothing falls back to another provider and nothing is emulated. A provider witho
 </AccordionItem>
 <AccordionItem title="The types refuse what the provider can't serve">
 
-`new Fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent.
+`fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent.
 
 </AccordionItem>
 <AccordionItem title="Every result keeps the provider's response">

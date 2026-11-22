@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serpapi } from "../../src/adapters/serpapi.js";
 import { FieldworkError } from "../../src/errors.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: serpapi({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -350,10 +350,13 @@ describe("serpapi adapter: errors and setup", () => {
       },
       status: 401,
     });
-    const failure = await web.search("x").catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(FieldworkError);
-    expect(failure).toMatchObject({ code: "Unauthorized", status: 401 });
-    expect(String(failure)).not.toContain("api_key=k");
+    const failure = web.search("x");
+    await expect(failure).rejects.toBeInstanceOf(FieldworkError);
+    await expect(failure).rejects.toMatchObject({
+      code: "Unauthorized",
+      status: 401,
+    });
+    await expect(failure).rejects.not.toThrow("api_key=k");
   });
 
   it("maps a spent allowance to RateLimited", async () => {
@@ -422,7 +425,7 @@ describe("serpapi adapter: errors and setup", () => {
   it("reads the key from the environment", async () => {
     vi.stubEnv("SERPAPI_API_KEY", "from-env");
     const { fetch, calls } = fakeFetch({ body: { search_metadata: metadata } });
-    const web = new Fieldwork({ adapter: serpapi({ fetch, retries: 0 }) });
+    const web = fieldwork({ adapter: serpapi({ fetch, retries: 0 }) });
     await web.search("x");
     expect(params(calls).api_key).toBe("from-env");
     vi.unstubAllEnvs();

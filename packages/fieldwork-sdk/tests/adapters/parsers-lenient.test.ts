@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { llamaparse } from "../../src/adapters/llamaparse.js";
 import { reducto } from "../../src/adapters/reducto.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch } from "../helpers.js";
 
 const sheet = { data: new Uint8Array([1]), name: "sheet.pdf" };
@@ -29,7 +29,7 @@ describe("document parsers with a response of the wrong shape", () => {
       markdown: { pages: [{ markdown: 5, page_number: 1 }, "x"] },
     };
     const { fetch } = fakeFetch({ body: { id: "pjb-1" } }, { body });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: llamaparse({ apiKey: "k", fetch, retries: 0 }),
     });
     const document = await web.parse(sheet, { blocks: true });
@@ -77,7 +77,7 @@ describe("document parsers with a response of the wrong shape", () => {
       { body: { job_id: 7 } },
       { body }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: reducto({ apiKey: "k", fetch, retries: 0 }),
     });
     const document = await web.parse(sheet, { wordBoxes: true });

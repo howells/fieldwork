@@ -7,6 +7,7 @@ import { defineAdapter } from "../adapter.js";
 import { invalidRequest } from "../errors.js";
 import { createRawClient, requireKey, segment } from "../http.js";
 import type { RawClient } from "../http.js";
+import type { JsonObject } from "../json.js";
 import type {
   AccountUsage,
   BrowserSession,
@@ -177,7 +178,7 @@ export interface BrowserbaseOpenOptions extends CallOptions {
   /** A navigation policy of the project. */
   riskPolicyId?: string;
   /** Tags stored with the session, searchable in the dashboard. */
-  userMetadata?: Record<string, unknown>;
+  userMetadata?: JsonObject;
 }
 
 /** What the Browserbase adapter offers. */
@@ -282,7 +283,7 @@ const browsing = (
   projectId: string | undefined
 ): Pick<BrowserbaseOperations, "browser"> => ({
   browser: {
-    async close(id, options) {
+    async close(id, options = {}) {
       const { call } = callSettings(options);
       await raw.request("POST", `/v1/sessions/${segment(id)}`, {
         ...call,
@@ -290,7 +291,7 @@ const browsing = (
       });
     },
 
-    async open(options) {
+    async open(options = {}) {
       const { call, rest: o } = callSettings(options);
       const browserSettings = compact({
         allowedDomains: o.allowedDomains,
@@ -341,16 +342,38 @@ const browsing = (
   },
 });
 
+/** What a Fetch response warns of: binary content, and a redirect left unfollowed. */
+const fetchWarnings = (
+  body: z.output<typeof FetchResponse>,
+  allowRedirects: boolean | undefined
+): string[] => {
+  const redirected =
+    allowRedirects === false &&
+    body.statusCode !== undefined &&
+    body.statusCode >= 300 &&
+    body.statusCode < 400;
+  return [
+    ...(body.encoding === "base64"
+      ? ["the response is binary; its Base64 content is in raw"]
+      : []),
+    ...(redirected
+      ? [
+          `the page answered with a ${body.statusCode} redirect and allowRedirects is false, so nothing was followed`,
+        ]
+      : []),
+  ];
+};
+
 /** `read` and `download`, through Browserbase Fetch without a browser. */
 const fetching = (
   raw: RawClient
 ): Pick<BrowserbaseOperations, "download" | "read"> => ({
-  async download(url, options) {
+  async download(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     return await downloadFile(raw, url, o, fetchProxies(o), call);
   },
 
-  async read(url, options) {
+  async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const format = o.format ?? "markdown";
     const response = await raw.request("POST", "/v1/fetch", {
@@ -368,21 +391,7 @@ const fetching = (
     const { content } = body;
     const binary = body.encoding === "base64";
     const contentType = body.contentType ?? "";
-    const redirected =
-      o.allowRedirects === false &&
-      body.statusCode !== undefined &&
-      body.statusCode >= 300 &&
-      body.statusCode < 400;
-    const warnings = [
-      ...(binary
-        ? ["the response is binary; its Base64 content is in raw"]
-        : []),
-      ...(redirected
-        ? [
-            `the page answered with a ${body.statusCode} redirect and allowRedirects is false, so nothing was followed`,
-          ]
-        : []),
-    ];
+    const warnings = fetchWarnings(body, o.allowRedirects);
     return presentPage(
       provider,
       compact({
@@ -405,7 +414,7 @@ const fetching = (
 
 /** `search`, through the search provider the caller picks. */
 const searching = (raw: RawClient): Pick<BrowserbaseOperations, "search"> => ({
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     if (o.mode !== undefined) {
       if (o.provider === undefined) {
@@ -454,7 +463,7 @@ const accounting = (
   raw: RawClient,
   projectId: string | undefined
 ): Pick<BrowserbaseOperations, "usage"> => ({
-  async usage(options) {
+  async usage(options = {}) {
     const { call } = callSettings(options);
     const id = projectId ?? (await onlyProject(raw, call));
     const response = await raw.request(
@@ -476,7 +485,7 @@ const accounting = (
 });
 
 /**
- * An adapter for Browserbase: search, read, download, browser and usage. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Browserbase: search, read, download, browser and usage. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `BROWSERBASE_API_KEY` is set.
  */

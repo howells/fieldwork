@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { perplexity } from "../../src/adapters/perplexity.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const schema = {
@@ -16,7 +16,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: perplexity({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -163,8 +163,8 @@ describe("perplexity research", () => {
         },
       }
     );
-    const run = await web.research<{ sku: string }>("SKU", { schema, ...wait });
-    expect(run.output.sku).toBe("TLPRSRNAQU3X8");
+    const run = await web.research("SKU", { schema, ...wait });
+    expect(run.output).toMatchObject({ sku: "TLPRSRNAQU3X8" });
     expect(nth(calls, 0).body).toMatchObject({
       response_format: {
         json_schema: { name: "output", schema },

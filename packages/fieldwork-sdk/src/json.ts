@@ -1,6 +1,8 @@
-// The JSON values that cross the tool boundary: what a model sends in, what a
-// tool sends back. Tools take and return these types, and the guards below are
-// the one place untyped data becomes one of them.
+// The JSON values Fieldwork passes around: request and response bodies, JSON
+// Schemas, entity data, and what a model sends a tool and gets back. The guards
+// below are the one place untyped data becomes one of them.
+
+import * as z from "zod/mini";
 
 /** Any JSON value. */
 export type JsonValue =
@@ -9,6 +11,7 @@ export type JsonValue =
   | boolean
   | null
   | JsonValue[]
+  | readonly JsonValue[]
   | JsonObject;
 
 /** A JSON object. A key may be undefined, which reads as absent and is not serialized. */
@@ -30,6 +33,15 @@ export const isFlag = (value: JsonValue | undefined): value is boolean =>
 
 export const isList = (value: JsonValue | undefined): value is JsonValue[] =>
   Array.isArray(value);
+
+/** Checks a value is JSON all the way down, for a body or field that arrives untyped. */
+export const jsonValue = z.json();
+
+/** Parses JSON text. Throws `SyntaxError` when the text is not JSON. */
+export const parseJsonText = (text: string): JsonValue => {
+  const parsed: unknown = JSON.parse(text);
+  return z.parse(jsonValue, parsed);
+};
 
 /** Narrows anything, such as a value a transport hands over, to a JSON object. */
 export const isJsonObject = (value: unknown): value is JsonObject =>

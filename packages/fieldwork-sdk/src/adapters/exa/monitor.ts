@@ -71,12 +71,12 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
     );
   },
 
-  async delete(id, options) {
+  async delete(id, options = {}) {
     const { call } = callSettings(options);
     await raw.request("DELETE", `/monitors/${segment(id)}`, call);
   },
 
-  async events(id, options) {
+  async events(id, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("GET", `/monitors/${segment(id)}/runs`, {
       ...call,
@@ -90,7 +90,7 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
     });
   },
 
-  async get(id, options) {
+  async get(id, options = {}) {
     const { call } = callSettings(options);
     return monitorInfo(
       z.parse(
@@ -100,7 +100,7 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
     );
   },
 
-  async list(options) {
+  async list(options = {}) {
     const { call } = callSettings(options);
     return await listMonitors(raw, call, undefined, new Set());
   },

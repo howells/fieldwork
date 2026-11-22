@@ -24,7 +24,8 @@ import { perplexity } from "../../src/adapters/perplexity.js";
 import { reducto } from "../../src/adapters/reducto.js";
 import { serpapi } from "../../src/adapters/serpapi.js";
 import { tavily } from "../../src/adapters/tavily.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
+import { isJsonObject } from "../../src/json.js";
 
 const PAGE = "https://example.com/";
 const MISSING = "https://example.com/fieldwork-live-missing-page";
@@ -60,7 +61,7 @@ const lazy = <T>(make: () => T): (() => T) => {
 };
 
 describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: exa() }));
+  const web = lazy(() => fieldwork({ adapter: exa() }));
   it("searches", async () => {
     const { results, meta } = await web().search(QUERY, { limit: 2 });
     expect(results[0]?.url).toMatch(URL_PATTERN);
@@ -75,10 +76,10 @@ describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
     expect(batch.pages.length + batch.failed.length).toBe(2);
   });
   it("extracts", async () => {
-    const { data } = await web().extract<{ heading: string }>(PAGE, {
+    const { data } = await web().extract(PAGE, {
       schema: SCHEMA,
     });
-    expect(data.heading).toMatch(/example/iu);
+    expect(isJsonObject(data) ? data.heading : data).toMatch(/example/iu);
   });
   it("answers with citations", async () => {
     const answer = await web().answer(QUESTION);
@@ -108,7 +109,7 @@ describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
 });
 
 describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: firecrawl() }));
+  const web = lazy(() => fieldwork({ adapter: firecrawl() }));
   it("searches", async () => {
     const { results } = await web().search(QUERY, { limit: 2 });
     expect(results.length).toBeGreaterThan(0);
@@ -133,10 +134,10 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     expect(batch.pages.length).toBeGreaterThan(0);
   });
   it("extracts", async () => {
-    const { data } = await web().extract<{ heading: string }>(PAGE, {
+    const { data } = await web().extract(PAGE, {
       schema: SCHEMA,
     });
-    expect(data.heading).toMatch(/example/iu);
+    expect(isJsonObject(data) ? data.heading : data).toMatch(/example/iu);
   });
   it("reads a product's variants", async () => {
     const product = await web().product(PRODUCT);
@@ -205,7 +206,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
 });
 
 describe.skipIf(!has("TAVILY_API_KEY"))("tavily, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: tavily() }));
+  const web = lazy(() => fieldwork({ adapter: tavily() }));
   it("searches", async () => {
     const { results } = await web().search(QUERY, { limit: 2 });
     expect(results.length).toBeGreaterThan(0);
@@ -255,7 +256,7 @@ describe.skipIf(!has("TAVILY_API_KEY"))("tavily, live", () => {
 });
 
 describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: parallel() }));
+  const web = lazy(() => fieldwork({ adapter: parallel() }));
   it("searches", async () => {
     const { results } = await web().search(QUERY, { limit: 2, mode: "turbo" });
     expect(results.length).toBeGreaterThan(0);
@@ -276,11 +277,11 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
     expect(batch.pages.length + batch.failed.length).toBe(2);
   });
   it("extracts with per-field sources", async () => {
-    const { data } = await web().extract<{ heading: string }>(PAGE, {
+    const { data } = await web().extract(PAGE, {
       processor: "lite",
       schema: SCHEMA,
     });
-    expect(data.heading).toMatch(/example/iu);
+    expect(isJsonObject(data) ? data.heading : data).toMatch(/example/iu);
   });
   it("answers, then follows up", async () => {
     const first = await web().answer(QUESTION, { effort: "low" });
@@ -333,7 +334,7 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
 });
 
 describe.skipIf(!has("PERPLEXITY_API_KEY"))("perplexity, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: perplexity() }));
+  const web = lazy(() => fieldwork({ adapter: perplexity() }));
   it("searches", async () => {
     const { results } = await web().search(QUERY, { limit: 2 });
     expect(results.length).toBeGreaterThan(0);
@@ -358,7 +359,7 @@ describe.skipIf(!has("PERPLEXITY_API_KEY"))("perplexity, live", () => {
 });
 
 describe.skipIf(!has("BRAVE_API_KEY"))("brave, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: brave() }));
+  const web = lazy(() => fieldwork({ adapter: brave() }));
   it("searches", async () => {
     const { results } = await web().search(QUERY, { limit: 2 });
     expect(results[0]?.url).toMatch(URL_PATTERN);
@@ -383,7 +384,7 @@ describe.skipIf(!has("BRAVE_API_KEY"))("brave, live", () => {
 });
 
 describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: serpapi() }));
+  const web = lazy(() => fieldwork({ adapter: serpapi() }));
   it("searches Google Scholar", async () => {
     const { results, meta } = await web().search("terrazzo tile", {
       engine: "google_scholar",
@@ -427,7 +428,7 @@ describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
 });
 
 describe.skipIf(!has("BROWSERBASE_API_KEY"))("browserbase, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: browserbase() }));
+  const web = lazy(() => fieldwork({ adapter: browserbase() }));
   it("searches", async () => {
     const { results } = await web().search(QUERY, { limit: 2 });
     expect(results[0]?.url).toMatch(URL_PATTERN);
@@ -451,7 +452,7 @@ describe.skipIf(!has("BROWSERBASE_API_KEY"))("browserbase, live", () => {
 });
 
 describe.skipIf(!has("KERNEL_API_KEY"))("kernel, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: kernel() }));
+  const web = lazy(() => fieldwork({ adapter: kernel() }));
   it("reads a page whose specs load with JavaScript", async () => {
     const page = await web().read(PRODUCT, { timeout: 180_000 });
     expect(page.statusCode).toBe(200);
@@ -485,7 +486,7 @@ const testDocument = () => ({
 });
 
 describe.skipIf(!has("LLAMA_CLOUD_API_KEY"))("llamaparse, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: llamaparse() }));
+  const web = lazy(() => fieldwork({ adapter: llamaparse() }));
   it("parses a document with word boxes", async () => {
     // The cheapest tier that returns boxes.
     const document = await web().parse(testDocument(), {
@@ -503,7 +504,7 @@ describe.skipIf(!has("LLAMA_CLOUD_API_KEY"))("llamaparse, live", () => {
 });
 
 describe.skipIf(!has("REDUCTO_API_KEY"))("reducto, live", () => {
-  const web = lazy(() => new Fieldwork({ adapter: reducto() }));
+  const web = lazy(() => fieldwork({ adapter: reducto() }));
   it("parses a document with word boxes", async () => {
     const document = await web().parse(testDocument(), { wordBoxes: true });
     expect(document.markdown).toContain("Fieldwork");
@@ -525,18 +526,26 @@ const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d];
 const JPEG_MAGIC = [0xff, 0xd8, 0xff];
 
 const downloaders = [
-  { key: "FIRECRAWL_API_KEY", make: () => firecrawl(), name: "firecrawl" },
+  {
+    key: "FIRECRAWL_API_KEY",
+    make: () => fieldwork({ adapter: firecrawl() }),
+    name: "firecrawl",
+  },
   {
     key: "BROWSERBASE_API_KEY",
-    make: () => browserbase(),
+    make: () => fieldwork({ adapter: browserbase() }),
     name: "browserbase",
   },
-  { key: "KERNEL_API_KEY", make: () => kernel(), name: "kernel" },
+  {
+    key: "KERNEL_API_KEY",
+    make: () => fieldwork({ adapter: kernel() }),
+    name: "kernel",
+  },
 ] as const;
 
 for (const { key, make, name } of downloaders) {
   describe.skipIf(!has(key))(`${name} download, live`, () => {
-    const web = lazy(() => new Fieldwork({ adapter: make() }));
+    const web = lazy(() => make());
     it("downloads a PDF", async () => {
       const file = await web().download(FILE_PDF);
       expect(file.contentType).toContain("application/pdf");

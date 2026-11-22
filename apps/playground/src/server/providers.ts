@@ -5,12 +5,13 @@
 // or returns one.
 import {
   CAPABILITIES,
-  Fieldwork,
+  fieldwork,
   FieldworkError,
   runtimeRouter,
 } from "@howells/fieldwork-sdk";
 import type {
   AnyAdapter,
+  Fieldwork,
   Routes as AdapterRoutes,
 } from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
@@ -71,7 +72,7 @@ const hasServerKey = (id: ProviderId): boolean => {
 /** Every provider, what it can do, and whether the server holds its key. */
 export const providerCatalogue = (): ProviderInfo[] =>
   PROVIDER_IDS.map((id) => ({
-    capabilities: new Fieldwork({ adapter: FACTORIES[id](CAPABILITY_PROBE) })
+    capabilities: fieldwork({ adapter: FACTORIES[id](CAPABILITY_PROBE) })
       .capabilities,
     id,
     label: PROVIDER_LABELS[id],
@@ -129,7 +130,7 @@ export const routedWeb = (
   }
   return {
     routes,
-    web: new Fieldwork({ adapter: runtimeRouter(adapterRoutes) }),
+    web: fieldwork({ adapter: runtimeRouter(adapterRoutes) }),
   };
 };
 
@@ -148,23 +149,23 @@ export const isReadProvider = (id: ProviderId): id is ReadProvider =>
 const READERS: Readonly<Record<ReadProvider, (option: KeyOption) => ReadPage>> =
   {
     browserbase: (option) => {
-      const web = new Fieldwork({ adapter: browserbase(option) });
+      const web = fieldwork({ adapter: browserbase(option) });
       return async (url, options) => await web.read(url, options);
     },
     exa: (option) => {
-      const web = new Fieldwork({ adapter: exa(option) });
+      const web = fieldwork({ adapter: exa(option) });
       return async (url, options) => await web.read(url, options);
     },
     firecrawl: (option) => {
-      const web = new Fieldwork({ adapter: firecrawl(option) });
+      const web = fieldwork({ adapter: firecrawl(option) });
       return async (url, options) => await web.read(url, options);
     },
     parallel: (option) => {
-      const web = new Fieldwork({ adapter: parallel(option) });
+      const web = fieldwork({ adapter: parallel(option) });
       return async (url, options) => await web.read(url, options);
     },
     tavily: (option) => {
-      const web = new Fieldwork({ adapter: tavily(option) });
+      const web = fieldwork({ adapter: tavily(option) });
       return async (url, options) => await web.read(url, options);
     },
   };
@@ -184,13 +185,13 @@ const MONITOR_DELETERS: Readonly<
   Record<MonitorProvider, (option: KeyOption, id: string) => Promise<void>>
 > = {
   exa: async (option, id) => {
-    await new Fieldwork({ adapter: exa(option) }).monitor.delete(id);
+    await fieldwork({ adapter: exa(option) }).monitor.delete(id);
   },
   firecrawl: async (option, id) => {
-    await new Fieldwork({ adapter: firecrawl(option) }).monitor.delete(id);
+    await fieldwork({ adapter: firecrawl(option) }).monitor.delete(id);
   },
   parallel: async (option, id) => {
-    await new Fieldwork({ adapter: parallel(option) }).monitor.delete(id);
+    await fieldwork({ adapter: parallel(option) }).monitor.delete(id);
   },
 };
 

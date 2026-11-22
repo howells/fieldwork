@@ -3,11 +3,16 @@
 
 import {
   CAPABILITIES,
-  Fieldwork,
+  fieldwork,
   FieldworkError,
   runtimeRouter,
 } from "@howells/fieldwork-sdk";
-import type { AnyAdapter, Capability, Routes } from "@howells/fieldwork-sdk";
+import type {
+  AnyAdapter,
+  Capability,
+  Fieldwork,
+  Routes,
+} from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
 import { browserbase } from "@howells/fieldwork-sdk/browserbase";
 import { exa } from "@howells/fieldwork-sdk/exa";
@@ -218,7 +223,7 @@ export const fieldworkFor = (
     throw invalid("Use --provider or per-capability options, not both");
   }
   if (config.provider !== undefined) {
-    return new Fieldwork({
+    return fieldwork({
       adapter: adapterFor(config.provider, keys[config.provider], config),
     });
   }
@@ -237,5 +242,5 @@ export const fieldworkFor = (
     }
   }
   // The routes come from flags, so runtimeRouter() checks each one at run time.
-  return new Fieldwork({ adapter: runtimeRouter(routes) });
+  return fieldwork({ adapter: runtimeRouter(routes) });
 };
