@@ -28,7 +28,9 @@ interface Call {
  * What `bestImages` needs from a Fieldwork instance: a `read` that returns the
  * page's HTML as `rawHtml` when asked for `format: "raw"`, and an `act` that
  * runs a Playwright script and returns its value (Kernel). An instance
- * without both does not compile.
+ * without both does not compile. The types cannot tell a Playwright `act`
+ * from another, such as Firecrawl's, so `bestImages` checks the provider at
+ * run time; see `RENDERERS`.
  */
 export interface ImageRouter {
   read: (url: string, options: { format: "raw" } & Call) => Promise<Page>;
