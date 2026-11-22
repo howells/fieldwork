@@ -1,8 +1,9 @@
 // Grouping and ranking, on the server only: candidates from one element, or
-// sharing a URL, become one image, and images are ordered by declared pixel
-// area.
+// sharing a URL, become one image, and images are ordered by pixel area
+// weighted by the ranking rules in rules.ts.
 
 import type { ImageCandidate, ImageSource } from "./collect.js";
+import { judge } from "./rules.js";
 
 /** One image on the page, at its largest known URL. */
 export interface BestImage {
@@ -18,7 +19,7 @@ export interface BestImage {
   measured: boolean;
   /** Where the page names the image, in the order first found. */
   sources: ImageSource[];
-  /** How good the image is; higher is better. The declared pixel area, 0 when unknown. */
+  /** How good the image is; higher is better. Its pixel area, weighted by the ranking rules. */
   score: number;
 }
 
@@ -81,15 +82,19 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   return [...groups.values()];
 };
 
-/** One image per group, at the group's best candidate. */
-const toImage = (candidates: ImageCandidate[]): BestImage => {
+/** One image per group, at the group's best candidate, or undefined when the rules leave it out. */
+const toImage = (candidates: ImageCandidate[]): BestImage | undefined => {
   const [top] = candidates.toSorted(better);
   if (top === undefined) {
     throw new Error("an image group has no candidates");
   }
+  const score = judge(candidates, top);
+  if (score === undefined) {
+    return undefined;
+  }
   return {
     measured: false,
-    score: area(top),
+    score,
     sources: [...new Set(candidates.map((candidate) => candidate.source))],
     url: top.url,
     variants: [
@@ -108,4 +113,5 @@ const toImage = (candidates: ImageCandidate[]): BestImage => {
 export const rankImages = (candidates: ImageCandidate[]): BestImage[] =>
   group(candidates)
     .map(toImage)
+    .filter((image) => image !== undefined)
     .toSorted((a, b) => b.score - a.score);

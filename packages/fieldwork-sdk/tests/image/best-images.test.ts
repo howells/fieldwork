@@ -4,32 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import { brave } from "../../src/adapters/brave.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
-import { kernel } from "../../src/adapters/kernel.js";
 import { bestImages } from "../../src/image.js";
 import { Fieldwork, FieldworkError } from "../../src/index.js";
-import { fakeFetch, nth } from "../helpers.js";
+import { nth } from "../helpers.js";
+import { kernelReading } from "./kernel-reading.js";
 
 const fixture = (name: string) =>
   readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
-
-const created = { body: { cdp_ws_url: "wss://cdp.test", session_id: "s1" } };
-// Kernel answers 204; the fake cannot build a 204 with a body, so an empty 200 stands in.
-const deleted = { text: "" };
-const billed = { body: { usage: { uptime_ms: 4200 }, usage_status: "ready" } };
-
-/** A Fieldwork over Kernel whose read renders `html` at `url` with `status`. */
-const kernelReading = (url: string, html: string, status = 200) => {
-  const { calls, fetch } = fakeFetch(
-    created,
-    { body: { result: { html, status, title: "", url }, success: true } },
-    deleted,
-    billed
-  );
-  const web = new Fieldwork({
-    adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
-  });
-  return { calls, web };
-};
 
 describe("best images on a page", () => {
   it("returns a shop page's largest product image first, with its declared size", async () => {
@@ -102,11 +83,10 @@ describe("best images on a page", () => {
 
     const { images } = await bestImages(web, url, { render: "never" });
 
-    expect(images).toStrictEqual([
+    expect(images.map(({ score: _score, ...image }) => image)).toStrictEqual([
       {
         height: 1366,
         measured: false,
-        score: 2048 * 1366,
         sources: ["data-attribute", "noscript"],
         url: "https://media.blog.test/uploads/harris-beach-2048.jpg",
         variants: ["https://media.blog.test/uploads/harris-beach-1024.jpg"],
@@ -115,7 +95,6 @@ describe("best images on a page", () => {
       {
         height: 600,
         measured: false,
-        score: 900 * 600,
         sources: ["img", "data-attribute", "noscript"],
         url: "https://media.blog.test/uploads/standing-stones.jpg",
         variants: ["https://media.blog.test/uploads/placeholder.gif"],
@@ -149,9 +128,10 @@ describe("best images on a page", () => {
       render: "never",
     });
 
+    // The og:image outranks the back view: an image named for sharing weighs more.
     expect(images.map((image) => image.url)).toStrictEqual([
       "https://cdn.shop.test/files/linen-shirt_1600x.jpg",
-      "https://cdn.shop.test/files/linen-shirt-back_800x.jpg",
+      "https://cdn.shop.test/files/linen-shirt-card.jpg",
     ]);
   });
 
