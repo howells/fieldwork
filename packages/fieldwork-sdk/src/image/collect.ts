@@ -28,6 +28,20 @@ export interface ImageContext {
    * content's own.
    */
   chrome: boolean;
+  /** Where a browser laid the element out; only when the page was rendered. */
+  layout?: ImageLayout;
+}
+
+/** An element's place in a rendered page, from the render script's probe. */
+export interface ImageLayout {
+  /** The rendered box's width in CSS pixels. */
+  width: number;
+  /** The rendered box's height in CSS pixels. */
+  height: number;
+  /** The box's top, in CSS pixels from the top of the page. */
+  top: number;
+  /** Whether the element was the page's largest contentful paint before any scroll. */
+  lcp: boolean;
 }
 
 /** One URL the document names for an image, before grouping. */
@@ -76,12 +90,15 @@ export interface CollectDocument {
  * `picture` sources, `noscript` fallbacks and inline background images.
  * Only http and https URLs are kept.
  *
+ * `probe`, in a rendered page, lays out each img and background element.
+ *
  * Self-contained so it can be serialised into a page script; see the file
  * comment. Its helpers live inside it for the same reason.
  */
 export const collectImages = (
   document: CollectDocument,
-  baseUrl: string
+  baseUrl: string,
+  probe?: (element: CollectElement) => ImageLayout
 ): ImageCandidate[] => {
   const LAZY_SRC = [
     "data-src",
@@ -265,6 +282,15 @@ export const collectImages = (
     return context;
   };
 
+  /** Where a live element sits, laid out when the page was rendered. */
+  const placed = (node: CollectElement, from: CollectElement | null) => {
+    const context = contextOf(node, from);
+    if (probe !== undefined) {
+      context.layout = probe(node);
+    }
+    return context;
+  };
+
   /** An img's src, srcset and lazy attributes, all as one element. */
   const addImg = (
     img: CollectElement,
@@ -408,7 +434,7 @@ export const collectImages = (
       continue;
     }
     elements += 1;
-    const context = contextOf(img, img.parentNode);
+    const context = placed(img, img.parentNode);
     const picture = img.parentNode;
     if (picture !== null && picture.nodeName.toLowerCase() === "picture") {
       pictures.set(picture, { context, element: elements });
@@ -459,7 +485,7 @@ export const collectImages = (
         elements,
         undefined,
         undefined,
-        contextOf(styled, styled)
+        placed(styled, styled)
       );
     }
   }

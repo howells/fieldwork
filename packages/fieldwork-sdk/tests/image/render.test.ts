@@ -1,0 +1,338 @@
+import { describe, expect, it } from "vitest";
+
+import { bestImages } from "../../src/image.js";
+import { nth } from "../helpers.js";
+import { kernelRendering } from "./kernel-reading.js";
+
+const URL_APP = "https://app.test/gallery";
+
+/** A candidate as the render script returns it: an img in the content, laid out. */
+const shown = (
+  url: string,
+  element: number,
+  layout: { width: number; height: number; lcp?: boolean },
+  declared: { width?: number; height?: number } = {}
+) => ({
+  context: {
+    alt: "",
+    chrome: false,
+    figure: false,
+    layout: { lcp: false, top: 0, ...layout },
+  },
+  element,
+  source: "img",
+  url,
+  ...declared,
+});
+
+describe("best images on a rendered page", () => {
+  it("finds the images a client-rendered page loads with JavaScript, at their measured sizes", async () => {
+    const { calls, web } = kernelRendering({
+      rendered: {
+        candidates: [
+          shown("https://app.test/img/dunes.jpg", 1, {
+            height: 600,
+            lcp: true,
+            width: 900,
+          }),
+          shown("https://app.test/img/cliffs.jpg", 2, {
+            height: 200,
+            width: 300,
+          }),
+        ],
+        measured: [
+          { height: 2000, url: "https://app.test/img/dunes.jpg", width: 3000 },
+          { height: 800, url: "https://app.test/img/cliffs.jpg", width: 1200 },
+        ],
+        status: 200,
+        url: URL_APP,
+      },
+    });
+
+    const result = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(result.rendered).toBe(true);
+    expect(
+      result.images.map(({ score: _score, ...image }) => image)
+    ).toStrictEqual([
+      {
+        height: 2000,
+        measured: true,
+        sources: ["img"],
+        url: "https://app.test/img/dunes.jpg",
+        variants: [],
+        verified: true,
+        width: 3000,
+      },
+      {
+        height: 800,
+        measured: true,
+        sources: ["img"],
+        url: "https://app.test/img/cliffs.jpg",
+        variants: [],
+        verified: true,
+        width: 1200,
+      },
+    ]);
+    expect(nth(calls, 1).body).toMatchObject({
+      code: expect.stringContaining(JSON.stringify(URL_APP)),
+    });
+  });
+});
+
+/** A read page whose content holds `images`, each an img's attributes. */
+const page = (...images: string[]) =>
+  `<html><body><main>${images.map((attributes) => `<img ${attributes}>`).join("")}</main></body></html>`;
+
+/** A render that finds one measured image. */
+const RENDER_ONE = {
+  candidates: [
+    shown("https://app.test/img/dunes.jpg", 1, { height: 600, width: 900 }),
+  ],
+  measured: [
+    { height: 2000, url: "https://app.test/img/dunes.jpg", width: 3000 },
+  ],
+  status: 200,
+  url: URL_APP,
+};
+
+describe("render: auto", () => {
+  it("stays with the read when its top pick is sized and clearly ahead", async () => {
+    const { calls, web } = kernelRendering({
+      read: {
+        html: page(
+          'src="/big.jpg" width="1600" height="1200"',
+          'src="/small.jpg" width="400" height="300"'
+        ),
+        url: URL_APP,
+      },
+      rendered: RENDER_ONE,
+    });
+
+    const result = await bestImages(web, URL_APP);
+
+    expect(result.rendered).toBe(false);
+    expect(nth(result.images, 0).url).toBe("https://app.test/big.jpg");
+    expect(calls).toHaveLength(4);
+  });
+
+  it.each([
+    { html: page(), name: "the read finds no images" },
+    {
+      html: page('src="/a.jpg" alt="Dunes"'),
+      name: "the top pick has no size",
+    },
+    {
+      html: page(
+        'src="/a.jpg" width="800" height="600"',
+        'src="/b.jpg" width="790" height="600"'
+      ),
+      name: "the top pick barely leads the next",
+    },
+  ])("renders when $name", async ({ html }) => {
+    const { calls, web } = kernelRendering({
+      read: { html, url: URL_APP },
+      rendered: RENDER_ONE,
+    });
+
+    const result = await bestImages(web, URL_APP, { render: "auto" });
+
+    expect(result.rendered).toBe(true);
+    expect(nth(result.images, 0)).toMatchObject({
+      measured: true,
+      url: "https://app.test/img/dunes.jpg",
+    });
+    expect(calls).toHaveLength(8);
+  });
+
+  it("keeps both responses in raw and adds up their usage in meta", async () => {
+    const { web } = kernelRendering({
+      read: { html: page(), url: URL_APP },
+      rendered: RENDER_ONE,
+    });
+
+    const result = await bestImages(web, URL_APP);
+
+    expect(result.raw).toMatchObject({
+      act: { execute: { result: { url: URL_APP } } },
+      read: { execute: { result: { url: URL_APP } } },
+    });
+    expect(result.meta).toStrictEqual({
+      usage: { units: { uptime_ms: 8400 } },
+    });
+  });
+
+  it("throws, with the usage of both calls, when the render fails", async () => {
+    const { web } = kernelRendering({
+      read: { html: page(), url: URL_APP },
+      rendered: { error: "Timeout 45000ms exceeded" },
+    });
+
+    await expect(bestImages(web, URL_APP)).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("Timeout 45000ms exceeded"),
+      meta: { usage: { units: { uptime_ms: 8400 } } },
+      provider: "kernel",
+    });
+  });
+});
+
+describe("render: never and always", () => {
+  it("never renders, even when the read finds nothing", async () => {
+    const { calls, web } = kernelRendering({
+      read: { html: page(), url: URL_APP },
+      rendered: RENDER_ONE,
+    });
+
+    const result = await bestImages(web, URL_APP, { render: "never" });
+
+    expect(result).toMatchObject({ images: [], rendered: false });
+    expect(calls).toHaveLength(4);
+  });
+
+  it("always renders, without reading, within bounded time caps", async () => {
+    const { calls, web } = kernelRendering({ rendered: RENDER_ONE });
+
+    const result = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(result.rendered).toBe(true);
+    expect(result.raw).not.toHaveProperty("read");
+    expect(result.meta).toStrictEqual({
+      requestId: "s1",
+      usage: { units: { uptime_ms: 4200 } },
+    });
+    expect(calls).toHaveLength(4);
+    expect(nth(calls, 1).body).toMatchObject({
+      code: expect.stringMatching(/"measure":5000.*"scroll":8000/u),
+      timeout_sec: 90,
+    });
+  });
+
+  it("throws, with the render's usage, when the rendered page answers an error status", async () => {
+    const { web } = kernelRendering({
+      rendered: { ...RENDER_ONE, status: 403 },
+    });
+
+    await expect(
+      bestImages(web, URL_APP, { render: "always" })
+    ).rejects.toMatchObject({
+      code: "ProviderError",
+      meta: { usage: { units: { uptime_ms: 4200 } } },
+    });
+  });
+});
+
+describe("what a render measures", () => {
+  const PATTERNED = "https://cdn.shopify.com/s/files/1/shirt_800x.jpg";
+  const ORIGINAL = "https://cdn.shopify.com/s/files/1/shirt.jpg";
+
+  it("returns a CDN original that loaded, as verified and measured", async () => {
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [shown(PATTERNED, 1, { height: 500, width: 400 })],
+        measured: [
+          { height: 3000, url: ORIGINAL, width: 2400 },
+          { height: 1000, url: PATTERNED, width: 800 },
+        ],
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(nth(images, 0)).toMatchObject({
+      height: 3000,
+      measured: true,
+      url: ORIGINAL,
+      variants: [PATTERNED],
+      verified: true,
+      width: 2400,
+    });
+  });
+
+  it.each([
+    {
+      measured: [{ height: 1000, url: PATTERNED, width: 800 }],
+      name: "did not load",
+      size: { height: 1000, measured: true, width: 800 },
+    },
+    { measured: [], name: "was not tried", size: { measured: false } },
+  ])(
+    "replaces a CDN original that $name with the page's own URL",
+    async ({ measured, size }) => {
+      const { web } = kernelRendering({
+        rendered: {
+          candidates: [shown(PATTERNED, 1, { height: 500, width: 400 })],
+          measured,
+          url: URL_APP,
+        },
+      });
+
+      const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+      expect(nth(images, 0)).toStrictEqual({
+        ...size,
+        score: expect.any(Number),
+        sources: ["img"],
+        url: PATTERNED,
+        variants: [],
+        verified: true,
+      });
+    }
+  );
+
+  it("puts the largest contentful paint ahead of a slightly larger image", async () => {
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [
+          shown("https://app.test/img/banner.jpg", 1, {
+            height: 400,
+            width: 1200,
+          }),
+          shown("https://app.test/img/lead.jpg", 2, {
+            height: 500,
+            lcp: true,
+            width: 800,
+          }),
+        ],
+        measured: [
+          { height: 800, url: "https://app.test/img/banner.jpg", width: 2400 },
+          { height: 1500, url: "https://app.test/img/lead.jpg", width: 1200 },
+        ],
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://app.test/img/lead.jpg",
+      "https://app.test/img/banner.jpg",
+    ]);
+  });
+
+  it("leaves out icons and logos too small to be content once measured", async () => {
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [
+          shown("https://app.test/img/lead.jpg", 1, {
+            height: 500,
+            width: 800,
+          }),
+          shown("https://app.test/img/badge.png", 2, { height: 48, width: 48 }),
+        ],
+        measured: [
+          { height: 1500, url: "https://app.test/img/lead.jpg", width: 1200 },
+          { height: 96, url: "https://app.test/img/badge.png", width: 96 },
+        ],
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://app.test/img/lead.jpg",
+    ]);
+  });
+});

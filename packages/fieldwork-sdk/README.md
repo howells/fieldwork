@@ -268,7 +268,7 @@ await web.search("tiles", { retries: 0 }); // this call only
 
 ## Best images
 
-`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read`, so the request goes through the provider; Fieldwork fetches nothing itself. The instance's `read` must return raw HTML with `format: "raw"`: Kernel and Browserbase do, and any other instance fails to compile.
+`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script: Kernel has both, and any other instance fails to compile.
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
@@ -279,16 +279,26 @@ const web = fieldwork({ adapter: kernel() });
 const { images } = await bestImages(web, "https://shop.example/linen-shirt", {
   limit: 5,
 });
-images[0]; // { url, verified, variants, width, height, measured: false, sources: ["img", "srcset"], score }
+images[0]; // { url, verified, variants, width, height, measured, sources: ["img", "srcset"], score }
 ```
 
 It finds images named by og:image and twitter:image, JSON-LD, `img` (src, srcset and lazy-loading attributes such as `data-src`), `picture` sources, `noscript` fallbacks and inline background images. A srcset's entries, an image's lazy attributes and its placeholder are one entry: the largest is `url` and the others are `variants`.
 
 Each image is then resolved to its largest original by the URL patterns of its image CDN: Condé Nast, Cloudinary, Cloudflare Images, Fastly IO, Shopify, Sanity, imgix, WordPress, Squarespace, Contentful, Prismic, Bunny, ImageKit, Storyblok, Builder and SpeedSize, and the usual resize parameters (`w`, `h`, `width`, `q` and the like) on any other host. A pattern strips resize parameters and size suffixes, or rewrites the URL to the master or original path. Resolution never fetches, so a URL a pattern built is a guess: it comes back with `verified: false`, and the page's own URL is first in `variants` to fall back to. `resolveOriginal(url)` is the same resolution on its own.
 
-Images rank by the pixel area the page declares or, when it declares none, the original's size named in the CDN's URL (Sanity and Storyblok). `rendered` is false: the page is read, not rendered (`render: "never"`). The result keeps the read's response in `raw` and its usage in `meta`. A page that answers with an error status or comes back empty throws `ProviderError` with the read's `meta`, so an empty `images` always means the page has no images.
+`render` says when the page is rendered in the provider's browser, which finds images only JavaScript loads and measures real sizes:
 
-`collectImages(document, baseUrl)` is the collector on its own: give it any DOM document and it returns every candidate it finds. It is one self-contained function, so `collectImages.toString()` can run as a script inside a page.
+- `"auto"`, the default: read the HTML first, and render only when the read finds no image, its top pick has no size, or the top pick leads the next by less than 1.2×.
+- `"never"`: read only.
+- `"always"`: render without reading.
+
+The render loads the page, notes its largest contentful paint before scrolling, scrolls in steps to wake lazy loading (8 seconds at most), collects the images with their rendered boxes, and loads the originals of the 12 likeliest as images to read their natural size (5 seconds at most); the whole script is limited to 90 seconds. An image that loaded has `measured: true` and its real size. After a render every `url` is one the page showed or one that loaded: a CDN original that did not load gives way to the page's own URL.
+
+Images rank by pixel area: measured, else declared, else the original's size named in the CDN's URL (Sanity and Storyblok). The largest contentful paint counts double. Images in the site's header, nav or footer, and images whose known size is under 100 pixels on a side (icons, badges, small logos), are left out.
+
+`rendered` says whether the page was rendered. `raw` holds each call's response, as `raw.read` and `raw.act`; `meta` adds up the usage of both calls, and keeps `requestId` only when one call ran. A page that answers with an error status or comes back empty, or a render that fails, throws `ProviderError` with the `meta` of the calls so far, so an empty `images` always means the page has no images.
+
+`collectImages(document, baseUrl, probe?)` is the collector on its own: give it any DOM document and it returns every candidate it finds; in a rendered page, `probe` lays out each element. It is one self-contained function, so `collectImages.toString()` can run as a script inside a page. `resolveOriginal` is self-contained the same way.
 
 ## Agent tools
 

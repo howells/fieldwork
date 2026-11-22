@@ -5,14 +5,20 @@
 import type { ImageCandidate, ImageSource } from "./collect.js";
 import { resolveOriginal } from "./resolve.js";
 import { judge } from "./rules.js";
+import { shownCandidate } from "./shown.js";
+
+/** Natural sizes by URL, measured in the rendered page; absent when the page was not rendered. */
+export type Measured = ReadonlyMap<string, { width: number; height: number }>;
 
 /** One image on the page, at its largest known URL. */
 export interface BestImage {
   /** The image's largest known URL: its original, when a CDN pattern names one. */
   url: string;
   /**
-   * Whether the page showed `url`: false when a CDN pattern built it, so it
-   * may not load. The page's own URL is then first in `variants`.
+   * Whether the page showed `url` or it loaded: false when a CDN pattern
+   * built it, so it may not load. The page's own URL is then first in
+   * `variants`. Always true when the page was rendered: a pattern URL that
+   * did not load there gives way to the page's own.
    */
   verified: boolean;
   /** The image's other URLs, such as the page's own, smaller srcset entries and lazy-loading placeholders. */
@@ -21,40 +27,16 @@ export interface BestImage {
   width?: number;
   /** Height in pixels, when the page declares it or the CDN's URL names the original's. */
   height?: number;
-  /** Whether `width` and `height` were measured from loaded pixels; false when they are only declared in markup. */
+  /**
+   * Whether `width` and `height` were measured from loaded pixels; false when
+   * they are declared in markup or named by the CDN's URL.
+   */
   measured: boolean;
   /** Where the page names the image, in the order first found. */
   sources: ImageSource[];
   /** How good the image is; higher is better. Its pixel area, weighted by the ranking rules. */
   score: number;
 }
-
-/**
- * Which URL stands for an image when no size tells them apart: a lazy or
- * responsive URL over the plain src, which is often a placeholder.
- */
-const PREFERENCE: readonly ImageSource[] = [
-  "data-attribute",
-  "srcset",
-  "picture",
-  "noscript",
-  "img",
-  "json-ld",
-  "og:image",
-  "twitter:image",
-  "css-background",
-];
-
-const area = (candidate: { width?: number; height?: number }) =>
-  candidate.width === undefined || candidate.height === undefined
-    ? 0
-    : candidate.width * candidate.height;
-
-/** The candidate that stands for its group: the largest, then the preferred source. */
-const better = (a: ImageCandidate, b: ImageCandidate) =>
-  area(b) - area(a) ||
-  (b.width ?? 0) - (a.width ?? 0) ||
-  PREFERENCE.indexOf(a.source) - PREFERENCE.indexOf(b.source);
 
 /** Candidates in groups: one per element, merged where two elements name the same URL. */
 const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
@@ -88,43 +70,79 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   return [...groups.values()];
 };
 
+/**
+ * The URL an image is returned at and its size: measured, else declared,
+ * else named by the CDN's URL. After a render, a pattern URL that did not
+ * load gives way to the page's own.
+ */
+const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
+  const original = resolveOriginal(shown.url);
+  const loaded = measured?.get(original.url);
+  if (loaded !== undefined) {
+    return { measured: true, url: original.url, verified: true, ...loaded };
+  }
+  if (measured !== undefined && !original.verified) {
+    const size = measured.get(shown.url) ?? shown;
+    return {
+      measured: measured.has(shown.url),
+      url: shown.url,
+      verified: true,
+      ...(size.width !== undefined && { width: size.width }),
+      ...(size.height !== undefined && { height: size.height }),
+    };
+  }
+  const size =
+    shown.width === undefined || shown.height === undefined ? original : shown;
+  return {
+    measured: false,
+    url: original.url,
+    verified: original.verified,
+    ...(size.width !== undefined && { width: size.width }),
+    ...(size.height !== undefined && { height: size.height }),
+  };
+};
+
 /** One image per group, at the group's best candidate, or undefined when the rules leave it out. */
-const toImage = (candidates: ImageCandidate[]): BestImage | undefined => {
-  const [shown] = candidates.toSorted(better);
+const toImage = (
+  candidates: ImageCandidate[],
+  measured: Measured | undefined
+): BestImage | undefined => {
+  const shown = shownCandidate(candidates);
   if (shown === undefined) {
     throw new Error("an image group has no candidates");
   }
-  const original = resolveOriginal(shown.url);
-  // The page's declared size, or else the size the CDN's URL names.
-  const top =
-    shown.width === undefined || shown.height === undefined
-      ? { ...shown, height: original.height, width: original.width }
-      : shown;
-  const score = judge(candidates, top);
+  const place = placeOf(shown, measured);
+  const score = judge(candidates, {
+    ...shown,
+    height: place.height,
+    width: place.width,
+  });
   if (score === undefined) {
     return undefined;
   }
   return {
-    measured: false,
+    ...place,
     score,
     sources: [...new Set(candidates.map((candidate) => candidate.source))],
-    url: original.url,
     variants: [
       ...new Set(
         [shown, ...candidates]
           .map((candidate) => candidate.url)
-          .filter((url) => url !== original.url)
+          .filter((url) => url !== place.url)
       ),
     ],
-    verified: original.verified,
-    ...(top.width !== undefined && { width: top.width }),
-    ...(top.height !== undefined && { height: top.height }),
   };
 };
 
-/** The candidates as images, best first. Images with equal scores keep document order. */
-export const rankImages = (candidates: ImageCandidate[]): BestImage[] =>
+/**
+ * The candidates as images, best first. Images with equal scores keep
+ * document order. `measured` holds the sizes the render script measured.
+ */
+export const rankImages = (
+  candidates: ImageCandidate[],
+  measured?: Measured
+): BestImage[] =>
   group(candidates)
-    .map(toImage)
+    .map((images) => toImage(images, measured))
     .filter((image) => image !== undefined)
     .toSorted((a, b) => b.score - a.score);

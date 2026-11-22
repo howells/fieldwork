@@ -7,13 +7,68 @@ const created = { body: { cdp_ws_url: "wss://cdp.test", session_id: "s1" } };
 const deleted = { text: "" };
 const billed = { body: { usage: { uptime_ms: 4200 }, usage_status: "ready" } };
 
+/** Kernel's reply to a script: its value, or its error. */
+interface Executed {
+  success: boolean;
+  result?: object;
+  error?: string;
+}
+
+/** Kernel's replies to one session that runs a script. */
+const session = (execute: Executed) => [
+  created,
+  { body: execute },
+  deleted,
+  billed,
+];
+
 /** A Fieldwork over Kernel whose read renders `html` at `url` with `status`. */
 export const kernelReading = (url: string, html: string, status = 200) => {
   const { calls, fetch } = fakeFetch(
-    created,
-    { body: { result: { html, status, title: "", url }, success: true } },
-    deleted,
-    billed
+    ...session({ result: { html, status, title: "", url }, success: true })
+  );
+  const web = fieldwork({
+    adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
+  });
+  return { calls, web };
+};
+
+/** What the render script returns, as a fake Kernel `act` result. */
+export interface Rendered {
+  url: string;
+  status?: number;
+  candidates: unknown[];
+  measured?: { url: string; width: number; height: number }[];
+  failed?: string[];
+}
+
+/**
+ * A Fieldwork over Kernel that answers, in order: the read of `read.html`
+ * when given, then the render script with `rendered` (or the script's
+ * `error`).
+ */
+export const kernelRendering = (options: {
+  read?: { url: string; html: string; status?: number };
+  rendered: Rendered | { error: string };
+}) => {
+  const { read, rendered } = options;
+  const { calls, fetch } = fakeFetch(
+    ...(read === undefined
+      ? []
+      : session({
+          result: {
+            html: read.html,
+            status: read.status ?? 200,
+            title: "",
+            url: read.url,
+          },
+          success: true,
+        })),
+    ...session(
+      "error" in rendered
+        ? { error: rendered.error, success: false }
+        : { result: rendered, success: true }
+    )
   );
   const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),

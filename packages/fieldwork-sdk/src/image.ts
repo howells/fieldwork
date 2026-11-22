@@ -4,13 +4,15 @@ export {
   type BestImages,
   type BestImagesOptions,
   bestImages,
-  type ImageReader,
+  type ImageRouter,
 } from "./image/best.js";
 export {
   type CollectDocument,
   type CollectElement,
   collectImages,
   type ImageCandidate,
+  type ImageContext,
+  type ImageLayout,
   type ImageSource,
 } from "./image/collect.js";
 export type { BestImage } from "./image/rank.js";

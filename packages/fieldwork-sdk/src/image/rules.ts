@@ -18,6 +18,12 @@ const SHARING_AREA = 1200 * 630;
 /** The area assumed for any other image named without a size: a small content image. */
 const UNSIZED_AREA = 320 * 240;
 
+/** The shortest side, in pixels, of an image that can be content rather than an icon, logo or badge. */
+const MIN_SIDE = 100;
+
+/** How much being the page's largest contentful paint raises an image. */
+const LCP_WEIGHT = 2;
+
 /** The declared pixel area, or the area assumed for an image named without one. */
 const areaOf = (candidates: ImageCandidate[], top: ImageCandidate) => {
   if (top.width !== undefined && top.height !== undefined) {
@@ -46,8 +52,9 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
 
 /**
  * The score of an image, from its candidates and `top`, the largest of them:
- * its pixel area, weighted by the rules. Undefined when the image is left out
- * because it sits in the site's header, nav or footer.
+ * its pixel area, weighted by the rules. Undefined when the image is left out:
+ * it sits in the site's header, nav or footer, or its known size is too
+ * small for content.
  */
 export const judge = (
   candidates: ImageCandidate[],
@@ -56,12 +63,17 @@ export const judge = (
   const context = candidates.find(
     (candidate) => candidate.context !== undefined
   )?.context;
-  if (context?.chrome === true) {
+  if (
+    context?.chrome === true ||
+    (top.width ?? MIN_SIDE) < MIN_SIDE ||
+    (top.height ?? MIN_SIDE) < MIN_SIDE
+  ) {
     return undefined;
   }
   return (
     areaOf(candidates, top) *
     contentWeight(context) *
-    sharingWeight(candidates, top)
+    sharingWeight(candidates, top) *
+    (context?.layout?.lcp === true ? LCP_WEIGHT : 1)
   );
 };

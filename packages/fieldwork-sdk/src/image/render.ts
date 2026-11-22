@@ -1,0 +1,177 @@
+// The render path's script and its result. The script loads the page in the
+// provider's browser, reads the largest contentful paint before any scroll,
+// scrolls to wake lazy loading, runs the collector with a layout probe, and
+// loads the originals of the likeliest images to measure them. Every step has
+// a time cap, so one slow page cannot hang a batch.
+
+import { z } from "zod/mini";
+
+import type { ActResult } from "../types.js";
+import { collectImages } from "./collect.js";
+import type { ImageCandidate } from "./collect.js";
+import { resolveOriginal } from "./resolve.js";
+import { shownCandidate } from "./shown.js";
+
+/** The time caps, in milliseconds, and how many images the script measures. */
+export const RENDER_CAPS = {
+  /** How many images the script measures. */
+  images: 12,
+  /** Loading the page, to its load event. */
+  load: 45_000,
+  /** Loading the originals to measure them, all at once. */
+  measure: 5000,
+  /** Waiting for the largest contentful paint to be reported. */
+  paint: 1000,
+  /** Scrolling the page, in steps of one viewport. */
+  scroll: 8000,
+  /** Waiting for the network to settle after the load event. */
+  settle: 3000,
+  /** The pause after each scroll step, for lazy images to start loading. */
+  step: 250,
+};
+
+/** The whole script's limit: the caps above, with room for the browser's own work. */
+export const RENDER_TIMEOUT = 90_000;
+
+/**
+ * The Playwright script that renders `url` and returns a `Rendered`. The
+ * collector, resolver and `shownCandidate` go in as their own source; see
+ * their files.
+ */
+export const renderScript = (url: string) => `
+const caps = ${JSON.stringify(RENDER_CAPS)};
+const response = await page.goto(${JSON.stringify(url)}, { waitUntil: "load", timeout: caps.load });
+await page.waitForLoadState("networkidle", { timeout: caps.settle }).catch(() => undefined);
+await page.evaluate((wait) => new Promise((resolve) => {
+  setTimeout(resolve, wait);
+  new PerformanceObserver((list) => {
+    const last = list.getEntries().at(-1);
+    if (last !== undefined) window.__fieldworkLcp = last.element;
+    resolve();
+  }).observe({ type: "largest-contentful-paint", buffered: true });
+}), caps.paint);
+await page.evaluate(async ({ scroll, step }) => {
+  const end = Date.now() + scroll;
+  for (let y = innerHeight; y < document.documentElement.scrollHeight && Date.now() < end; y += innerHeight) {
+    scrollTo(0, y);
+    await new Promise((resolve) => setTimeout(resolve, step));
+  }
+  scrollTo(0, 0);
+}, caps);
+const found = await page.evaluate(async ({ images, measure }) => {
+  const collectImages = ${collectImages.toString()};
+  const resolveOriginal = ${resolveOriginal.toString()};
+  const shownCandidate = ${shownCandidate.toString()};
+  const probe = (element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      height: Math.round(box.height),
+      lcp: element === window.__fieldworkLcp,
+      top: Math.round(box.top + scrollY),
+      width: Math.round(box.width),
+    };
+  };
+  const candidates = collectImages(document, location.href, probe);
+  const groups = new Map();
+  for (const candidate of candidates) {
+    if (candidate.context?.chrome === true) continue;
+    groups.set(candidate.element, [...(groups.get(candidate.element) ?? []), candidate]);
+  }
+  const likeliest = [...groups.values()].map((group) => {
+    const shown = shownCandidate(group);
+    const layout = group.find((candidate) => candidate.context?.layout !== undefined)?.context.layout;
+    const declared = shown.width !== undefined && shown.height !== undefined ? shown.width * shown.height : 0;
+    const rendered = layout === undefined ? 0 : layout.width * layout.height;
+    return { lcp: layout?.lcp === true ? 1 : 0, shown, size: Math.max(declared, rendered) };
+  }).sort((a, b) => b.lcp - a.lcp || b.size - a.size).slice(0, images);
+  const urls = new Set();
+  for (const { shown } of likeliest) {
+    const original = resolveOriginal(shown.url);
+    urls.add(original.url);
+    if (!original.verified) urls.add(shown.url);
+  }
+  const deadline = new Promise((resolve) => setTimeout(resolve, measure));
+  const sizes = await Promise.all([...urls].map((src) => Promise.race([
+    new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve(image.naturalWidth > 0 ? { height: image.naturalHeight, url: src, width: image.naturalWidth } : undefined);
+      image.onerror = () => resolve(undefined);
+      image.src = src;
+    }),
+    deadline.then(() => undefined),
+  ])));
+  return { candidates, measured: sizes.filter((size) => size !== undefined), url: location.href };
+}, caps);
+return { ...found, status: response?.status() ?? null };
+`;
+
+const Size = z.object({ height: z.number(), width: z.number() });
+
+const Candidate = z.object({
+  context: z.optional(
+    z.object({
+      alt: z.string(),
+      chrome: z.boolean(),
+      figure: z.boolean(),
+      layout: z.optional(
+        z.object({
+          height: z.number(),
+          lcp: z.boolean(),
+          top: z.number(),
+          width: z.number(),
+        })
+      ),
+    })
+  ),
+  element: z.number(),
+  height: z.optional(z.number()),
+  source: z.enum([
+    "og:image",
+    "twitter:image",
+    "json-ld",
+    "img",
+    "srcset",
+    "picture",
+    "data-attribute",
+    "noscript",
+    "css-background",
+  ]),
+  url: z.string(),
+  width: z.optional(z.number()),
+});
+
+/** What the render script returns. */
+const Rendered = z.object({
+  candidates: z.array(Candidate),
+  /** The originals and page URLs that loaded, at their natural sizes. */
+  measured: z.array(z.extend(Size, { url: z.string() })),
+  /** The page's status, or null when the browser saw none. */
+  status: z.nullish(z.number()),
+  /** The page's URL after redirects. */
+  url: z.string(),
+});
+
+/** The render script's value, checked. */
+export interface RenderedPage {
+  candidates: ImageCandidate[];
+  /** Natural sizes by URL, for the URLs that loaded. */
+  measured: Map<string, { width: number; height: number }>;
+  status?: number;
+  url: string;
+}
+
+/** Parses the value the render script returned. Throws a ZodError when it is not what the script returns. */
+export const parseRendered = (act: ActResult): RenderedPage => {
+  const { candidates, measured, status, url } = z.parse(Rendered, act.result);
+  return {
+    candidates,
+    measured: new Map(
+      measured.map((size) => [
+        size.url,
+        { height: size.height, width: size.width },
+      ])
+    ),
+    url,
+    ...(status !== null && status !== undefined && { status }),
+  };
+};

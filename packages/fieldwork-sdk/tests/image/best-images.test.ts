@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { brave } from "../../src/adapters/brave.js";
+import { browserbase } from "../../src/adapters/browserbase.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { bestImages } from "../../src/image.js";
 import { fieldwork, FieldworkError } from "../../src/index.js";
@@ -116,9 +117,9 @@ describe("best images on a page", () => {
       usage: { units: { uptime_ms: 4200 } },
     });
     expect(result.raw).toMatchObject({
-      browser: { session_id: "s1" },
-      execute: { success: true },
+      read: { browser: { session_id: "s1" }, execute: { success: true } },
     });
+    expect(result.raw).not.toHaveProperty("act");
   });
 
   it("returns at most limit images", async () => {
@@ -185,10 +186,13 @@ describe("best images on a page", () => {
     expect(images).toStrictEqual([]);
   });
 
-  it("refuses at compile time a Fieldwork whose read cannot return raw HTML", () => {
+  it("refuses at compile time a Fieldwork that cannot read raw HTML and act", () => {
     const searchOnly = fieldwork({ adapter: brave({ apiKey: "k" }) });
     const markdownOnly = fieldwork({ adapter: firecrawl({ apiKey: "k" }) });
+    const readOnly = fieldwork({ adapter: browserbase({ apiKey: "k" }) });
     const call = () => {
+      // @ts-expect-error Browserbase reads raw HTML but has no act.
+      void bestImages(readOnly, "https://shop.test/");
       // @ts-expect-error Brave has no read.
       void bestImages(searchOnly, "https://shop.test/");
       // @ts-expect-error Firecrawl's read has no format "raw".
