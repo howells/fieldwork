@@ -90,6 +90,7 @@ describe("best images on a page", () => {
         sources: ["data-attribute", "noscript"],
         url: "https://media.blog.test/uploads/harris-beach-2048.jpg",
         variants: ["https://media.blog.test/uploads/harris-beach-1024.jpg"],
+        verified: true,
         width: 2048,
       },
       {
@@ -98,6 +99,7 @@ describe("best images on a page", () => {
         sources: ["img", "data-attribute", "noscript"],
         url: "https://media.blog.test/uploads/standing-stones.jpg",
         variants: ["https://media.blog.test/uploads/placeholder.gif"],
+        verified: true,
         width: 900,
       },
     ]);

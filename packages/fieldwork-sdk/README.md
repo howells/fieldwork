@@ -279,10 +279,14 @@ const web = new Fieldwork({ adapter: kernel() });
 const { images } = await bestImages(web, "https://shop.example/linen-shirt", {
   limit: 5,
 });
-images[0]; // { url, variants, width, height, measured: false, sources: ["img", "srcset"], score }
+images[0]; // { url, verified, variants, width, height, measured: false, sources: ["img", "srcset"], score }
 ```
 
-It finds images named by og:image and twitter:image, JSON-LD, `img` (src, srcset and lazy-loading attributes such as `data-src`), `picture` sources, `noscript` fallbacks and inline background images. A srcset's entries, an image's lazy attributes and its placeholder are one entry: the largest is `url` and the others are `variants`. Images rank by the pixel area the page declares. `rendered` is false: the page is read, not rendered (`render: "never"`). The result keeps the read's response in `raw` and its usage in `meta`. A page that answers with an error status or comes back empty throws `ProviderError` with the read's `meta`, so an empty `images` always means the page has no images.
+It finds images named by og:image and twitter:image, JSON-LD, `img` (src, srcset and lazy-loading attributes such as `data-src`), `picture` sources, `noscript` fallbacks and inline background images. A srcset's entries, an image's lazy attributes and its placeholder are one entry: the largest is `url` and the others are `variants`.
+
+Each image is then resolved to its largest original by the URL patterns of its image CDN: Condé Nast, Cloudinary, Cloudflare Images, Fastly IO, Shopify, Sanity, imgix, WordPress, Squarespace, Contentful, Prismic, Bunny, ImageKit, Storyblok, Builder and SpeedSize, and the usual resize parameters (`w`, `h`, `width`, `q` and the like) on any other host. A pattern strips resize parameters and size suffixes, or rewrites the URL to the master or original path. Resolution never fetches, so a URL a pattern built is a guess: it comes back with `verified: false`, and the page's own URL is first in `variants` to fall back to. `resolveOriginal(url)` is the same resolution on its own.
+
+Images rank by the pixel area the page declares or, when it declares none, the original's size named in the CDN's URL (Sanity and Storyblok). `rendered` is false: the page is read, not rendered (`render: "never"`). The result keeps the read's response in `raw` and its usage in `meta`. A page that answers with an error status or comes back empty throws `ProviderError` with the read's `meta`, so an empty `images` always means the page has no images.
 
 `collectImages(document, baseUrl)` is the collector on its own: give it any DOM document and it returns every candidate it finds. It is one self-contained function, so `collectImages.toString()` can run as a script inside a page.
 

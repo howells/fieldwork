@@ -3,17 +3,23 @@
 // weighted by the ranking rules in rules.ts.
 
 import type { ImageCandidate, ImageSource } from "./collect.js";
+import { resolveOriginal } from "./resolve.js";
 import { judge } from "./rules.js";
 
 /** One image on the page, at its largest known URL. */
 export interface BestImage {
-  /** The image's largest known URL. */
+  /** The image's largest known URL: its original, when a CDN pattern names one. */
   url: string;
-  /** The image's other URLs, such as smaller srcset entries and lazy-loading placeholders. */
+  /**
+   * Whether the page showed `url`: false when a CDN pattern built it, so it
+   * may not load. The page's own URL is then first in `variants`.
+   */
+  verified: boolean;
+  /** The image's other URLs, such as the page's own, smaller srcset entries and lazy-loading placeholders. */
   variants: string[];
-  /** Width in pixels, when the page declares it. */
+  /** Width in pixels, when the page declares it or the CDN's URL names the original's. */
   width?: number;
-  /** Height in pixels, when the page declares it. */
+  /** Height in pixels, when the page declares it or the CDN's URL names the original's. */
   height?: number;
   /** Whether `width` and `height` were measured from loaded pixels; false when they are only declared in markup. */
   measured: boolean;
@@ -84,10 +90,16 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
 
 /** One image per group, at the group's best candidate, or undefined when the rules leave it out. */
 const toImage = (candidates: ImageCandidate[]): BestImage | undefined => {
-  const [top] = candidates.toSorted(better);
-  if (top === undefined) {
+  const [shown] = candidates.toSorted(better);
+  if (shown === undefined) {
     throw new Error("an image group has no candidates");
   }
+  const original = resolveOriginal(shown.url);
+  // The page's declared size, or else the size the CDN's URL names.
+  const top =
+    shown.width === undefined || shown.height === undefined
+      ? { ...shown, height: original.height, width: original.width }
+      : shown;
   const score = judge(candidates, top);
   if (score === undefined) {
     return undefined;
@@ -96,14 +108,15 @@ const toImage = (candidates: ImageCandidate[]): BestImage | undefined => {
     measured: false,
     score,
     sources: [...new Set(candidates.map((candidate) => candidate.source))],
-    url: top.url,
+    url: original.url,
     variants: [
       ...new Set(
-        candidates
+        [shown, ...candidates]
           .map((candidate) => candidate.url)
-          .filter((url) => url !== top.url)
+          .filter((url) => url !== original.url)
       ),
     ],
+    verified: original.verified,
     ...(top.width !== undefined && { width: top.width }),
     ...(top.height !== undefined && { height: top.height }),
   };
