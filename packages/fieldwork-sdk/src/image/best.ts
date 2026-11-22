@@ -12,6 +12,12 @@ import type { BestImage } from "./rank.js";
 import { parseRendered, RENDER_TIMEOUT, renderScript } from "./render.js";
 import type { RenderedPage } from "./render.js";
 
+/** The call settings each read and render gets. */
+interface Call {
+  signal?: AbortSignal;
+  retries?: number;
+}
+
 /**
  * What `bestImages` needs from a Fieldwork instance: a `read` that returns the
  * page's HTML as `rawHtml` when asked for `format: "raw"`, and an `act` that
@@ -19,10 +25,21 @@ import type { RenderedPage } from "./render.js";
  * without both does not compile.
  */
 export interface ImageRouter {
-  read: (url: string, options: { format: "raw" }) => Promise<Page>;
-  act: (code: string, options: { timeout: number }) => Promise<ActResult>;
+  read: (url: string, options: { format: "raw" } & Call) => Promise<Page>;
+  act: (
+    code: string,
+    options: { timeout: number } & Call
+  ) => Promise<ActResult>;
   providerFor: (capability: "read" | "act") => string | undefined;
 }
+
+/**
+ * `R` when its read takes a `format`, else `never`. The call settings in the
+ * read's options would otherwise let through a read that has no `format`
+ * and so cannot return raw HTML, such as Firecrawl's.
+ */
+export type RawReader<R extends ImageRouter> =
+  "format" extends keyof NonNullable<Parameters<R["read"]>[1]> ? R : never;
 
 /** Options for `bestImages`. */
 export interface BestImagesOptions {
@@ -36,6 +53,10 @@ export interface BestImagesOptions {
    * size, or a top pick that barely leads the next.
    */
   render?: "never" | "always" | "auto";
+  /** Cancels the read and the render. */
+  signal?: AbortSignal;
+  /** How many times the read and the render repeat a request that can succeed on repeat; see `CallOptions`. */
+  retries?: number;
 }
 
 /** What `bestImages` returns. An empty `images` means the page has no images, never that it could not be read. */
@@ -133,8 +154,13 @@ const combined = (metas: (Meta | undefined)[]): Meta | undefined => {
 };
 
 /** The cheap path: the page's HTML, read and ranked. */
-const readImages = async (web: ImageRouter, provider: string, url: string) => {
-  const page = await web.read(url, { format: "raw" });
+const readImages = async (
+  web: ImageRouter,
+  provider: string,
+  url: string,
+  call: Call
+) => {
+  const page = await web.read(url, { format: "raw", ...call });
   const html = htmlOf(provider, url, page);
   return {
     images: rankImages(collectImages(createDocument(html), page.url)),
@@ -151,7 +177,8 @@ const readImages = async (web: ImageRouter, provider: string, url: string) => {
 const renderImages = async (
   web: ImageRouter,
   url: string,
-  before: Meta | undefined
+  before: Meta | undefined,
+  call: Call
 ) => {
   const provider = web.providerFor("act");
   if (provider === undefined) {
@@ -160,7 +187,10 @@ const renderImages = async (
       "this Fieldwork does not offer act"
     );
   }
-  const act = await web.act(renderScript(url), { timeout: RENDER_TIMEOUT });
+  const act = await web.act(renderScript(url), {
+    ...call,
+    timeout: RENDER_TIMEOUT,
+  });
   const meta = combined([before, act.meta]);
   const fail = (message: string, cause: unknown) =>
     new FieldworkError("ProviderError", `${provider} ${message}`, {
@@ -201,8 +231,8 @@ const renderImages = async (
  * render (with the usage so far), and `InvalidRequest` for a `limit` that is
  * not a positive whole number.
  */
-export const bestImages = async (
-  web: ImageRouter,
+export const bestImages = async <R extends ImageRouter>(
+  web: R & RawReader<R>,
   url: string,
   options: BestImagesOptions = {}
 ): Promise<BestImages> => {
@@ -215,8 +245,11 @@ export const bestImages = async (
   }
   checkLimit(provider, options.limit);
   const render = options.render ?? "auto";
+  const call: Call = { retries: options.retries, signal: options.signal };
   const read =
-    render === "always" ? undefined : await readImages(web, provider, url);
+    render === "always"
+      ? undefined
+      : await readImages(web, provider, url, call);
   if (read !== undefined && (render === "never" || trusted(read.images))) {
     return {
       images: read.images.slice(0, options.limit),
@@ -225,7 +258,12 @@ export const bestImages = async (
       rendered: false,
     };
   }
-  const { act, images, meta } = await renderImages(web, url, read?.page.meta);
+  const { act, images, meta } = await renderImages(
+    web,
+    url,
+    read?.page.meta,
+    call
+  );
   return {
     images: images.slice(0, options.limit),
     ...(meta && { meta }),

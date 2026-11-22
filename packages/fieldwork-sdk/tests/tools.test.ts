@@ -152,7 +152,12 @@ describe("which tools exist", () => {
     const all = toolsFor(fieldwork({ adapter: rich }), {
       allow: ALL_CAPABILITIES,
     });
-    expect(names(all)).toStrictEqual(SPECS.map((spec) => spec.name));
+    // find_images runs bestImages, which only named providers serve; see tools/find-images.test.ts.
+    expect(names(all)).toStrictEqual(
+      SPECS.filter((spec) => spec.operation === undefined).map(
+        (spec) => spec.name
+      )
+    );
   });
 });
 

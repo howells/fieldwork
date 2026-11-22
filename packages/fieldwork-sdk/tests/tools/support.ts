@@ -105,6 +105,14 @@ export const providersWith = (capability: Capability): string[] =>
     webFor(name, fakeFetch().fetch).supports(capability)
   );
 
+/** The providers whose instance gets the spec's tool, with every capability allowed. */
+export const providersServing = (spec: Spec): string[] =>
+  [...FACTORIES.keys()].filter((name) =>
+    toolsFor(webFor(name, fakeFetch().fetch), {
+      allow: [...EXCLUDED_BY_DEFAULT],
+    }).some((tool) => tool.name === spec.name)
+  );
+
 /** The fields of a spec that a provider is offered. */
 export const offeredFields = (spec: Spec, provider: string): Field[] =>
   spec.fields.filter(

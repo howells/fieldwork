@@ -90,7 +90,7 @@ Every tool accepts `maxCharacters` for one call, without passing it to the provi
 
 ## Tools
 
-Each tool serves one capability, or one method of `browser` or `monitor`. The last column lists the providers that offer it.
+Each tool serves one capability, or one method of `browser` or `monitor`; `find_images` reads through `read` and renders through `act`. The last column lists the providers that offer it.
 
 | Tool | What it does | Providers |
 | --- | --- | --- |
@@ -101,6 +101,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`. The la
 | `read_pages` | Several pages in one call; pages that fail come back in `failed`. | Exa, Firecrawl, Tavily, Parallel |
 | `extract_values` | The values a JSON Schema asks for, from one page. | Exa, Firecrawl, Parallel |
 | `read_product` | A product page's variants, from its structured data. | Firecrawl |
+| `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel |
 | `map_site` | A site's URLs, without reading them. | Firecrawl, Tavily |
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |
 | `answer_question` | A short answer with its sources, in one call. | Exa, Tavily, Parallel, Perplexity, Brave |
