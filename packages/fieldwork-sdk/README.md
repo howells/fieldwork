@@ -302,7 +302,7 @@ The `find_images` tool runs `bestImages` with `url`, `limit` and `render`. `tool
 
 `rendered` says whether the page was rendered. `raw` holds each call's response, as `raw.read` and `raw.act`; `meta` adds up the usage of both calls, and keeps `requestId` only when one call ran. A page that answers with an error status or comes back empty throws `ProviderError` with the `meta` of the calls so far, so an empty `images` always means the page has no images. Under `"auto"`, a render that fails after a read that found images returns the read's images with `rendered: false` and the failure, a `FieldworkError`, as `renderError`; `meta` still counts the render. A render that fails anywhere else throws, the same way.
 
-`collectImages(document, baseUrl, probe?)` is the collector on its own: give it any DOM document and it returns every candidate it finds; in a rendered page, `probe` lays out each element. It is one self-contained function, so `collectImages.toString()` can run as a script inside a page. `resolveOriginal` is self-contained the same way.
+`collectImages(document, baseUrl, probe?)` is the collector on its own: give it any DOM document and it returns every candidate it finds; in a rendered page, `probe` lays out each element. `collectImagesSource` is its source for a page script: an expression that evaluates to `collectImages`, with everything it calls defined beside it and nothing else in scope. `resolveOriginal` is one self-contained function, so `resolveOriginal.toString()` runs in a page the same way.
 
 ## Agent tools
 

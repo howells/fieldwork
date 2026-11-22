@@ -12,7 +12,7 @@
 import { z } from "zod/mini";
 
 import type { ActResult } from "../types.js";
-import { collectImages } from "./collect.js";
+import { collectImagesSource } from "./collect.js";
 import type { ImageCandidate } from "./collect.js";
 import { resolveOriginal } from "./resolve.js";
 import { shownCandidate } from "./shown.js";
@@ -91,7 +91,7 @@ await responding(page.evaluate(async ({ scroll, step }) => {
   scrollTo(0, 0);
 }, caps), caps.scroll);
 const found = await responding(page.evaluate(async ({ images, measure }) => {
-  const collectImages = ${collectImages.toString()};
+  const collectImages = ${collectImagesSource};
   const resolveOriginal = ${resolveOriginal.toString()};
   const shownCandidate = ${shownCandidate.toString()};
   const probe = (element) => {

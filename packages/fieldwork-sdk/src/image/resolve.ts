@@ -2,7 +2,7 @@
 // from srcfull's pattern data (data/patterns.json). Nothing here fetches: a
 // rewritten URL is a guess the page never showed. It runs on the server and,
 // serialised with `toString()`, in the render script, where it picks the
-// originals to load; so, like the collector, it is one self-contained
+// originals to load; so it is one self-contained
 // function. Types are erased, so the interfaces are free.
 
 /** One CDN's rewrite rules. */

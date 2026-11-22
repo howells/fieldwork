@@ -1,6 +1,6 @@
 // Which of an image's candidates stands for it. Ranking uses it on the
 // server and the render script in the page, to choose the URLs it loads, so
-// it is one self-contained function, like the collector.
+// it is one self-contained function, serialised with `toString()`.
 
 import type { ImageCandidate } from "./collect.js";
 

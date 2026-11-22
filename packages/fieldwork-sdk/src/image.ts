@@ -10,6 +10,7 @@ export {
   type CollectDocument,
   type CollectElement,
   collectImages,
+  collectImagesSource,
   type ImageCandidate,
   type ImageContext,
   type ImageLayout,

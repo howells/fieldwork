@@ -165,7 +165,7 @@ describe("the render script", () => {
       {
         height: 1000,
         measured: true,
-        sources: ["img"],
+        sources: ["img", "lcp"],
         url: "https://cdn.shopify.com/s/files/1/shirt_800x.jpg",
         variants: [],
         verified: true,
