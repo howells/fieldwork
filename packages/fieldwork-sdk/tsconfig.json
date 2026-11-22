@@ -2,6 +2,7 @@
   "extends": "@howells/typescript-config/bundler-no-dom-library-monorepo",
   "compilerOptions": {
     "ignoreDeprecations": "6.0",
+    "lib": ["es2023", "es2024.promise"],
     "types": ["node"]
   },
   "include": ["src", "tests"]

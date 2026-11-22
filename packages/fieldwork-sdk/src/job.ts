@@ -60,11 +60,11 @@ const waitFor = async <Found>(
   check: Job<Found, unknown>["check"],
   settings: JobSettings
 ): Promise<Found> => {
-  let wait = settings.interval ?? FIRST_WAIT;
   const deadline = Date.now() + (settings.timeout ?? 600_000);
   // Each check is one request: the call's signal carries its whole deadline.
   const request = { retries: settings.retries, signal: settings.signal };
-  for (;;) {
+  // One check, then the next only after this one's wait: checks never overlap.
+  const poll = async (wait: number): Promise<Found> => {
     if (settings.signal?.aborted === true) {
       throw stopped(
         settings.signal,
@@ -84,10 +84,11 @@ const waitFor = async <Found>(
       );
     }
     await sleep(wait, settings.signal);
-    if (settings.interval === undefined) {
-      wait = Math.min(wait * 2, LONGEST_WAIT);
-    }
-  }
+    return await poll(
+      settings.interval === undefined ? Math.min(wait * 2, LONGEST_WAIT) : wait
+    );
+  };
+  return await poll(settings.interval ?? FIRST_WAIT);
 };
 
 /**

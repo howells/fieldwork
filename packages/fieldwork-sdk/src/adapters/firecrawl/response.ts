@@ -463,15 +463,15 @@ const documentBlocks = (pages: readonly ParsePageBlock[]): DocumentBlock[] =>
 export const parseResult = (body: ParseBody): Omit<ParsedDocument, "raw"> => {
   const { data } = body;
   return compact({
+    blocks: data.blocks && documentBlocks(data.blocks),
     markdown: data.markdown ?? "",
+    meta: pageMeta(data, body.warning.notes),
+    // totalPages is the file's own count; numPages stops at maxPages.
+    pageCount: data.metadata.totalPages ?? data.metadata.numPages,
     pages: data.pages?.map((page) => ({
       markdown: page.markdown ?? "",
       pageNumber: Number(page.pageNumber),
     })),
-    blocks: data.blocks && documentBlocks(data.blocks),
-    // totalPages is the file's own count; numPages stops at maxPages.
-    pageCount: data.metadata.totalPages ?? data.metadata.numPages,
-    meta: pageMeta(data, body.warning.notes),
   });
 };
 

@@ -1,6 +1,8 @@
 // Maps normalized options to Exa's request bodies and Exa's responses to normalized results.
 // ../exa.ts calls these; the shapes of Exa's responses are parsed in response.ts and the option types are in options.ts.
 
+import * as z from "zod/mini";
+
 import { FieldworkError, invalidRequest } from "../../errors.js";
 import type { FieldworkErrorCode } from "../../errors.js";
 import { jobState, requireOutput } from "../../job.js";
@@ -21,11 +23,11 @@ import {
   compact,
   hours,
   meta,
-  record,
   requireJobId,
   uniqueCitations,
 } from "../../util.js";
 import type {
+  ExaExtractOptions,
   ExaHighlightOptions,
   ExaMonitorCreateOptions,
   ExaReadOptions,
@@ -79,7 +81,7 @@ const summaryOption = (
     return schema ? compact({ schema }) : undefined;
   }
   return compact({
-    query: typeof summary === "object" ? summary.query : undefined,
+    query: summary === true ? undefined : summary.query,
     schema,
   });
 };
@@ -131,12 +133,12 @@ export const checkSearch = (o: ExaSearchOptions) => {
 const highlightsOption = (
   highlights: true | ExaHighlightOptions | undefined
 ) =>
-  typeof highlights === "object"
-    ? compact({
+  highlights === true || highlights === undefined
+    ? true
+    : compact({
         maxCharacters: highlights.maxCharacters,
         query: highlights.query,
-      })
-    : true;
+      });
 
 /**
  * The `contents` of a search request. Highlights are on unless `highlights` is
@@ -213,6 +215,21 @@ export const readBody = (o: ExaReadOptions) => {
       o.maxCharacters === undefined ? true : { maxCharacters: o.maxCharacters },
   });
 };
+
+/** The `/contents` options for `extract`: a structured summary of the page, and its cache age. */
+export const extractBody = <T>(o: ExaExtractOptions<T>) =>
+  compact({
+    maxAgeHours: hours(o.maxAge),
+    summary: compact({
+      query: o.prompt,
+      schema: jsonSchemaOf(o.schema, "draft-07", "exa"),
+    }),
+  });
+
+/** What `/contents` takes besides the URLs. */
+export type ContentsBody =
+  | ReturnType<typeof readBody>
+  | ReturnType<typeof extractBody>;
 
 /**
  * The error code for a URL Exa failed to read. Exa reports this per URL in the
@@ -351,6 +368,20 @@ export const runState = (id: string, entry: RunBlock): RunBlock | undefined =>
     ? undefined
     : entry;
 
+/** The `JobFailed` error for a run that ended without output: Exa's error, else its stop reason. */
+const runFailure = (id: string, entry: RunBlock, status: string) => {
+  const { error, stopReason } = entry.value;
+  const detail =
+    error.message === undefined
+      ? stopReason
+      : `${error.code ?? error.type ?? "error"}: ${error.message}`;
+  return new FieldworkError(
+    "JobFailed",
+    `exa research run ${id} ended ${status}${detail === undefined ? "" : ` (${detail})`}`,
+    { cause: entry.original, provider }
+  );
+};
+
 /**
  * The result of a finished run. A run that did not complete and has no output
  * throws `JobFailed` with Exa's error, and so does a completed run without
@@ -368,16 +399,7 @@ export const researchResult = (
   const { stopReason } = run;
   const status = run.status ?? "unknown";
   if (status !== "completed" && !hasOutput(run, structured)) {
-    const { error } = run;
-    const detail =
-      error.message === undefined
-        ? stopReason
-        : `${error.code ?? error.type ?? "error"}: ${error.message}`;
-    throw new FieldworkError(
-      "JobFailed",
-      `exa research run ${id} ended ${status}${detail === undefined ? "" : ` (${detail})`}`,
-      { cause: entry.original, provider }
-    );
+    throw runFailure(id, entry, status);
   }
   const { output } = run;
   const fields: FieldSource[] = output.grounding.map((grounding) =>
@@ -412,13 +434,15 @@ export const researchResult = (
 const intervalPeriod = (
   schedule: NonNullable<ExaMonitorCreateOptions["schedule"]>
 ) => {
-  const { every } = record(schedule);
-  if (typeof every !== "string") {
+  // An untyped caller can pass a cron schedule, which has no `every`.
+  const parsed = z.safeParse(z.string(), schedule.every);
+  if (!parsed.success) {
     throw invalidRequest(
       provider,
       "monitors run on an interval of whole hours or days; Exa has no cron"
     );
   }
+  const every = parsed.data;
   let value = every;
   if (every === "hour") {
     value = "1h";

@@ -2,9 +2,14 @@
 // to `FieldworkError`, retries, deadlines, and redirects confined to the
 // provider's own origin so its key never reaches another host.
 
+import { env } from "node:process";
+
+import * as z from "zod/mini";
+
 import { codeForStatus, FieldworkError } from "./errors.js";
+import { looseObject, optionalStructure } from "./parse.js";
 import type { CallOptions } from "./types.js";
-import { checkCallSettings, record } from "./util.js";
+import { checkCallSettings } from "./util.js";
 
 /** Options for one request through an adapter's `raw` client. */
 export interface RequestOptions extends CallOptions {
@@ -80,17 +85,19 @@ export const sleep = async (ms: number, signal?: AbortSignal) => {
   }
   // Aborting `cleanup` removes the listener from `signal`.
   const cleanup = new AbortController();
-  await new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener(
-      "abort",
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true, signal: cleanup.signal }
-    );
-  });
+  const { promise, resolve } = Promise.withResolvers<"elapsed" | "aborted">();
+  const timer = setTimeout(() => {
+    resolve("elapsed");
+  }, ms);
+  signal?.addEventListener(
+    "abort",
+    () => {
+      clearTimeout(timer);
+      resolve("aborted");
+    },
+    { once: true, signal: cleanup.signal }
+  );
+  await promise;
   cleanup.abort();
 };
 
@@ -180,7 +187,7 @@ const createFailure = (error: FieldworkError): FieldworkError => {
 /** The error for a fetch that threw: stopped by the signal (`Timeout` or `Aborted`), timed out on its own, or a lost connection, which can succeed on repeat. */
 const transportError = (
   provider: string,
-  error: unknown,
+  cause: unknown,
   signal: AbortSignal | undefined
 ) => {
   if (signal?.aborted === true) {
@@ -188,23 +195,23 @@ const transportError = (
       signal,
       `${provider} request stopped: ${timedOut(signal) ? "timed out" : "cancelled"}`,
       {
-        cause: error,
+        cause,
         provider,
       }
     );
   }
-  if (error instanceof DOMException && error.name === "TimeoutError") {
+  if (cause instanceof DOMException && cause.name === "TimeoutError") {
     return new FieldworkError("Timeout", `${provider} request timed out`, {
-      cause: error,
+      cause,
       provider,
     });
   }
   // The request never reached a response, so repeating it can succeed.
   return new FieldworkError(
     "ProviderError",
-    `${provider} request failed: ${String(error)}`,
+    `${provider} request failed: ${String(cause)}`,
     {
-      cause: error,
+      cause,
       provider,
       retryable: true,
     }
@@ -222,134 +229,6 @@ const readText = async (
   } catch (error) {
     throw transportError(provider, error, signal);
   }
-};
-
-/**
- * Builds the client for one provider. A request is sent to `baseUrl` plus its
- * path, with JSON bodies and the config's headers, and `timeout` and `signal`
- * stop it. A failed request is repeated as `CallOptions.retries` says, waiting
- * as long as the provider's `Retry-After` or backing off exponentially, and
- * never past the call's `timeout`. A request marked `creates` is repeated only
- * after a rate limit.
- */
-export const createRawClient = (config: ClientConfig): RawClient => {
-  const doFetch = config.fetch ?? globalThis.fetch;
-  return {
-    baseUrl: config.baseUrl,
-    provider: config.provider,
-    async request<T>(
-      method: string,
-      path: string,
-      options: RequestOptions = {}
-    ): Promise<T> {
-      const retries = options.retries ?? config.retries ?? DEFAULT_RETRIES;
-      checkCallSettings({ retries, timeout: options.timeout });
-      const url = new URL(config.baseUrl.replace(/\/$/u, "") + path);
-      for (const [key, value] of Object.entries(options.query ?? {})) {
-        if (value !== undefined) {
-          url.searchParams.set(key, String(value));
-        }
-      }
-      const headers = new Headers({
-        accept: "application/json",
-        ...config.headers,
-      });
-      let body: string | FormData | undefined;
-      if (options.form) {
-        body = options.form;
-      } else if (options.body !== undefined) {
-        headers.set("content-type", "application/json");
-        body = JSON.stringify(options.body);
-      }
-      const signal = combineSignals(options.signal, options.timeout);
-      const send = async (request: Hop) => {
-        try {
-          return await doFetch(request.url, {
-            body: request.body,
-            headers,
-            method: request.method,
-            // Redirects are followed below, so the key is never sent to a
-            // host other than the provider's.
-            redirect: "manual",
-            signal,
-          });
-        } catch (error) {
-          throw transportError(config.provider, error, options.signal);
-        }
-      };
-      const once = async () => {
-        const response = await followRedirects(config.provider, send, {
-          body,
-          method,
-          url,
-        });
-        const text = await readText(config.provider, response, signal);
-        const json = jsonOf(text);
-        const parsed = json === undefined ? text : json.value;
-        if (response.ok) {
-          if (options.text !== true && json === undefined) {
-            throw new FieldworkError(
-              "ProviderError",
-              `${config.provider} ${method} ${path} returned ${response.status} with a body that is not JSON: ${text.slice(0, 300)}`,
-              {
-                cause: text,
-                provider: config.provider,
-                status: response.status,
-              }
-            );
-          }
-          // SAFETY: the caller names T: the shape it expects of this endpoint's JSON, or string for a text endpoint. The client does not validate the body against it.
-          return (options.text === true ? text : parsed) as T;
-        }
-        throw new FieldworkError(
-          codeForStatus(response.status),
-          `${config.provider} ${method} ${path} returned ${response.status}: ${describe(parsed, text)}`,
-          {
-            cause: parsed,
-            provider: config.provider,
-            retryAfter: retryAfterSeconds(response.headers.get("retry-after")),
-            status: response.status,
-          }
-        );
-      };
-      // A wait that would outlast the call's timeout only delays the same error.
-      const deadline =
-        options.timeout === undefined
-          ? undefined
-          : Date.now() + options.timeout;
-      const attempt = async (count: number): Promise<T> => {
-        try {
-          return await once();
-        } catch (error) {
-          if (!(error instanceof FieldworkError)) {
-            throw error;
-          }
-          const wait = retryDelay(error, {
-            count,
-            creates: options.creates === true,
-            retries,
-            signal,
-          });
-          if (
-            wait === undefined ||
-            (deadline !== undefined && Date.now() + wait >= deadline)
-          ) {
-            throw options.creates === true ? createFailure(error) : error;
-          }
-          await sleep(wait, signal);
-          if (options.signal?.aborted === true) {
-            throw stopped(
-              options.signal,
-              `${config.provider} request stopped while waiting to retry`,
-              { cause: error, provider: config.provider }
-            );
-          }
-          return await attempt(count + 1);
-        }
-      };
-      return await attempt(0);
-    },
-  };
 };
 
 interface Hop {
@@ -433,19 +312,26 @@ const jsonOf = (text: string): { value: unknown } | undefined => {
   }
 };
 
-const describe = (parsed: unknown, text: string): string => {
-  const body = record(parsed);
-  for (const key of ["error", "message", "detail"]) {
-    const value = body[key];
-    if (typeof value === "string") {
-      return value;
-    }
-    if (typeof value === "object" && value !== null) {
-      return JSON.stringify(value).slice(0, 300);
-    }
-  }
-  return text.slice(0, 300);
-};
+/** One message field of an error body: a string as it is, an object or array as JSON. */
+const errorDetail = z.union([
+  z.string(),
+  z.pipe(
+    optionalStructure,
+    z.transform((value) =>
+      value === undefined ? undefined : JSON.stringify(value).slice(0, 300)
+    )
+  ),
+]);
+
+/** An error body's message: its `error`, else `message`, else `detail`. */
+const ErrorBody = z.pipe(
+  looseObject({
+    detail: errorDetail,
+    error: errorDetail,
+    message: errorDetail,
+  }),
+  z.transform((body) => body.error ?? body.message ?? body.detail)
+);
 
 /**
  * Seconds to wait from a `Retry-After` header, which is a number of seconds or
@@ -467,6 +353,134 @@ export const retryAfterSeconds = (
   return Number.isNaN(date)
     ? undefined
     : Math.max(0, Math.ceil((date - now) / 1000));
+};
+
+/**
+ * Builds the client for one provider. A request is sent to `baseUrl` plus its
+ * path, with JSON bodies and the config's headers, and `timeout` and `signal`
+ * stop it. A failed request is repeated as `CallOptions.retries` says, waiting
+ * as long as the provider's `Retry-After` or backing off exponentially, and
+ * never past the call's `timeout`. A request marked `creates` is repeated only
+ * after a rate limit.
+ */
+export const createRawClient = (config: ClientConfig): RawClient => {
+  const doFetch = config.fetch ?? globalThis.fetch;
+  return {
+    baseUrl: config.baseUrl,
+    provider: config.provider,
+    async request<T>(
+      method: string,
+      path: string,
+      options: RequestOptions = {}
+    ): Promise<T> {
+      const retries = options.retries ?? config.retries ?? DEFAULT_RETRIES;
+      checkCallSettings({ retries, timeout: options.timeout });
+      const url = new URL(config.baseUrl.replace(/\/$/u, "") + path);
+      for (const [key, value] of Object.entries(options.query ?? {})) {
+        if (value !== undefined) {
+          url.searchParams.set(key, String(value));
+        }
+      }
+      const headers = new Headers({
+        accept: "application/json",
+        ...config.headers,
+      });
+      let body: string | FormData | undefined;
+      if (options.form) {
+        body = options.form;
+      } else if (options.body !== undefined) {
+        headers.set("content-type", "application/json");
+        body = JSON.stringify(options.body);
+      }
+      const signal = combineSignals(options.signal, options.timeout);
+      const send = async (request: Hop) => {
+        try {
+          return await doFetch(request.url, {
+            body: request.body,
+            headers,
+            method: request.method,
+            // Redirects are followed below, so the key is never sent to a
+            // host other than the provider's.
+            redirect: "manual",
+            signal,
+          });
+        } catch (error) {
+          throw transportError(config.provider, error, options.signal);
+        }
+      };
+      const once = async () => {
+        const response = await followRedirects(config.provider, send, {
+          body,
+          method,
+          url,
+        });
+        const text = await readText(config.provider, response, signal);
+        const json = jsonOf(text);
+        const parsed = json === undefined ? text : json.value;
+        if (response.ok) {
+          if (options.text !== true && json === undefined) {
+            throw new FieldworkError(
+              "ProviderError",
+              `${config.provider} ${method} ${path} returned ${response.status} with a body that is not JSON: ${text.slice(0, 300)}`,
+              {
+                cause: text,
+                provider: config.provider,
+                status: response.status,
+              }
+            );
+          }
+          // SAFETY: the caller names T: the shape it expects of this endpoint's JSON, or string for a text endpoint. The client does not validate the body against it.
+          return (options.text === true ? text : parsed) as T;
+        }
+        throw new FieldworkError(
+          codeForStatus(response.status),
+          `${config.provider} ${method} ${path} returned ${response.status}: ${z.parse(ErrorBody, parsed) ?? text.slice(0, 300)}`,
+          {
+            cause: parsed,
+            provider: config.provider,
+            retryAfter: retryAfterSeconds(response.headers.get("retry-after")),
+            status: response.status,
+          }
+        );
+      };
+      // A wait that would outlast the call's timeout only delays the same error.
+      const deadline =
+        options.timeout === undefined
+          ? undefined
+          : Date.now() + options.timeout;
+      const attempt = async (count: number): Promise<T> => {
+        try {
+          return await once();
+        } catch (error) {
+          if (!(error instanceof FieldworkError)) {
+            throw error;
+          }
+          const wait = retryDelay(error, {
+            count,
+            creates: options.creates === true,
+            retries,
+            signal,
+          });
+          if (
+            wait === undefined ||
+            (deadline !== undefined && Date.now() + wait >= deadline)
+          ) {
+            throw options.creates === true ? createFailure(error) : error;
+          }
+          await sleep(wait, signal);
+          if (options.signal?.aborted === true) {
+            throw stopped(
+              options.signal,
+              `${config.provider} request stopped while waiting to retry`,
+              { cause: error, provider: config.provider }
+            );
+          }
+          return await attempt(count + 1);
+        }
+      };
+      return await attempt(0);
+    },
+  };
 };
 
 /**
@@ -497,7 +511,7 @@ export const requireKey = (
   given: string | undefined,
   envName: string
 ): string => {
-  const key = given ?? process.env[envName];
+  const key = given ?? env[envName];
   if (key === undefined || key === "") {
     throw new FieldworkError(
       "Unauthorized",

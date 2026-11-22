@@ -6,6 +6,7 @@ import * as z from "zod/mini";
 import { defineAdapter } from "../adapter.js";
 import { invalidRequest } from "../errors.js";
 import { createRawClient, requireKey, segment } from "../http.js";
+import type { RawClient } from "../http.js";
 import type {
   AccountUsage,
   BrowserSession,
@@ -210,13 +211,276 @@ const SEARCH_MODES = {
   parallel: ["fast", "advanced"],
 } as const;
 
+const provider = "browserbase";
+
+/** The `proxies` value to send: as given, or built from `country`. Refuses both together, and a state outside the US. */
+const fetchProxies = (o: BrowserbaseDownloadOptions) => {
+  refuseTogether(provider, o, "proxies", "country");
+  const geolocation: BrowserbaseGeolocation | undefined =
+    o.country === undefined ? undefined : { country: o.country.toUpperCase() };
+  const proxies: BrowserbaseReadOptions["proxies"] =
+    o.proxies ?? (geolocation ? { geolocation } : undefined);
+  const place =
+    proxies === undefined || proxies === true || proxies === false
+      ? undefined
+      : proxies.geolocation;
+  if (
+    place !== undefined &&
+    place.state !== undefined &&
+    place.state !== "" &&
+    place.country.toUpperCase() !== "US"
+  ) {
+    throw invalidRequest(
+      provider,
+      "accepts a proxy state only with country US"
+    );
+  }
+  return proxies;
+};
+
+/** The session's live view URL, or a warning when Browserbase would not give one. */
+const liveView = async (raw: RawClient, id: string, call: CallOptions) => {
+  try {
+    const urls = z.parse(
+      DebugResponse,
+      await raw.request("GET", `/v1/sessions/${segment(id)}/debug`, call)
+    );
+    return { url: urls.debuggerFullscreenUrl ?? urls.debuggerUrl };
+  } catch (error) {
+    // The session already exists and bills, so a missing watch link must
+    // not hide it from the caller.
+    return {
+      warning: `could not get the live view URL: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+};
+
+/** The key's project when it has exactly one; otherwise refuses rather than guess. */
+const onlyProject = async (
+  raw: RawClient,
+  call: CallOptions
+): Promise<string> => {
+  const projects = z.parse(
+    ProjectsResponse,
+    await raw.request("GET", "/v1/projects", call)
+  );
+  if (projects.length !== 1) {
+    throw invalidRequest(
+      provider,
+      `usage needs a project: pass projectId (this key has ${projects.length} projects)`
+    );
+  }
+  return requireJobId(
+    provider,
+    projects[0]?.id ?? { original: undefined, value: undefined }
+  );
+};
+
+/** `browser`: sessions opened and released, each with its live view. */
+const browsing = (
+  raw: RawClient,
+  projectId: string | undefined
+): Pick<BrowserbaseOperations, "browser"> => ({
+  browser: {
+    async close(id, options) {
+      const { call } = callSettings(options);
+      await raw.request("POST", `/v1/sessions/${segment(id)}`, {
+        ...call,
+        body: { status: "REQUEST_RELEASE" },
+      });
+    },
+
+    async open(options) {
+      const { call, rest: o } = callSettings(options);
+      const browserSettings = compact({
+        allowedDomains: o.allowedDomains,
+        blockAds: o.blockAds,
+        captchaImageSelector: o.captchaImageSelector,
+        captchaInputSelector: o.captchaInputSelector,
+        context: o.context
+          ? compact({ id: o.context.id, persist: o.context.persist })
+          : undefined,
+        extensionId: o.extensionId,
+        ignoreCertificateErrors: o.ignoreCertificateErrors,
+        logSession: o.logSession,
+        os: o.os,
+        recordSession: o.recordSession,
+        riskPolicyId: o.riskPolicyId,
+        solveCaptchas: o.solveCaptchas,
+        verified: o.verified,
+        viewport: o.viewport,
+      });
+      const response = await raw.request("POST", "/v1/sessions", {
+        creates: true,
+        ...call,
+        body: compact({
+          browserSettings:
+            Object.keys(browserSettings).length > 0
+              ? browserSettings
+              : undefined,
+          keepAlive: o.keepAlive,
+          projectId,
+          proxies: o.proxies,
+          region: o.region,
+          timeout: o.ttl,
+          userMetadata: o.userMetadata,
+        }),
+      });
+      const session = z.parse(SessionResponse, response);
+      const id = requireJobId(provider, session.id);
+      const view = await liveView(raw, id, call);
+      return compact({
+        cdpUrl: session.connectUrl,
+        expiresAt: session.expiresAt,
+        id,
+        liveViewUrl: view.url,
+        meta: meta({ warnings: view.warning }),
+        raw: response,
+      });
+    },
+  },
+});
+
+/** `read` and `download`, through Browserbase Fetch without a browser. */
+const fetching = (
+  raw: RawClient
+): Pick<BrowserbaseOperations, "download" | "read"> => ({
+  async download(url, options) {
+    const { call, rest: o } = callSettings(options);
+    return await downloadFile(raw, url, o, fetchProxies(o), call);
+  },
+
+  async read(url, options) {
+    const { call, rest: o } = callSettings(options);
+    const format = o.format ?? "markdown";
+    const response = await raw.request("POST", "/v1/fetch", {
+      ...call,
+      body: compact({
+        allowInsecureSsl: o.allowInsecureSsl,
+        allowRedirects: o.allowRedirects ?? true,
+        contextId: o.contextId,
+        format,
+        proxies: fetchProxies(o),
+        url,
+      }),
+    });
+    const body = z.parse(FetchResponse, response);
+    const { content } = body;
+    const binary = body.encoding === "base64";
+    const contentType = body.contentType ?? "";
+    const redirected =
+      o.allowRedirects === false &&
+      body.statusCode !== undefined &&
+      body.statusCode >= 300 &&
+      body.statusCode < 400;
+    const warnings = [
+      ...(binary
+        ? ["the response is binary; its Base64 content is in raw"]
+        : []),
+      ...(redirected
+        ? [
+            `the page answered with a ${body.statusCode} redirect and allowRedirects is false, so nothing was followed`,
+          ]
+        : []),
+    ];
+    return presentPage(
+      provider,
+      compact({
+        markdown: format === "markdown" && !binary ? content : undefined,
+        meta: meta({
+          requestId: body.id,
+          warnings: warnings.length > 0 ? warnings : undefined,
+        }),
+        raw: response,
+        rawHtml:
+          format === "raw" && !binary && contentType.includes("html")
+            ? content
+            : undefined,
+        statusCode: body.statusCode,
+        url,
+      })
+    );
+  },
+});
+
+/** `search`, through the search provider the caller picks. */
+const searching = (raw: RawClient): Pick<BrowserbaseOperations, "search"> => ({
+  async search(query, options) {
+    const { call, rest: o } = callSettings(options);
+    if (o.mode !== undefined) {
+      if (o.provider === undefined) {
+        throw invalidRequest(
+          provider,
+          "accepts a search mode only together with provider"
+        );
+      }
+      const allowed: readonly string[] = SEARCH_MODES[o.provider];
+      if (!allowed.includes(o.mode)) {
+        throw invalidRequest(
+          provider,
+          `search provider ${o.provider} has no mode ${o.mode}; use ${allowed.join(", ")}`
+        );
+      }
+    }
+    const response = await raw.request("POST", "/v1/search", {
+      ...call,
+      body: compact({
+        mode: o.mode,
+        numResults: o.limit,
+        provider: o.provider,
+        query,
+      }),
+    });
+    const body = z.parse(SearchBodySchema, response);
+    return compact({
+      meta: meta({ requestId: body.requestId }),
+      raw: response,
+      results: body.results.map((result) =>
+        compact({
+          author: result.author,
+          favicon: result.favicon,
+          image: result.image,
+          publishedAt: result.publishedDate,
+          title: result.title,
+          url: result.url ?? "",
+        })
+      ),
+    });
+  },
+});
+
+/** `usage`: browser minutes and proxy bytes of one project. */
+const accounting = (
+  raw: RawClient,
+  projectId: string | undefined
+): Pick<BrowserbaseOperations, "usage"> => ({
+  async usage(options) {
+    const { call } = callSettings(options);
+    const id = projectId ?? (await onlyProject(raw, call));
+    const response = await raw.request(
+      "GET",
+      `/v1/projects/${segment(id)}/usage`,
+      call
+    );
+    const body = z.parse(UsageResponse, response);
+    return compact({
+      breakdown: Object.fromEntries(
+        Object.entries({
+          browserMinutes: body.browserMinutes,
+          proxyBytes: body.proxyBytes,
+        }).filter((entry): entry is [string, number] => entry[1] !== undefined)
+      ),
+      raw: response,
+    });
+  },
+});
+
 /**
  * An adapter for Browserbase: search, read, download, browser and usage. Pass it to `new Fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `BROWSERBASE_API_KEY` is set.
  */
 export const browserbase = (config: BrowserbaseConfig = {}) => {
-  const provider = "browserbase";
   const raw = createRawClient({
     baseUrl: config.baseUrl ?? "https://api.browserbase.com",
     fetch: config.fetch,
@@ -232,245 +496,11 @@ export const browserbase = (config: BrowserbaseConfig = {}) => {
   });
   const { projectId } = config;
 
-  /** The `proxies` value to send: as given, or built from `country`. Refuses both together, and a state outside the US. */
-  const fetchProxies = (o: BrowserbaseDownloadOptions) => {
-    refuseTogether(provider, o, "proxies", "country");
-    const geolocation: BrowserbaseGeolocation | undefined =
-      o.country === undefined
-        ? undefined
-        : { country: o.country.toUpperCase() };
-    const proxies: BrowserbaseReadOptions["proxies"] =
-      o.proxies ?? (geolocation ? { geolocation } : undefined);
-    const place = typeof proxies === "object" ? proxies.geolocation : undefined;
-    if (
-      place !== undefined &&
-      place.state !== undefined &&
-      place.state !== "" &&
-      place.country.toUpperCase() !== "US"
-    ) {
-      throw invalidRequest(
-        provider,
-        "accepts a proxy state only with country US"
-      );
-    }
-    return proxies;
-  };
-
-  const liveView = async (id: string, call: CallOptions) => {
-    try {
-      const urls = z.parse(
-        DebugResponse,
-        await raw.request("GET", `/v1/sessions/${segment(id)}/debug`, call)
-      );
-      return { url: urls.debuggerFullscreenUrl ?? urls.debuggerUrl };
-    } catch (error) {
-      // The session already exists and bills, so a missing watch link must
-      // not hide it from the caller.
-      return {
-        warning: `could not get the live view URL: ${error instanceof Error ? error.message : String(error)}`,
-      };
-    }
-  };
-
   const operations: BrowserbaseOperations = {
-    browser: {
-      async close(id, options) {
-        const { call } = callSettings(options);
-        await raw.request("POST", `/v1/sessions/${segment(id)}`, {
-          ...call,
-          body: { status: "REQUEST_RELEASE" },
-        });
-      },
-
-      async open(options) {
-        const { call, rest: o } = callSettings(options);
-        const browserSettings = compact({
-          allowedDomains: o.allowedDomains,
-          blockAds: o.blockAds,
-          captchaImageSelector: o.captchaImageSelector,
-          captchaInputSelector: o.captchaInputSelector,
-          context: o.context
-            ? compact({ id: o.context.id, persist: o.context.persist })
-            : undefined,
-          extensionId: o.extensionId,
-          ignoreCertificateErrors: o.ignoreCertificateErrors,
-          logSession: o.logSession,
-          os: o.os,
-          recordSession: o.recordSession,
-          riskPolicyId: o.riskPolicyId,
-          solveCaptchas: o.solveCaptchas,
-          verified: o.verified,
-          viewport: o.viewport,
-        });
-        const response = await raw.request("POST", "/v1/sessions", {
-          creates: true,
-          ...call,
-          body: compact({
-            browserSettings:
-              Object.keys(browserSettings).length > 0
-                ? browserSettings
-                : undefined,
-            keepAlive: o.keepAlive,
-            projectId,
-            proxies: o.proxies,
-            region: o.region,
-            timeout: o.ttl,
-            userMetadata: o.userMetadata,
-          }),
-        });
-        const session = z.parse(SessionResponse, response);
-        const id = requireJobId(provider, session.id);
-        const view = await liveView(id, call);
-        return compact({
-          cdpUrl: session.connectUrl,
-          expiresAt: session.expiresAt,
-          id,
-          liveViewUrl: view.url,
-          meta: meta({ warnings: view.warning }),
-          raw: response,
-        });
-      },
-    },
-
-    async download(url, options) {
-      const { call, rest: o } = callSettings(options);
-      return await downloadFile(raw, url, o, fetchProxies(o), call);
-    },
-
-    async read(url, options) {
-      const { call, rest: o } = callSettings(options);
-      const format = o.format ?? "markdown";
-      const response = await raw.request("POST", "/v1/fetch", {
-        ...call,
-        body: compact({
-          allowInsecureSsl: o.allowInsecureSsl,
-          allowRedirects: o.allowRedirects ?? true,
-          contextId: o.contextId,
-          format,
-          proxies: fetchProxies(o),
-          url,
-        }),
-      });
-      const body = z.parse(FetchResponse, response);
-      const { content } = body;
-      const binary = body.encoding === "base64";
-      const contentType = body.contentType ?? "";
-      const redirected =
-        o.allowRedirects === false &&
-        body.statusCode !== undefined &&
-        body.statusCode >= 300 &&
-        body.statusCode < 400;
-      const warnings = [
-        ...(binary
-          ? ["the response is binary; its Base64 content is in raw"]
-          : []),
-        ...(redirected
-          ? [
-              `the page answered with a ${body.statusCode} redirect and allowRedirects is false, so nothing was followed`,
-            ]
-          : []),
-      ];
-      return presentPage(
-        provider,
-        compact({
-          markdown: format === "markdown" && !binary ? content : undefined,
-          meta: meta({
-            requestId: body.id,
-            warnings: warnings.length > 0 ? warnings : undefined,
-          }),
-          raw: response,
-          rawHtml:
-            format === "raw" && !binary && contentType.includes("html")
-              ? content
-              : undefined,
-          statusCode: body.statusCode,
-          url,
-        })
-      );
-    },
-
-    async search(query, options) {
-      const { call, rest: o } = callSettings(options);
-      if (o.mode !== undefined) {
-        if (o.provider === undefined) {
-          throw invalidRequest(
-            provider,
-            "accepts a search mode only together with provider"
-          );
-        }
-        const allowed: readonly string[] = SEARCH_MODES[o.provider];
-        if (!allowed.includes(o.mode)) {
-          throw invalidRequest(
-            provider,
-            `search provider ${o.provider} has no mode ${o.mode}; use ${allowed.join(", ")}`
-          );
-        }
-      }
-      const response = await raw.request("POST", "/v1/search", {
-        ...call,
-        body: compact({
-          mode: o.mode,
-          numResults: o.limit,
-          provider: o.provider,
-          query,
-        }),
-      });
-      const body = z.parse(SearchBodySchema, response);
-      return compact({
-        meta: meta({ requestId: body.requestId }),
-        raw: response,
-        results: body.results.map((result) =>
-          compact({
-            author: result.author,
-            favicon: result.favicon,
-            image: result.image,
-            publishedAt: result.publishedDate,
-            title: result.title,
-            url: result.url ?? "",
-          })
-        ),
-      });
-    },
-
-    async usage(options) {
-      const { call } = callSettings(options);
-      const id = projectId ?? (await onlyProject(call));
-      const response = await raw.request(
-        "GET",
-        `/v1/projects/${segment(id)}/usage`,
-        call
-      );
-      const body = z.parse(UsageResponse, response);
-      return compact({
-        breakdown: Object.fromEntries(
-          Object.entries({
-            browserMinutes: body.browserMinutes,
-            proxyBytes: body.proxyBytes,
-          }).filter(
-            (entry): entry is [string, number] => entry[1] !== undefined
-          )
-        ),
-        raw: response,
-      });
-    },
-  };
-
-  /** The key's project when it has exactly one; otherwise refuses rather than guess. */
-  const onlyProject = async (call: CallOptions): Promise<string> => {
-    const projects = z.parse(
-      ProjectsResponse,
-      await raw.request("GET", "/v1/projects", call)
-    );
-    if (projects.length !== 1) {
-      throw invalidRequest(
-        provider,
-        `usage needs a project: pass projectId (this key has ${projects.length} projects)`
-      );
-    }
-    return requireJobId(
-      provider,
-      projects[0]?.id ?? { original: undefined, value: undefined }
-    );
+    ...accounting(raw, projectId),
+    ...browsing(raw, projectId),
+    ...fetching(raw),
+    ...searching(raw),
   };
 
   return defineAdapter({ name: provider, operations, raw });
