@@ -283,6 +283,25 @@ describe("render: never and always", () => {
     );
   });
 
+  it("throws, naming the cause, when the rendered page is a bot check with no images", async () => {
+    const { web } = kernelRendering({
+      rendered: {
+        blocked: "a Cloudflare challenge",
+        candidates: [],
+        measured: [],
+        url: URL_APP,
+      },
+    });
+
+    await expect(
+      bestImages(web, URL_APP, { render: "always" })
+    ).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("Cloudflare challenge"),
+      meta: { usage: { units: { uptime_ms: 4200 } } },
+    });
+  });
+
   it("throws, with the render's usage, when the rendered page answers an error status", async () => {
     const { web } = kernelRendering({
       rendered: { ...RENDER_ONE, status: 403 },

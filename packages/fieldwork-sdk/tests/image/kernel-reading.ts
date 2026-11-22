@@ -40,6 +40,7 @@ export interface Rendered {
   candidates: unknown[];
   measured?: { url: string; width: number; height: number }[];
   failed?: string[];
+  blocked?: string | null;
 }
 
 /**

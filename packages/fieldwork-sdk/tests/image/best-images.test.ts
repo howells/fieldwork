@@ -207,6 +207,64 @@ describe("best images on a page", () => {
     ]);
   });
 
+  it.each([
+    {
+      cause: "a Cloudflare challenge",
+      html: `<html><head><title>Just a moment...</title></head><body><div id="challenge-stage"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></body></html>`,
+    },
+    {
+      cause: "a captcha",
+      html: `<html><head><title>Are you a robot?</title></head><body><form id="challenge"><div class="g-recaptcha" data-sitekey="x"></div></form></body></html>`,
+    },
+    {
+      cause: "an Access Denied page",
+      html: `<html><head><title>Access Denied</title></head><body><h1>Access Denied</h1><p>You don't have permission to access this page.</p></body></html>`,
+    },
+    {
+      cause: "a consent wall",
+      html: `<html><head><title>Before you continue</title></head><body><div class="sp_veil"></div><p>We value your privacy.</p></body></html>`,
+    },
+  ])(
+    "throws, naming the cause, when the page is $cause instead of the page",
+    async ({ cause, html }) => {
+      const url = "https://shop.test/products/linen-shirt";
+      const { web } = kernelReading(url, html);
+
+      await expect(
+        bestImages(web, url, { render: "never" })
+      ).rejects.toMatchObject({
+        code: "ProviderError",
+        message: expect.stringContaining(cause),
+        provider: "kernel",
+      });
+    }
+  );
+
+  it("returns no images, without throwing, for a page whose only captcha guards a form", async () => {
+    const url = "https://shop.test/contact";
+    const { web } = kernelReading(
+      url,
+      `<html><head><title>Contact us</title></head><body><main><p>Write to us.</p><form><div class="g-recaptcha" data-sitekey="x"></div></form></main></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(images).toStrictEqual([]);
+  });
+
+  it("returns a page's images even when it shows a cookie banner", async () => {
+    const url = "https://shop.test/products/linen-shirt";
+    const html = fixture("shop.html").replace(
+      "</body>",
+      '<div id="onetrust-consent-sdk" class="sp_veil"></div></body>'
+    );
+    const { web } = kernelReading(url, html);
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(images.length).toBeGreaterThan(0);
+  });
+
   it("returns no images, without throwing, for a page that has none", async () => {
     const url = "https://shop.test/about";
     const { web } = kernelReading(

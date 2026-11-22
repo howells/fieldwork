@@ -101,7 +101,8 @@ export interface CollectDocument {
   readonly implementation: {
     createHTMLDocument: (title: string) => CollectDocument;
   };
-  querySelector: (selectors: string) => CollectElement | null;
+  /** The first match: null in a browser and undefined on domino when none matches. */
+  querySelector: (selectors: string) => CollectElement | null | undefined;
   querySelectorAll: (selectors: string) => ArrayLike<CollectElement>;
 }
 

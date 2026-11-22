@@ -19,7 +19,8 @@ declare module "@mixmark-io/domino" {
     readonly implementation: {
       createHTMLDocument: (title: string) => DominoDocument;
     };
-    querySelector: (selectors: string) => DominoElement | null;
+    /** The first match, or undefined (not null, as in a browser) when none matches. */
+    querySelector: (selectors: string) => DominoElement | undefined;
     querySelectorAll: (selectors: string) => ArrayLike<DominoElement>;
   }
 

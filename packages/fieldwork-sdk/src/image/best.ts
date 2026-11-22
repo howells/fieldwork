@@ -6,6 +6,7 @@ import { createDocument } from "@mixmark-io/domino";
 
 import { FieldworkError, invalidRequest } from "../errors.js";
 import type { ActResult, Meta, Page } from "../types.js";
+import { blockedBy } from "./blocked.js";
 import { collectImages } from "./collect.js";
 import { rankImages } from "./rank.js";
 import type { BestImage } from "./rank.js";
@@ -185,6 +186,8 @@ const resultOf = (
 interface Read {
   images: BestImage[];
   page: Page;
+  /** What the page is instead of the page, such as "a captcha", when it has no images; see `blockedBy`. */
+  blocked?: string;
 }
 
 /** The cheap path: the page's HTML, read and ranked. */
@@ -195,11 +198,11 @@ const readImages = async (
   call: Call
 ): Promise<Read> => {
   const page = await web.read(url, { format: "raw", ...call });
-  const html = htmlOf(provider, url, page);
-  return {
-    images: rankImages(collectImages(createDocument(html), page.url)),
-    page,
-  };
+  const document = createDocument(htmlOf(provider, url, page));
+  const images = rankImages(collectImages(document, page.url));
+  const blocked =
+    images.length === 0 ? blockedBy(document, page.url) : undefined;
+  return { images, page, ...(blocked !== undefined && { blocked }) };
 };
 
 /** Providers whose `act` runs the render script: a Playwright script given `page`. */
@@ -249,7 +252,8 @@ const pageFailed = (error: string) =>
 /**
  * The render path's images, from the render script's value. Throws
  * `ProviderError`, with `meta` covering every call so far, when the script
- * returned something else or the page answered an error status.
+ * returned something else, the page answered an error status, or it has no
+ * images and is a bot check, captcha or consent wall instead.
  */
 const renderedImages = (
   provider: string,
@@ -273,7 +277,14 @@ const renderedImages = (
   if (status !== undefined && (status < 200 || status > 299)) {
     throw fail(`rendered ${url} but the page answered ${status}`, act.raw);
   }
-  return rankImages(rendered.candidates, rendered.measured);
+  const images = rankImages(rendered.candidates, rendered.measured);
+  if (images.length === 0 && rendered.blocked !== undefined) {
+    throw fail(
+      `rendered ${url} but got ${rendered.blocked} instead of the page`,
+      act.raw
+    );
+  }
+  return images;
 };
 
 /**
@@ -360,8 +371,9 @@ const renderWithReadFallback = async (
  * failure as `renderError`.
  *
  * Throws what the read or act throws, `Unsupported` when `web` cannot read
- * or act, `ProviderError` for an error status, an empty page or a failed
- * render the read cannot stand in for (with the usage so far), and
+ * or act, `ProviderError` for an error status, an empty page, a page with no
+ * images that is a bot check, captcha, access-denied page or consent wall,
+ * or a failed render the read cannot stand in for (with the usage so far), and
  * `InvalidRequest` for a `limit` that is not a positive whole number.
  */
 export const bestImages = async <R extends ImageRouter>(
@@ -381,6 +393,17 @@ export const bestImages = async <R extends ImageRouter>(
   const call: Call = { retries: options.retries, signal: options.signal };
   if (render === "never") {
     const read = await readImages(web, provider, url, call);
+    if (read.blocked !== undefined) {
+      throw new FieldworkError(
+        "ProviderError",
+        `${provider} read ${url} but got ${read.blocked} instead of the page`,
+        {
+          cause: read.page.raw,
+          provider,
+          ...(read.page.meta && { meta: read.page.meta }),
+        }
+      );
+    }
     return readResult(read, options.limit);
   }
   const actor = actProvider(web);
