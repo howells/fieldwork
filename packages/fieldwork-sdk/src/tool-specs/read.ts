@@ -136,7 +136,7 @@ export const READ_SPECS: Spec[] = [
   {
     capability: "read",
     description:
-      "Find a page's images, best first: the largest, most prominent content images, each at its largest known original URL, with its size when known. Leaves out logos, icons and tracking pixels. Use when you need a page's main image or its photos. Do not use to find pictures of a subject across the web (use search_images), or for where an image appears (use search_by_image).",
+      "Find a page's images, best first: the largest, most prominent content images, each at its largest known original URL, with its size when known. Leaves out SVGs, images in the site's header, nav or footer, and images known to be under 100 pixels on a side, such as icons and tracking pixels. Use when you need a page's main image or its photos. Do not use to find pictures of a subject across the web (use search_images), or for where an image appears (use search_by_image).",
     destructive: false,
     fields: [
       urlField(PAGE_URL),

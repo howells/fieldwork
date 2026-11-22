@@ -5,7 +5,9 @@
 // a large original shown as a thumbnail or far down is rarely the page's own
 // image. Each rule is here because it changes a top pick in the labelled
 // corpus (tests/image/corpus.test.ts) for the better; rules that changed
-// none, such as URL words for logos and icons, were left out.
+// none, such as URL words for logos and icons, were left out. The one
+// exception is leaving out SVGs, which the spec asks for and which costs
+// the corpus nothing.
 
 import type { ImageCandidate, ImageContext } from "./collect.js";
 
@@ -23,6 +25,9 @@ const UNSIZED_AREA = 320 * 240;
 
 /** The shortest side, in pixels, of an image that can be content rather than an icon, logo or badge. */
 const MIN_SIDE = 100;
+
+/** A URL path to an SVG: drawn decoration (icons, logos, patterns), not a photograph. */
+const SVG_PATH = /\.svgz?$/iu;
 
 /** How much being the page's largest contentful paint raises an image. */
 const LCP_WEIGHT = 2;
@@ -89,8 +94,9 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
  * The score of an image, from its candidates and `top`, the largest of them:
  * its area, weighted by the rules. `rendered` says whether the page was
  * rendered, and so whether its boxes rank it. Undefined when the image is
- * left out: it sits in the site's header, nav or footer, or its known size
- * is too small for content.
+ * left out: it sits in the site's header, nav or footer, it is an SVG, or
+ * its known size is too small for content (which leaves out 1×1 tracking
+ * pixels and spacers).
  */
 export const judge = (
   candidates: ImageCandidate[],
@@ -102,6 +108,7 @@ export const judge = (
   )?.context;
   if (
     context?.chrome === true ||
+    SVG_PATH.test(new URL(top.url).pathname) ||
     (top.width ?? MIN_SIDE) < MIN_SIDE ||
     (top.height ?? MIN_SIDE) < MIN_SIDE
   ) {

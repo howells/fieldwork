@@ -188,6 +188,25 @@ describe("best images on a page", () => {
     ).rejects.toMatchObject({ code: "ProviderError", provider: "kernel" });
   });
 
+  it("leaves out SVG images and 1×1 tracking pixels", async () => {
+    const url = "https://shop.test/journal";
+    const { web } = kernelReading(
+      url,
+      `<html><body><main>
+        <img src="/art/hero.svg" width="1600" height="900" alt="Pattern">
+        <img src="/art/divider.SVG?v=2" width="1200" height="200">
+        <img src="https://t.tracker.test/p.gif?id=1" width="1" height="1">
+        <img src="/photos/kiln.jpg" width="800" height="600" alt="Kiln">
+      </main></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://shop.test/photos/kiln.jpg",
+    ]);
+  });
+
   it("returns no images, without throwing, for a page that has none", async () => {
     const url = "https://shop.test/about";
     const { web } = kernelReading(
