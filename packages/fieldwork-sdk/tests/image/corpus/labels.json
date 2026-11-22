@@ -1,0 +1,1728 @@
+{
+  "pages": [
+    {
+      "best": [
+        "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/june/eagle.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/june/eagle.jpg?w=150&h=150&fit=clip",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/june/eagle.jpg?w=3804&h=4056&fit=clip"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-apod.html.gz",
+      "kind": "blog",
+      "note": "The astronomy picture itself, named by JSON-LD and the twitter:image; the rest are other stories.",
+      "url": "https://science.nasa.gov/apod/"
+    },
+    {
+      "best": [
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_448/recipes/easy_chocolate_cake_31070_16x9.jpg",
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_1600/recipes/easy_chocolate_cake_31070_16x9.jpg",
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_160/recipes/easy_chocolate_cake_31070_16x9.jpg",
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_208/recipes/easy_chocolate_cake_31070_16x9.jpg",
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_320/recipes/easy_chocolate_cake_31070_16x9.jpg",
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_608/recipes/easy_chocolate_cake_31070_16x9.jpg",
+        "https://ichef.bbci.co.uk/food/ic/food_16x9_832/recipes/easy_chocolate_cake_31070_16x9.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-bbcfood.html.gz",
+      "kind": "blog",
+      "note": "The recipe's photo; the other cakes are related recipes.",
+      "url": "https://www.bbc.co.uk/food/recipes/easy_chocolate_cake_31070"
+    },
+    {
+      "best": [
+        "https://cdn.booooooom.com/wp-content/uploads/2026/09/2026illustrationawards_POSTER.jpg",
+        "https://cdn.booooooom.com/wp-content/uploads/2026/09/2026illustrationawards_POSTER-1400x1750.jpg",
+        "https://cdn.booooooom.com/wp-content/uploads/2026/09/2026illustrationawards_POSTER-600x750.jpg",
+        "https://cdn.booooooom.com/wp-content/uploads/2026/09/2026illustrationawards_POSTER-1229x1536.jpg",
+        "https://cdn.booooooom.com/wp-content/uploads/2026/09/2026illustrationawards_POSTER-400x500.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-booooooom.html.gz",
+      "kind": "blog",
+      "note": "The call's poster, the post's lead image and twitter:image.",
+      "url": "https://www.booooooom.com/2026/10/01/2026-booooooom-illustration-awards-call-to-submit/"
+    },
+    {
+      "best": [
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=1999&h=1125&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=640&h=360&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=750&h=422&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=828&h=466&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=1080&h=608&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=1280&h=720&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=1668&h=939&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=2048&h=1153&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=2560&h=1441&f=webp&fit=cover&position=center",
+        "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M7X91CB1DQF7DRZ96WG5VETW.png&w=3998&h=2250&f=webp&fit=cover&position=center"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-cloudflare.html.gz",
+      "kind": "blog",
+      "note": "The post's hero illustration; the twitter:image is a separate social card.",
+      "url": "https://blog.cloudflare.com/ruby2shell-waf-protection/"
+    },
+    {
+      "best": [
+        "https://www.thisiscolossal.com/wp-content/uploads/2026/11/liam-1.png"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-colossal.html.gz",
+      "kind": "blog",
+      "note": "The first embroidery shown in the article; the og:image is a cropped featured image that the body does not show.",
+      "url": "https://www.thisiscolossal.com/2026/11/sheena-liam-the-unbearable-lightness-embroideries/"
+    },
+    {
+      "best": [
+        "https://s3files.core77.com/blog/images/lead_n_spotlight/1857133_lead_400_145907_.jpeg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-core77.html.gz",
+      "kind": "blog",
+      "note": "The roundup's lead image, also the twitter:image.",
+      "url": "https://www.core77.com/posts/145907/Core77-Weekly-Roundup-11-16-26-to-11-20-26?utm_source=core77&utm_medium=from_tile_image"
+    },
+    {
+      "best": [
+        "https://media.creativeboom.com/272227a2-ef7e-472f-bc12-2f54e7223e1e/conversions/33cf9ed215b69009270c06f67342813806ad3ecc-medium.webp",
+        "https://media.creativeboom.com/272227a2-ef7e-472f-bc12-2f54e7223e1e/conversions/33cf9ed215b69009270c06f67342813806ad3ecc-small.webp",
+        "https://media.creativeboom.com/272227a2-ef7e-472f-bc12-2f54e7223e1e/conversions/33cf9ed215b69009270c06f67342813806ad3ecc-large.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-creativeboom.html.gz",
+      "kind": "blog",
+      "note": "The article's hero figure, also the og:image.",
+      "url": "https://www.creativeboom.com/inspiration/julie-legrand-finds-poetry-in-coffee-pots-shells-and-other-things-you-see-every-day/"
+    },
+    {
+      "best": [
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.2x.rsocial.w600.jpg",
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.1x.rsocial.w1200.jpg",
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.1x.rsquare.w1400.jpg",
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.rsquare.w700.jpg",
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.2x.rhorizontal.w1100.jpg",
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.rhorizontal.w1100.jpg",
+        "https://pyxis.nymag.com/v1/imgs/e58/3ab/c52624e937f40e5aacfc3db7d9d1e78adc-childcare-for-grandparents-rent.2x.rsquare.w700.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-curbed.html.gz",
+      "kind": "blog",
+      "note": "The article's lead illustration, in the picture element and the metadata.",
+      "url": "https://www.curbed.com/article/grandparent-pied-terre-cheaper-than-childcare.html"
+    },
+    {
+      "best": [
+        "https://www.designboom.com/wp-content/uploads/2026/11/curved-concrete-extension-belen-ilarri-studio-1970s-house-valencia-designboom-1800.jpg",
+        "https://www.designboom.com/wp-content/uploads/2026/11/curved-concrete-extension-belen-ilarri-studio-1970s-house-valencia-designboom-1800-1.jpg",
+        "https://www.designboom.com/wp-content/uploads/2026/11/curved-concrete-extension-belen-ilarri-studio-1970s-house-valencia-designboom-1800-2.jpg",
+        "https://www.designboom.com/wp-content/uploads/2026/11/curved-concrete-extension-belen-ilarri-studio-1970s-house-valencia-designboom-1800-3.jpg",
+        "https://www.designboom.com/wp-content/uploads/2026/11/curved-concrete-extension-belen-ilarri-studio-1970s-house-valencia-designboom-500.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-designboom.html.gz",
+      "kind": "blog",
+      "note": "The article's hero photo of the extension.",
+      "url": "https://www.designboom.com/architecture/curved-concrete-extension-belen-ilarri-studio-1970s-house-near-valencia-casa-lucerna/"
+    },
+    {
+      "best": [
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=528&h=297&q=75&fit=max&auto=format",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=528&q=75&fit=max&auto=format&dpr=0.5",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=528&q=75&fit=max&auto=format&dpr=0.75",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=528&q=75&fit=max&auto=format",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=528&q=75&fit=max&auto=format&dpr=1.5",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=528&q=75&fit=max&auto=format&dpr=2",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?w=10835&h=6095&q=75&fit=max&auto=format",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?q=75&fit=max&auto=format&dpr=0.5",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?q=75&fit=max&auto=format&dpr=0.75",
+        "https://cdn.sanity.io/images/599r6htc/regionalized/ae1c3c193908deb3921d2061f39ffd17878e4240-10835x6095.png?q=75&fit=max&auto=format&dpr=2"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-figma.html.gz",
+      "kind": "blog",
+      "note": "The post's hero image; the twitter:image is a separate social card.",
+      "url": "https://www.figma.com/blog/maker-stories/"
+    },
+    {
+      "best": [
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?fit=1200%2C630",
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?resize=150%2C150",
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?resize=1200%2C630",
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?w=1200",
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?w=300",
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?w=768",
+        "https://github.blog/wp-content/uploads/2023/10/AI-DarkMode-2.png?w=1024"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-githubblog.html.gz",
+      "kind": "blog",
+      "note": "The post's featured illustration, the og:image; the wallpaper image belongs to a promo.",
+      "url": "https://github.blog/ai-and-ml/generative-ai/how-ai-code-generation-works/"
+    },
+    {
+      "best": [
+        "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1546071216i/5907.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-goodreads.html.gz",
+      "kind": "blog",
+      "note": "The book's cover, the page's main image and the twitter:image.",
+      "url": "https://www.goodreads.com/book/show/5907.The_Hobbit"
+    },
+    {
+      "best": [
+        "https://image-cdn.hypb.st/https%3A%2F%2Fhypebeast.com%2Fimage%2F2026%2F11%2F19%2Fmarvel-11-part-avengers-doomsday-poster-montage-character-poster-unveiled-000.jpg?w=960&cbr=1&q=90&fit=max"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-hypebeast.html.gz",
+      "kind": "blog",
+      "note": "The first poster in the article, also the JSON-LD and twitter image.",
+      "url": "https://hypebeast.com/2026/11/marvel-11-part-avengers-doomsday-poster-montage-character-poster-unveiled"
+    },
+    {
+      "best": [
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w1440",
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w1080",
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w320",
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w480",
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w640",
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w828",
+        "https://m.itsnicethat.com/original_images/12__NikaBelskaya-Itsnicethat-Feminism.png?class=w1920"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-itsnicethat.html.gz",
+      "kind": "blog",
+      "note": "The article's hero artwork, also the twitter:image.",
+      "url": "https://www.itsnicethat.com/articles/nika-belskaya-vivid-cereal-graphic-design-discover-191126"
+    },
+    {
+      "best": [
+        "https://kottke.org/images/unfurls/thumb-50036-73a9eda2.jpg",
+        "https://kottke.org/cdn-cgi/image/format=auto,fit=scale-down,width=1200,metadata=none/images/unfurls/thumb-50036-73a9eda2.jpg",
+        "https://kottke.org/cdn-cgi/image/format=auto,fit=scale-down,width=500,metadata=none/images/unfurls/thumb-50036-73a9eda2.jpg",
+        "https://kottke.org/cdn-cgi/image/format=auto,fit=scale-down,width=1200,metadata=/images/unfurls/thumb-50036-73a9eda2.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-kottke.html.gz",
+      "kind": "blog",
+      "note": "The post's only image, shown at the top and as the twitter:image.",
+      "url": "https://kottke.org/26/11/0050036-the-nine-inch-nails-live-"
+    },
+    {
+      "best": [
+        "https://www.nps.gov/common/uploads/banner_image/pwr/homepage/36C683FE-1DD8-B71B-0B6B4AE9C34946B8.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-nps.html.gz",
+      "kind": "blog",
+      "note": "The park home page's banner photo, also the og:image.",
+      "url": "https://www.nps.gov/yose/index.htm"
+    },
+    {
+      "best": [
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/16:9/w_1280,c_limit/mariah%20carey-%20glitter%202001%20album%20art.jpg?mbid=social_retweet",
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/16:9/w_1280,c_limit/mariah%20carey-%20glitter%202001%20album%20art.jpg",
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/3:2/w_3000,h_2000,c_limit/mariah%20carey-%20glitter%202001%20album%20art.jpg",
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/1:1/w_450%2Cc_limit/mariah%2520carey-%2520glitter%25202001%2520album%2520art.jpg",
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/1:1/w_120,c_limit/mariah%20carey-%20glitter%202001%20album%20art.jpg",
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/1:1/w_240,c_limit/mariah%20carey-%20glitter%202001%20album%20art.jpg",
+        "https://media.pitchfork.com/photos/6b00602902cabd14213c4964/1:1/w_320,c_limit/mariah%20carey-%20glitter%202001%20album%20art.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-pitchfork.html.gz",
+      "kind": "blog",
+      "note": "The album cover under review, in the metadata and the page.",
+      "url": "https://pitchfork.com/reviews/albums/mariah-carey-glitter/"
+    },
+    {
+      "best": [
+        "https://resizing.flixster.com/AKxrfDANaBRnffewUyMm3jPbMtU=/206x305/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p15987_p_v12_at.jpg",
+        "https://resizing.flixster.com/QRuGCaJqeTQ1HjwrzrLaY_JubDk=/100x120/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/1473_v9_bc.jpg",
+        "https://resizing.flixster.com/Mbgd4Y07Lo4KXNlSb_eJYvvAKw8=/100x120/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/47162_v9_bc.jpg",
+        "https://resizing.flixster.com/KuF8llairjlmsK2wP4_m_Y_qf1E=/100x120/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/71567_v9_bc.jpg",
+        "https://resizing.flixster.com/qq11fo1M1ADqtkDbtGL72vuStLU=/100x120/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/105148_v9_bc.jpg",
+        "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p15987_p_v12_at.jpg",
+        "https://resizing.flixster.com/5NTTXkuWIwfrnGWeYqek9HC3ruc=/68x102/v2/https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p15987_p_v12_at.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-rottentomatoes.html.gz",
+      "kind": "blog",
+      "note": "The film's poster, at each size the page names it.",
+      "url": "https://www.rottentomatoes.com/m/shawshank_redemption"
+    },
+    {
+      "best": [
+        "https://files.smashing.media/articles/ai-conf/ai-conf-powered-by.png",
+        "https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_400/https://files.smashing.media/articles/ai-conf/ai-conf-powered-by.png",
+        "https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_800/https://files.smashing.media/articles/ai-conf/ai-conf-powered-by.png",
+        "https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_1200/https://files.smashing.media/articles/ai-conf/ai-conf-powered-by.png",
+        "https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_1600/https://files.smashing.media/articles/ai-conf/ai-conf-powered-by.png",
+        "https://res.cloudinary.com/indysigner/image/fetch/f_auto,q_80/w_2000/https://files.smashing.media/articles/ai-conf/ai-conf-powered-by.png"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-smashing.html.gz",
+      "kind": "blog",
+      "note": "The announcement's lead image, first figure and the twitter:image.",
+      "url": "https://www.smashingmagazine.com/2026/11/online-smashingconf-ai-2027/"
+    },
+    {
+      "best": [
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep,g_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_424,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_848,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_1272,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_424,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_848,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_1272,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg",
+        "https://substackcdn.com/image/fetch/$s_!2W5G!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16b71af9-bdf6-4eb4-bcb2-1bc293ffb154_855x570.jpeg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-substack.html.gz",
+      "kind": "blog",
+      "note": "The post's first image, also the og:image.",
+      "url": "https://www.noahpinion.blog/p/ai-people-are-very-very-very-very"
+    },
+    {
+      "best": [
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.2x.rsocial.w600.jpg",
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.1x.rsocial.w1200.jpg",
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.1x.rsquare.w1400.jpg",
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.rsquare.w700.jpg",
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.2x.rhorizontal.w1100.jpg",
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.rhorizontal.w1100.jpg",
+        "https://pyxis.nymag.com/v1/imgs/6c9/53d/3ecf308a5e69c0afcca4fed12f63665cf8-jensen-huang.2x.rsquare.w700.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-thecut.html.gz",
+      "kind": "blog",
+      "note": "The article's lead photo, in the picture element and the metadata.",
+      "url": "https://www.thecut.com/article/divorce-coach-rich-men-nvidia-scandal.html"
+    },
+    {
+      "best": [
+        "https://i.vimeocdn.com/video/452001751-8216e0571c251a09d7a8387550942d89f7f86f6398f8ed886e639b0dd50d3c90-d?f=webp&region=us",
+        "https://i.vimeocdn.com/video/452001751-8216e0571c251a09d7a8387550942d89f7f86f6398f8ed886e639b0dd50d3c90-d?mw=80&q=85",
+        "https://i.vimeocdn.com/video/452001751-8216e0571c251a09d7a8387550942d89f7f86f6398f8ed886e639b0dd50d3c90-d?mw=800&mh=220"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-vimeo.html.gz",
+      "kind": "blog",
+      "note": "The video's thumbnail, the twitter:image; the rest are avatars.",
+      "url": "https://vimeo.com/76979871"
+    },
+    {
+      "best": [
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1280-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1755-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1463-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1170-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1024-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-768-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-415-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1920-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1755-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1600-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1463-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1280-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1170-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-1024-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-768-80.jpg.webp",
+        "https://cdn.mos.cms.futurecdn.net/Buvfx5WWvt2fYbbjYsW6S7-415-80.jpg.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wallpaper.html.gz",
+      "kind": "blog",
+      "note": "The directory page's hero graphic.",
+      "url": "https://www.wallpaper.com/architecture/architects-directory"
+    },
+    {
+      "best": [
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/330px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wikipedia1.html.gz",
+      "kind": "blog",
+      "note": "The infobox photo of the tower; the og:image is the tower's logo.",
+      "url": "https://en.wikipedia.org/wiki/Eiffel_Tower"
+    },
+    {
+      "best": [
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/1280px-Red_Panda_%2824986761703%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+        "https://upload.wikimedia.org/wikipedia/commons/e/e6/Red_Panda_%2824986761703%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/250px-Red_Panda_%2824986761703%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/500px-Red_Panda_%2824986761703%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wikipedia2.html.gz",
+      "kind": "blog",
+      "note": "The infobox photo of a red panda, also the og:image.",
+      "url": "https://en.wikipedia.org/wiki/Red_panda"
+    },
+    {
+      "best": [
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Sydney_Opera_House_2026.jpg/1280px-Sydney_Opera_House_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+        "https://upload.wikimedia.org/wikipedia/commons/e/e1/Sydney_Opera_House_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Sydney_Opera_House_2026.jpg/330px-Sydney_Opera_House_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Sydney_Opera_House_2026.jpg/960px-Sydney_Opera_House_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wikipedia3.html.gz",
+      "kind": "blog",
+      "note": "The infobox photo of the building, also the og:image.",
+      "url": "https://en.wikipedia.org/wiki/Sydney_Opera_House"
+    },
+    {
+      "best": [
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/1280px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+        "https://upload.wikimedia.org/wikipedia/commons/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/330px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/960px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wikipedia4.html.gz",
+      "kind": "blog",
+      "note": "The infobox photo of the bridge, also the og:image; the wider panorama is further down.",
+      "url": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge"
+    },
+    {
+      "best": [
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg/1280px-Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+        "https://upload.wikimedia.org/wikipedia/commons/a/a5/Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg/330px-Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg/960px-Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wikipedia5.html.gz",
+      "kind": "blog",
+      "note": "The infobox photo of an espresso, also the og:image.",
+      "url": "https://en.wikipedia.org/wiki/Espresso"
+    },
+    {
+      "best": [
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png/1280px-Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+        "https://upload.wikimedia.org/wikipedia/commons/4/43/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png/330px-Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png/960px-Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png/250px-Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png/500px-Saturn_global_view_from_Cassini%2C_rings_open_Better_Colour.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-wikipedia6.html.gz",
+      "kind": "blog",
+      "note": "The infobox photo of Saturn, also the og:image.",
+      "url": "https://en.wikipedia.org/wiki/Saturn"
+    },
+    {
+      "best": [
+        "https://www.yankodesign.com/images/design_news/2026/11/desk-accessories-that-make-your-workspace-feel-like-you-not-your-job/8_best_desk_accessories_yanko_design_hero.jpg",
+        "https://www.yankodesign.com/images/design_news/2026/11/desk-accessories-that-make-your-workspace-feel-like-you-not-your-job/8_best_desk_accessories_yanko_design_hero-1280x720.jpg",
+        "https://www.yankodesign.com/images/design_news/2026/11/desk-accessories-that-make-your-workspace-feel-like-you-not-your-job/8_best_desk_accessories_yanko_design_hero-960x960.jpg",
+        "https://www.yankodesign.com/images/design_news/2026/11/desk-accessories-that-make-your-workspace-feel-like-you-not-your-job/8_best_desk_accessories_yanko_design_hero-296x197.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "blog-yanko.html.gz",
+      "kind": "blog",
+      "note": "The article's lead image, named by JSON-LD and the twitter:image.",
+      "url": "https://www.yankodesign.com/2026/11/22/the-8-best-desk-accessories-that-make-your-workspace-feel-like-you-not-your-job/"
+    },
+    {
+      "best": [
+        "https://live-production.wcms.abc-cdn.net.au/7ddb025afe3cb8c447549780523ea67d?impolicy=wcms_watermark_news&cropH=1080&cropW=1920&xPos=0&yPos=155&width=862&height=485&imformat=generic",
+        "https://live-production.wcms.abc-cdn.net.au/7ddb025afe3cb8c447549780523ea67d?impolicy=wcms_crop_resize&cropH=1080&cropW=1920&xPos=0&yPos=155&width=862&height=485"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-abc.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo, named by JSON-LD and the twitter:image.",
+      "url": "https://www.abc.net.au/news/2026-11-22/former-wallaby-nathan-charles-mnd-battle-wedding-plans/107404076"
+    },
+    {
+      "best": [
+        "https://live-production.wcms.abc-cdn.net.au/459f9a0bee268365d5ea2331c77dd939?impolicy=wcms_watermark_news&cropH=1152&cropW=2048&xPos=0&yPos=132&width=862&height=485&imformat=generic",
+        "https://live-production.wcms.abc-cdn.net.au/459f9a0bee268365d5ea2331c77dd939?impolicy=wcms_crop_resize&cropH=1152&cropW=2048&xPos=0&yPos=132&width=862&height=485",
+        "https://live-production.wcms.abc-cdn.net.au/459f9a0bee268365d5ea2331c77dd939?impolicy=wcms_crop_resize&cropH=1365&cropW=2048&xPos=0&yPos=5&width=862&height=575"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-abc2.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of the spider, named by JSON-LD and the twitter:image.",
+      "url": "https://www.abc.net.au/news/science/2026-11-21/bug-hunt-week-discoveries-2026/107402342"
+    },
+    {
+      "best": [
+        "https://dims.apnews.com/dims4/default/455e3a2/2147483647/strip/true/crop/3002x2000+0+0/resize/980x653!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/0046d57/2147483647/strip/true/crop/3002x2001+0+0/resize/1200x800!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/ae4f6ec/2147483647/strip/false/crop/3002x2001+0+0/resize/1200x800!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/8c49dd9/2147483647/strip/true/crop/3002x2001+0+0/resize/599x399!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/0eaf6ce/2147483647/strip/true/crop/3002x2001+0+0/resize/1198x798!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/c0bce43/2147483647/strip/true/crop/3002x2001+0+0/resize/1440x960!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/4d69dfc/2147483647/strip/true/crop/3002x2001+0+0/resize/2880x1920!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/5adae58/2147483647/strip/true/crop/3002x2001+0+0/resize/1440x960!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/6527007/2147483647/strip/true/crop/3002x2001+0+0/resize/2880x1920!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/41ce898/2147483647/strip/true/crop/3002x2001+0+0/resize/767x511!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/9c33643/2147483647/strip/true/crop/3002x2001+0+0/resize/1534x1022!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/0fc4e27/2147483647/strip/true/crop/3002x2001+0+0/resize/767x511!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/c79e5e9/2147483647/strip/true/crop/3002x2001+0+0/resize/1534x1022!/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/9ec48a5/2147483647/strip/true/crop/3002x2001+0+0/resize/599x399!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/979ea54/2147483647/strip/true/crop/3002x2001+0+0/resize/1198x798!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90",
+        "https://dims.apnews.com/dims4/default/eba8747/2147483647/strip/true/crop/3002x2001+0+0/resize/827x551!/format/webp/quality/90/?url=https%3A%2F%2Fassets.apnews.com%2F07%2Fbc%2Ff74aac9d6f1a1b5494e937b39018%2Fe2c999ac9c1f4969bb58b44eabc83d90"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-apnews2.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo, the og:image and JSON-LD image.",
+      "url": "https://apnews.com/article/mexico-cartels-el-chapo-isidro-sinaloa-violence-7301b67a1b1b974bc6bd20c9d030ce07"
+    },
+    {
+      "best": [
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-1152x648-1795123696.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-640x360.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-1024x576.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-768x432-1795123696.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-1536x864-1795123697.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-384x216-1795123695.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-980x551.jpg",
+        "https://cdn.arstechnica.net/wp-content/uploads/2026/11/tp-link-wi-fi-8-1440x810.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-arstechnica.html.gz",
+      "kind": "news",
+      "note": "The article's lead image, also the twitter:image; the router figure is further down.",
+      "url": "https://arstechnica.com/tech-policy/2026/11/trump-admin-still-wont-let-wi-fi-giant-tp-link-sell-its-latest-routers-in-us/"
+    },
+    {
+      "best": [
+        "https://images.axios.com/AVHE6EV46H3s_tbo7sAf_ZSD4dg=/0x0:6000x3375/1366x768/2026/11/22/1795362048418.jpeg",
+        "https://images.axios.com/4AmiR-gOQfA420MN68GBm_-XIlc=/2026/11/22/1795362048418.jpeg",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=3840",
+        "https://images.axios.com/zJP-e7jTSCLr58NALcWVuT87N3E=/0x0:6000x3375/640x360/2026/11/22/1795362048418.jpeg?w=640",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=750",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=828",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=1080",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=1200",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=1920",
+        "https://images.axios.com/UTQNU2C8fXmmqoxlm9HM3ofOipg=/0x0:6000x3375/1920x1080/2026/11/22/1795362048418.jpeg?w=2048"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-axios.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of the officials, in a figure and the metadata.",
+      "url": "https://www.axios.com/2026/11/22/pentagon-canada-defense-restrictions-fact-sheet"
+    },
+    {
+      "best": [
+        "https://ichef.bbci.co.uk/news/480/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp",
+        "https://ichef.bbci.co.uk/news/240/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp",
+        "https://ichef.bbci.co.uk/news/320/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp",
+        "https://ichef.bbci.co.uk/news/640/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp",
+        "https://ichef.bbci.co.uk/news/800/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp",
+        "https://ichef.bbci.co.uk/news/1024/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp",
+        "https://ichef.bbci.co.uk/news/1536/cpsprodpb/0559/live/3e9dd1e0-e692-11f1-936e-1fd1d31671db.jpg.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-bbc.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of the burning ship; the twitter:image is a BBC-branded card.",
+      "url": "https://www.bbc.com/news/articles/cr894gjz0j0yo"
+    },
+    {
+      "best": [
+        "https://ichef.bbci.co.uk/news/480/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp",
+        "https://ichef.bbci.co.uk/news/240/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp",
+        "https://ichef.bbci.co.uk/news/320/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp",
+        "https://ichef.bbci.co.uk/news/640/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp",
+        "https://ichef.bbci.co.uk/news/800/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp",
+        "https://ichef.bbci.co.uk/news/1024/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp",
+        "https://ichef.bbci.co.uk/news/1536/cpsprodpb/fbcc/live/5fe98390-e4a2-11f1-b781-b11acc6b02c6.jpg.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-bbc2.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of Mercury; the twitter:image is a BBC-branded card.",
+      "url": "https://www.bbc.com/news/articles/c39w9l4v1p9ro"
+    },
+    {
+      "best": [
+        "https://static.dw.com/image/80007979_6.jpg",
+        "https://static.dw.com/image/80007979_804.jpg",
+        "https://static.dw.com/image/80007979_604.jpg",
+        "https://static.dw.com/image/80007979_605.jpg",
+        "https://static.dw.com/image/80007979_600.jpg",
+        "https://static.dw.com/image/80007979_601.jpg",
+        "https://static.dw.com/image/80007979_602.jpg",
+        "https://static.dw.com/image/80007979_603.jpg",
+        "https://static.dw.com/image/80007979_800.webp",
+        "https://static.dw.com/image/80007979_801.webp",
+        "https://static.dw.com/image/80007979_802.webp",
+        "https://static.dw.com/image/80007979_803.webp",
+        "https://static.dw.com/image/80007979_600.webp",
+        "https://static.dw.com/image/80007979_601.webp",
+        "https://static.dw.com/image/80007979_602.webp",
+        "https://static.dw.com/image/80007979_603.webp",
+        "https://static.dw.com/image/80007979_604.webp",
+        "https://static.dw.com/image/80007979_605.webp",
+        "https://static.dw.com/image/80007979_1000.webp",
+        "https://static.dw.com/image/80007979_1001.webp",
+        "https://static.dw.com/image/80007979_1002.webp",
+        "https://static.dw.com/image/80007979_1003.webp",
+        "https://static.dw.com/image/80007979_1004.webp",
+        "https://static.dw.com/image/80007979_800.jpg",
+        "https://static.dw.com/image/80007979_801.jpg",
+        "https://static.dw.com/image/80007979_802.jpg",
+        "https://static.dw.com/image/80007979_803.jpg",
+        "https://static.dw.com/image/80007979_1000.jpg",
+        "https://static.dw.com/image/80007979_1001.jpg",
+        "https://static.dw.com/image/80007979_1002.jpg",
+        "https://static.dw.com/image/80007979_1003.jpg",
+        "https://static.dw.com/image/80007979_1004.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-dw.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of the protesters, in a figure and the metadata.",
+      "url": "https://www.dw.com/en/cop31-climate-talks-end-without-consensus-on-how-to-fund-vulnerable-countries-or-move-the-world-away-from-coal-oil-and-gas-use/a-80003610"
+    },
+    {
+      "best": [
+        "https://www.engadget.com/engadget/best-handheld-gaming-system-140018863/334895b0-fe02-11f0-9c5d-7d55a45299a4.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-engadget.html.gz",
+      "kind": "news",
+      "note": "The guide's lead image, also the twitter:image.",
+      "url": "https://www.engadget.com/gaming/best-handheld-gaming-system-140018863.html"
+    },
+    {
+      "best": [
+        "https://images.euronews.com/articles/stories/10/00/34/64/1200x675_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/1440x810_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/1536x864_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/320x180_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/480x270_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/820x468_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/1024x576_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/1366x768_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg",
+        "https://images.euronews.com/articles/stories/10/00/34/64/1920x1080_cmsv2_f67d657c-e204-5af0-9712-b93428abcbf6-10003464.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-euronews.html.gz",
+      "kind": "news",
+      "note": "The article's lead image, named by JSON-LD and the twitter:image; the rest are related stories.",
+      "url": "https://www.euronews.com/2026/11/22/israel-set-to-become-worlds-25th-largest-economy-what-can-europe-learn-from-its-tech-boom"
+    },
+    {
+      "best": [
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1280/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1280/p:4x3/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1280/p:3x4/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1280/p:1x1/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1280/p:9x16/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1024/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:388/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:720/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.jpg",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:388/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.webp",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:720/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.webp",
+        "https://s.france24.com/media/display/c43d5b72-e665-11f1-a6c8-1bac47ab2f5d/w:1024/p:16x9/2026-11-22T095903Z-917320092-RC2XSOA2A529-RTRMADP-3-CLIMATE-COP31.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-france24.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo, in a figure and the og:image.",
+      "url": "https://www.france24.com/en/environment/20261121-latest-cop31-deal-sidesteps-fossil-fuels-amid-growing-divisions"
+    },
+    {
+      "best": [
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-1200x675.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-336x224.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-1280x853.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-768x512.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-672x448.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-960x640.jpg",
+        "https://gizmodo.com/app/uploads/2026/11/autonomous-killer-drone-1600x1067.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-gizmodo.html.gz",
+      "kind": "news",
+      "note": "The article's lead image, the og:image; the large images below are other stories.",
+      "url": "https://gizmodo.com/international-talks-on-autonomous-killer-robots-achieve-historic-deal-to-think-it-over-for-2-more-years-2000843554"
+    },
+    {
+      "best": [
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=1200&height=630",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=1600&height=900",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=1600&height=1200",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=1600&height=1600",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=1024&height=683",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=800&height=533",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=1200&height=800",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&smart=true&width=1600&height=1067",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=8192&height=4608",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=200&height=112",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=400&height=225",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=600&height=337",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=800&height=450",
+        "https://www.irishtimes.com/resizer/v2/62TBUJ6JLBAJLPLX5CXDYCDZZ4.JPG?smart=true&auth=7589357630b820ead9d7fd7aa783b8606a3d416625911ea8b7bc57d71b0daa40&width=1200&height=675"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-irishtimes.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo, in a figure and the metadata; the others are other stories.",
+      "url": "https://www.irishtimes.com/politics/2026/11/22/taoiseach-set-for-crisis-talks-on-cork-university-hospital-but-jennifer-carroll-macneill-not-due-to-attend/"
+    },
+    {
+      "best": [
+        "https://i.natgeofe.com/n/c3e7d2a7-5945-48ad-a822-9a9a3726d565/JoeRohde_16x9.jpg?w=1200"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-natgeo.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo, named by the twitter:image; the page renders its hero client-side.",
+      "url": "https://www.nationalgeographic.com/animals/article/animal-kingdom-joe-rohde-reader-questions"
+    },
+    {
+      "best": [
+        "https://www.politico.eu/wp-content/uploads/2026/11/22/GettyImages-2305880961-1024x683.jpg",
+        "https://www.politico.eu/cdn-cgi/image/width=1024,quality=80,onerror=redirect,format=auto/wp-content/uploads/2026/11/22/GettyImages-2305880961.jpg",
+        "https://www.politico.eu/cdn-cgi/image/width=300,quality=80,onerror=redirect,format=auto/wp-content/uploads/2026/11/22/GettyImages-2305880961.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-politico.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo, in a figure and the metadata.",
+      "url": "https://www.politico.eu/article/global-climate-talks-have-collapsed-here-is-what-just-happened/"
+    },
+    {
+      "best": [
+        "https://media.rnztools.nz/rnz/image/upload/s--zH3ps5Cd--/t_kt-crop-16x10/w_800/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--Vjg6wcHe--/t_kt-crop-16x10/w_128/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--mh2HUZiH--/t_kt-crop-16x10/w_256/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--u0QbbwJP--/t_kt-crop-16x10/w_380/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--GeI6Ad6O--/t_kt-crop-16x10/w_640/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--U-DlhpXs--/t_kt-crop-16x10/w_750/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--njNu_6vK--/t_kt-crop-16x10/w_828/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--lono6N3y--/t_kt-crop-16x10/w_1080/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--zmgoZjA---/t_kt-crop-16x10/w_1200/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--ijf-0wkK--/t_kt-crop-16x10/w_1920/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--8DDvP1_T--/t_kt-crop-16x10/w_2048/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg",
+        "https://media.rnztools.nz/rnz/image/upload/s--rKVEKkDM--/t_kt-crop-16x10/w_3840/f_auto/q_auto:eco/4KRWFS5_Landscape_shot_of_cows_of_farm_jpeg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-rnz.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of the cows; the og and twitter images are badge-branded crops of it.",
+      "url": "https://www.rnz.co.nz/news/country/2737515/fonterra-seeks-permission-to-dump-millions-of-litres-of-raw-milk"
+    },
+    {
+      "best": [
+        "https://static.scientificamerican.com/dam/asset/fd58a826-4f3c-4d26-8b13-3a121f21462d/quantum-pinpointing-NIST-press.jpg?m=1795301304.649&w=1200",
+        "https://static.scientificamerican.com/dam/asset/fd58a826-4f3c-4d26-8b13-3a121f21462d/quantum-pinpointing-NIST-press.jpg?m=1795301304.649&crop=16%3A9%2Csmart&w=1920",
+        "https://static.scientificamerican.com/dam/asset/fd58a826-4f3c-4d26-8b13-3a121f21462d/quantum-pinpointing-NIST-press.jpg?m=1795301304.649&crop=4%3A3%2Csmart&w=1200",
+        "https://static.scientificamerican.com/dam/asset/fd58a826-4f3c-4d26-8b13-3a121f21462d/quantum-pinpointing-NIST-press.jpg?m=1795301304.649&crop=1%3A1%2Csmart&w=1000",
+        "https://static.scientificamerican.com/dam/asset/fd58a826-4f3c-4d26-8b13-3a121f21462d/quantum-pinpointing-NIST-press.jpg?m=1795301304.649&w=600",
+        "https://static.scientificamerican.com/dam/asset/fd58a826-4f3c-4d26-8b13-3a121f21462d/quantum-pinpointing-NIST-press.jpg?m=1795301304.649&w=900"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-sciam.html.gz",
+      "kind": "news",
+      "note": "The article's lead photo of the researchers, in a figure and the metadata.",
+      "url": "https://www.scientificamerican.com/article/quantum-physics-can-now-prove-where-you-really-are/"
+    },
+    {
+      "best": [
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=0%2C3.2535527299925%2C100%2C93.492894540015&w=1200",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=0,3.2535527299925,100,93.492894540015",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8,0,84,100",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22,0,56,100",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=2400",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=376",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=384",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=415",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=480",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=540",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=640",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=750",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=828",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=1080",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=1200",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=1440",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=1920",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=2048",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=256",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=2400",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=32",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=48",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=64",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=96",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=128",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=256",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=376",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=384",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=415",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=480",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=540",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=640",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=750",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=828",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=1080",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=1200",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=1440",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=1920",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=22%2C0%2C56%2C100&w=2048",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=32",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=48",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=64",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=96",
+        "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/18980610/crossword_yellow__1_.jpg?quality=90&strip=all&crop=8%2C0%2C84%2C100&w=128"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "news-vox.html.gz",
+      "kind": "news",
+      "note": "The page's lead illustration, named by JSON-LD and the twitter:image.",
+      "url": "https://www.vox.com/21523212/crossword-puzzles-free-daily-printable"
+    },
+    {
+      "best": [
+        "https://eyeondesign.aiga.org/wp-content/uploads/2019/10/tacit-feminism-aiga2.jpg",
+        "https://eyeondesign.aiga.org/wp-content/uploads/2019/10/tacit-feminism-aiga2-1024x704.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-aiga.html.gz",
+      "kind": "portfolio",
+      "note": "The article's lead image, first figure and the og:image.",
+      "url": "https://eyeondesign.aiga.org/an-instagram-account-for-feminist-design-teaching-resources-a-new-catalog-on-two-legendary-calarts-programs-more/"
+    },
+    {
+      "best": [
+        "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/843,/0/default.jpg",
+        "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb",
+        "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/!300,300/0/default.jpg",
+        "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/200,/0/default.jpg",
+        "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/400,/0/default.jpg",
+        "https://www.artic.edu/iiif/2/2d484387-2509-5e8e-2c43-22f9981972eb/full/1686,/0/default.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-artic.html.gz",
+      "kind": "portfolio",
+      "note": "The painting itself, shown large and named in the metadata.",
+      "url": "https://www.artic.edu/artworks/27992/a-sunday-on-la-grande-jatte-1884"
+    },
+    {
+      "best": [
+        "https://d7hftxdivxxvm.cloudfront.net/?height=1440&quality=85&resize_to=fit&src=https%3A%2F%2Fd32dm0rphc51dk.cloudfront.net%2F1gs5vLPTbMvN1eqzHeOH-g%2Flarge.jpg&width=1920",
+        "https://d7hftxdivxxvm.cloudfront.net/?height=100&quality=1&resize_to=fit&src=https%3A%2F%2Fd32dm0rphc51dk.cloudfront.net%2F1gs5vLPTbMvN1eqzHeOH-g%2Fsmall.jpg&width=100",
+        "https://d7hftxdivxxvm.cloudfront.net/?height=600&quality=85&resize_to=fit&src=https%3A%2F%2Fd32dm0rphc51dk.cloudfront.net%2F1gs5vLPTbMvN1eqzHeOH-g%2Fmain.jpg&width=800",
+        "https://d7hftxdivxxvm.cloudfront.net/?height=1200&quality=85&resize_to=fit&src=https%3A%2F%2Fd32dm0rphc51dk.cloudfront.net%2F1gs5vLPTbMvN1eqzHeOH-g%2Fmain.jpg&width=1600"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-artsy.html.gz",
+      "kind": "portfolio",
+      "note": "The artwork itself, shown large and named in JSON-LD.",
+      "url": "https://www.artsy.net/artwork/jean-metzinger-vue-des-quais-1"
+    },
+    {
+      "best": [
+        "https://assets.awwwards.com/awards/submissions/2026/09/6abbce65493c2819140035.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-awwwards.html.gz",
+      "kind": "portfolio",
+      "note": "The awarded site's screenshot, the twitter:image.",
+      "url": "https://www.awwwards.com/sites/artemii-lebedev-1"
+    },
+    {
+      "best": [
+        "https://images.divisare.com//image/upload/c_fit,f_jpg,q_80,w_1200/v1795106067/72adfb33-b834-4f93-ac2e-3be4b0821619.jpg",
+        "https://images.divisare.com//images/f_auto,q_auto,w_600/v1795106067/72adfb33-b834-4f93-ac2e-3be4b0821619/trace-architecture-office-tao-zhu-yumeng-dameiyong-winery-terroir-art-center.jpg",
+        "https://images.divisare.com//images/f_auto,q_auto,w_auto/v1795106067/72adfb33-b834-4f93-ac2e-3be4b0821619/trace-architecture-office-tao-zhu-yumeng-dameiyong-winery-terroir-art-center.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-divisare.html.gz",
+      "kind": "portfolio",
+      "note": "The project's first photo, also the og:image.",
+      "url": "https://divisare.com/projects/579683-trace-architecture-office-tao-zhu-yumeng-dameiyong-winery-terroir-art-center"
+    },
+    {
+      "best": [
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=752x&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=300x225&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=400x300&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=600x450&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=752x564&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=1024x768&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=1200x900&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=1504x1128&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=2048x1536&vertical=center",
+        "https://cdn.dribbble.com/userupload/49683530/file/c57c3be6ee501e2f8b1a64852711c4d2.jpg?resize=2400x1800&vertical=center"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-dribbble.html.gz",
+      "kind": "portfolio",
+      "note": "The shot itself, the main image on the page.",
+      "url": "https://dribbble.com/shots/27906394-Online-Learning-Platform-for-Kids"
+    },
+    {
+      "best": [
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=752x&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=300x225&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=400x300&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=600x450&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=752x564&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=1024x768&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=1200x900&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=1504x1128&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=2048x1536&vertical=center",
+        "https://cdn.dribbble.com/userupload/49690652/file/f0eea207f518a929ef51818990017b49.png?resize=2400x1800&vertical=center"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-dribbble2.html.gz",
+      "kind": "portfolio",
+      "note": "The shot itself, the main image on the page.",
+      "url": "https://dribbble.com/shots/27908536-Crypto-Wallet-App-UI-Digital-Payments-Money-Transfer"
+    },
+    {
+      "best": [
+        "https://live.staticflickr.com/65535/55663986382_ce191a93e7_b.jpg",
+        "https://live.staticflickr.com/65535/55663986382_ce191a93e7_z.jpg",
+        "https://live.staticflickr.com/65535/55663986382_ce191a93e7_s.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-flickr.html.gz",
+      "kind": "portfolio",
+      "note": "The photo the page is for, at its displayed size and as the twitter:image.",
+      "url": "https://www.flickr.com/photos/47093873@N08/55663986382/in/explore-2026-11-21/"
+    },
+    {
+      "best": [
+        "https://a-us.storyblok.com/f/1004432/1825x1024/7f208593c9/ea-rebrand-illuminated-shapes-hallway.png/m/",
+        "https://a-us.storyblok.com/f/1004432/1825x1024/7f208593c9/ea-rebrand-illuminated-shapes-hallway.png/m/2560x0/",
+        "https://a-us.storyblok.com/f/1004432/1825x1024/7f208593c9/ea-rebrand-illuminated-shapes-hallway.png/m/1920x0/",
+        "https://a-us.storyblok.com/f/1004432/1825x1024/7f208593c9/ea-rebrand-illuminated-shapes-hallway.png/m/1440x0/",
+        "https://a-us.storyblok.com/f/1004432/1825x1024/7f208593c9/ea-rebrand-illuminated-shapes-hallway.png/m/1024x0/",
+        "https://a-us.storyblok.com/f/1004432/1825x1024/7f208593c9/ea-rebrand-illuminated-shapes-hallway.png/m/640x0/"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-instrument.html.gz",
+      "kind": "portfolio",
+      "note": "The first full project photo; the wide banner above it is a wordmark strip.",
+      "url": "https://www.instrument.com/work/electronic-arts"
+    },
+    {
+      "best": [
+        "https://www.moma.org/media/W1siZiIsIjU0MTA5MSJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDUxMng1MTJcdTAwM2UiXV0.jpg?sha=ea0cbca50964d8b8",
+        "https://www.moma.org/media/W1siZiIsIjU0MTA5MSJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDIwMDB4MjAwMFx1MDAzZSJdXQ.jpg?sha=74d8d554105f17bc",
+        "https://www.moma.org/media/W1siZiIsIjU0MTA5MSJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDEyOHgxMjhcdTAwM2UiXV0.jpg?sha=77e99f25c5f3ab4c",
+        "https://www.moma.org/media/W1siZiIsIjU0MTA5MSJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDI1NngyNTZcdTAwM2UiXV0.jpg?sha=2e8a222ef61b7668",
+        "https://www.moma.org/media/W1siZiIsIjU0MTA5MSJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDEwMjR4MTAyNFx1MDAzZSJdXQ.jpg?sha=2e6be7b590211c04",
+        "https://www.moma.org/media/W1siZiIsIjU0MTA5MSJdLFsicCIsImNvbnZlcnQiLCItcXVhbGl0eSA5MCAtcmVzaXplIDE1MzZ4MTUzNlx1MDAzZSJdXQ.jpg?sha=978114de423b0664"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-moma.html.gz",
+      "kind": "portfolio",
+      "note": "The collection work itself, named by JSON-LD and the twitter:image; the rest are related works and shop items.",
+      "url": "https://www.moma.org/collection/works/447622"
+    },
+    {
+      "best": [
+        "https://www.nationalgallery.org.uk/media/pqsbysn3/n-3863-00-000130-xl-hd.jpg?rxy=0.514792899408284,0.41459627329192544&amp;width=800&amp;height=800&amp;v=1dbcc94dcdeb2d0",
+        "https://www.nationalgallery.org.uk/media/pqsbysn3/n-3863-00-000130-xl-hd.jpg?rxy=0.514792899408284,0.41459627329192544&amp;width=720&amp;height=720&amp;v=1dbcc94dcdeb2d0",
+        "https://www.nationalgallery.org.uk/media/pqsbysn3/n-3863-00-000130-xl-hd.jpg?rxy=0.514792899408284,0.41459627329192544&amp;width=1280&amp;height=960&amp;v=1dbcc94dcdeb2d0",
+        "https://www.nationalgallery.org.uk/media/pqsbysn3/n-3863-00-000130-xl-hd.jpg?rxy=0.514792899408284,0.41459627329192544&amp;width=1920&amp;height=1080&amp;v=1dbcc94dcdeb2d0",
+        "https://www.nationalgallery.org.uk/server.iip?IIIF=/fronts/N-3863-00-000130-XL-PYR.tif/full/!80,50/0/default.jpg",
+        "https://www.nationalgallery.org.uk/server.iip?IIIF=/fronts/N-3863-00-000130-XL-PYR.tif/full/!500,500/0/default.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-nationalgallery.html.gz",
+      "kind": "portfolio",
+      "note": "The painting itself, named by JSON-LD and shown in the viewer.",
+      "url": "https://www.nationalgallery.org.uk/paintings/vincent-van-gogh-sunflowers"
+    },
+    {
+      "best": [
+        "https://api.nga.gov/iiif/a2e6da57-3cd1-4235-b20e-95dcaefed6c8/0,4428,12684,6659/!1200,630/0/default.jpg",
+        "https://api.nga.gov/iiif/a2e6da57-3cd1-4235-b20e-95dcaefed6c8/full/!800,800/0/default.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-nga.html.gz",
+      "kind": "portfolio",
+      "note": "The painting itself; the og:image is a crop of it.",
+      "url": "https://www.nga.gov/artworks/46626-la-mousme"
+    },
+    {
+      "best": [
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=640&height=640&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=3840&height=3840&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=3200&height=3200&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=2560&height=2560&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=1920&height=1920&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=1280&height=1280&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=1024&height=1024&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=800&height=800&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=480&height=480&quality=70",
+        "https://media.olafureliasson.net/img/4f86fcc8e65f1410724f-3840/a-continuously-unsolved-matter-of-life-in-space_39419.jpg?width=320&height=320&quality=70"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-olafur.html.gz",
+      "kind": "portfolio",
+      "note": "The artwork's first photo.",
+      "url": "https://olafureliasson.net/artwork/a-continuously-unsolved-matter-of-life-in-space-2026/"
+    },
+    {
+      "best": [
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=crop&fm=jpg&h=470&q=80&rect=0%2C120%2C1920%2C1200&w=900&s=5e755c95a3f584a4d3bdb4907f053806",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=140&h=140&fit=crop&s=6116d8ffdb477d10e3eab1305c46b2f2",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=155&fit=crop&h=155&s=ba27df9bd635afd73841c737f61765ec",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=155&fit=crop&dpr=2&h=155&s=71744b55ba9af0713ddf5781c847c37a",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=115&fit=crop&h=115&s=142cc5e866edaad68ca77c81cca3219a",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=115&fit=crop&dpr=2&h=115&s=9f88d8f8dbdb87035e2bac65a2ba34b3",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=240&fit=crop&h=240&s=62f2fdf4249764f52609f2e952d32284",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=240&fit=crop&dpr=2&h=240&s=e9c7bce7ec17cf0b1db17187340b21e7",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=300&fit=crop&h=300&s=67f37651924930d9cc237619fbb54d1f",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=300&fit=crop&dpr=2&h=300&s=86e81ecc3df0802161ca118dd3989df0",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat&fit=min&fm=jpg&q=80&rect=0%2C120%2C1920%2C1200&s=698ab4b2f24f1c7e0af58903cfeddbd2",
+        "https://pentagram-production.imgix.net/4a7214ac-74ef-4dff-a8b6-03e970fac75c/_THUMBNAIL_1.png?auto=compress%2Cformat%2Cfalse&crop=entropy&fit=min&fm=jpg&q=80&rect=240%2C0%2C1440%2C1440&w=20&fit=crop&blur=200&h=20&s=703825019c15cacf010d98b7d7e82b34"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-pentagram.html.gz",
+      "kind": "portfolio",
+      "note": "The project's hero poster, also the twitter:image.",
+      "url": "https://www.pentagram.com/work/parker-institute"
+    },
+    {
+      "best": [
+        "https://pentagram-production.imgix.net/a20eba9c-a7c5-4c7b-94b5-190cbd3771c8/01_PoetryFoundation_Pentagram-TrabuccoCamposcopy.jpg?auto=compress%2Cformat&crop=entropy&fit=crop&fm=jpg&h=470&q=80&rect=192%2C0%2C3456%2C2160&w=900&s=833ed55dd5686025dd736531cb6e9337",
+        "https://pentagram-production.imgix.net/a20eba9c-a7c5-4c7b-94b5-190cbd3771c8/01_PoetryFoundation_Pentagram-TrabuccoCamposcopy.jpg?auto=compress%2Cformat&fit=min&fm=jpg&q=80&rect=192%2C0%2C3456%2C2160&s=6b96ed005b4b4e066e526b54ba29351d"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-pentagram2.html.gz",
+      "kind": "portfolio",
+      "note": "The project's hero image, also the twitter:image.",
+      "url": "https://www.pentagram.com/work/poetry-identity"
+    },
+    {
+      "best": [
+        "https://iiif.micr.io/PJEZO/73,3768.6884765625,14459,7596.623046875/1024,538/0/default.webp",
+        "https://iiif.micr.io/PJEZO/73,73,14459,11936/%5E600,/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2974.7999999999997,14168,7792.400000000001/40,22/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2806.5550000000003,14168,8128.889999999999/640,367.2/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/40,22.5/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/320,180/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/640,360/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/830,466.875/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/1024,576/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/1440,810/0/default.webp",
+        "https://iiif.micr.io/PJEZO/0,2886.25,14168,7969.5/2048,1152/0/default.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-rijks.html.gz",
+      "kind": "portfolio",
+      "note": "The painting itself, at each crop and size the page names.",
+      "url": "https://www.rijksmuseum.nl/en/collection/object/The-Night-Watch-Militia-Company-of-District-II-under-the-Command-of-Captain-Frans-Banninck-Cocq--3137deb45cd7765f9a76084a16c99544"
+    },
+    {
+      "best": [
+        "https://iip.smk.dk/iiif/jp2/9g54xm869_KMS1-cropped.tif.jp2/full/!1200,/0/default.jpg",
+        "https://iip-thumb.smk.dk/iiif/jp2/9g54xm869_KMS1-cropped.tif.jp2/full/!2048,/0/default.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-smk.html.gz",
+      "kind": "portfolio",
+      "note": "The painting itself, shown large and as the twitter:image.",
+      "url": "https://open.smk.dk/en/artwork/image/KMS1"
+    },
+    {
+      "best": [
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=1200&height=600&format=jpg&quality=85&crop=2048%2C1024%2C0%2C170",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=1200&height=630&format=jpg&quality=85&crop=2048%2C1076%2C0%2C144",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=750&height=500&quality=85&crop=2048%2C1365%2C0%2C0",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=1000&height=667&quality=85&crop=2047%2C1365%2C0%2C0",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=1250&height=833&quality=85&crop=2048%2C1365%2C0%2C0",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=1500&height=1000&quality=85&crop=2048%2C1365%2C0%2C0",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=1750&height=1166&quality=85&crop=2048%2C1365%2C0%2C0",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=2000&height=1333&quality=85&crop=2048%2C1365%2C0%2C0",
+        "https://snohetta.b-cdn.net/uploads/oa/solstice-culinary-space/20241209_HK_webimageland.jpg?width=2250&height=1500&quality=85&crop=2048%2C1365%2C0%2C0"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-snohetta.html.gz",
+      "kind": "portfolio",
+      "note": "The project's hero photo, first on the page and the og:image.",
+      "url": "https://www.snohetta.com/projects/solstice-culinary-space"
+    },
+    {
+      "best": [
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/!600,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/!100,100/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/735,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/250,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/350,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/450,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/600,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/1400,/0/default.jpg",
+        "https://framemark.vam.ac.uk/collections/2006AU1797/full/2200,/0/default.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "portfolio-vam.html.gz",
+      "kind": "portfolio",
+      "note": "The object's top image, the first of its two photos.",
+      "url": "https://collections.vam.ac.uk/item/O72610/ply-chair-chair-morrison-jasper/"
+    },
+    {
+      "best": [
+        "http://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984",
+        "https://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984",
+        "https://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984&width=100",
+        "https://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984&width=300",
+        "https://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984&width=600",
+        "https://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984&width=900",
+        "https://www.allbirds.com/cdn/shop/files/A11959_25Q3_Tree_Runner_NZ_Medium_Grey_Blizzard_Sole_PDP_LEFT-2000x2000.png?v=1751898984&width=1280"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-allbirds.html.gz",
+      "kind": "shop",
+      "note": "First gallery image of the shoe in the page's colour, also the og:image.",
+      "url": "https://www.allbirds.com/products/mens-tree-runner-nz-medium-grey"
+    },
+    {
+      "best": [
+        "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-size-unselect-202601-gallery-1?wid=1200&hei=630&fmt=jpeg&qlt=95&.v=1767638925491",
+        "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-size-unselect-202601-gallery-1?wid=5120&hei=3280&fmt=jpeg&qlt=90&.v=1767638925491",
+        "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-size-unselect-202601-gallery-1?wid=5120&hei=3280&fmt=p-jpg&qlt=80&.v=YTFkSnBPS2tMZFdhaFNRRkx6VnJZaUd4WmthcldkemtncUgvMzhXenFEVkJtY3lja2FvNzhqZzhFY0x4NDFzYkE0ZWxMVGt3djRUV0FHWk92REs5YjYwekI5ZWpRa0o2WWdVYzdzTUdBdFU2dU1nNnJNaVdBaXhRUnBZb0RXYUU&traceId=1",
+        "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-size-unselect-202601-gallery-1?wid=5120&hei=3280&fmt=webp&qlt=90&.v=YTFkSnBPS2tMZFdhaFNRRkx6VnJZaUd4WmthcldkemtncUgvMzhXenFEVkJtY3lja2FvNzhqZzhFY0x4NDFzYkE0ZWxMVGt3djRUV0FHWk92REs5YjAxSlgrVWMrMzU1OXo2c2JyNjJZTGpEUE90ekhYc3dvRnFSbFQ0NEVuaVQ&traceId=1"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-applestore.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the 13-inch MacBook Air, also the og:image.",
+      "url": "https://www.apple.com/uk/shop/buy-mac/macbook-air"
+    },
+    {
+      "best": [
+        "https://images-eu.bookshop.org/images/9781800812949.jpg?v=2d2d8f50bc3224ce27c82a74f9c419f1&width=600",
+        "https://images-eu.bookshop.org/images/9781800812949.jpg?v=2d2d8f50bc3224ce27c82a74f9c419f1"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-bookshop.html.gz",
+      "kind": "shop",
+      "note": "The book's cover; the others are other books.",
+      "url": "https://uk.bookshop.org/p/books/the-end-of-everything-a-novel-m-john-harrison/a77532adfe897d2a?ean=9781800812949&bsbanner=1"
+    },
+    {
+      "best": [
+        "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/images/products/primary-locale/en_GB/499085-01.png",
+        "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/images/products/primary-locale/en_GB/499085-01.png?cropPathE=tablet&fit=stretch,1&wid=310",
+        "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/images/products/primary-locale/en_GB/499085-01.png?$responsive$&fmt=png-alpha&cropPathE=tablet&fit=stretch,1&wid=320",
+        "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/images/products/primary-locale/en_GB/499085-01.png?$responsive$&fmt=png-alpha"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-dyson.html.gz",
+      "kind": "shop",
+      "note": "The product's primary image, named in JSON-LD; the rendered gallery is not in the HTML.",
+      "url": "https://www.dyson.co.uk/vacuum-cleaners/cordless/v16-piston-animal/black-copper"
+    },
+    {
+      "best": [
+        "http://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1920",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=2400",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=246",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=493",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=600",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=713",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=823",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=990",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1100",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1206",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1346",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1426",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1646",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1946",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=2048",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=550",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1445",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=1680",
+        "https://www.everlane.com/cdn/shop/files/Reshoot_2020-03-30_F-T-CTN-ORGN-BOX-WHT_01.jpg?v=1784063808&width=2200"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-everlane.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the tee, also the og:image.",
+      "url": "https://www.everlane.com/products/womens-organic-cotton-box-cut-tee-white"
+    },
+    {
+      "best": [
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=176",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=44",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=88",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=2000",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=800",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=1000",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=1200",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=1400",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=1600",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=100",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=50",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=400",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=600",
+        "https://fellowproducts.com/cdn/shop/files/100926_Web_PDP_MixologyGlassSet_Hero.png?v=1791911920&width=300"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-fellow.html.gz",
+      "kind": "shop",
+      "note": "First gallery image of the set as rendered; the og:image shows the steel variant.",
+      "url": "https://fellowproducts.com/products/mixology-set"
+    },
+    {
+      "best": [
+        "https://fermliving.com/cdn/shop/files/1104274128_1.png?v=1788770398&width=2048",
+        "https://fermliving.com/cdn/shop/files/1104274128_1.png?v=1788770398&width=1000",
+        "https://fermliving.com/cdn/shop/files/1104274128_1.png?v=1788770398&width=352",
+        "https://fermliving.com/cdn/shop/files/1104274128_1.png?v=1788770398&width=832"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-ferm.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the lamp.",
+      "url": "https://fermliving.com/products/vuelta-outdoor-portable-lamp-25-white"
+    },
+    {
+      "best": [
+        "https://images.prismic.io/frameworkmarketplace/Z7crXp7c43Q3gA-1_fw13_family_hero_mobile.jpg?auto=format,compress",
+        "https://images.frame.work/frameworkmarketplace/Z7crMp7c43Q3gA-R_fw13_family_hero_desktop.jpg?auto=format%2Ccompress&rect=0%2C0%2C3787%2C2367&w=2560&h=1600",
+        "https://images.frame.work/frameworkmarketplace/Z7crMp7c43Q3gA-R_fw13_family_hero_desktop.jpg?auto=format%2Ccompress&rect=0%2C0%2C3787%2C2367&w=375",
+        "https://images.frame.work/frameworkmarketplace/Z7crMp7c43Q3gA-R_fw13_family_hero_desktop.jpg?auto=format%2Ccompress&rect=0%2C0%2C3787%2C2367&w=768",
+        "https://images.frame.work/frameworkmarketplace/Z7crMp7c43Q3gA-R_fw13_family_hero_desktop.jpg?auto=format%2Ccompress&rect=0%2C0%2C3787%2C2367&w=1024",
+        "https://images.frame.work/frameworkmarketplace/Z7crMp7c43Q3gA-R_fw13_family_hero_desktop.jpg?auto=format%2Ccompress&rect=0%2C0%2C3787%2C2367&w=1280",
+        "https://images.frame.work/frameworkmarketplace/Z7crMp7c43Q3gA-R_fw13_family_hero_desktop.jpg?auto=format%2Ccompress&rect=0%2C0%2C3787%2C2367",
+        "https://images.frame.work/frameworkmarketplace/Z8B3Pp7c43Q3gUYA_fw13_family_hero_mobile.jpg?auto=format%2Ccompress&w=375",
+        "https://images.frame.work/frameworkmarketplace/Z8B3Pp7c43Q3gUYA_fw13_family_hero_mobile.jpg?auto=format%2Ccompress&w=768",
+        "https://images.frame.work/frameworkmarketplace/Z8B3Pp7c43Q3gUYA_fw13_family_hero_mobile.jpg?auto=format%2Ccompress&w=1024",
+        "https://images.frame.work/frameworkmarketplace/Z8B3Pp7c43Q3gUYA_fw13_family_hero_mobile.jpg?auto=format%2Ccompress&w=1280",
+        "https://images.frame.work/frameworkmarketplace/Z8B3Pp7c43Q3gUYA_fw13_family_hero_mobile.jpg?auto=format%2Ccompress"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-framework.html.gz",
+      "kind": "shop",
+      "note": "The laptop's hero image at the top of the page, also the og:image.",
+      "url": "https://frame.work/gb/en/laptop13"
+    },
+    {
+      "best": [
+        "https://www.fujifilm-x.com/products-cameras-static/x100vi/assets/images/top/sageabe_kv_img_01_01_pc.webp",
+        "https://www.fujifilm-x.com/products-cameras-static/x100vi/assets/images/top/sageabe_kv_img_01_01_sp.webp"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-fujifilm.html.gz",
+      "kind": "shop",
+      "note": "The camera's first key visual at the top of the page.",
+      "url": "https://www.fujifilm-x.com/global/products/cameras/x100vi/"
+    },
+    {
+      "best": [
+        "http://www.glossier.com/cdn/shop/files/glossier-fragrance-you-01.png?v=1762200697",
+        "https://www.glossier.com/cdn/shop/files/glossier-fragrance-you-01.png?v=1762200697",
+        "https://glossier-prod.imgix.net/files/glossier-fragrance-you-01.png?auto=compress,format&cs=srgb&w={width}"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-glossier.html.gz",
+      "kind": "shop",
+      "note": "First carousel image of the bottle, also the first og:image.",
+      "url": "https://www.glossier.com/products/glossier-you"
+    },
+    {
+      "best": [
+        "http://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_3840x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_82x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_110x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_140x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_640x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_750x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_828x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_1080x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_1200x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_1664x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_1920x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_2048x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_2160x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_2234x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_16x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_32x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_48x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_64x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_96x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_128x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_256x.jpg?v=1769450570",
+        "https://cdn.shopify.com/s/files/1/0156/6146/files/images-CrestShortRefreshLightGreyCoreMarlA4C6X_GBCN_0812_V1_384x.jpg?v=1769450570"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-gymshark.html.gz",
+      "kind": "shop",
+      "note": "\"View 1\" of the shorts, first in the gallery and the og:image.",
+      "url": "https://www.gymshark.com/products/gymshark-crest-short-shorts-grey-ss26"
+    },
+    {
+      "best": [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg?t=1758127023"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-hades.html.gz",
+      "kind": "shop",
+      "note": "The game's header capsule at the top of the store page.",
+      "url": "https://store.steampowered.com/app/1145360/Hades/"
+    },
+    {
+      "best": [
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.480.360.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.768.576.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.900.675.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.600.450.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.1152.864.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.992.744.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.1920.1920.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.1280.1280.jpg",
+        "https://www.hermanmiller.com/content/dam/hmicom/page_assets/products/aeron_chair/2026_06/mh_prd_ovw_aeron_chair.jpg.rendition.2880.996.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-hermanmiller.html.gz",
+      "kind": "shop",
+      "note": "The chair's main product photo at the top of the page.",
+      "url": "https://www.hermanmiller.com/products/seating/office-chairs/aeron-chair/"
+    },
+    {
+      "best": [
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=u",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=xu",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=s",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=xl",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=l",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=m",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=xs",
+        "https://www.ikea.com/gb/en/images/products/alhult-extendable-table-black-brown__1403275_pe969282_s5.jpg?f=xxs"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-ikea.html.gz",
+      "kind": "shop",
+      "note": "The main product photo, first in the gallery and the og:image.",
+      "url": "https://www.ikea.com/gb/en/p/alhult-extendable-table-black-brown-20600789/"
+    },
+    {
+      "best": [
+        "http://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=2000",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=1920",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=300",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=600",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=750",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=1024",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=1280",
+        "https://kith.com/cdn/shop/files/KHLA150260-910-Detail.jpg?v=1794856005&width=1440"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-kith.html.gz",
+      "kind": "shop",
+      "note": "First product photo of the keyring, also the og:image.",
+      "url": "https://kith.com/products/khla150260-910"
+    },
+    {
+      "best": [
+        "http://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=1920",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=2560&v=1782308647&width=1707",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=261&v=1782308647&width=174",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=522&v=1782308647&width=348",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=783&v=1782308647&width=522",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=1707",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=420",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=640",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=940",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=1280",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=1600",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=768",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=1024",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=1400",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=3035&v=1782308647&width=1707",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=113&v=1782308647&width=64",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=227&v=1782308647&width=128",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=96",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?v=1782308647&width=48",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=426&v=1782308647&width=240",
+        "https://kotn.com/cdn/shop/files/ANKLE_SOCK_WHITE_02.jpg?crop=center&height=533&v=1782308647&width=300"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-kotn.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the sock, also the og:image.",
+      "url": "https://kotn.com/products/ankle-sock-in-white"
+    },
+    {
+      "best": [
+        "https://www.lego.com/cdn/cs/set/assets/blt07f2bb3c9389f695/blt7fc2e495b14acd1c-21065_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=1500&height=1500&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt07f2bb3c9389f695/blt7fc2e495b14acd1c-21065_Prod_en-gb.png",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?fit=bounds&quality=80&width=800&height=800&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?fit=crop&quality=80&width=170&height=170&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?fit=crop&quality=80&width=800&height=800&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=75&width=528&height=528&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=60&width=528&height=528&dpr=2",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=55&width=528&height=528&dpr=3",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=70&width=528&height=528&dpr=1.5",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=75&width=640&height=640&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=60&width=640&height=640&dpr=2",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=55&width=640&height=640&dpr=3",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=70&width=640&height=640&dpr=1.5",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=75&width=800&height=800&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=60&width=800&height=800&dpr=2",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=55&width=800&height=800&dpr=3",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=70&width=800&height=800&dpr=1.5",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=75&width=170&height=170&dpr=1",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=60&width=170&height=170&dpr=2",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=55&width=170&height=170&dpr=3",
+        "https://www.lego.com/cdn/cs/set/assets/blt312f953b5974a677/blt7fc2e495b14acd1c-21065_Prod.png?format=webply&fit=bounds&quality=70&width=170&height=170&dpr=1.5"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-lego.html.gz",
+      "kind": "shop",
+      "note": "The set's product shot, first in the gallery and the og:image.",
+      "url": "https://www.lego.com/en-gb/product/sagrada-familia-21065?age-gate=grown_up"
+    },
+    {
+      "best": [
+        "https://www.lush.com/cdn-cgi/image/width=3840,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=384,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=640,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=750,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=828,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=1080,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=1200,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=1920,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg",
+        "https://www.lush.com/cdn-cgi/image/width=2048,f=auto/https://unicorn.lush.com/media/thumbnails/products/standard_jan_lush_club_hero_landscape_2027_f8f96049_thumbnail_4096.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-lush.html.gz",
+      "kind": "shop",
+      "note": "The hero photo of the box, first in the gallery; the twitter:image is the site's social card.",
+      "url": "https://www.lush.com/uk/en/p/lush-kitchen-box?hub=bath-products"
+    },
+    {
+      "best": [
+        "http://www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/https://www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424",
+        "http://www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424&width=1024",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/https://www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424&width=1024",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/https://www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset_1024x.jpg?v=1787835424",
+        "https://www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424&width=1024",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?crop=center&v=1787835424&width=300",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?crop=center&v=1787835424&width=200",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424&width=650",
+        "https://scdn.speedsize.com/19464703-36eb-4c15-80b7-604735fdf8c8/www.mous.co/cdn/shop/files/Packing_Cube_Large_PCP_Asset.jpg?v=1787835424&width=352"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-mous.html.gz",
+      "kind": "shop",
+      "note": "The product's main photo, first og:image and gallery image.",
+      "url": "https://www.mous.co/products/large-packing-cube"
+    },
+    {
+      "best": [
+        "http://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1024",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=480",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=2000",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=352",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=832",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1200",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1920",
+        "https://www.nativeunion.com/products/files/HERO_sandstone.png",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=400",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=500",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=600",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=700",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=800",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=900",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1000",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1100",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1300",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1400",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1500",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1600",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1700",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=1800",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=300",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=60",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=72",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=120",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=144",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=180",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=216",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=240",
+        "https://www.nativeunion.com/cdn/shop/files/HERO_sandstone.png?v=1755767308&width=288"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-nativeunion.html.gz",
+      "kind": "shop",
+      "note": "The stand in the page's colour, first in the gallery and the og:image.",
+      "url": "https://www.nativeunion.com/products/fold-laptop-stand"
+    },
+    {
+      "best": [
+        "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/caf7967c-6ee3-4907-88a5-58738f0eb2bb/AIR+ZOOM+ALPHAFLY+NEXT%25+4.png",
+        "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/caf7967c-6ee3-4907-88a5-58738f0eb2bb/AIR+ZOOM+ALPHAFLY+NEXT%25+4.png",
+        "https://static.nike.com/a/images/t_PDP_480_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/caf7967c-6ee3-4907-88a5-58738f0eb2bb/AIR+ZOOM+ALPHAFLY+NEXT%25+4.png",
+        "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/caf7967c-6ee3-4907-88a5-58738f0eb2bb/AIR+ZOOM+ALPHAFLY+NEXT%25+4.png",
+        "https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/caf7967c-6ee3-4907-88a5-58738f0eb2bb/AIR+ZOOM+ALPHAFLY+NEXT%25+4.png"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-nike.html.gz",
+      "kind": "shop",
+      "note": "First gallery image of the shoe, also the twitter:image.",
+      "url": "https://www.nike.com/gb/t/alphafly-4-mens-road-racing-shoes-6CPFBHVa/IM5546-800"
+    },
+    {
+      "best": [
+        "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/dpr_2.0/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/q_auto/f_auto/dpr_2.0/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,b_auto:border,c_lpad/b_white/f_auto/q_auto/dpr_2.0/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_300/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_502/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_656/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_801/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_930/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1065/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+        "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1196/b_white/f_auto/q_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-nintendo.html.gz",
+      "kind": "shop",
+      "note": "The game's key art, the og:image and first JSON-LD image.",
+      "url": "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/"
+    },
+    {
+      "best": [
+        "https://cdn.shopify.com/s/files/1/0190/1390/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=320",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=750",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=200",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=300",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=800",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=352",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=320",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=750",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=800",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=352",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=320",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=750",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=2560",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=5120",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=1920",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=3840",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=1440",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=2880",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=1280",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=1024",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=2048",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=768",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=1536",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=500",
+        "https://www.outdoorvoices.com/cdn/shop/files/W200068-TSW-DBD_Doing_Things_Bra_Dark_Bay_Polka_Dot_000_18476b98-59e7-4e1b-b9cc-77fca5743d63.jpg?v=1791816800&width=1000",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=2560",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=5120",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=1920",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=3840",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=1440",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=2880",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=1280",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=1024",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=2048",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=768",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=1536",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=500",
+        "https://www.outdoorvoices.com/cdn/shop/files/W700105-TSW-DBD_TechSweat_3.5in_Short_Dark_Bay_Polka_Dot_000.jpg?v=1791816801&width=1000",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=2560",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=5120",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=1920",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=3840",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=1440",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=2880",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=1280",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=1024",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=2048",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=768",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=1536",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=500",
+        "https://www.outdoorvoices.com/cdn/shop/files/W101021-TSW-DPD_TechSweat_7-8_Leggings_Dark_Bay_Polka_Dot_000.jpg?v=1791211286&width=1000"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-outdoorvoices.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the bra, also the og:image.",
+      "url": "https://www.outdoorvoices.com/products/w-doing-things-bra-darkbay-polka-dot"
+    },
+    {
+      "best": [
+        "https://cdn.shopify.com/s/files/1/2986/1172/files/everyday-backpack-zip-black-15-1.jpg?v=1762275588",
+        "https://cdn.shopify.com/s/files/1/2986/1172/files/everyday-backpack-zip-black-15-1.jpg?v=1762275588&width=1024&height=1024&crop=center",
+        "https://cdn.shopify.com/s/files/1/2986/1172/files/everyday-backpack-zip-black-15-1.jpg?v=1762275588&width=500&height=500&crop=center",
+        "https://cdn.shopify.com/s/files/1/2986/1172/files/everyday-backpack-zip-black-15-1.jpg?v=1762275588&width=700&height=700&crop=center"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-peakdesign.html.gz",
+      "kind": "shop",
+      "note": "The product shot of the backpack; the gallery imgs are frames of a 360° turntable.",
+      "url": "https://www.peakdesign.com/products/everyday-backpack-zip?Size=15L&Color=Black"
+    },
+    {
+      "best": [
+        "https://media.rapha.cc/image/upload/v1728030603/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_3200,q_auto,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_240,q_auto:good,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_480,q_auto:good,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_640,q_auto:good,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_1024,q_auto:good,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_1280,q_auto:eco,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_1600,q_auto:eco,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_2000,q_auto:eco,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_2600,q_auto:eco,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg",
+        "https://media.rapha.cc/image/upload/w_3200,q_auto:eco,f_auto,dpr_1,b_white,c_fill,ar_4:5,g_center/mannequin/BNE01XX_BLW_Mens-Core-Thermal-Long-Sleeve-Jersey_H224_model_10.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-rapha.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo in the page's colour; the twitter:image shows another colour.",
+      "url": "https://www.rapha.cc/gb/en/product/mens-core-long-sleeve-thermal-jersey/BNE01XXBLW"
+    },
+    {
+      "best": [
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?crop=center&height=1024&v=1782485833&width=1024",
+        "http://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?crop=center&height=480&v=1782485833&width=480",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?crop=center&height=480&v=1782485833&width=480",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=1920",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=800",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=320",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=480",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=640",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=960",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=1024",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=1280",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=1440",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=1800",
+        "https://ridge.com/cdn/shop/files/MatteOlive-Wallet-THUMBNAIL_2530fdc6-1d41-4312-8837-4bc43c37ca3a.jpg?v=1782485833&width=2000"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-ridge.html.gz",
+      "kind": "shop",
+      "note": "The wallet's main render, first in the gallery and the og:image.",
+      "url": "https://ridge.com/products/aluminum-od-green?variant=527970140174"
+    },
+    {
+      "best": [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1786554168"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-stardew.html.gz",
+      "kind": "shop",
+      "note": "The game's header capsule at the top of the store page.",
+      "url": "https://store.steampowered.com/app/413150/Stardew_Valley/"
+    },
+    {
+      "best": [
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/faffc0f560786e2f05104a8d2fac837c6969bf13/header.jpg?t=1790187113"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-steam.html.gz",
+      "kind": "shop",
+      "note": "The game's header capsule at the top of the store page.",
+      "url": "https://store.steampowered.com/app/620/Portal_2/"
+    },
+    {
+      "best": [
+        "http://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?v=1792100872&width=1600",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?v=1792100872&width=1600",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?v=1792100872",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=400&v=1792100872&width=320",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=340&v=1792100872&width=272",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=545&v=1792100872&width=436",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=681&v=1792100872&width=545",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=1135&v=1792100872&width=908",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=1500&v=1792100872&width=1200",
+        "https://www.taylorstitch.com/cdn/shop/files/utility-shirt-in-rinsed-indigo-sashiko-2509_001.jpg?crop=center&format=pjpg&height=2000&v=1792100872&width=1600"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-taylorstitch.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the shirt, also the first og:image.",
+      "url": "https://www.taylorstitch.com/products/utility-shirt-in-rinsed-indigo-sashiko-2509"
+    },
+    {
+      "best": [
+        "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_46/464643/16329158_800.jpg",
+        "https://thumbs.static-thomann.de/thumb/thumb80x80/pics/bdb/_46/464643/16329158_800.jpg"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-thomann.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the guitar kit.",
+      "url": "https://www.thomann.co.uk/harley_benton_electric_guitar_kit_cst_24.htm"
+    },
+    {
+      "best": [
+        "http://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=1920",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=120",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=3840",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=240",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=352",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=832",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=1200",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=1600",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=2560",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=144",
+        "https://ugmonk.com/cdn/shop/files/tote-tan-1.jpg?v=1793117251&width=500"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-ugmonk.html.gz",
+      "kind": "shop",
+      "note": "First gallery photo of the tote, also the og:image.",
+      "url": "https://ugmonk.com/products/ugmonk-utility-tote-field-tan"
+    },
+    {
+      "best": [
+        "https://image.uniqlo.com/UQ/ST3/gb/imagesgoods/465193/item/gbgoods_16_465193_3x4.jpg",
+        "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/465193/chip/goods_16_465193_chip.jpg",
+        "https://image.uniqlo.com/UQ/ST3/gb/imagesgoods/465193/item/gbgoods_16_465193_3x4.jpg?width=600",
+        "https://image.uniqlo.com/UQ/ST3/gb/imagesgoods/465193/item/gbgoods_16_465193_3x4.jpg?width=304",
+        "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/465193/chip/goods_16_465193_chip.jpg?width=36"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-uniqlo.html.gz",
+      "kind": "shop",
+      "note": "The shirt in the page's colour (16), first in the gallery and the twitter:image.",
+      "url": "https://www.uniqlo.com/uk/en/products/E465193-000/00?colorDisplayCode=16&sizeDisplayCode=004"
+    },
+    {
+      "best": [
+        "https://cdn.waterstones.com/override/v2/large/9781/0372/9781037200076.jpg",
+        "https://cdn.waterstones.com/override/v2/small/9781/0372/9781037200076.jpg",
+        "https://lantern.roeye.com/track.php?fingerprint=0749d8c6-3e14-49a5-bd26-33a010f91806&referrer=&landingpage=https%3A%2F%2Fwww.waterstones.com%2Fbook%2Fa-court-of-splintered-harmony%2Fsarah-j-maas%2F9781037200076&useragent=Mozilla%2F5.0%20(X11%3B%20Linux%20x86_64)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20Chrome%2F156.0.0.0%20Safari%2F537.36&site=3787"
+      ],
+      "collected": "kernel read, 2026-11-22",
+      "file": "shop-waterstones.html.gz",
+      "kind": "shop",
+      "note": "The book's cover, also the og:image.",
+      "url": "https://www.waterstones.com/book/a-court-of-splintered-harmony/sarah-j-maas/9781037200076"
+    }
+  ]
+}

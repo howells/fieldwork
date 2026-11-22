@@ -16,6 +16,20 @@ export type ImageSource =
   | "noscript"
   | "css-background";
 
+/** Where an image sits in the document: the signals ranking reads. */
+export interface ImageContext {
+  /** The img's alt text, trimmed; empty when it has none. */
+  alt: string;
+  /** Inside a figure element. */
+  figure: boolean;
+  /**
+   * Inside the site's chrome: a header, nav or footer element, or their ARIA
+   * roles, outside any main or article element, where a header is the
+   * content's own.
+   */
+  chrome: boolean;
+}
+
 /** One URL the document names for an image, before grouping. */
 export interface ImageCandidate {
   /** Absolute http or https URL. */
@@ -31,6 +45,8 @@ export interface ImageCandidate {
    * picture's sources) are the same image.
    */
   element: number;
+  /** Where the element sits; absent for metadata (og:image, twitter:image, JSON-LD). */
+  context?: ImageContext;
 }
 
 /** The parts of a DOM element the collector reads; a browser's and domino's both have them. */
@@ -130,7 +146,8 @@ export const collectImages = (
     source: ImageSource,
     element: number,
     width?: number,
-    height?: number
+    height?: number,
+    context?: ImageContext
   ) => {
     const url = absolute(value);
     if (url === undefined) {
@@ -142,6 +159,7 @@ export const collectImages = (
       url,
       ...(width !== undefined && { width }),
       ...(height !== undefined && { height }),
+      ...(context !== undefined && { context }),
     });
   };
 
@@ -182,7 +200,8 @@ export const collectImages = (
     source: ImageSource,
     element: number,
     width: number | undefined,
-    height: number | undefined
+    height: number | undefined,
+    context: ImageContext
   ) => {
     if (srcset === null) {
       return;
@@ -204,7 +223,7 @@ export const collectImages = (
         entryWidth !== undefined && width !== undefined && height !== undefined
           ? Math.round((entryWidth * height) / width)
           : undefined;
-      add(entry.url, source, element, entryWidth, entryHeight);
+      add(entry.url, source, element, entryWidth, entryHeight, context);
     }
   };
 
@@ -220,8 +239,39 @@ export const collectImages = (
     return false;
   };
 
+  const CHROME_TAGS = new Set(["header", "nav", "footer"]);
+  const CHROME_ROLES = new Set(["banner", "navigation", "contentinfo"]);
+  /** Where `node` sits, read from its ancestors from `from` up, with `alt` from the image itself. */
+  const contextOf = (
+    node: CollectElement,
+    from: CollectElement | null
+  ): ImageContext => {
+    const context: ImageContext = {
+      alt: (node.getAttribute("alt") ?? "").trim(),
+      chrome: false,
+      figure: false,
+    };
+    let content = false;
+    for (let parent = from; parent !== null; parent = parent.parentNode) {
+      const tag = parent.nodeName.toLowerCase();
+      content ||= tag === "main" || tag === "article";
+      context.figure ||= tag === "figure";
+      context.chrome ||=
+        CHROME_TAGS.has(tag) ||
+        (tag !== "#document" &&
+          CHROME_ROLES.has(parent.getAttribute("role") ?? ""));
+    }
+    context.chrome &&= !content;
+    return context;
+  };
+
   /** An img's src, srcset and lazy attributes, all as one element. */
-  const addImg = (img: CollectElement, element: number, noscript: boolean) => {
+  const addImg = (
+    img: CollectElement,
+    element: number,
+    context: ImageContext,
+    noscript: boolean
+  ) => {
     const width = pixels(img.getAttribute("width"));
     const height = pixels(img.getAttribute("height"));
     add(
@@ -229,21 +279,23 @@ export const collectImages = (
       noscript ? "noscript" : "img",
       element,
       width,
-      height
+      height,
+      context
     );
     addSrcset(
       img.getAttribute("srcset"),
       noscript ? "noscript" : "srcset",
       element,
       width,
-      height
+      height,
+      context
     );
     const lazy = noscript ? "noscript" : "data-attribute";
     for (const name of LAZY_SRC) {
-      add(img.getAttribute(name), lazy, element, width, height);
+      add(img.getAttribute(name), lazy, element, width, height, context);
     }
     for (const name of LAZY_SRCSET) {
-      addSrcset(img.getAttribute(name), lazy, element, width, height);
+      addSrcset(img.getAttribute(name), lazy, element, width, height, context);
     }
   };
 
@@ -347,24 +399,35 @@ export const collectImages = (
   // img elements, with a picture's sources as the same element. An img
   // inside noscript is read with the noscript fallbacks below, because a
   // browser exposes noscript content as text and domino as elements.
-  const pictures = new Map<CollectElement, number>();
+  const pictures = new Map<
+    CollectElement,
+    { context: ImageContext; element: number }
+  >();
   for (const img of list(document.querySelectorAll("img"))) {
     if (inside(img, "noscript")) {
       continue;
     }
     elements += 1;
+    const context = contextOf(img, img.parentNode);
     const picture = img.parentNode;
     if (picture !== null && picture.nodeName.toLowerCase() === "picture") {
-      pictures.set(picture, elements);
+      pictures.set(picture, { context, element: elements });
     }
-    addImg(img, elements, false);
+    addImg(img, elements, context, false);
   }
-  for (const [picture, element] of pictures) {
+  for (const [picture, { context, element }] of pictures) {
     for (const source of list(picture.querySelectorAll("source"))) {
       const width = pixels(source.getAttribute("width"));
       const height = pixels(source.getAttribute("height"));
       for (const name of ["srcset", ...LAZY_SRCSET]) {
-        addSrcset(source.getAttribute(name), "picture", element, width, height);
+        addSrcset(
+          source.getAttribute(name),
+          "picture",
+          element,
+          width,
+          height,
+          context
+        );
       }
     }
   }
@@ -379,7 +442,7 @@ export const collectImages = (
     inert.body.innerHTML = noscript.innerHTML;
     for (const img of list(inert.body.querySelectorAll("img"))) {
       elements += 1;
-      addImg(img, elements, true);
+      addImg(img, elements, contextOf(img, noscript.parentNode), true);
     }
   }
 
@@ -390,7 +453,14 @@ export const collectImages = (
       /background(?:-image)?\s*:[^;]*?url\(\s*(?<quote>['"]?)(?<url>.*?)\k<quote>\s*\)/giu
     )) {
       elements += 1;
-      add(match.groups?.url, "css-background", elements);
+      add(
+        match.groups?.url,
+        "css-background",
+        elements,
+        undefined,
+        undefined,
+        contextOf(styled, styled)
+      );
     }
   }
 
