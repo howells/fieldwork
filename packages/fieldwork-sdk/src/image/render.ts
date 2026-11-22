@@ -60,6 +60,7 @@ export const RENDER_TIMEOUT = 90_000;
 export const renderScript = (url: string) => `
 const caps = ${JSON.stringify(RENDER_CAPS)};
 const response = await page.goto(${JSON.stringify(url)}, { waitUntil: "domcontentloaded", timeout: caps.document });
+// The load and network-idle waits only give the page time, each up to its cap: a page that never fires them (streaming, polling) is read as it stands, so a timeout there is safe to ignore; any other failure shows at the next call into the page.
 await page.waitForLoadState("load", { timeout: caps.load }).catch(() => undefined);
 await page.waitForLoadState("networkidle", { timeout: caps.settle }).catch(() => undefined);
 const responding = async (call, cap) => {
