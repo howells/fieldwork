@@ -9,7 +9,12 @@ import type { ActResult, Meta, Page } from "../types.js";
 import { collectImages } from "./collect.js";
 import { rankImages } from "./rank.js";
 import type { BestImage } from "./rank.js";
-import { parseRendered, RENDER_TIMEOUT, renderScript } from "./render.js";
+import {
+  PAGE_STOPPED,
+  parseRendered,
+  RENDER_TIMEOUT,
+  renderScript,
+} from "./render.js";
 import type { RenderedPage } from "./render.js";
 
 /** The call settings each read and render gets. */
@@ -118,8 +123,8 @@ const htmlOf = (provider: string, url: string, page: Page): string => {
 /** How far the top pick must lead the next for "auto" to trust the read. */
 const CLEAR_LEAD = 1.2;
 
-/** Whether the read's ranking is one "auto" trusts: a sized top pick that clearly leads. */
-const trusted = (images: BestImage[]) => {
+/** Whether the read settles the ranking for "auto": its top pick is sized and clearly leads the next. */
+const hasSizedClearLeader = (images: BestImage[]) => {
   const [top, next] = images;
   return (
     top?.width !== undefined &&
@@ -128,7 +133,8 @@ const trusted = (images: BestImage[]) => {
   );
 };
 
-const sum = (a: number | undefined, b: number | undefined) =>
+/** `a + b`, where either may be missing; undefined only when both are. */
+const addOptional = (a: number | undefined, b: number | undefined) =>
   a === undefined ? b : (b ?? 0) + a;
 
 /** The calls' usage added up and their warnings together; the request id only when one call ran. */
@@ -142,8 +148,8 @@ const combined = (metas: (Meta | undefined)[]): Meta | undefined => {
   let credits: number | undefined;
   let costUsd: number | undefined;
   for (const { usage } of present) {
-    credits = sum(credits, usage?.credits);
-    costUsd = sum(costUsd, usage?.costUsd);
+    credits = addOptional(credits, usage?.credits);
+    costUsd = addOptional(costUsd, usage?.costUsd);
     for (const [name, count] of Object.entries(usage?.units ?? {})) {
       units[name] = (units[name] ?? 0) + count;
     }
@@ -159,13 +165,35 @@ const combined = (metas: (Meta | undefined)[]): Meta | undefined => {
   };
 };
 
+/** What `bestImages` found, before `limit` and with `meta` possibly missing. */
+interface Found extends Omit<BestImages, "meta"> {
+  meta: Meta | undefined;
+}
+
+/** The result: at most `limit` of the images, with `meta` and `renderError` only when set. */
+const resultOf = (
+  { images, meta, renderError, ...found }: Found,
+  limit: number | undefined
+): BestImages => ({
+  ...found,
+  images: images.slice(0, limit),
+  ...(meta && { meta }),
+  ...(renderError && { renderError }),
+});
+
+/** The read, when there was one: its page and the images ranked from it. */
+interface Read {
+  images: BestImage[];
+  page: Page;
+}
+
 /** The cheap path: the page's HTML, read and ranked. */
 const readImages = async (
   web: ImageRouter,
   provider: string,
   url: string,
   call: Call
-) => {
+): Promise<Read> => {
   const page = await web.read(url, { format: "raw", ...call });
   const html = htmlOf(provider, url, page);
   return {
@@ -174,7 +202,13 @@ const readImages = async (
   };
 };
 
-/** The provider that runs `act`. Throws `Unsupported` when `web` has none. */
+/** Providers whose `act` runs the render script: a Playwright script given `page`. */
+export const RENDERERS: readonly string[] = ["kernel"];
+
+/**
+ * The provider that runs `act`. Throws `Unsupported` when `web` has none, or
+ * one whose `act` does not run a Playwright script, such as Firecrawl's.
+ */
 const actProvider = (web: ImageRouter): string => {
   const provider = web.providerFor("act");
   if (provider === undefined) {
@@ -183,13 +217,39 @@ const actProvider = (web: ImageRouter): string => {
       "this Fieldwork does not offer act"
     );
   }
+  if (!RENDERERS.includes(provider)) {
+    throw new FieldworkError(
+      "Unsupported",
+      `${provider} act does not run the render script; bestImages renders through ${RENDERERS.join(" or ")}`,
+      { provider }
+    );
+  }
   return provider;
 };
 
+/** The cheap path's result: the read's images, not rendered. */
+const readResult = ({ images, page }: Read, limit: number | undefined) =>
+  resultOf(
+    { images, meta: page.meta, raw: { read: page.raw }, rendered: false },
+    limit
+  );
+
+/** Whether `read` found images that can stand in for a failed render. */
+const canStandIn = (read: Read | undefined): read is Read =>
+  read !== undefined && read.images.length > 0;
+
 /**
- * The render path's images, from the render script's `act` result. Throws
+ * Whether a script error is the page failing in the browser (it stopped
+ * responding or did not load in time), which the read can stand in for,
+ * rather than the script breaking, which must throw.
+ */
+const pageFailed = (error: string) =>
+  error.includes(PAGE_STOPPED) || /\bTimeout \d+ms exceeded\b/u.test(error);
+
+/**
+ * The render path's images, from the render script's value. Throws
  * `ProviderError`, with `meta` covering every call so far, when the script
- * failed, returned something else, or the page answered an error status.
+ * returned something else or the page answered an error status.
  */
 const renderedImages = (
   provider: string,
@@ -203,9 +263,6 @@ const renderedImages = (
       provider,
       ...(meta && { meta }),
     });
-  if (act.error !== undefined) {
-    throw fail(`could not render ${url}: ${act.error}`, act.raw);
-  }
   let rendered: RenderedPage;
   try {
     rendered = parseRendered(act);
@@ -219,53 +276,74 @@ const renderedImages = (
   return rankImages(rendered.candidates, rendered.measured);
 };
 
-/** Whether a render failure is one the read's images can stand in for: any but the caller cancelling. */
-const recoverable = (error: unknown): error is FieldworkError =>
-  error instanceof FieldworkError && error.code !== "Aborted";
-
 /**
- * The render path, after the read when there was one. Under "auto" (a read
- * that found images), a failed render answers with the read's images and
- * the failure as `renderError`; otherwise it throws.
+ * Renders the page through `act` and ranks what it shows. When the provider
+ * or the page fails (a Fieldwork error from `act` other than `Aborted`, or a
+ * page that stopped responding or timed out) after a read that found
+ * images, the read's images come back with the failure as `renderError`.
+ * Anything else throws: a broken script, a value the script never returns,
+ * an error status, and any error in ranking.
  */
-const renderedOrRead = async (
+const renderWithReadFallback = async (
   web: ImageRouter,
+  actor: string,
   url: string,
-  read: { images: BestImage[]; page: Page } | undefined,
+  read: Read | undefined,
   options: BestImagesOptions,
   call: Call
 ): Promise<BestImages> => {
-  const actor = actProvider(web);
-  let act: ActResult | undefined;
+  const fallBack = (
+    stand: Read,
+    renderError: FieldworkError,
+    act?: ActResult
+  ) =>
+    resultOf(
+      {
+        images: stand.images,
+        meta: combined([stand.page.meta, act?.meta ?? renderError.meta]),
+        raw: { read: stand.page.raw, ...(act && { act: act.raw }) },
+        renderError,
+        rendered: false,
+      },
+      options.limit
+    );
+  let act: ActResult;
   try {
     act = await web.act(renderScript(url), {
       ...call,
       timeout: RENDER_TIMEOUT,
     });
-    const meta = combined([read?.page.meta, act.meta]);
-    const images = renderedImages(actor, url, act, meta);
-    return {
-      images: images.slice(0, options.limit),
-      ...(meta && { meta }),
-      raw: {
-        ...(read !== undefined && { read: read.page.raw }),
-        act: act.raw,
-      },
-      rendered: true,
-    };
   } catch (error) {
-    if (read === undefined || read.images.length === 0 || !recoverable(error)) {
-      throw error;
+    if (
+      canStandIn(read) &&
+      error instanceof FieldworkError &&
+      error.code !== "Aborted"
+    ) {
+      return fallBack(read, error);
     }
-    const meta = combined([read.page.meta, act?.meta ?? error.meta]);
-    return {
-      images: read.images.slice(0, options.limit),
-      ...(meta && { meta }),
-      raw: { read: read.page.raw, ...(act !== undefined && { act: act.raw }) },
-      renderError: error,
-      rendered: false,
-    };
+    throw error;
   }
+  const meta = combined([read?.page.meta, act.meta]);
+  if (act.error !== undefined) {
+    const failure = new FieldworkError(
+      "ProviderError",
+      `${actor} could not render ${url}: ${act.error}`,
+      { cause: act.raw, provider: actor, ...(meta && { meta }) }
+    );
+    if (canStandIn(read) && pageFailed(act.error)) {
+      return fallBack(read, failure, act);
+    }
+    throw failure;
+  }
+  return resultOf(
+    {
+      images: renderedImages(actor, url, act, meta),
+      meta,
+      raw: { ...(read && { read: read.page.raw }), act: act.raw },
+      rendered: true,
+    },
+    options.limit
+  );
 };
 
 /**
@@ -301,17 +379,17 @@ export const bestImages = async <R extends ImageRouter>(
   checkLimit(provider, options.limit);
   const render = options.render ?? "auto";
   const call: Call = { retries: options.retries, signal: options.signal };
+  if (render === "never") {
+    const read = await readImages(web, provider, url, call);
+    return readResult(read, options.limit);
+  }
+  const actor = actProvider(web);
   const read =
     render === "always"
       ? undefined
       : await readImages(web, provider, url, call);
-  if (read !== undefined && (render === "never" || trusted(read.images))) {
-    return {
-      images: read.images.slice(0, options.limit),
-      ...(read.page.meta && { meta: read.page.meta }),
-      raw: { read: read.page.raw },
-      rendered: false,
-    };
+  if (read !== undefined && hasSizedClearLeader(read.images)) {
+    return readResult(read, options.limit);
   }
-  return await renderedOrRead(web, url, read, options, call);
+  return await renderWithReadFallback(web, actor, url, read, options, call);
 };

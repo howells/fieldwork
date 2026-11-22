@@ -2,7 +2,7 @@ import * as z from "zod/mini";
 
 import type { AnyAdapter } from "../adapter.js";
 import type { Fieldwork } from "../fieldwork.js";
-import { bestImages } from "../image/best.js";
+import { bestImages, RENDERERS } from "../image/best.js";
 import type { ImageRouter } from "../image/best.js";
 import { jsonValue } from "../json.js";
 import type { ProviderName } from "../tool-specs/types.js";
@@ -13,9 +13,6 @@ import type { Operation } from "./dispatch.js";
 
 /** Providers whose `read` returns a page's HTML, with `format: "raw"`. */
 const HTML_READERS: readonly ProviderName[] = ["browserbase", "kernel"];
-
-/** Providers whose `act` runs the render script: a Playwright script given `page`. */
-const RENDERERS: readonly ProviderName[] = ["kernel"];
 
 const Arguments = z.tuple([
   z.string(),
@@ -31,12 +28,13 @@ const Arguments = z.tuple([
 const isOneOf = (names: readonly string[], name: string | undefined) =>
   names.some((candidate) => candidate === name);
 
-// The adapters' own types guarantee the shape of `read` and `act` for the
-// providers listed above; a runtime check can only tell they are functions.
+// The adapters' own types guarantee `read` and `act` take what `ImageRouter`
+// needs for the providers listed above, so the provider names are the proof.
 const isImageRouter = (
   web: Fieldwork<AnyAdapter>
 ): web is Fieldwork<AnyAdapter> & ImageRouter =>
-  typeof web.read === "function" && typeof web.act === "function";
+  isOneOf(HTML_READERS, web.providerFor("read")) &&
+  isOneOf(RENDERERS, web.providerFor("act"));
 
 /**
  * `bestImages` as a tool operation, or undefined unless the instance reads
@@ -47,11 +45,7 @@ const isImageRouter = (
 export const findImages = (
   web: Fieldwork<AnyAdapter>
 ): Operation | undefined => {
-  if (
-    !isOneOf(HTML_READERS, web.providerFor("read")) ||
-    !isOneOf(RENDERERS, web.providerFor("act")) ||
-    !isImageRouter(web)
-  ) {
+  if (!isImageRouter(web)) {
     return undefined;
   }
   const router: ImageRouter = web;

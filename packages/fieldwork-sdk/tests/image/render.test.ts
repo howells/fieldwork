@@ -187,6 +187,42 @@ describe("render: auto", () => {
     });
   });
 
+  it("throws, rather than falling back, when the render script returns something it never returns", async () => {
+    const { web } = kernelRendering({
+      read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },
+      rendered: { candidates: [{ element: "one" }], url: URL_APP },
+    });
+
+    await expect(bestImages(web, URL_APP)).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("returned something else"),
+    });
+  });
+
+  it("throws, rather than falling back, when the render script itself breaks", async () => {
+    const { web } = kernelRendering({
+      read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },
+      rendered: { error: "ReferenceError: collectImages is not defined" },
+    });
+
+    await expect(bestImages(web, URL_APP)).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("ReferenceError"),
+    });
+  });
+
+  it("falls back to the read's images when the page times out in the browser", async () => {
+    const { web } = kernelRendering({
+      read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },
+      rendered: { error: "page.goto: Timeout 30000ms exceeded." },
+    });
+
+    const result = await bestImages(web, URL_APP);
+
+    expect(result.rendered).toBe(false);
+    expect(result.renderError?.message).toContain("Timeout 30000ms exceeded");
+  });
+
   it("throws, with the usage of both calls, when the render fails and the read found no images", async () => {
     const { web } = kernelRendering({
       read: { html: page(), url: URL_APP },

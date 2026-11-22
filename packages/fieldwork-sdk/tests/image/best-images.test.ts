@@ -5,9 +5,10 @@ import { describe, expect, it } from "vitest";
 import { brave } from "../../src/adapters/brave.js";
 import { browserbase } from "../../src/adapters/browserbase.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
+import { kernel } from "../../src/adapters/kernel.js";
 import { bestImages } from "../../src/image.js";
-import { fieldwork, FieldworkError } from "../../src/index.js";
-import { nth } from "../helpers.js";
+import { fieldwork, FieldworkError, router } from "../../src/index.js";
+import { fakeFetch, nth } from "../helpers.js";
 import { kernelReading } from "./kernel-reading.js";
 
 const fixture = (name: string) =>
@@ -184,6 +185,25 @@ describe("best images on a page", () => {
     const { images } = await bestImages(web, url, { render: "never" });
 
     expect(images).toStrictEqual([]);
+  });
+
+  it("refuses, before any call, a router whose act does not run the page script", async () => {
+    const url = "https://shop.test/products/linen-shirt";
+    const { calls, fetch } = fakeFetch();
+    const web = fieldwork({
+      adapter: router({
+        act: firecrawl({ apiKey: "f", fetch, retries: 0 }),
+        read: kernel({ apiKey: "k", fetch, retries: 0 }),
+      }),
+    });
+
+    const call = bestImages(web, url);
+
+    await expect(call).rejects.toMatchObject({
+      code: "Unsupported",
+      message: expect.stringContaining("firecrawl"),
+    });
+    expect(calls).toHaveLength(0);
   });
 
   it("refuses at compile time a Fieldwork that cannot read raw HTML and act", () => {

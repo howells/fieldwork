@@ -46,6 +46,9 @@ export const RENDER_CAPS = {
   step: 250,
 };
 
+/** The script's error when a call into the page outlives its cap. */
+export const PAGE_STOPPED = "the page stopped responding";
+
 /** The whole script's limit: the caps above, with room for the browser's own work. */
 export const RENDER_TIMEOUT = 90_000;
 
@@ -62,7 +65,7 @@ await page.waitForLoadState("networkidle", { timeout: caps.settle }).catch(() =>
 const responding = async (call, cap) => {
   let timer;
   const stopped = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error("the page stopped responding")), cap + caps.respond);
+    timer = setTimeout(() => reject(new Error(${JSON.stringify(PAGE_STOPPED)})), cap + caps.respond);
   });
   try {
     return await Promise.race([call, stopped]);
