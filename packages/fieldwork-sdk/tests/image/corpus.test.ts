@@ -10,7 +10,8 @@
 // The render path answers the render script with what it returned in Kernel's
 // browser for the same pages, saved gzipped in renders/. renders.json records
 // where and when they came from, and the pages dropped because they timed out
-// or blocked the browser.
+// or blocked the browser. "auto" reads the saved page, then answers with the
+// saved render when the read is not conclusive.
 
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -27,6 +28,9 @@ const CHEAP_FLOOR = 0.69;
 
 /** The render path's precision@1 when its floor was set; raise it as ranking improves. */
 const RENDER_FLOOR = 0.815;
+
+/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set (0.79 in MG-3567); raise it as ranking improves. */
+const AUTO_FLOOR = 0.79;
 
 const Labels = z.object({
   pages: z.array(
@@ -105,6 +109,22 @@ const render = await Promise.all(
   })
 );
 
+/** "auto" on the same pages: the saved read first, then the saved render when the read is not conclusive. */
+const auto = await Promise.all(
+  rendered.map(async (page) => {
+    const html = gunzipSync(read(`pages/${page.file}`)).toString("utf-8");
+    const result = Render.parse(
+      JSON.parse(gunzipSync(read(renderFile(page))).toString("utf-8"))
+    );
+    const { web } = kernelRendering({
+      read: { html, url: page.url },
+      rendered: result,
+    });
+    const { images } = await bestImages(web, page.url, { render: "auto" });
+    return pick(page, images);
+  })
+);
+
 const precision = (picks: { hit: boolean }[]) =>
   Math.round((picks.filter((p) => p.hit).length / picks.length) * 1000) / 1000;
 
@@ -126,6 +146,10 @@ describe("the labelled corpus", () => {
     expect(precision(render), misses(render)).toBeGreaterThanOrEqual(
       RENDER_FLOOR
     );
+  });
+
+  it(`render: "auto" puts the labelled image first on ${auto.filter((p) => p.hit).length} of ${auto.length} rendered pages: precision@1 ${precision(auto)}`, () => {
+    expect(precision(auto), misses(auto)).toBeGreaterThanOrEqual(AUTO_FLOOR);
   });
 
   it("render path does at least as well as the cheap path on the same pages", () => {
