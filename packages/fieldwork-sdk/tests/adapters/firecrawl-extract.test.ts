@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { firecrawl } from "../../src/adapters/firecrawl.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const url =
@@ -16,7 +16,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -37,7 +37,7 @@ describe("firecrawl extract", () => {
         success: true,
       },
     });
-    const result = await web.extract<{ sku: string }>(url, {
+    const result = await web.extract(url, {
       onlyMainContent: true,
       prompt: "the sku",
       schema,
@@ -226,7 +226,7 @@ describe("firecrawl research", () => {
         },
       }
     );
-    const run = await web.research<{ sku: string }>("find the sku", {
+    const run = await web.research("find the sku", {
       continueFrom: "t0",
       country: "gb",
       effort: "low",

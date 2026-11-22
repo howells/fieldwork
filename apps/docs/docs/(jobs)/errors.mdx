@@ -62,7 +62,7 @@ A request that starts a job, session or monitor, or runs a browser script, is re
 Set `retries` on the adapter for every call, or on one call:
 
 ```ts
-const web = new Fieldwork({ adapter: exa({ retries: 4 }) }); // every call
+const web = fieldwork({ adapter: exa({ retries: 4 }) }); // every call
 await web.search("laptops", { retries: 0 }); // this call only
 ```
 

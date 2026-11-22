@@ -85,7 +85,7 @@ export type {
 
 /** `answer`: one response from Parallel's model, with web search. */
 const answering = (raw: RawClient): Pick<ParallelOperations, "answer"> => ({
-  async answer<T>(question: string, options?: ParallelAnswerOptions<T>) {
+  async answer<T>(question: string, options: ParallelAnswerOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     refuseTogether(provider, o, "includeDomains", "excludeDomains");
     const filters = nonEmpty({
@@ -174,7 +174,7 @@ const answering = (raw: RawClient): Pick<ParallelOperations, "answer"> => ({
 const judging = (
   raw: RawClient
 ): Pick<ParallelOperations, "decide" | "discover"> => ({
-  async decide(context, questions, options) {
+  async decide(context, questions, options = {}) {
     const { call, rest: o } = callSettings(options);
     const entries = Object.entries(questions);
     const names = entries.map(([name]) => name);
@@ -272,7 +272,7 @@ const judging = (
 const tasking = (
   raw: RawClient
 ): Pick<ParallelOperations, "extract" | "research"> => ({
-  async extract<T>(url: string, options?: ParallelExtractOptions<T>) {
+  async extract<T>(url: string, options: ParallelExtractOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     // Checked before anything is sent: new URL would throw a bare TypeError.
     if (!URL.canParse(url)) {
@@ -316,7 +316,10 @@ const tasking = (
     );
   },
 
-  async research<T>(question: string, options?: ParallelResearchOptions<T>) {
+  async research<T>(
+    question: string,
+    options: ParallelResearchOptions<T> = {}
+  ) {
     const { call, rest: o } = callSettings(options);
     return await runTask(
       raw,
@@ -354,7 +357,7 @@ const tasking = (
 const reading = (
   raw: RawClient
 ): Pick<ParallelOperations, "read" | "readMany"> => ({
-  async read(url, options) {
+  async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/v1/extract", {
       ...call,
@@ -377,7 +380,7 @@ const reading = (
     return pageFrom(result, { meta: extractMeta(body), raw: response });
   },
 
-  async readMany(urls, options) {
+  async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
     if (urls.length > MAX_EXTRACT_URLS) {
       throw invalidRequest(
@@ -407,7 +410,7 @@ const reading = (
 const searching = (
   raw: RawClient
 ): Pick<ParallelOperations, "images" | "search"> => ({
-  async images(query, options) {
+  async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/v1/images/search", {
       ...call,
@@ -442,7 +445,7 @@ const searching = (
     });
   },
 
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/v1/search", {
       ...call,
@@ -488,7 +491,7 @@ const searching = (
 });
 
 /**
- * An adapter for Parallel: search, images, read, readMany, extract, answer, research, discover, decide and monitor. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Parallel: search, images, read, readMany, extract, answer, research, discover, decide and monitor. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `PARALLEL_API_KEY` is set.
  */

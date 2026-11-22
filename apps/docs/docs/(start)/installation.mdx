@@ -11,14 +11,14 @@ Fieldwork is ESM only and needs Node 22 or later. Its one dependency is Zod.
 
 ## Make a first call
 
-Import `Fieldwork` and one provider's adapter. Each adapter reads its key from the environment, so set the key before you construct it.
+Import `fieldwork` and one provider's adapter. Each adapter reads its key from the environment, so set the key before you construct it.
 
 ```ts
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 
 // Reads EXA_API_KEY
-const web = new Fieldwork({ adapter: exa() });
+const web = fieldwork({ adapter: exa() });
 
 const { results } = await web.search("repairable laptops");
 ```
@@ -44,7 +44,7 @@ Each provider is its own subpath, so you only load the adapters you import.
 | LlamaParse | `import { llamaparse } from "@howells/fieldwork-sdk/llamaparse"` |
 | Reducto | `import { reducto } from "@howells/fieldwork-sdk/reducto"` |
 
-`Fieldwork`, `router`, `runtimeRouter`, `FieldworkError` and the result types come from the package root. Agent tools come from `@howells/fieldwork-sdk/tools`.
+`fieldwork`, `router`, `runtimeRouter`, `FieldworkError` and the result types come from the package root. Agent tools come from `@howells/fieldwork-sdk/tools`.
 
 </AccordionItem>
 <AccordionItem title="Switch providers">
@@ -54,7 +54,7 @@ Change the adapter and keep the calls. Everything below the constructor stays th
 ```ts
 import { tavily } from "@howells/fieldwork-sdk/tavily";
 
-const web = new Fieldwork({ adapter: tavily() });
+const web = fieldwork({ adapter: tavily() });
 
 const { results } = await web.search("repairable laptops");
 ```

@@ -1,5 +1,5 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
-import type { AnyAdapter, Capability } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
+import type { AnyAdapter, Capability, Fieldwork } from "@howells/fieldwork-sdk";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { toolsFor } from "@howells/fieldwork-sdk/tools";
 import { Client } from "@modelcontextprotocol/client";
@@ -48,7 +48,7 @@ const connect = async (
 };
 
 const firecrawlWeb = (fetchImpl: typeof fetch) =>
-  new Fieldwork({ adapter: firecrawl({ apiKey: "k", fetch: fetchImpl }) });
+  fieldwork({ adapter: firecrawl({ apiKey: "k", fetch: fetchImpl }) });
 
 const toolNames = async (client: Client) => {
   const { tools } = await client.listTools();

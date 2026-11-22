@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { brave } from "../../src/adapters/brave.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { bestImages } from "../../src/image.js";
-import { Fieldwork, FieldworkError } from "../../src/index.js";
+import { fieldwork, FieldworkError } from "../../src/index.js";
 import { nth } from "../helpers.js";
 import { kernelReading } from "./kernel-reading.js";
 
@@ -186,8 +186,8 @@ describe("best images on a page", () => {
   });
 
   it("refuses at compile time a Fieldwork whose read cannot return raw HTML", () => {
-    const searchOnly = new Fieldwork({ adapter: brave({ apiKey: "k" }) });
-    const markdownOnly = new Fieldwork({ adapter: firecrawl({ apiKey: "k" }) });
+    const searchOnly = fieldwork({ adapter: brave({ apiKey: "k" }) });
+    const markdownOnly = fieldwork({ adapter: firecrawl({ apiKey: "k" }) });
     const call = () => {
       // @ts-expect-error Brave has no read.
       void bestImages(searchOnly, "https://shop.test/");

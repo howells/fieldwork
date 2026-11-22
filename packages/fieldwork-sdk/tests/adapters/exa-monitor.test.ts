@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { exa } from "../../src/adapters/exa.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const url =
@@ -11,7 +11,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
+    web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
   };
 };
 

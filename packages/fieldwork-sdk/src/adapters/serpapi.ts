@@ -12,7 +12,6 @@ import { FieldworkError, invalidRequest } from "../errors.js";
 import { createRawClient, requireKey } from "../http.js";
 import type { RawClient } from "../http.js";
 import { callSettings, compact, refuseTogether } from "../util.js";
-import type { Json } from "../util.js";
 import {
   ENGINES,
   IMAGE_OPTIONS,
@@ -20,7 +19,12 @@ import {
   onlyAllowed,
 } from "./serpapi/engines.js";
 import type { Query } from "./serpapi/engines.js";
-import type { SerpApiConfig, SerpApiOperations } from "./serpapi/options.js";
+import type {
+  SerpApiConfig,
+  SerpApiOperations,
+  SerpApiReverseImageFields,
+  SerpApiSearchFields,
+} from "./serpapi/options.js";
 import { RECENCY_CODE, compactDate, googleCountry } from "./serpapi/options.js";
 import {
   answerText,
@@ -77,7 +81,7 @@ const searchCall = async (
 const searching = (
   raw: RawClient
 ): Pick<SerpApiOperations, "images" | "search"> => ({
-  async images(query, options) {
+  async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     onlyAllowed("google_images", o, IMAGE_OPTIONS);
     refuseTogether(provider, o, "recency", "publishedAfter");
@@ -113,10 +117,10 @@ const searching = (
     });
   },
 
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest } = callSettings(options);
     const { engine = "google", ...chosen } = rest;
-    const o: Json = { ...chosen };
+    const o: SerpApiSearchFields = chosen;
     // The type limits `engine`, but callers without types can pass any name.
     if (!Object.hasOwn(ENGINES, engine)) {
       throw invalidRequest(provider, `does not offer the engine "${engine}"`);
@@ -144,10 +148,10 @@ const searching = (
 
 /** `reverseImage`: the pages an image appears on, through Google Lens. */
 const matching = (raw: RawClient): Pick<SerpApiOperations, "reverseImage"> => ({
-  async reverseImage(imageUrl, options) {
+  async reverseImage(imageUrl, options = {}) {
     const { call, rest } = callSettings(options);
     const { engine = "google_lens", ...chosen } = rest;
-    const o: Json = { ...chosen };
+    const o: SerpApiReverseImageFields = chosen;
     // The type limits `engine`, but callers without types can pass any name.
     if (!Object.hasOwn(REVERSE_ENGINES, engine)) {
       throw invalidRequest(
@@ -184,7 +188,7 @@ const matching = (raw: RawClient): Pick<SerpApiOperations, "reverseImage"> => ({
 
 /** `usage`: the account's searches this month. */
 const accounting = (raw: RawClient): Pick<SerpApiOperations, "usage"> => ({
-  async usage(options) {
+  async usage(options = {}) {
     const { call } = callSettings(options);
     const response = await raw.request("GET", "/account", call);
     const body = z.parse(AccountResponse, response);
@@ -214,7 +218,7 @@ const accounting = (raw: RawClient): Pick<SerpApiOperations, "usage"> => ({
 });
 
 /**
- * An adapter for SerpApi: search, images, reverse image and usage. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for SerpApi: search, images, reverse image and usage. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `SERPAPI_API_KEY` is set.
  */

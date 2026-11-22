@@ -7,6 +7,8 @@ import { env } from "node:process";
 import * as z from "zod/mini";
 
 import { codeForStatus, FieldworkError } from "./errors.js";
+import { parseJsonText } from "./json.js";
+import type { JsonValue } from "./json.js";
 import { looseObject, optionalStructure } from "./parse.js";
 import type { CallOptions } from "./types.js";
 import { checkCallSettings } from "./util.js";
@@ -39,21 +41,20 @@ export interface RawClient {
   readonly provider: string;
   readonly baseUrl: string;
   /**
-   * Sends a request and returns the response body: its JSON as `T`, which the
-   * caller asserts and the client does not check (an empty body is undefined),
-   * or a string when `options.text` is set. Retries as `CallOptions.retries`
-   * says.
+   * Sends a request and returns the response body: its JSON (an empty body is
+   * undefined), or its text when `options.text` is set. Parse the body before
+   * reading it. Retries as `CallOptions.retries` says.
    *
    * Throws `FieldworkError`: from the status for an error response, and
    * `ProviderError` for a success whose body is not JSON, for a connection that
    * failed, and for a redirect to another origin. A stopped call is `Timeout` or
    * `Aborted`.
    */
-  request: <T = unknown>(
+  request: (
     method: string,
     path: string,
     options?: RequestOptions
-  ) => Promise<T>;
+  ) => Promise<JsonValue | undefined>;
 }
 
 /** What `createRawClient` needs to talk to one provider. */
@@ -301,12 +302,12 @@ const combineSignals = (
 };
 
 /** The body's JSON, or undefined when the body is not JSON. An empty body is JSON with no value. */
-const jsonOf = (text: string): { value: unknown } | undefined => {
+const jsonOf = (text: string): { value: JsonValue | undefined } | undefined => {
   if (text === "") {
     return { value: undefined };
   }
   try {
-    return { value: JSON.parse(text) };
+    return { value: parseJsonText(text) };
   } catch {
     return undefined;
   }
@@ -368,11 +369,11 @@ export const createRawClient = (config: ClientConfig): RawClient => {
   return {
     baseUrl: config.baseUrl,
     provider: config.provider,
-    async request<T>(
+    async request(
       method: string,
       path: string,
       options: RequestOptions = {}
-    ): Promise<T> {
+    ): Promise<JsonValue | undefined> {
       const retries = options.retries ?? config.retries ?? DEFAULT_RETRIES;
       checkCallSettings({ retries, timeout: options.timeout });
       const url = new URL(config.baseUrl.replace(/\/$/u, "") + path);
@@ -429,8 +430,7 @@ export const createRawClient = (config: ClientConfig): RawClient => {
               }
             );
           }
-          // SAFETY: the caller names T: the shape it expects of this endpoint's JSON, or string for a text endpoint. The client does not validate the body against it.
-          return (options.text === true ? text : parsed) as T;
+          return options.text === true ? text : parsed;
         }
         throw new FieldworkError(
           codeForStatus(response.status),
@@ -448,7 +448,7 @@ export const createRawClient = (config: ClientConfig): RawClient => {
         options.timeout === undefined
           ? undefined
           : Date.now() + options.timeout;
-      const attempt = async (count: number): Promise<T> => {
+      const attempt = async (count: number): Promise<JsonValue | undefined> => {
         try {
           return await once();
         } catch (error) {

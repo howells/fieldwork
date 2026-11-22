@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { tavily } from "../../src/adapters/tavily.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const schema = {
@@ -14,7 +14,7 @@ const url =
 
 const make = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
   });
   return { calls, web };
@@ -138,7 +138,7 @@ describe("tavily research", () => {
       { body: { request_id: "r1", status: "in_progress" }, status: 202 },
       { body: completed }
     );
-    const run = await web.research<{ sku: string }>("SKU", {
+    const run = await web.research("SKU", {
       interval: 1,
       schema,
     });

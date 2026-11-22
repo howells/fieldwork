@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { llamaparse } from "../../src/adapters/llamaparse.js";
 import { enclosing } from "../../src/document.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { compact } from "../../src/util.js";
 import { fakeFetch } from "../helpers.js";
 import type { RecordedCall } from "../helpers.js";
@@ -16,7 +16,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: llamaparse({ apiKey: "k", fetch, retries: 0 }),
     }),
   };

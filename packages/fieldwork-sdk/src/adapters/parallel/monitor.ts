@@ -131,7 +131,7 @@ export const parallelMonitor = (
     await raw.request("POST", `/v1/monitors/${segment(id)}/cancel`, options);
   },
 
-  async events(id, options) {
+  async events(id, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request(
       "GET",
@@ -163,7 +163,7 @@ export const parallelMonitor = (
     );
   },
 
-  async list(options) {
+  async list(options = {}) {
     const { call } = callSettings(options);
     return await listMonitors(raw, call, undefined, new Set());
   },

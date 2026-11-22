@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { kernel } from "../../src/adapters/kernel.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
   });
   return { calls, web };
@@ -34,7 +34,7 @@ const stoppedAt = (
     }
     return await fake.fetch(input, init);
   };
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
   });
   return { calls: fake.calls, signals, web };

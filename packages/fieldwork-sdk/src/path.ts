@@ -1,4 +1,4 @@
-import { isNumber } from "./tools/json.js";
+import { isNumber } from "./json.js";
 
 /** A JSON path, with brackets for indices and keys that are not identifiers. */
 export const joinPath = (segments: readonly (string | number)[]): string => {

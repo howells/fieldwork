@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { tavily } from "../../src/adapters/tavily.js";
-import { Fieldwork } from "../../src/index.js";
+import type { TavilySearchOptions } from "../../src/adapters/tavily.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth, inSequence } from "../helpers.js";
 
 const url =
@@ -9,7 +10,7 @@ const url =
 
 const make = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
   });
   return { calls, web };
@@ -18,7 +19,7 @@ const make = (...replies: Parameters<typeof fakeFetch>) => {
 describe("tavily config", () => {
   it("sends the key and the project id", async () => {
     const { fetch, calls } = fakeFetch({ body: { results: [] } });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, projectId: "proj_1", retries: 0 }),
     });
     await web.search("tile");
@@ -207,7 +208,7 @@ describe("tavily search", () => {
   });
 
   describe("refuses options Tavily rejects", () => {
-    const refused: [string, Record<string, unknown>][] = [
+    const refused: [string, TavilySearchOptions][] = [
       ["country with the news topic", { country: "GB", topic: "news" }],
       ["a country Tavily does not list", { country: "XX" }],
       [

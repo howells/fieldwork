@@ -1,4 +1,6 @@
 import { FieldworkError } from "./errors.js";
+import { isJsonObject } from "./json.js";
+import type { JsonValue } from "./json.js";
 import { checkSchemaSubset } from "./schema-subset.js";
 import type { SchemaSubset } from "./schema-subset.js";
 import type { JsonSchema } from "./types.js";
@@ -109,12 +111,16 @@ export interface StandardJSONSchemaOptions {
   readonly libraryOptions?: LibraryOptions;
 }
 
-/** The Standard JSON Schema converter interface. */
+/**
+ * The Standard JSON Schema converter interface. The spec types the schema a
+ * library writes as an object of unknown values; `jsonSchemaOf` checks it is
+ * an object before reading it as JSON.
+ */
 export interface StandardJSONSchemaConverter {
   /** Converts the input type to JSON Schema. May throw if conversion is not supported. */
-  readonly input: (options: StandardJSONSchemaOptions) => JsonSchema;
+  readonly input: (options: StandardJSONSchemaOptions) => object;
   /** Converts the output type to JSON Schema. May throw if conversion is not supported. */
-  readonly output: (options: StandardJSONSchemaOptions) => JsonSchema;
+  readonly output: (options: StandardJSONSchemaOptions) => object;
 }
 
 /** The Standard JSON Schema properties interface. */
@@ -139,11 +145,21 @@ export interface StandardSchemaWithJSON<Input = unknown, Output = Input> {
 }
 
 /**
+ * The output a plain JSON Schema, or no schema, leaves unchecked: the
+ * provider's JSON as it arrived.
+ */
+export type UncheckedOutput = JsonValue | undefined;
+
+/**
  * The shape of a structured output: a plain JSON Schema, or a Standard Schema
  * with JSON Schema support. A Standard Schema gives the result its type and
- * checks the provider's output against it; a plain JSON Schema does neither.
+ * checks the provider's output against it; a plain JSON Schema does neither,
+ * so it is accepted only where the result's type `T` admits whatever the
+ * provider can send unchecked (`Unchecked`), as the default `unknown` does.
  */
-export type OutputSchema<T> = JsonSchema | StandardSchemaWithJSON<unknown, T>;
+export type OutputSchema<T, Unchecked = UncheckedOutput> =
+  | StandardSchemaWithJSON<unknown, T>
+  | ([Unchecked] extends [T] ? JsonSchema : never);
 
 /** The JSON Schema dialects Fieldwork asks a Standard Schema for. */
 export type SchemaTarget = "draft-07" | "draft-2020-12";
@@ -151,6 +167,16 @@ export type SchemaTarget = "draft-07" | "draft-2020-12";
 const isStandard = (
   schema: OutputSchema<unknown>
 ): schema is StandardSchemaWithJSON => "~standard" in schema;
+
+/**
+ * Whether the provider's output stands as the result unchecked: there is no
+ * schema, or a plain JSON Schema, which `OutputSchema` admits only for a
+ * result type that holds the unchecked value.
+ */
+const isUnchecked = <T, Unchecked extends UncheckedOutput>(
+  schema: OutputSchema<T, Unchecked> | undefined,
+  _value: Unchecked
+): _value is Unchecked & T => schema === undefined || !isStandard(schema);
 
 /**
  * The JSON Schema to send to a provider. A plain JSON Schema passes through as
@@ -171,6 +197,11 @@ export const jsonSchemaOf = (
   let result: JsonSchema;
   try {
     const converted = schema["~standard"].jsonSchema.input({ target });
+    if (!isJsonObject(converted)) {
+      throw new TypeError(
+        "the library returned a JSON Schema that is not an object"
+      );
+    }
     result = Object.fromEntries(
       Object.entries(converted).filter(([key]) => key !== "$schema")
     );
@@ -215,14 +246,21 @@ export interface OutputContext {
  * returned is the schema's own output, so transforms and defaults apply. A
  * plain JSON Schema, or no schema, leaves it unchecked.
  */
-export const checkOutput = async <T>(
-  schema: OutputSchema<T> | undefined,
-  value: unknown,
+export const checkOutput = async <
+  T,
+  Unchecked extends UncheckedOutput = UncheckedOutput,
+>(
+  schema: OutputSchema<T, Unchecked> | undefined,
+  value: Unchecked,
   context: OutputContext
 ): Promise<T> => {
+  if (isUnchecked(schema, value)) {
+    return value;
+  }
   if (schema === undefined || !isStandard(schema)) {
-    // SAFETY: a plain JSON Schema cannot validate; T comes from the caller's type argument and the output is unchecked.
-    return value as T;
+    throw new TypeError(
+      "a schema that is not a Standard Schema leaves output unchecked"
+    );
   }
   const result = await schema["~standard"].validate(value);
   if (result.issues !== undefined) {

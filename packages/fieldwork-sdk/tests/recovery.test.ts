@@ -6,7 +6,7 @@ import { parallel } from "../src/adapters/parallel.js";
 import { tavily } from "../src/adapters/tavily.js";
 import { FieldworkError } from "../src/errors.js";
 import { retryAfterSeconds } from "../src/http.js";
-import { Fieldwork } from "../src/index.js";
+import { fieldwork } from "../src/index.js";
 import { fakeFetch } from "./helpers.js";
 
 describe("retrying and recovering", () => {
@@ -39,7 +39,7 @@ describe("retrying and recovering", () => {
       { body: { id: "run_9" } },
       { body: { id: "run_9", status: "running" } }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: "k", fetch, retries: 0 }),
     });
     const attempt = web.research("Which tiles are frost resistant?", {
@@ -61,7 +61,7 @@ describe("retrying and recovering", () => {
         status: "completed",
       },
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: "k", fetch, retries: 0 }),
     });
     const research = await web.research("ignored", { resume: "run_9" });
@@ -76,7 +76,7 @@ describe("retrying and recovering", () => {
       { body: { request_id: "req_4" } },
       { body: { error: "bad gateway" }, status: 502 }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
     await expect(web.research("question")).rejects.toMatchObject({
@@ -97,7 +97,7 @@ describe("retrying and recovering", () => {
       },
       { body: { errors: [], robotsBlocked: [] } }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
     });
     const crawl = await web.crawl("https://a.test/", { resume: "crawl_2" });
@@ -111,7 +111,7 @@ describe("retrying and recovering", () => {
       { body: { run_id: "trun_7" } },
       { body: { error: "expired key" }, status: 401 }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
     });
     await expect(web.research("question")).rejects.toMatchObject({

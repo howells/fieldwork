@@ -1,5 +1,5 @@
 import { kernel } from "../../src/adapters/kernel.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch } from "../helpers.js";
 
 const created = { body: { cdp_ws_url: "wss://cdp.test", session_id: "s1" } };
@@ -15,7 +15,7 @@ export const kernelReading = (url: string, html: string, status = 200) => {
     deleted,
     billed
   );
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
   });
   return { calls, web };

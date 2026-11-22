@@ -5,7 +5,6 @@
 import { defineAdapter } from "./adapter.js";
 import type { Adapter, AnyAdapter, Operations } from "./adapter.js";
 import { FieldworkError } from "./errors.js";
-import { bindOperation } from "./fieldwork.js";
 import { CAPABILITIES } from "./types.js";
 import type { Capability } from "./types.js";
 
@@ -15,9 +14,11 @@ export type Routes = Partial<Record<Capability, AnyAdapter>>;
 /** Each route must name an adapter whose provider offers that capability. */
 type ValidRoutes<R extends Routes> = {
   [C in keyof R]: C extends Capability
-    ? R[C] extends { operations: Record<C, unknown> }
-      ? R[C]
-      : `${R[C] extends AnyAdapter ? R[C]["name"] : "this adapter"} does not offer ${C}`
+    ? R[C] extends AnyAdapter
+      ? C extends keyof R[C]["operations"]
+        ? R[C]
+        : `${R[C]["name"]} does not offer ${C}`
+      : `this adapter does not offer ${C}`
     : never;
 };
 
@@ -35,8 +36,12 @@ type RouterRaw<R extends Routes> = {
   ]: R[C] extends AnyAdapter ? R[C]["raw"] : never;
 };
 
+/** An adapter's operations, read by capability name. */
+const isOperations = (value: unknown): value is Operations =>
+  value instanceof Object;
+
 /**
- * Binds each route's operation and records which provider serves it, so
+ * Takes each route's operation and records which provider serves it, so
  * `Fieldwork.providerFor` can say. `raw` is keyed by provider name, so every
  * route to one provider must use the same adapter instance.
  *
@@ -44,15 +49,16 @@ type RouterRaw<R extends Routes> = {
  * and `InvalidRequest` for two instances of one provider.
  */
 const build = (routes: Routes) => {
-  const operations: Record<string, unknown> = {};
-  const raw: Record<string, unknown> = {};
+  const operations: Operations = {};
   const providers: Partial<Record<Capability, string>> = {};
   const instances = new Map<string, AnyAdapter>();
-  for (const [capability, adapter] of Object.entries(routes)) {
-    if (adapter === undefined) {
+  for (const [name, adapter] of Object.entries(routes)) {
+    const capability = CAPABILITIES.find((known) => known === name);
+    if (adapter === undefined || capability === undefined) {
       continue;
     }
-    const operation = bindOperation(adapter.operations, capability);
+    const all: unknown = adapter.operations;
+    const operation = isOperations(all) ? all[capability] : undefined;
     if (operation === undefined) {
       throw new FieldworkError(
         "Unsupported",
@@ -63,10 +69,7 @@ const build = (routes: Routes) => {
       );
     }
     operations[capability] = operation;
-    const known = CAPABILITIES.find((name) => name === capability);
-    if (known !== undefined) {
-      providers[known] = adapter.name;
-    }
+    providers[capability] = adapter.name;
     const earlier = instances.get(adapter.name);
     if (earlier !== undefined && earlier !== adapter) {
       throw new FieldworkError(
@@ -76,10 +79,36 @@ const build = (routes: Routes) => {
       );
     }
     instances.set(adapter.name, adapter);
-    raw[adapter.name] = adapter.raw;
   }
-  return { operations, providers, raw };
+  return {
+    operations,
+    providers,
+    raw: Object.fromEntries(
+      [...instances].map(([name, adapter]): [string, unknown] => [
+        name,
+        adapter.raw,
+      ])
+    ),
+  };
 };
+
+/** Whether `operations` holds an operation for every capability `routes` names, as `build` makes it. */
+const isRouterOperations = <R extends Routes, Built extends Operations>(
+  operations: Built,
+  routes: R
+): operations is Built & RouterOperations<R> =>
+  Object.keys(routes).every((capability) =>
+    Object.hasOwn(operations, capability)
+  );
+
+/** Whether `raw` holds the raw client of every adapter `routes` names, keyed by its name, as `build` makes it. */
+const isRouterRaw = <R extends Routes, Built extends object>(
+  raw: Built,
+  routes: R
+): raw is Built & RouterRaw<R> =>
+  Object.values(routes).every(
+    (adapter) => adapter === undefined || Object.hasOwn(raw, adapter.name)
+  );
 
 /**
  * One adapter per capability: `router({ search: parallel(), read: firecrawl() })`.
@@ -89,16 +118,16 @@ const build = (routes: Routes) => {
 export const router = <const R extends Routes>(
   routes: R & ValidRoutes<R>
 ): Adapter<"router", RouterOperations<R>, RouterRaw<R>> => {
-  const built = build(routes);
-  return defineAdapter({
-    name: "router",
-    // SAFETY: ValidRoutes proved at compile time that each route's adapter
-    // offers its capability, and build() bound exactly those operations.
-    operations: built.operations as RouterOperations<R>,
-    providers: built.providers,
-    // SAFETY: build() keys each adapter's raw client by the adapter's name.
-    raw: built.raw as RouterRaw<R>,
-  });
+  const { operations, providers, raw } = build(routes);
+  if (
+    !isRouterOperations<R, Operations>(operations, routes) ||
+    !isRouterRaw<R, typeof raw>(raw, routes)
+  ) {
+    throw new TypeError(
+      "router built operations or raw clients its routes do not name"
+    );
+  }
+  return defineAdapter({ name: "router", operations, providers, raw });
 };
 
 /**

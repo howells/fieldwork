@@ -4,6 +4,7 @@
 import { FieldworkError } from "../../errors.js";
 import { jobState, requireOutput } from "../../job.js";
 import type { JobStates } from "../../job.js";
+import type { UncheckedOutput } from "../../schema.js";
 import type {
   ActResult,
   BrowserSession,
@@ -356,7 +357,7 @@ export const researchResult = (
   id: string,
   started: RunStartBlock,
   entry: AgentRunBlock
-): Research<unknown> => {
+): Research<UncheckedOutput> => {
   const run = entry.value;
   const stopped = run.status === "failed";
   const status: RunStatus = stopped ? "partial" : "completed";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parallel } from "../../src/adapters/parallel.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const url =
@@ -11,7 +11,7 @@ const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -101,23 +101,20 @@ describe("parallel discover", () => {
         },
       }
     );
-    const discovery = await web.discover<{ ceo_name: string }>(
-      "US tile makers",
-      {
-        conditions,
-        entityType: "companies",
-        exclude: [{ name: "Acme", url: "https://acme.test" }],
-        generator: "core",
-        interval: 1,
-        limit: 20,
-        metadata: { case: "1" },
-        processor: "base",
-        schema: {
-          properties: { ceo_name: { type: "string" } },
-          type: "object",
-        },
-      }
-    );
+    const discovery = await web.discover("US tile makers", {
+      conditions,
+      entityType: "companies",
+      exclude: [{ name: "Acme", url: "https://acme.test" }],
+      generator: "core",
+      interval: 1,
+      limit: 20,
+      metadata: { case: "1" },
+      processor: "base",
+      schema: {
+        properties: { ceo_name: { type: "string" } },
+        type: "object",
+      },
+    });
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual([

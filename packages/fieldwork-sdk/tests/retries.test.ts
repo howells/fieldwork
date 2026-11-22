@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { exa } from "../src/adapters/exa.js";
-import { Fieldwork } from "../src/index.js";
+import { fieldwork } from "../src/index.js";
 import { fakeFetch } from "./helpers.js";
 
 const now = { headers: { "retry-after": "0" } };
@@ -11,7 +11,7 @@ const connect = (replies: Parameters<typeof fakeFetch>, retries?: number) => {
   const { calls, fetch } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({ adapter: exa({ apiKey: "k", fetch, retries }) }),
+    web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries }) }),
   };
 };
 
@@ -90,7 +90,7 @@ describe("retries", () => {
     });
 
     const dropped = new TypeError("fetch failed");
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({
         apiKey: "k",
         fetch: async () => {

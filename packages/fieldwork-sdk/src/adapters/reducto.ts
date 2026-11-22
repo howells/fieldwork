@@ -176,7 +176,7 @@ const outputOf = async (
 const parse = async (
   raw: RawClient,
   document: DocumentInput | DocumentUrl | undefined,
-  options: ReductoParseOptions | undefined,
+  options: ReductoParseOptions,
   fetchImpl: typeof fetch | undefined
 ): Promise<ParsedDocument> => {
   const { call, rest: o } = callSettings(options);
@@ -241,7 +241,7 @@ const parse = async (
 };
 
 /**
- * An adapter for Reducto: parse. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Reducto: parse. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `REDUCTO_API_KEY` is set.
  */
@@ -259,7 +259,7 @@ export const reducto = (config: ReductoConfig = {}) => {
   const operations: ReductoOperations = {
     async parse(
       first: DocumentInput | DocumentUrl | ReductoResumeOptions,
-      options?: ReductoParseOptions
+      options: ReductoParseOptions = {}
     ) {
       return "resume" in first
         ? await parse(raw, undefined, first, config.fetch)

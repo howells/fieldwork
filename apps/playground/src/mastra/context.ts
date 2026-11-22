@@ -2,15 +2,23 @@
 // picked, and the Fieldwork instance built from their keys. Keys themselves
 // never enter the context, workflow state or a prompt; only the adapters
 // built from them do, and only for the length of the request.
-import { Fieldwork } from "@howells/fieldwork-sdk";
-import type { AnyAdapter, CallOptions, Page } from "@howells/fieldwork-sdk";
+import type {
+  AnyAdapter,
+  CallOptions,
+  Fieldwork,
+  Page,
+} from "@howells/fieldwork-sdk";
 import { RequestContext } from "@mastra/core/request-context";
 import { z } from "zod";
 
 import { MODEL_IDS } from "@/lib/models";
 
+/** Whether a value is what `fieldwork()` returns, by the members every instance has. */
 const isFieldwork = (value: unknown): value is Fieldwork<AnyAdapter> =>
-  value instanceof Fieldwork;
+  value instanceof Object &&
+  "capabilities" in value &&
+  "providerFor" in value &&
+  "supports" in value;
 
 export const RunContextSchema = z.object({
   model: z.string().refine((id) => MODEL_IDS.includes(id), "Unknown model"),

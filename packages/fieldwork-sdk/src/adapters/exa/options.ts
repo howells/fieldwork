@@ -1,6 +1,7 @@
 // Option and operation types for the Exa adapter, exported from `@howells/fieldwork-sdk/exa`.
 // The adapter in ../exa.ts implements them; parse.ts turns the options into Exa requests.
 
+import type { JsonObject } from "../../json.js";
 import type { OutputSchema } from "../../schema.js";
 import type {
   Answer,
@@ -37,7 +38,7 @@ export type ExaOutputSchema =
   | {
       type: "object";
       description?: string;
-      properties?: Record<string, unknown>;
+      properties?: JsonObject;
       required?: string[];
       additionalProperties?: boolean;
     };
@@ -193,8 +194,8 @@ export interface ExaResearchOptions<T = unknown> extends CallOptions {
   systemPrompt?: string;
   /** Records for the run to enrich, and records it must not return. */
   input?: {
-    data?: Record<string, unknown>[];
-    exclusion?: Record<string, unknown>[];
+    data?: JsonObject[];
+    exclusion?: JsonObject[];
   };
   /** The `continuationId` of an earlier completed run, which this run builds on. */
   continueFrom?: string;

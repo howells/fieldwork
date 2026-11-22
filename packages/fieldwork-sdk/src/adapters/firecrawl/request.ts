@@ -9,10 +9,10 @@ import {
 } from "../../document.js";
 import { FieldworkError, invalidRequest } from "../../errors.js";
 import type { RequestOptions } from "../../http.js";
+import type { JsonObject } from "../../json.js";
 import { jsonSchemaOf } from "../../schema.js";
 import type { CallOptions, DocumentInput, Recency } from "../../types.js";
 import { compact, refuseTogether } from "../../util.js";
-import type { Json } from "../../util.js";
 import type {
   FirecrawlActOptions,
   FirecrawlCrawlOptions,
@@ -376,7 +376,7 @@ const monitorTarget = (o: Omit<FirecrawlMonitorOptions, keyof CallOptions>) => {
 /** The `/monitor` body. `query` is also the monitor's `goal`, and the name defaults to the query or first URL, cut to 256 characters. */
 export const monitorBody = (
   o: Omit<FirecrawlMonitorOptions, keyof CallOptions>
-): Json => {
+): JsonObject => {
   const target = monitorTarget(o);
   return compact({
     goal: o.query,

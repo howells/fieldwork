@@ -123,11 +123,11 @@ Failures come back as results with `isError: true` and a JSON body: `code`, `mes
 ## Embedding
 
 ```ts
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { createFieldworkServer } from "@howells/fieldwork-mcp";
 
-const server = createFieldworkServer(new Fieldwork({ adapter: firecrawl() }), {
+const server = createFieldworkServer(fieldwork({ adapter: firecrawl() }), {
   allow: ["monitor"],
 });
 ```

@@ -61,7 +61,7 @@ export type {
 
 /** `answer`: a streamed reply from Brave's model, with its citations. */
 const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
-  async answer(question, options) {
+  async answer(question, options = {}) {
     const { call, rest: o } = callSettings(options);
     const location = compact({
       city: o.userLocation?.city,
@@ -77,7 +77,7 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
           : undefined,
     });
     // Brave returns citations only on a stream, so the answer is always streamed.
-    const reply = await raw.request<string>("POST", "/chat/completions", {
+    const reply = await raw.request("POST", "/chat/completions", {
       ...call,
       body: compact({
         country: upper(o.country),
@@ -93,7 +93,8 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
       }),
       text: true,
     });
-    const { content, response } = replyContent(reply);
+    // A text request returns the body as a string.
+    const { content, response } = replyContent(z.parse(z.string(), reply));
     const answer = content
       .replace(CITATION_TAG, "")
       .replace(USAGE_TAG, "")
@@ -125,7 +126,7 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
 
 /** `images`: one image search. */
 const imaging = (raw: RawClient): Pick<BraveOperations, "images"> => ({
-  async images(query, options) {
+  async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request(
       "GET",
@@ -175,7 +176,7 @@ const imaging = (raw: RawClient): Pick<BraveOperations, "images"> => ({
 
 /** `search`: the web, news, videos or LLM context, by the mode the options pick. */
 const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest } = callSettings(options);
     const o: SearchInput = rest;
     const mode = modeOf(o);
@@ -265,7 +266,7 @@ const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
 });
 
 /**
- * An adapter for Brave: search, images and answer. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Brave: search, images and answer. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `BRAVE_API_KEY` is set.
  */

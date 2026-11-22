@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { exa } from "../../src/adapters/exa.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const schema = {
@@ -20,7 +20,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
+    web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
   };
 };
 
@@ -55,7 +55,7 @@ describe("exa research", () => {
         },
       }
     );
-    const run = await web.research<{ sku: string }>("Portmore SKU", {
+    const run = await web.research("Portmore SKU", {
       continueFrom: "run_0",
       effort: "ultra",
       input: { data: [{ name: "Portmore" }], exclusion: [{ name: "Other" }] },
@@ -139,7 +139,7 @@ describe("exa research", () => {
           ...costs,
         },
       });
-      const run = await web.research<{ sku: string }>("Portmore SKU", {
+      const run = await web.research("Portmore SKU", {
         interval: 1,
         schema,
       });

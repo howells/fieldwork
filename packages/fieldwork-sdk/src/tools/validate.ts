@@ -1,9 +1,9 @@
 // Validates a model's tool input against the schemas the tools advertise, with
 // messages the model can act on.
 
+import { isFlag, isJsonObject, isList, isNumber, isText } from "../json.js";
+import type { JsonObject, JsonValue } from "../json.js";
 import type { FieldSchema } from "../tool-specs/schema.js";
-import { isFlag, isJsonObject, isList, isNumber, isText } from "./json.js";
-import type { JsonObject, JsonValue } from "./json.js";
 
 /** The shape only: 2026-02-31 passes and is the provider's to refuse. */
 const DATE = /^\d{4}-\d{2}-\d{2}$/u;

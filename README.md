@@ -7,11 +7,11 @@ npm i @howells/fieldwork-sdk
 ```
 
 ```ts
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 
 // Reads FIRECRAWL_API_KEY
-const web = new Fieldwork({ adapter: firecrawl() });
+const web = fieldwork({ adapter: firecrawl() });
 
 const { results } = await web.search("TileBar Portmore Aqua 3x8");
 const page = await web.read(results[0].url);
@@ -22,7 +22,7 @@ Swap the adapter to switch providers. Everything below the constructor stays the
 
 ## Capabilities
 
-Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `new Fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
+Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
 
 | Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | Browserbase | Kernel | LlamaParse | Reducto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ page.data; // { price: number; title: string }
 
 Fieldwork turns the schema into the JSON Schema the provider reads, and checks the provider's output against your schema before returning it. Output that does not match throws `ProviderError` with the first paths that failed, such as `price: Invalid input: expected number, received string`. The error carries `jobId` when the call was a job. `data` and `output` are what your schema returns, so defaults and transforms apply.
 
-A plain JSON Schema is sent as written and the output is not checked. Pass the type yourself: `web.extract<{ price: number }>(url, { schema })`. Without one the type is `unknown`. Agent tools take plain JSON Schema only.
+A plain JSON Schema is sent as written and the output is not checked, so `data` is `unknown`: narrow it before reading it. Only a Standard Schema gives the result a type. Agent tools take plain JSON Schema only.
 
 Providers differ in which keywords they accept; Exa reads draft 7 and the others draft 2020-12, and Fieldwork drops the `$schema` key. Tavily and Parallel accept only a subset, so keep schemas for them simple.
 
@@ -178,7 +178,7 @@ A response that is not 2xx throws (`NotFound` for 404 and 410), a web page throw
 `reverseImage(imageUrl, options)` is SerpApi's. The image must be at a public `http` or `https` URL.
 
 ```ts
-const web = new Fieldwork({ adapter: serpapi() });
+const web = fieldwork({ adapter: serpapi() });
 
 const { results } = await web.reverseImage("https://example.com/chair.jpg", {
   match: "exact",
@@ -205,13 +205,13 @@ results[0].sourceUrl; // the page the image appears on
 `router` sends each capability to exactly one adapter:
 
 ```ts
-import { Fieldwork, router } from "@howells/fieldwork-sdk";
+import { fieldwork, router } from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 
-const web = new Fieldwork({
+const web = fieldwork({
   adapter: router({
     search: brave(),
     read: firecrawl(),
@@ -294,10 +294,10 @@ For MCP clients such as Claude, Cursor and Codex, [`@howells/fieldwork-mcp`](htt
 
 ## The provider's own API
 
-`web.raw.request(method, path, options)` calls the provider's HTTP API with authentication applied, for anything Fieldwork does not wrap:
+`web.raw.request(method, path, options)` calls the provider's HTTP API with authentication applied, for anything Fieldwork does not wrap. It returns the response's JSON as a `JsonValue`, unchecked; parse it before reading it:
 
 ```ts
-const check = await new Fieldwork({ adapter: firecrawl() }).raw.request(
+const check = await fieldwork({ adapter: firecrawl() }).raw.request(
   "GET",
   `/monitor/${monitorId}/checks/${checkId}`
 );

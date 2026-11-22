@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parallel } from "../../src/adapters/parallel.js";
-import { Fieldwork, FieldworkError } from "../../src/index.js";
+import { fieldwork, FieldworkError } from "../../src/index.js";
 import { fakeFetch, nth, inSequence } from "../helpers.js";
 
 const schema = {
@@ -16,7 +16,7 @@ const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
     }),
   };

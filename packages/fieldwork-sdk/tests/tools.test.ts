@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { exa } from "../src/adapters/exa.js";
 import { parallel } from "../src/adapters/parallel.js";
 import { tavily } from "../src/adapters/tavily.js";
-import { Fieldwork, router } from "../src/index.js";
+import { fieldwork, router } from "../src/index.js";
+import { isText } from "../src/json.js";
 import { SPECS } from "../src/tool-specs/index.js";
 import type { Spec } from "../src/tool-specs/types.js";
 import { EXCLUDED_BY_DEFAULT, toolError, toolsFor } from "../src/tools.js";
 import type { FieldworkTool } from "../src/tools.js";
-import { isText } from "../src/tools/json.js";
 import { problem } from "../src/tools/validate.js";
 import { fakeFetch } from "./helpers.js";
 import { rich, undeclared } from "./tools/fixtures.js";
@@ -124,7 +124,7 @@ describe("which tools exist", () => {
   });
 
   it("names the routed provider on each tool", () => {
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: router({
         monitor: exa({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
         read: tavily({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
@@ -149,7 +149,7 @@ describe("which tools exist", () => {
 
   it("has one tool name per spec, in spec order, for a provider with every capability", () => {
     expect(new Set(SPECS.map((spec) => spec.name)).size).toBe(SPECS.length);
-    const all = toolsFor(new Fieldwork({ adapter: rich }), {
+    const all = toolsFor(fieldwork({ adapter: rich }), {
       allow: ALL_CAPABILITIES,
     });
     expect(names(all)).toStrictEqual(SPECS.map((spec) => spec.name));
@@ -157,7 +157,7 @@ describe("which tools exist", () => {
 });
 
 describe("what each tool says about itself", () => {
-  const all = toolsFor(new Fieldwork({ adapter: rich }), {
+  const all = toolsFor(fieldwork({ adapter: rich }), {
     allow: ALL_CAPABILITIES,
   });
 
@@ -521,7 +521,7 @@ describe("the browser and usage tools", () => {
 });
 
 describe("what a model sees", () => {
-  const tools = toolsFor(new Fieldwork({ adapter: rich }), {
+  const tools = toolsFor(fieldwork({ adapter: rich }), {
     allow: ALL_CAPABILITIES,
   });
 

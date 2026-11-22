@@ -5,17 +5,19 @@
 import { invalidRequest } from "../../errors.js";
 import type { ImageMatch, SearchResult } from "../../types.js";
 import { refuseTogether } from "../../util.js";
-import type { Json } from "../../util.js";
-import type { SerpApiEngine, SerpApiReverseImageEngine } from "./options.js";
+import type {
+  SerpApiEngine,
+  SerpApiReverseImageEngine,
+  SerpApiReverseImageFields,
+  SerpApiSearchFields,
+} from "./options.js";
 import {
   bounded,
-  count,
   duckDuckGoFilter,
   googleCountry,
   googleTbs,
   mapsOrigin,
   patentDate,
-  str,
 } from "./options.js";
 import {
   bingMatches,
@@ -47,7 +49,7 @@ export interface EngineSpec {
    * The engine's SerpApi parameters from the allowed options. Undefined values are
    * dropped, and a combination the engine rejects throws.
    */
-  params: (o: Json) => Query;
+  params: (o: SerpApiSearchFields) => Query;
   /** The response's results. An item with no usable URL is left out. */
   results: (body: SearchBody) => SearchResult[];
 }
@@ -73,12 +75,12 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
     params: (o) => {
       refuseTogether(provider, o, "country", "market");
       return {
-        cc: str(o.country)?.toLowerCase(),
-        device: str(o.device),
-        first: count(o.first),
-        location: str(o.location),
-        mkt: str(o.market),
-        safeSearch: str(o.safeSearch),
+        cc: o.country?.toLowerCase(),
+        device: o.device,
+        first: o.first,
+        location: o.location,
+        mkt: o.market,
+        safeSearch: o.safeSearch,
       };
     },
     results: webResults,
@@ -97,10 +99,10 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
     ],
     params: (o) => ({
       df: duckDuckGoFilter(o),
-      kl: str(o.region),
+      kl: o.region,
       m: bounded("duckduckgo", o.limit, 1, 50),
-      safe: count(o.safe),
-      start: count(o.start),
+      safe: o.safe,
+      start: o.start,
     }),
     results: webResults,
   },
@@ -122,12 +124,12 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
       "noCache",
     ],
     params: (o) => ({
-      device: str(o.device),
+      device: o.device,
       gl: googleCountry(o.country),
-      hl: str(o.language),
-      location: str(o.location),
-      safe: str(o.safe),
-      start: count(o.start),
+      hl: o.language,
+      location: o.location,
+      safe: o.safe,
+      start: o.start,
       tbs: googleTbs(o),
     }),
     results: webResults,
@@ -147,10 +149,10 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
       "noCache",
     ],
     params: (o) => ({
-      hl: str(o.language),
+      hl: o.language,
       type: "search",
       ...mapsOrigin(o),
-      start: count(o.start),
+      start: o.start,
     }),
     results: placeResults,
   },
@@ -159,7 +161,7 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
     allowed: ["country", "language", "noCache"],
     params: (o) => ({
       gl: googleCountry(o.country),
-      hl: str(o.language),
+      hl: o.language,
     }),
     results: newsResults,
   },
@@ -178,13 +180,13 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
     ],
     params: (o) => ({
       after: patentDate("publishedAfter", o.publishedAfter),
-      assignee: str(o.assignee),
+      assignee: o.assignee,
       before: patentDate("publishedBefore", o.publishedBefore),
-      inventor: str(o.inventor),
+      inventor: o.inventor,
       num: bounded("google_patents", o.limit, 10, 100),
-      page: count(o.page),
-      sort: str(o.sort),
-      status: str(o.status),
+      page: o.page,
+      sort: o.sort,
+      status: o.status,
     }),
     results: patentResults,
   },
@@ -200,12 +202,12 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
       "noCache",
     ],
     params: (o) => ({
-      as_yhi: count(o.yearTo),
-      as_ylo: count(o.yearFrom),
-      hl: str(o.language),
+      as_yhi: o.yearTo,
+      as_ylo: o.yearFrom,
+      hl: o.language,
       num: bounded("google_scholar", o.limit, 1, 20),
-      safe: str(o.safe),
-      start: count(o.start),
+      safe: o.safe,
+      start: o.start,
     }),
     results: scholarResults,
   },
@@ -226,17 +228,17 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
       "noCache",
     ],
     params: (o) => ({
-      device: str(o.device),
+      device: o.device,
       free_shipping: o.freeShipping === true ? true : undefined,
       gl: googleCountry(o.country),
-      hl: str(o.language),
-      location: str(o.location),
-      max_price: count(o.maxPrice),
-      min_price: count(o.minPrice),
+      hl: o.language,
+      location: o.location,
+      max_price: o.maxPrice,
+      min_price: o.minPrice,
       on_sale: o.onSale === true ? true : undefined,
-      safe: str(o.safe),
+      safe: o.safe,
       small_business: o.smallBusiness === true ? true : undefined,
-      sort_by: count(o.sortBy),
+      sort_by: o.sortBy,
     }),
     results: shoppingResults,
   },
@@ -252,7 +254,7 @@ export interface ReverseEngineSpec {
   /** The query parameter that carries the image's URL. */
   imageParam: "image_url" | "url";
   /** The engine's SerpApi parameters from the allowed options. */
-  params: (o: Json) => Query;
+  params: (o: SerpApiReverseImageFields) => Query;
   /** The response's matches. A match with no page URL is left out. */
   results: (body: SearchBody) => ImageMatch[];
 }
@@ -262,7 +264,7 @@ export interface ReverseEngineSpec {
  * other than "exact" or "visual", and `query` with "exact", which Lens ignores:
  * `q` applies only to `all` and `visual_matches`.
  */
-const lensType = (o: Json): string | undefined => {
+const lensType = (o: SerpApiReverseImageFields): string | undefined => {
   if (o.match === undefined) {
     return undefined;
   }
@@ -292,7 +294,7 @@ export const REVERSE_ENGINES: Record<
     imageParam: "image_url",
     params: (o) => ({
       count: bounded("bing_reverse_image", o.limit, 1, 150),
-      mkt: str(o.market),
+      mkt: o.market,
     }),
     results: bingMatches,
   },
@@ -300,9 +302,9 @@ export const REVERSE_ENGINES: Record<
     allowed: ["country", "language", "query", "match", "noCache"],
     imageParam: "url",
     params: (o) => ({
-      country: str(o.country)?.toLowerCase(),
-      hl: str(o.language),
-      q: str(o.query),
+      country: o.country?.toLowerCase(),
+      hl: o.language,
+      q: o.query,
       type: lensType(o),
     }),
     results: lensMatches,
@@ -312,8 +314,8 @@ export const REVERSE_ENGINES: Record<
     imageParam: "image_url",
     params: (o) => ({
       gl: googleCountry(o.country),
-      hl: str(o.language),
-      q: str(o.query),
+      hl: o.language,
+      q: o.query,
     }),
     results: googleReverseMatches,
   },
@@ -350,12 +352,12 @@ export const IMAGE_OPTIONS = [
  */
 export const onlyAllowed = (
   engine: string,
-  options: Json,
+  options: SerpApiSearchFields | SerpApiReverseImageFields,
   allowed: readonly string[]
 ) => {
-  const refused = Object.keys(options).filter(
-    (name) => options[name] !== undefined && !allowed.includes(name)
-  );
+  const refused = Object.entries(options)
+    .filter(([name, value]) => value !== undefined && !allowed.includes(name))
+    .map(([name]) => name);
   if (refused.length > 0) {
     throw invalidRequest(
       provider,

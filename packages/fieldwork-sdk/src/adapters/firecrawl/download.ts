@@ -35,7 +35,7 @@ const overCeiling = (error: FieldworkError): boolean =>
 export const downloadFile = async (
   raw: RawClient,
   url: string,
-  options: FirecrawlDownloadOptions | undefined
+  options: FirecrawlDownloadOptions = {}
 ): Promise<DownloadedFile> => {
   const { provider } = raw;
   const { call, rest: o } = callSettings(options);

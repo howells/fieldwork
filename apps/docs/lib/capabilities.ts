@@ -1,7 +1,7 @@
 // The capability table on the home page, read from the SDK itself so it can't
 // drift from what each adapter offers. Building an adapter needs a key; these
 // placeholders are never sent, because nothing here makes a request.
-import { CAPABILITIES, Fieldwork } from "@howells/fieldwork-sdk";
+import { CAPABILITIES, fieldwork } from "@howells/fieldwork-sdk";
 import type { Capability } from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
 import { browserbase } from "@howells/fieldwork-sdk/browserbase";
@@ -38,7 +38,7 @@ export interface Provider {
 
 export const PROVIDERS: Provider[] = adapters.map(({ adapter, label }) => ({
   label,
-  supports: new Fieldwork({ adapter }).capabilities,
+  supports: fieldwork({ adapter }).capabilities,
 }));
 
 const SUMMARIES: Record<Capability, string> = {

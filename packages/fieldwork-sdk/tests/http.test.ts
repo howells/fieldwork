@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { exa } from "../src/adapters/exa.js";
 import { serpapi } from "../src/adapters/serpapi.js";
 import { segment, sleep } from "../src/http.js";
-import { Fieldwork } from "../src/index.js";
+import { fieldwork } from "../src/index.js";
 import { fakeFetch } from "./helpers.js";
 
 const KEY = "secret-key";
@@ -16,7 +16,7 @@ const redirectedSearch = async () => {
     { headers: { location: "/v2/search" }, status: 307 },
     { body: { results: [{ url: "https://a.test" }] } }
   );
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
   });
   const { results } = await web.search("tiles");
@@ -30,7 +30,7 @@ describe("redirects", () => {
       modes.push(init.redirect);
       return Response.json({ results: [] });
     };
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
     await web.search("tiles");
@@ -42,7 +42,7 @@ describe("redirects", () => {
       headers: { location: "https://elsewhere.test/search" },
       status: 302,
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
     await expect(web.search("tiles")).rejects.toMatchObject({
@@ -59,7 +59,7 @@ describe("redirects", () => {
       headers: { location: "http://api.exa.ai/search" },
       status: 301,
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
     await expect(web.search("tiles")).rejects.toMatchObject({
@@ -73,7 +73,7 @@ describe("redirects", () => {
       headers: { location: "https://elsewhere.test/search" },
       status: 307,
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: serpapi({ apiKey: KEY, fetch, retries: 0 }),
     });
     await expect(web.search("tiles")).rejects.toMatchObject({
@@ -103,7 +103,7 @@ describe("redirects", () => {
       { headers: { location: "/result/1" }, status: 303 },
       { body: { results: [] } }
     );
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
     await web.search("tiles");
@@ -113,7 +113,7 @@ describe("redirects", () => {
   it("stops after five redirects", async () => {
     const loop = { headers: { location: "/search" }, status: 302 };
     const { calls, fetch } = fakeFetch(loop, loop, loop, loop, loop, loop);
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
     await expect(web.search("tiles")).rejects.toMatchObject({

@@ -3,7 +3,7 @@ import { env } from "node:process";
 import { describe, expect, it } from "vitest";
 
 import { browserbase } from "../../src/adapters/browserbase.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch } from "../helpers.js";
 
 const client = (
@@ -11,7 +11,7 @@ const client = (
   config: { projectId?: string } = {}
 ) => {
   const { fetch, calls } = fakeFetch(...replies);
-  const web = new Fieldwork({
+  const web = fieldwork({
     adapter: browserbase({ apiKey: "bb-key", fetch, retries: 0, ...config }),
   });
   return { calls, web };

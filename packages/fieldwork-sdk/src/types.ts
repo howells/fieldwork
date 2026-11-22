@@ -1,8 +1,10 @@
 // The shapes every adapter returns. Each result keeps the provider's own
 // response in `raw`, so nothing the provider sent is lost by normalizing it.
 
+import type { JsonObject } from "./json.js";
+
 /** A JSON Schema object describing the values to extract. */
-export type JsonSchema = Record<string, unknown>;
+export type JsonSchema = JsonObject;
 
 /** Every capability Fieldwork knows. An adapter implements a subset. */
 export const CAPABILITIES = [
@@ -369,7 +371,7 @@ export interface Research<T> {
 }
 
 /** One entity a discovery run found. */
-export interface Entity<T = Record<string, unknown>> {
+export interface Entity<T = JsonObject> {
   name: string;
   url?: string;
   description?: string;
@@ -382,7 +384,7 @@ export interface Entity<T = Record<string, unknown>> {
 }
 
 /** What `discover` returns: the entities a run found. */
-export interface Discovery<T = Record<string, unknown>> {
+export interface Discovery<T = JsonObject> {
   /** The provider's id for the run. */
   id: string;
   status: RunStatus;

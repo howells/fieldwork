@@ -122,7 +122,7 @@ const readOne = async (
 const searching = (
   raw: RawClient
 ): Pick<ExaOperations, "answer" | "search"> => ({
-  async answer<T>(question: string, options?: ExaAnswerOptions<T>) {
+  async answer<T>(question: string, options: ExaAnswerOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     const response = await raw.request("POST", "/answer", {
       ...call,
@@ -161,7 +161,7 @@ const searching = (
     });
   },
 
-  async search(query, options) {
+  async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     checkSearch(o);
     const response = await raw.request("POST", "/search", {
@@ -228,7 +228,7 @@ const reading = (
     });
   },
 
-  async read(url, options) {
+  async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const { body, response, result } = await readOne(
       raw,
@@ -243,7 +243,7 @@ const reading = (
     });
   },
 
-  async readMany(urls, options) {
+  async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
     if (urls.length === 0) {
       throw invalidRequest(provider, "readMany needs at least one URL");
@@ -278,7 +278,7 @@ const reading = (
 
 /** Research: a run Exa's agent works through, polled to its result. */
 const researching = (raw: RawClient): Pick<ExaOperations, "research"> => ({
-  async research<T>(question: string, options?: ExaResearchOptions<T>) {
+  async research<T>(question: string, options: ExaResearchOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     checkResearch(o);
     return await runJob(
@@ -319,7 +319,7 @@ const researching = (raw: RawClient): Pick<ExaOperations, "research"> => ({
 });
 
 /**
- * An adapter for Exa: search, read, readMany, extract, answer, research and monitor. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for Exa: search, read, readMany, extract, answer, research and monitor. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `EXA_API_KEY` is set.
  */

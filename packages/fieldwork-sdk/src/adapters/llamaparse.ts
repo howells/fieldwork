@@ -316,7 +316,7 @@ const parsedDocument = async (
 const parse = async (
   raw: RawClient,
   document: DocumentInput | DocumentUrl | undefined,
-  options: LlamaParseParseOptions | undefined,
+  options: LlamaParseParseOptions,
   fetchImpl: typeof fetch | undefined
 ): Promise<ParsedDocument> => {
   const { call, rest: o } = callSettings(options);
@@ -364,7 +364,7 @@ const parse = async (
 };
 
 /**
- * An adapter for LlamaParse: parse. Pass it to `new Fieldwork({ adapter })`.
+ * An adapter for LlamaParse: parse. Pass it to `fieldwork({ adapter })`.
  *
  * Throws `Unauthorized` when neither `apiKey` nor `LLAMA_CLOUD_API_KEY` is set.
  */
@@ -382,7 +382,7 @@ export const llamaparse = (config: LlamaParseConfig = {}) => {
   const operations: LlamaParseOperations = {
     async parse(
       first: DocumentInput | DocumentUrl | LlamaParseResumeOptions,
-      options?: LlamaParseParseOptions
+      options: LlamaParseParseOptions = {}
     ) {
       return "resume" in first
         ? await parse(raw, undefined, first, config.fetch)

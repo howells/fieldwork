@@ -3,6 +3,8 @@
 // ../perplexity.ts calls them; the response shapes are in ./response.ts.
 
 import { FieldworkError, invalidRequest } from "../../errors.js";
+import { isFlag, isNumber } from "../../json.js";
+import type { JsonValue } from "../../json.js";
 import { jsonSchemaOf } from "../../schema.js";
 import type { OutputSchema } from "../../schema.js";
 import type {
@@ -205,19 +207,19 @@ export const responseFormat = (schema: OutputSchema<unknown> | undefined) =>
 
 /**
  * The decision `state`. A string, object or array goes through as it is; a number
- * or boolean is sent as text; anything else is refused.
+ * or boolean is sent as text; null is refused.
  */
-export const decisionState = (context: unknown) => {
-  if (typeof context === "string" || (typeof context === "object" && context)) {
-    return context;
-  }
-  if (typeof context === "number" || typeof context === "boolean") {
+export const decisionState = (context: JsonValue) => {
+  if (isNumber(context) || isFlag(context)) {
     return String(context);
   }
-  throw invalidRequest(
-    provider,
-    "decide needs a context: a string, object or array"
-  );
+  if (context === null) {
+    throw invalidRequest(
+      provider,
+      "decide needs a context: a string, object or array"
+    );
+  }
+  return context;
 };
 
 /**

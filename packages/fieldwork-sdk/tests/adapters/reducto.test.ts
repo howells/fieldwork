@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { reducto } from "../../src/adapters/reducto.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch } from "../helpers.js";
 
 const sheet = { data: new Uint8Array([37, 80, 68, 70]), name: "sheet.pdf" };
@@ -10,7 +10,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: reducto({ apiKey: "k", fetch, retries: 0 }),
     }),
   };

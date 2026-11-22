@@ -93,12 +93,12 @@ Many rows (companies, products, URLs) need a script on the SDK, not one agent pe
 
 ```ts
 import { appendFile } from "node:fs/promises";
-import { Fieldwork, router } from "@howells/fieldwork-sdk";
+import { fieldwork, router } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { z } from "zod";
 
-const web = new Fieldwork({
+const web = fieldwork({
   adapter: router({ search: exa(), extract: firecrawl() }),
 });
 const Facts = z.object({

@@ -1,7 +1,7 @@
 // The two places the playground hands work to the SDK: the agent's tools and
 // the compare view's reads. Each runs against the real Exa adapter with a
 // fake fetch, so the test sees the request Exa would receive.
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -24,7 +24,7 @@ describe("the agent's tools", () => {
       costDollars: { total: 0.005 },
       results: [{ title: "Metro", url: PAGE }],
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: "test", fetch, retries: 0 }),
     });
     const tools = fieldworkTools(web);
@@ -43,7 +43,7 @@ describe("the agent's tools", () => {
   });
 
   it("offer only the capabilities the provider has", () => {
-    const web = new Fieldwork({ adapter: exa({ apiKey: "test" }) });
+    const web = fieldwork({ adapter: exa({ apiKey: "test" }) });
     const names = Object.keys(fieldworkTools(web));
     expect(names).toContain("search_web");
     expect(names).not.toContain("read_product");
@@ -63,7 +63,7 @@ describe("a compare read", () => {
       ],
       statuses: [{ id: PAGE, status: "success" }],
     });
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: "test", fetch, retries: 0 }),
     });
     const outcome = await readOnce(
@@ -82,7 +82,7 @@ describe("a compare read", () => {
   });
 
   it("turns a failed read into a typed failure instead of throwing", async () => {
-    const web = new Fieldwork({
+    const web = fieldwork({
       adapter: exa({ apiKey: "test", fetch: refuseKey, retries: 0 }),
     });
     const outcome = await readOnce(

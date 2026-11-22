@@ -6,13 +6,13 @@ description: Send each capability to exactly one provider with router, checked b
 `router` sends each capability to exactly one adapter, so you can use the provider that does each job best:
 
 ```ts
-import { Fieldwork, router } from "@howells/fieldwork-sdk";
+import { fieldwork, router } from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 
-const web = new Fieldwork({
+const web = fieldwork({
   adapter: router({
     search: brave(),
     read: firecrawl(),
@@ -40,7 +40,7 @@ For routes known only at run time, such as from flags or configuration, use `run
 ```ts
 import { runtimeRouter } from "@howells/fieldwork-sdk";
 
-const web = new Fieldwork({ adapter: runtimeRouter(routesFromConfig) });
+const web = fieldwork({ adapter: runtimeRouter(routesFromConfig) });
 ```
 
 </AccordionItem>

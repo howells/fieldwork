@@ -9,9 +9,9 @@ import { segment } from "../../http.js";
 import type { RawClient } from "../../http.js";
 import { jobState, requireOutput, runJob, startJob } from "../../job.js";
 import type { JobSettings, JobStates } from "../../job.js";
+import type { JsonObject } from "../../json.js";
 import type { CallOptions } from "../../types.js";
 import { compact } from "../../util.js";
-import type { Json } from "../../util.js";
 import type { ParallelDiscoverOptions } from "./options.js";
 import { jsonOutput } from "./options.js";
 import { provider } from "./parse.js";
@@ -109,7 +109,7 @@ export const taskResult = async (
  */
 export const runTask = async <Result>(
   raw: RawClient,
-  body: Json,
+  body: JsonObject,
   settings: JobSettings,
   finish: (result: TaskResultBlock, id: string) => Promise<Result>
 ): Promise<Result> =>
@@ -156,10 +156,10 @@ export const runTask = async <Result>(
  * enrichment; if that request fails, the error carries the run's id, since the run
  * already exists.
  */
-export const startFindAll = async (
+export const startFindAll = async <T>(
   raw: RawClient,
   objective: string,
-  o: ParallelDiscoverOptions,
+  o: Omit<ParallelDiscoverOptions<T>, keyof CallOptions>,
   call: CallOptions
 ): Promise<string> => {
   const id = await startJob(

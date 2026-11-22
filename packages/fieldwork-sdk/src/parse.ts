@@ -1,5 +1,7 @@
 import * as z from "zod/mini";
 
+import { jsonValue } from "./json.js";
+
 // Building blocks for the schemas that parse a provider's response at the
 // boundary. Every block is lenient: it never fails, so a provider that adds,
 // removes or retypes a field cannot make a working call throw. A field of the
@@ -137,7 +139,7 @@ export const warnings = z.pipe(
 );
 
 /** Any value, as it arrived. Absent reads as undefined. */
-export const anything = z.optional(z.unknown());
+export const anything = z.optional(jsonValue);
 
 /** What `withOriginal` reads: the value through its schema, and as it arrived. */
 export interface Original<Value> {
@@ -222,7 +224,7 @@ export const optionalStringOrNumber = z.optional(
 
 /** An object or an array as it arrived, or undefined for any other value, or an absent one. */
 export const optionalStructure = z.optional(
-  z.union([z.array(z.unknown()), z.record(z.string(), z.unknown()), absent])
+  z.union([z.array(jsonValue), z.record(z.string(), jsonValue), absent])
 );
 
 /**

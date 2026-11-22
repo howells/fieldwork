@@ -103,7 +103,7 @@ export const batching = (
   raw: RawClient,
   baseUrl: string
 ): Pick<FirecrawlOperations, "crawl" | "readMany"> => ({
-  async crawl(url, options) {
+  async crawl(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     return await batchJob(
       raw,
@@ -144,7 +144,7 @@ export const batching = (
     );
   },
 
-  async readMany(urls, options) {
+  async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
     const { interval, resume, maxConcurrency, ignoreInvalidURLs, ...read } = o;
     // A resumed batch has no start response: no URLs were rejected at the start.

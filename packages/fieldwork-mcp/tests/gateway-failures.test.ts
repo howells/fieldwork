@@ -1,4 +1,4 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -12,7 +12,7 @@ const exaGateway = (fetch: typeof globalThis.fetch, onCall?: () => void) =>
   createFieldworkGateway({
     agents: [{ apiKey: ACCESS_KEY, id: "test" }],
     clients: [
-      new Fieldwork({
+      fieldwork({
         adapter: exa({ apiKey: "test-key", fetch, retries: 0 }),
       }),
     ],

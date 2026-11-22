@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { perplexity } from "../../src/adapters/perplexity.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import type { DecisionQuestion } from "../../src/types.js";
 import { fakeFetch, nth } from "../helpers.js";
 
@@ -15,7 +15,7 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: perplexity({ apiKey: "k", fetch, retries: 0 }),
     }),
   };
@@ -212,7 +212,7 @@ describe("perplexity answer", () => {
     const { web, calls } = client({
       body: { ...reply, output: [message('{"sku":"X1"}')] },
     });
-    const answer = await web.answer<{ sku: string }>("SKU?", {
+    const answer = await web.answer("SKU?", {
       continueFrom: "resp_0",
       effort: "low@2026-10-24.0",
       instructions: "Be brief.",
@@ -228,7 +228,7 @@ describe("perplexity answer", () => {
         type: "json_schema",
       },
     });
-    expect(answer.output?.sku).toBe("X1");
+    expect(answer.output).toMatchObject({ sku: "X1" });
   });
 
   it("returns the cited sources, not everything retrieved, with cost and tokens", async () => {
@@ -418,7 +418,7 @@ describe("perplexity decide", () => {
 
   it("refuses a context that is not text, an object or a list", async () => {
     const { web, calls } = client();
-    await expect(web.decide(undefined, questions)).rejects.toMatchObject({
+    await expect(web.decide(null, questions)).rejects.toMatchObject({
       code: "InvalidRequest",
     });
     expect(calls).toHaveLength(0);

@@ -1,4 +1,4 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { llamaparse } from "@howells/fieldwork-sdk/llamaparse";
 import { reducto } from "@howells/fieldwork-sdk/reducto";
 import {
@@ -40,10 +40,10 @@ const fixture = () => {
   const handle = createFieldworkGateway({
     agents: [{ apiKey: ACCESS_KEY, id: "test" }],
     clients: [
-      new Fieldwork({
+      fieldwork({
         adapter: llamaparse({ apiKey: "fake", fetch: fakeFetch, retries: 0 }),
       }),
-      new Fieldwork({
+      fieldwork({
         adapter: reducto({ apiKey: "fake", fetch: fakeFetch, retries: 0 }),
       }),
     ],

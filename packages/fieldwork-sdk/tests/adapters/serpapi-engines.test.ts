@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { serpapi } from "../../src/adapters/serpapi.js";
-import { Fieldwork } from "../../src/index.js";
+import { fieldwork } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
   return {
     calls,
-    web: new Fieldwork({
+    web: fieldwork({
       adapter: serpapi({ apiKey: "k", fetch, retries: 0 }),
     }),
   };

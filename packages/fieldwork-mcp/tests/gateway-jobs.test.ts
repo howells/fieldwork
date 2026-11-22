@@ -1,4 +1,4 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { describe, expect, it } from "vitest";
 
@@ -20,7 +20,7 @@ describe("provider outcomes through the gateway", () => {
     const handle = createFieldworkGateway({
       agents: [{ apiKey: ACCESS_KEY, id: "test" }],
       clients: [
-        new Fieldwork({
+        fieldwork({
           adapter: exa({ apiKey: "test-exa-key", fetch, retries: 0 }),
         }),
         ...clients.filter((client) => client.provider === "firecrawl"),
@@ -56,7 +56,7 @@ describe("provider outcomes through the gateway", () => {
     const handle = createFieldworkGateway({
       agents: [{ apiKey: ACCESS_KEY, id: "test" }],
       clients: [
-        new Fieldwork({
+        fieldwork({
           adapter: exa({ apiKey: "test-exa-key", fetch, retries: 0 }),
         }),
       ],
@@ -102,7 +102,7 @@ describe("provider outcomes through the gateway", () => {
     const handle = createFieldworkGateway({
       agents: [{ apiKey: ACCESS_KEY, id: "test" }],
       clients: [
-        new Fieldwork({
+        fieldwork({
           adapter: exa({ apiKey: "test-key", fetch, retries: 0 }),
         }),
       ],
@@ -127,7 +127,7 @@ describe("provider outcomes through the gateway", () => {
     const handle = createFieldworkGateway({
       agents: [{ apiKey: ACCESS_KEY, id: "test" }],
       clients: [
-        new Fieldwork({ adapter: exa({ apiKey: secret, fetch, retries: 0 }) }),
+        fieldwork({ adapter: exa({ apiKey: secret, fetch, retries: 0 }) }),
       ],
       defaults: { read: "exa" },
       secrets: [secret],

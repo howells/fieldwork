@@ -1,4 +1,4 @@
-import { Fieldwork } from "@howells/fieldwork-sdk";
+import { fieldwork } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import type { ToolArguments } from "@howells/fieldwork-sdk/tools";
@@ -36,10 +36,10 @@ export const fixture = (markdown = "Firecrawl page", links: string[] = []) => {
     });
   };
   const clients = [
-    new Fieldwork({
+    fieldwork({
       adapter: exa({ apiKey: "test-exa-key", fetch: fakeFetch, retries: 0 }),
     }),
-    new Fieldwork({
+    fieldwork({
       adapter: firecrawl({
         apiKey: "test-firecrawl-key",
         fetch: fakeFetch,
