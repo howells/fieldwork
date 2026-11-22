@@ -36,29 +36,35 @@ type RouterRaw<R extends Routes> = {
   ]: R[C] extends AnyAdapter ? R[C]["raw"] : never;
 };
 
-/** An adapter's operations, read by capability name. */
-const isOperations = (value: unknown): value is Operations =>
-  value instanceof Object;
-
 /**
  * Takes each route's operation and records which provider serves it, so
  * `Fieldwork.providerFor` can say. `raw` is keyed by provider name, so every
  * route to one provider must use the same adapter instance.
  *
  * Throws `Unsupported` for a route to an adapter that lacks the capability,
- * and `InvalidRequest` for two instances of one provider.
+ * and `InvalidRequest` for a route key that is not a capability or two
+ * instances of one provider.
  */
-const build = (routes: Routes) => {
+const build = (
+  routes: Readonly<
+    Record<string, Adapter<string, Operations, unknown> | undefined>
+  >
+) => {
   const operations: Operations = {};
   const providers: Partial<Record<Capability, string>> = {};
-  const instances = new Map<string, AnyAdapter>();
+  const instances = new Map<string, Adapter<string, Operations, unknown>>();
   for (const [name, adapter] of Object.entries(routes)) {
     const capability = CAPABILITIES.find((known) => known === name);
-    if (adapter === undefined || capability === undefined) {
+    if (capability === undefined) {
+      throw new FieldworkError(
+        "InvalidRequest",
+        `${name} is not a capability; routes take ${CAPABILITIES.join(", ")}`
+      );
+    }
+    if (adapter === undefined) {
       continue;
     }
-    const all: unknown = adapter.operations;
-    const operation = isOperations(all) ? all[capability] : undefined;
+    const operation = adapter.operations[capability];
     if (operation === undefined) {
       throw new FieldworkError(
         "Unsupported",

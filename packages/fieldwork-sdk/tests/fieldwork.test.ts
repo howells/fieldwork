@@ -189,6 +189,19 @@ describe("routing by capability", () => {
     expect(web.providerFor("read")).toBe("firecrawl");
   });
 
+  it("refuses a route key that is not a capability", () => {
+    const reader = firecrawl({
+      apiKey: "k",
+      fetch: fakeFetch().fetch,
+      retries: 0,
+    });
+    // A routes object from configuration, with a key that names no capability.
+    const routes = { fetch: reader, read: reader };
+    const call = () => runtimeRouter(routes);
+    expect(call).toThrow(expect.objectContaining({ code: "InvalidRequest" }));
+    expect(call).toThrow(/fetch is not a capability/u);
+  });
+
   it("shares one adapter across routes but refuses two of one provider", () => {
     const shared = exa({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 });
     const web = fieldwork({
