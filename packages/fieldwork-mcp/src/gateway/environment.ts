@@ -6,7 +6,7 @@ import { fieldwork } from "@howells/fieldwork-sdk";
 import { adapterFor, PROVIDERS } from "../config.js";
 import type { Provider } from "../config.js";
 import type { GatewayAgent } from "./auth.js";
-import type { GatewayDefaults } from "./catalog.js";
+import type { GatewayDefaults, GatewayToolDefaults } from "./catalog.js";
 import type { GatewayCall } from "./execute.js";
 import { createFieldworkGateway } from "./http.js";
 
@@ -47,6 +47,9 @@ const DEFAULTS: GatewayDefaults = {
   search: "exa",
   usage: "firecrawl",
 };
+
+/** Tools the capability's default cannot serve: Firecrawl's read returns no HTML for `find_images`. */
+const TOOL_DEFAULTS: GatewayToolDefaults = { find_images: "kernel" };
 
 /**
  * `FIELDWORK_API_KEY` is the agent `owner`; `FIELDWORK_AGENT_<NAME>_API_KEY` is
@@ -103,5 +106,6 @@ export const gatewayFromEnvironment = (
     defaults: DEFAULTS,
     onCall,
     secrets: keys,
+    toolDefaults: TOOL_DEFAULTS,
   });
 };

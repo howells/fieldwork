@@ -14,7 +14,7 @@ import { agentAuthenticator } from "./auth.js";
 import type { GatewayAgent } from "./auth.js";
 import { GatewayRejectionError, gatewayBody } from "./body.js";
 import { gatewayCatalog } from "./catalog.js";
-import type { GatewayDefaults } from "./catalog.js";
+import type { GatewayDefaults, GatewayToolDefaults } from "./catalog.js";
 import { gatewayExecutor, redact, safeError } from "./execute.js";
 import type { CallContext, GatewayCall } from "./execute.js";
 import { MAX_REQUEST_BODY_BYTES } from "./limits.js";
@@ -39,6 +39,8 @@ export interface FieldworkGatewayOptions extends ToolsOptions {
   clients: readonly Fieldwork<AnyAdapter>[];
   /** The provider a call uses when it names none. A capability without one needs `provider` on every call. */
   defaults: GatewayDefaults;
+  /** The provider a tool uses when a call names none, by tool name, in place of its capability's default. */
+  toolDefaults?: GatewayToolDefaults;
   /** Where the JSON API is mounted, without a final slash. Defaults to `/api/v1`. */
   apiPath?: string;
   /** Where remote MCP is mounted, without a final slash. Defaults to `/mcp`. */
@@ -245,6 +247,7 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
   const catalog = gatewayCatalog(
     options.clients,
     options.defaults,
+    options.toolDefaults ?? {},
     maxTimeout,
     options
   );
