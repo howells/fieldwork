@@ -62,12 +62,15 @@ export const findImages = (
       signal,
       timeout === undefined ? undefined : AbortSignal.timeout(timeout),
     ].filter((item) => item !== undefined);
-    return z.parse(
-      jsonValue,
-      await bestImages(router, url, {
-        ...options,
-        signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
-      })
-    );
+    const { renderError, ...found } = await bestImages(router, url, {
+      ...options,
+      signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
+    });
+    return z.parse(jsonValue, {
+      ...found,
+      ...(renderError && {
+        renderError: { code: renderError.code, message: renderError.message },
+      }),
+    });
   };
 };

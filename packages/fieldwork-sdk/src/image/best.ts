@@ -66,6 +66,12 @@ export interface BestImages {
   /** Whether the page was rendered in a browser. */
   rendered: boolean;
   /**
+   * Why the render failed, when "auto" rendered and the render failed, so the
+   * images are the read's. Set only then; a failed render the read cannot
+   * stand in for (it found no images, or `render` is "always") throws.
+   */
+  renderError?: FieldworkError;
+  /**
    * The usage of every call made, added up, with their warnings. `requestId`
    * is set only when one call ran; each call's own is in `raw`.
    */
@@ -168,18 +174,8 @@ const readImages = async (
   };
 };
 
-/**
- * The render path: the page rendered by the provider's browser, its images
- * collected with their layout and the likeliest measured. Throws
- * `ProviderError`, with `meta` covering every call so far, when the script
- * fails, returns something else, or the page answers an error status.
- */
-const renderImages = async (
-  web: ImageRouter,
-  url: string,
-  before: Meta | undefined,
-  call: Call
-) => {
+/** The provider that runs `act`. Throws `Unsupported` when `web` has none. */
+const actProvider = (web: ImageRouter): string => {
   const provider = web.providerFor("act");
   if (provider === undefined) {
     throw new FieldworkError(
@@ -187,11 +183,20 @@ const renderImages = async (
       "this Fieldwork does not offer act"
     );
   }
-  const act = await web.act(renderScript(url), {
-    ...call,
-    timeout: RENDER_TIMEOUT,
-  });
-  const meta = combined([before, act.meta]);
+  return provider;
+};
+
+/**
+ * The render path's images, from the render script's `act` result. Throws
+ * `ProviderError`, with `meta` covering every call so far, when the script
+ * failed, returned something else, or the page answered an error status.
+ */
+const renderedImages = (
+  provider: string,
+  url: string,
+  act: ActResult,
+  meta: Meta | undefined
+): BestImage[] => {
   const fail = (message: string, cause: unknown) =>
     new FieldworkError("ProviderError", `${provider} ${message}`, {
       cause,
@@ -211,11 +216,56 @@ const renderImages = async (
   if (status !== undefined && (status < 200 || status > 299)) {
     throw fail(`rendered ${url} but the page answered ${status}`, act.raw);
   }
-  return {
-    act,
-    images: rankImages(rendered.candidates, rendered.measured),
-    meta,
-  };
+  return rankImages(rendered.candidates, rendered.measured);
+};
+
+/** Whether a render failure is one the read's images can stand in for: any but the caller cancelling. */
+const recoverable = (error: unknown): error is FieldworkError =>
+  error instanceof FieldworkError && error.code !== "Aborted";
+
+/**
+ * The render path, after the read when there was one. Under "auto" (a read
+ * that found images), a failed render answers with the read's images and
+ * the failure as `renderError`; otherwise it throws.
+ */
+const renderedOrRead = async (
+  web: ImageRouter,
+  url: string,
+  read: { images: BestImage[]; page: Page } | undefined,
+  options: BestImagesOptions,
+  call: Call
+): Promise<BestImages> => {
+  const actor = actProvider(web);
+  let act: ActResult | undefined;
+  try {
+    act = await web.act(renderScript(url), {
+      ...call,
+      timeout: RENDER_TIMEOUT,
+    });
+    const meta = combined([read?.page.meta, act.meta]);
+    const images = renderedImages(actor, url, act, meta);
+    return {
+      images: images.slice(0, options.limit),
+      ...(meta && { meta }),
+      raw: {
+        ...(read !== undefined && { read: read.page.raw }),
+        act: act.raw,
+      },
+      rendered: true,
+    };
+  } catch (error) {
+    if (read === undefined || read.images.length === 0 || !recoverable(error)) {
+      throw error;
+    }
+    const meta = combined([read.page.meta, act?.meta ?? error.meta]);
+    return {
+      images: read.images.slice(0, options.limit),
+      ...(meta && { meta }),
+      raw: { read: read.page.raw, ...(act !== undefined && { act: act.raw }) },
+      renderError: error,
+      rendered: false,
+    };
+  }
 };
 
 /**
@@ -227,10 +277,14 @@ const renderImages = async (
  * `web.act` instead or as well, and ranked by the boxes it shows its images
  * at; see `BestImagesOptions`.
  *
+ * Under "auto", a render that fails after a read that found images does not
+ * throw: the read's images come back, with `rendered: false` and the
+ * failure as `renderError`.
+ *
  * Throws what the read or act throws, `Unsupported` when `web` cannot read
  * or act, `ProviderError` for an error status, an empty page or a failed
- * render (with the usage so far), and `InvalidRequest` for a `limit` that is
- * not a positive whole number.
+ * render the read cannot stand in for (with the usage so far), and
+ * `InvalidRequest` for a `limit` that is not a positive whole number.
  */
 export const bestImages = async <R extends ImageRouter>(
   web: R & RawReader<R>,
@@ -259,19 +313,5 @@ export const bestImages = async <R extends ImageRouter>(
       rendered: false,
     };
   }
-  const { act, images, meta } = await renderImages(
-    web,
-    url,
-    read?.page.meta,
-    call
-  );
-  return {
-    images: images.slice(0, options.limit),
-    ...(meta && { meta }),
-    raw: {
-      ...(read !== undefined && { read: read.page.raw }),
-      act: act.raw,
-    },
-    rendered: true,
-  };
+  return await renderedOrRead(web, url, read, options, call);
 };

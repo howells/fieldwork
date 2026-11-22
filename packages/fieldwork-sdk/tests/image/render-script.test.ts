@@ -51,13 +51,27 @@ for (const element of document.querySelectorAll("*")) {
 
 const Execute = z.object({ code: z.string() });
 
+/** How the stub page behaves: a page that `hangs` never answers a script, and its clock runs a thousand times fast. */
+interface Stub {
+  hangs?: boolean;
+}
+
 /** Runs `code` as the body of an async function, with `page` and the stub browser in scope. */
-const runInStubPage = async (code: string, html: string): Promise<object> => {
+const runInStubPage = async (
+  code: string,
+  html: string,
+  { hangs = false }: Stub
+): Promise<object> => {
   const document = createDocument(html);
   Object.assign(document.querySelector("html") ?? {}, { scrollHeight: 2000 });
   const page = {
-    evaluate: async <A>(run: (arg: A) => Promise<object> | object, arg: A) =>
-      await run(arg),
+    evaluate: async <A>(run: (arg: A) => Promise<object> | object, arg: A) => {
+      if (hangs) {
+        // A promise nothing resolves: the page never answers.
+        return await Promise.withResolvers<object>().promise;
+      }
+      return await run(arg);
+    },
     goto: async () => await Promise.resolve({ status: () => 200 }),
     waitForLoadState: async () => {
       await Promise.resolve();
@@ -65,6 +79,7 @@ const runInStubPage = async (code: string, html: string): Promise<object> => {
   };
   const sandbox = createContext({
     URL,
+    clearTimeout,
     document,
     innerHeight: 800,
     loads: {
@@ -82,7 +97,9 @@ const runInStubPage = async (code: string, html: string): Promise<object> => {
     page,
     scrollTo: () => 0,
     scrollY: 0,
-    setTimeout,
+    setTimeout: hangs
+      ? (run: () => void, ms: number) => setTimeout(run, ms / 1000)
+      : setTimeout,
     window: {},
   });
   runInContext(BROWSER, sandbox);
@@ -94,15 +111,19 @@ const runInStubPage = async (code: string, html: string): Promise<object> => {
 
 /** Kernel over a fetch that runs each script in the stub page over `html`. */
 const kernelRunningScripts =
-  (html: string): typeof fetch =>
+  (html: string, stub: Stub): typeof fetch =>
   async (input, init = {}) => {
     const url = new URL(input instanceof Request ? input.url : input);
     if (url.pathname.endsWith("/playwright/execute")) {
       const { code } = Execute.parse(JSON.parse(z.string().parse(init.body)));
-      return Response.json({
-        result: await runInStubPage(code, html),
-        success: true,
-      });
+      try {
+        return Response.json({
+          result: await runInStubPage(code, html, stub),
+          success: true,
+        });
+      } catch (error) {
+        return Response.json({ error: String(error), success: false });
+      }
     }
     if (init.method === "DELETE") {
       return new Response("");
@@ -115,7 +136,7 @@ const kernelRunningScripts =
   };
 
 /** The built `bestImages`, rendering `html` in the stub page. */
-const renderInStub = async (html: string) => {
+const renderInStub = async (html: string, stub: Stub = {}) => {
   if (!existsSync(dist("image"))) {
     throw new Error("dist/image.js is missing; run `pnpm build` first");
   }
@@ -125,7 +146,7 @@ const renderInStub = async (html: string) => {
   const web = fieldwork({
     adapter: kernel({
       apiKey: "k",
-      fetch: kernelRunningScripts(html),
+      fetch: kernelRunningScripts(html, stub),
       retries: 0,
     }),
   });
@@ -195,4 +216,11 @@ describe("the render script", () => {
       { measured: true, url: "https://shop.test/img/share.jpg", width: 1200 },
     ]);
   });
+
+  it("fails within its caps, not the whole script's limit, when the page stops answering scripts", async () => {
+    await expect(renderInStub(PAGE, { hangs: true })).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("the page stopped responding"),
+    });
+  }, 2000);
 });

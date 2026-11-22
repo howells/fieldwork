@@ -4,7 +4,10 @@
 // scrolls to wake lazy loading, runs the collector with a layout probe, and
 // loads the originals of the images likeliest to rank first to measure them:
 // the largest shown, and those the page names without showing. Every step has
-// a time cap, so one slow page cannot hang a batch.
+// a time cap, so one slow page cannot hang a batch. A page whose own scripts
+// keep its main thread busy (ads, trackers and chat widgets, on Kernel's
+// browser) stops answering the script's calls into it; those calls are
+// capped too, and the script fails with "the page stopped responding".
 
 import { z } from "zod/mini";
 
@@ -30,6 +33,11 @@ export const RENDER_CAPS = {
   measure: 5000,
   /** Waiting for the largest contentful paint to be reported. */
   paint: 1000,
+  /**
+   * How long past its own cap a call into the page may take before the page
+   * counts as not responding.
+   */
+  respond: 10_000,
   /** Scrolling the page, in steps of one viewport. */
   scroll: 8000,
   /** Waiting for the network to settle after the load event. */
@@ -51,23 +59,34 @@ const caps = ${JSON.stringify(RENDER_CAPS)};
 const response = await page.goto(${JSON.stringify(url)}, { waitUntil: "domcontentloaded", timeout: caps.document });
 await page.waitForLoadState("load", { timeout: caps.load }).catch(() => undefined);
 await page.waitForLoadState("networkidle", { timeout: caps.settle }).catch(() => undefined);
-await page.evaluate((wait) => new Promise((resolve) => {
+const responding = async (call, cap) => {
+  let timer;
+  const stopped = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("the page stopped responding")), cap + caps.respond);
+  });
+  try {
+    return await Promise.race([call, stopped]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+await responding(page.evaluate((wait) => new Promise((resolve) => {
   setTimeout(resolve, wait);
   new PerformanceObserver((list) => {
     const last = list.getEntries().at(-1);
     if (last !== undefined) window.__fieldworkLcp = last.element;
     resolve();
   }).observe({ type: "largest-contentful-paint", buffered: true });
-}), caps.paint);
-await page.evaluate(async ({ scroll, step }) => {
+}), caps.paint), caps.paint);
+await responding(page.evaluate(async ({ scroll, step }) => {
   const end = Date.now() + scroll;
   for (let y = innerHeight; y < document.documentElement.scrollHeight && Date.now() < end; y += innerHeight) {
     scrollTo(0, y);
     await new Promise((resolve) => setTimeout(resolve, step));
   }
   scrollTo(0, 0);
-}, caps);
-const found = await page.evaluate(async ({ images, measure }) => {
+}, caps), caps.scroll);
+const found = await responding(page.evaluate(async ({ images, measure }) => {
   const collectImages = ${collectImages.toString()};
   const resolveOriginal = ${resolveOriginal.toString()};
   const shownCandidate = ${shownCandidate.toString()};
@@ -113,7 +132,7 @@ const found = await page.evaluate(async ({ images, measure }) => {
     deadline.then(() => undefined),
   ])));
   return { candidates, measured: sizes.filter((size) => size !== undefined), url: location.href };
-}, caps);
+}, caps), caps.measure);
 return { ...found, status: response?.status() ?? null };
 `;
 

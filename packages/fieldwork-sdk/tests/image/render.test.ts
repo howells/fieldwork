@@ -163,7 +163,31 @@ describe("render: auto", () => {
     });
   });
 
-  it("throws, with the usage of both calls, when the render fails", async () => {
+  it("falls back to the read's images when the render fails, and says the render failed", async () => {
+    const { web } = kernelRendering({
+      read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },
+      rendered: { error: "Error: the page stopped responding" },
+    });
+
+    const result = await bestImages(web, URL_APP);
+
+    expect(result.rendered).toBe(false);
+    expect(nth(result.images, 0).url).toBe("https://app.test/a.jpg");
+    expect(result.renderError).toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("the page stopped responding"),
+      provider: "kernel",
+    });
+    expect(result.meta).toStrictEqual({
+      usage: { units: { uptime_ms: 8400 } },
+    });
+    expect(result.raw).toMatchObject({
+      act: { execute: { success: false } },
+      read: { execute: { result: { url: URL_APP } } },
+    });
+  });
+
+  it("throws, with the usage of both calls, when the render fails and the read found no images", async () => {
     const { web } = kernelRendering({
       read: { html: page(), url: URL_APP },
       rendered: { error: "Timeout 45000ms exceeded" },

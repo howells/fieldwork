@@ -129,6 +129,33 @@ describe("find_images", () => {
     expect(calls).toHaveLength(4);
   });
 
+  it("returns the read's images, and says the render failed, when an auto render fails", async () => {
+    const { web } = kernelRendering({
+      // An image with no size: "auto" renders.
+      read: {
+        html: '<html><body><img src="/shirt.jpg" alt="Shirt"></body></html>',
+        url: URL_SHOP,
+      },
+      rendered: { error: "Error: the page stopped responding" },
+    });
+    const tool = toolNamed(toolsFor(web), "find_images");
+
+    const result = await tool.execute({ url: URL_SHOP });
+
+    expect(result).toMatchObject({
+      images: [{ url: "https://shop.test/shirt.jpg" }],
+      renderError: {
+        code: "ProviderError",
+        message: expect.stringContaining("the page stopped responding"),
+      },
+      rendered: false,
+    });
+    expect(undeclared(BEST_IMAGES_OUTPUT, result, "find_images")).toStrictEqual(
+      []
+    );
+    expect(problem(BEST_IMAGES_OUTPUT, result, "find_images")).toBeUndefined();
+  });
+
   it("refuses a render it does not know before sending anything", async () => {
     const { calls, web } = kernelReading(URL_SHOP, shop);
     const tool = toolNamed(toolsFor(web), "find_images");

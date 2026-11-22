@@ -232,6 +232,11 @@ export const BEST_IMAGES_OUTPUT: FieldSchema = object(
   {
     images: list(bestImage, "The page's images, best first."),
     meta,
+    renderError: object(
+      { code: str, message: str },
+      ["code", "message"],
+      "Why the render failed, when render was auto and the images are the read's instead."
+    ),
     rendered: flag("Whether the page was rendered in a browser."),
   },
   ["images", "rendered"]
