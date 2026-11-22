@@ -8,6 +8,7 @@ export default defineConfig({
     browserbase: "src/adapters/browserbase.ts",
     exa: "src/adapters/exa.ts",
     firecrawl: "src/adapters/firecrawl.ts",
+    image: "src/image.ts",
     index: "src/index.ts",
     kernel: "src/adapters/kernel.ts",
     llamaparse: "src/adapters/llamaparse.ts",
