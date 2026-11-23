@@ -47,21 +47,25 @@ const UNSHOWN_BOX = 100_000;
 /**
  * The area of the largest box the page shows the image at, weighted by how
  * far below the first viewport it sits; `UNSHOWN_BOX` when no element of it
- * is shown.
+ * is laid out, such as a sharing image. Undefined when its elements are laid
+ * out but every box is empty: the page holds the image without showing it,
+ * as with a tracking pixel or a hidden slide.
  */
 const shownArea = (candidates: ImageCandidate[]) => {
-  let best = 0;
-  for (const { context } of candidates) {
-    const layout = context?.layout;
-    if (layout !== undefined) {
-      const below = Math.max(0, layout.top - FOLD);
-      best = Math.max(
-        best,
-        (layout.width * layout.height) / (1 + below / DEPTH)
-      );
-    }
+  const boxes = candidates.flatMap(({ context }) =>
+    context?.layout === undefined ? [] : [context.layout]
+  );
+  if (boxes.length === 0) {
+    return UNSHOWN_BOX;
   }
-  return best === 0 ? UNSHOWN_BOX : best;
+  const best = Math.max(
+    ...boxes.map(
+      (layout) =>
+        (layout.width * layout.height) /
+        (1 + Math.max(0, layout.top - FOLD) / DEPTH)
+    )
+  );
+  return best === 0 ? undefined : best;
 };
 
 /** The declared pixel area, or the area assumed for an image named without one. */
@@ -94,9 +98,9 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
  * The score of an image, from its candidates and `top`, the largest of them:
  * its area, weighted by the rules. `rendered` says whether the page was
  * rendered, and so whether its boxes rank it. Undefined when the image is
- * left out: it sits in the site's header, nav or footer, it is an SVG, or
- * its known size is too small for content (which leaves out 1×1 tracking
- * pixels and spacers).
+ * left out: it sits in the site's header, nav or footer, it is an SVG, its
+ * known size is too small for content (which leaves out 1×1 tracking
+ * pixels and spacers), or a rendered page holds it without showing it.
  */
 export const judge = (
   candidates: ImageCandidate[],
@@ -114,8 +118,12 @@ export const judge = (
   ) {
     return undefined;
   }
+  const area = rendered ? shownArea(candidates) : areaOf(candidates, top);
+  if (area === undefined) {
+    return undefined;
+  }
   return (
-    (rendered ? shownArea(candidates) : areaOf(candidates, top)) *
+    area *
     contentWeight(context) *
     sharingWeight(candidates, top) *
     (context?.layout?.lcp === true ? LCP_WEIGHT : 1)

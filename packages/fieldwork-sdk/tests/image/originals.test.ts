@@ -111,6 +111,24 @@ describe("each image at its largest original", () => {
         "https://aicdn.speedsize.com/e0ef94ef-bbea-450b-a400-575c3145c135/www.tilebar.com/media/catalog/product/sample.jpg?w=800&q=80",
     },
     {
+      cdn: "the Next.js image optimizer, then the CDN it wraps,",
+      original: "https://cms.site.test/wp-content/uploads/2026/10/room.jpg",
+      shown:
+        "https://site.test/_next/image?url=https%3A%2F%2Fcms.site.test%2Fwp-content%2Fuploads%2F2026%2F10%2Froom-1024x768.jpg&w=3840&q=75",
+    },
+    {
+      cdn: "the Next.js image optimizer with a path on the page's site",
+      original: "https://site.test/images/hero.jpg",
+      shown:
+        "https://site.test/_next/image?url=%2Fimages%2Fhero.jpg&w=1080&q=75",
+    },
+    {
+      cdn: "Vercel's image optimizer",
+      original: "https://site.test/images/hero.jpg",
+      shown:
+        "https://site.test/_vercel/image?url=%2Fimages%2Fhero.jpg&w=1080&q=75",
+    },
+    {
       cdn: "any other host, by its resize parameters,",
       original: "https://photos.site.test/lake.jpg?crop=center",
       shown: "https://photos.site.test/lake.jpg?w=640&q=75&crop=center",

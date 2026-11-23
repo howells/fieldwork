@@ -46,7 +46,8 @@ export interface Rendered {
 /**
  * A Fieldwork over Kernel that answers, in order: the read of `read.html`
  * when given, then the render script with `rendered` (or the script's
- * `error`).
+ * `error`). `failed` is empty unless given: the corpus renders were saved
+ * before the script reported the images it could not load.
  */
 export const kernelRendering = (options: {
   read?: { url: string; html: string; status?: number };
@@ -68,7 +69,7 @@ export const kernelRendering = (options: {
     ...session(
       "error" in rendered
         ? { error: rendered.error, success: false }
-        : { result: rendered, success: true }
+        : { result: { failed: [], ...rendered }, success: true }
     )
   );
   const web = fieldwork({

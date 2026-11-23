@@ -163,6 +163,83 @@ describe("render: auto", () => {
     });
   });
 
+  it("leaves out an image the page holds but does not show, such as a tracking pixel", async () => {
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [
+          shown("https://app.test/img/dunes.jpg", 1, {
+            height: 600,
+            width: 900,
+          }),
+          shown("https://bat.bing.test/action/0?ti=1&evt=pageLoad", 2, {
+            height: 0,
+            width: 0,
+          }),
+        ],
+        failed: [],
+        measured: [
+          { height: 2000, url: "https://app.test/img/dunes.jpg", width: 3000 },
+        ],
+        status: 200,
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://app.test/img/dunes.jpg",
+    ]);
+  });
+
+  it("leaves out an image the browser could not load, such as a sharing image that names a missing file", async () => {
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [
+          shown("https://app.test/img/dunes.jpg", 1, {
+            height: 600,
+            width: 900,
+          }),
+          {
+            element: 2,
+            source: "og:image",
+            url: "https://app.test/missing.jpg",
+          },
+        ],
+        failed: ["https://app.test/missing.jpg"],
+        measured: [
+          { height: 2000, url: "https://app.test/img/dunes.jpg", width: 3000 },
+        ],
+        status: 200,
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://app.test/img/dunes.jpg",
+    ]);
+  });
+
+  it("keeps the page's own URL when only the CDN original failed to load", async () => {
+    const own = "https://app.test/cdn/shop/files/dunes_large.jpg";
+    const original = "https://app.test/cdn/shop/files/dunes.jpg";
+    const { web } = kernelRendering({
+      rendered: {
+        candidates: [shown(own, 1, { height: 600, width: 900 })],
+        failed: [original],
+        measured: [{ height: 1200, url: own, width: 1800 }],
+        status: 200,
+        url: URL_APP,
+      },
+    });
+
+    const { images } = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([own]);
+  });
+
   it("falls back to the read's images when the render fails, and says the render failed", async () => {
     const { web } = kernelRendering({
       read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },

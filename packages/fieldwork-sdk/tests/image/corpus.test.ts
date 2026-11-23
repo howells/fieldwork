@@ -26,11 +26,11 @@ import { kernelReading, kernelRendering } from "./kernel-reading.js";
 /** The cheap path's precision@1 when its floor was set (0.48 before the ranking rules); raise it as ranking improves. */
 const CHEAP_FLOOR = 0.69;
 
-/** The render path's precision@1 when its floor was set; raise it as ranking improves. */
-const RENDER_FLOOR = 0.815;
+/** The render path's precision@1 when its floor was set (0.815 before leaving out images a page holds without showing); raise it as ranking improves. */
+const RENDER_FLOOR = 0.827;
 
-/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set (0.79 in MG-3567); raise it as ranking improves. */
-const AUTO_FLOOR = 0.79;
+/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set (0.79 in MG-3567, 0.802 once unshown images were left out); raise it as ranking improves. */
+const AUTO_FLOOR = 0.802;
 
 const Labels = z.object({
   pages: z.array(

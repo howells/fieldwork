@@ -34,7 +34,8 @@ export interface ResolvedOriginal {
 /**
  * The largest original of the image at `url`, from the URL alone: the first
  * CDN pattern that changes it strips resize parameters and size suffixes, or
- * rewrites it to the master or original path. Covers Condé Nast, Cloudinary,
+ * rewrites it to the master or original path. Unwraps Next.js's and
+ * Vercel's image optimizers first. Covers Condé Nast, Cloudinary,
  * Cloudflare Images, Fastly IO, Shopify, Sanity, imgix, WordPress,
  * Squarespace, Contentful, Prismic, Bunny, ImageKit, Storyblok, Builder and
  * SpeedSize, then common resize parameters on any host. Never fetches.
@@ -225,7 +226,16 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
     where: [],
   };
 
-  const parsed = new URL(url);
+  // Next.js's and Vercel's image optimizers: the image is the `url` parameter,
+  // and the optimizer refuses a URL without its `w` and `q`, so unwrap it
+  // rather than strip them, then resolve the image it wraps.
+  const page = new URL(url);
+  const wrapped = /\/_(?:next|vercel)\/image$/u.test(page.pathname)
+    ? page.searchParams.get("url")
+    : null;
+  const source = wrapped === null ? url : new URL(wrapped, page.origin).href;
+
+  const parsed = new URL(source);
   const host = parsed.hostname.toLowerCase();
   const href = parsed.href.toLowerCase();
   /** Whether a `where` token names this URL. */
@@ -246,7 +256,7 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
     if (pattern !== GENERIC && !pattern.where.some(applies)) {
       continue;
     }
-    let current = url;
+    let current = source;
     const { extract, size, strip, suffixes } = pattern;
     if (extract !== undefined && extract.pattern.test(current)) {
       current = new URL(
@@ -273,7 +283,7 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
       }
       current = rewritten.href;
     }
-    if (current !== url) {
+    if (current !== source) {
       const named = size?.exec(current)?.groups;
       return {
         url: current,
@@ -286,5 +296,5 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
       };
     }
   }
-  return { url, verified: true };
+  return { url: source, verified: source === url };
 };

@@ -132,12 +132,12 @@ const found = await responding(page.evaluate(async ({ images, measure }) => {
     new Promise((resolve) => {
       const image = new Image();
       image.onload = () => resolve(image.naturalWidth > 0 ? { height: image.naturalHeight, url: src, width: image.naturalWidth } : undefined);
-      image.onerror = () => resolve(undefined);
+      image.onerror = () => resolve({ failed: src });
       image.src = src;
     }),
     deadline.then(() => undefined),
   ])));
-  return { blocked: blockedBy(document, location.href) ?? null, candidates, measured: sizes.filter((size) => size !== undefined), url: location.href };
+  return { blocked: blockedBy(document, location.href) ?? null, candidates, failed: sizes.filter((size) => size?.failed !== undefined).map((size) => size.failed), measured: sizes.filter((size) => size?.width !== undefined), url: location.href };
 }, caps), caps.measure);
 return { ...found, status: response?.status() ?? null };
 `;
@@ -182,6 +182,8 @@ const Rendered = z.object({
   /** What the page is instead of the page, from `blockedBy`, or null. */
   blocked: z.nullish(z.string()),
   candidates: z.array(Candidate),
+  /** The originals and page URLs the browser tried and could not load. */
+  failed: z.array(z.string()),
   /** The originals and page URLs that loaded, at their natural sizes. */
   measured: z.array(z.extend(Size, { url: z.string() })),
   /** The page's status, or null when the browser saw none. */
@@ -195,27 +197,28 @@ export interface RenderedPage {
   /** What the page is instead of the page, such as "a captcha"; see `blockedBy`. */
   blocked?: string;
   candidates: ImageCandidate[];
-  /** Natural sizes by URL, for the URLs that loaded. */
-  measured: Map<string, { width: number; height: number }>;
+  /** Natural sizes by URL for the URLs that loaded, and null for those the browser could not load. */
+  measured: Map<string, { width: number; height: number } | null>;
   status?: number;
   url: string;
 }
 
 /** Parses the value the render script returned. Throws a ZodError when it is not what the script returns. */
 export const parseRendered = (act: ActResult): RenderedPage => {
-  const { blocked, candidates, measured, status, url } = z.parse(
+  const { blocked, candidates, failed, measured, status, url } = z.parse(
     Rendered,
     act.result
   );
   return {
     ...(blocked !== null && blocked !== undefined && { blocked }),
     candidates,
-    measured: new Map(
-      measured.map((size) => [
-        size.url,
-        { height: size.height, width: size.width },
-      ])
-    ),
+    measured: new Map([
+      ...failed.map((src) => [src, null] as const),
+      ...measured.map(
+        (size) =>
+          [size.url, { height: size.height, width: size.width }] as const
+      ),
+    ]),
     url,
     ...(status !== null && status !== undefined && { status }),
   };

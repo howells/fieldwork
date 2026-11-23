@@ -11,8 +11,15 @@ import { shownCandidate } from "./shown.js";
 /** Where the page names an image: a candidate's source, or "lcp" when a render found it was the page's largest contentful paint. */
 export type BestImageSource = ImageSource | "lcp";
 
-/** Natural sizes by URL, measured in the rendered page; absent when the page was not rendered. */
-export type Measured = ReadonlyMap<string, { width: number; height: number }>;
+/**
+ * Natural sizes by URL, measured in the rendered page, and null for a URL
+ * the browser tried and could not load; absent when the page was not
+ * rendered.
+ */
+export type Measured = ReadonlyMap<
+  string,
+  { width: number; height: number } | null
+>;
 
 /** One image on the page, at its largest known URL. */
 export interface BestImage {
@@ -94,7 +101,8 @@ const sized = (size: Size) => ({
  * Where an image is after a render: at the CDN original when it loaded at
  * least as large as the page's own URL, else at the page's own URL, since a
  * pattern URL that did not load, or loaded smaller (a CDN's placeholder),
- * is not the original. Null when a verified original was not tried.
+ * is not the original. Null when a verified original was not tried;
+ * "failed" when the browser could not load the image at any of its URLs.
  */
 const renderedPlace = (
   shown: ImageCandidate,
@@ -103,14 +111,21 @@ const renderedPlace = (
 ) => {
   const loaded = measured.get(original.url);
   const own = measured.get(shown.url);
-  if (loaded !== undefined && areaOf(loaded) >= areaOf(own ?? shown)) {
+  if (loaded === null && (original.verified || own === null)) {
+    return "failed";
+  }
+  if (
+    loaded !== undefined &&
+    loaded !== null &&
+    areaOf(loaded) >= areaOf(own ?? shown)
+  ) {
     return { measured: true, url: original.url, verified: true, ...loaded };
   }
   if (loaded === undefined && original.verified) {
     return null;
   }
   return {
-    measured: own !== undefined,
+    measured: own !== undefined && own !== null,
     url: shown.url,
     verified: true,
     ...sized(own ?? shown),
@@ -138,7 +153,10 @@ const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
   };
 };
 
-/** One image per group, at the group's best candidate, or undefined when the rules leave it out. */
+/**
+ * One image per group, at the group's best candidate, or undefined when the
+ * rules leave it out or the browser could not load it.
+ */
 const toImage = (
   candidates: ImageCandidate[],
   measured: Measured | undefined
@@ -148,6 +166,9 @@ const toImage = (
     throw new Error("an image group has no candidates");
   }
   const place = placeOf(shown, measured);
+  if (place === "failed") {
+    return undefined;
+  }
   const score = judge(
     candidates,
     {
