@@ -254,6 +254,26 @@ Every failure is a `FieldworkError`. It carries:
 
 An error with a `jobId` is never `retryable`, because repeating the call would start and charge for a second job. Nor is a failure, other than a rate limit, of the request that starts a job, session or monitor: the provider may already have started it, so check before repeating.
 
+## Best images
+
+`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script: Kernel has both.
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { bestImages } from "@howells/fieldwork-sdk/image";
+
+const web = fieldwork({ adapter: kernel() });
+const { images } = await bestImages(web, "https://shop.example/linen-shirt", {
+  limit: 5,
+});
+images[0]; // { url, verified, variants, width, height, measured, sources: ["img", "srcset"], score }
+```
+
+`render` controls browser rendering: `"auto"` (the default) reads HTML first and renders only when the read leaves no image, an unsized top pick, or a close lead; `"never"` reads only; `"always"` renders without reading. Pages that stop responding, time out or crash the tab are rendered once more with other sites' scripts blocked. Under `"auto"`, a failed render after a read that found images falls back to the read's images with `renderError`. `timeout` bounds the read and render together, `signal` cancels both, and `retries` applies to each.
+
+The subpath also exports `collectImages`, `collectImagesSource`, `rankImages` and `resolveOriginal`. See [`packages/fieldwork-sdk/README.md`](packages/fieldwork-sdk/README.md#best-images) for the full details.
+
 ## Agent tools
 
 `@howells/fieldwork-sdk/tools` turns an instance into tool definitions for a model, one per capability or group method: `search_web`, `search_images`, `search_by_image`, `read_page`, `read_pages`, `extract_values`, `read_product`, `find_images`, `map_site`, `crawl_site`, `answer_question`, `research_question`, `find_entities`, `make_decisions`, `parse_document`, `check_usage`, `run_browser_script`, `open_browser`, `close_browser`, `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. Each tool has:
@@ -323,4 +343,4 @@ On a router, `raw` is keyed by provider name.
 
 Pass `apiKey` (and Browserbase's `projectId`) to override, and `fetch` to supply your own. Requests follow redirects only within the provider's origin; a redirect to any other host, scheme or port fails before the key is sent there.
 
-ESM only, Node 22 or later. The dependencies are Zod and, for Kernel's Markdown, Turndown.
+ESM only, Node 22 or later. The dependencies are Zod, Turndown for Kernel's Markdown, and domino for parsing HTML in `/image`.
