@@ -91,6 +91,8 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
       strip: [
         /[?&]v=[^&#]+/gu,
         /[?&]width=\d+/gu,
+        /[?&]height=\d+/gu,
+        /[?&]crop=[^&#]+/gu,
         /[?&]originalWidth=\d+/gu,
         /[?&]originalHeight=\d+/gu,
       ],

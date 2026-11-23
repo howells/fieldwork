@@ -1,7 +1,7 @@
 // The ranking rules, after prior art (Postlight's parser, newspaper): which
 // images are left out, and how an image's area is weighted. Read from HTML,
 // the area is the image's pixel area; on a rendered page, it is the box the
-// page shows the image at, less the further below the first viewport, since
+// page shows the image at, less the further it runs below the first viewport, since
 // a large original shown as a thumbnail or far down is rarely the page's own
 // image. Each rule is here because it changes a top pick in the labelled
 // corpus (tests/image/corpus.test.ts) for the better; rules that changed
@@ -35,7 +35,7 @@ const LCP_WEIGHT = 2;
 /** The bottom of a rendered page's first viewport, in CSS pixels from the top. */
 const FOLD = 800;
 
-/** How far below the first viewport, in CSS pixels, an image's weight halves. */
+/** How far an image's bottom edge runs below the first viewport, in CSS pixels, when its weight halves. */
 const DEPTH = 500;
 
 /**
@@ -46,7 +46,8 @@ const UNSHOWN_BOX = 100_000;
 
 /**
  * The area of the largest box the page shows the image at, weighted by how
- * far below the first viewport it sits; `UNSHOWN_BOX` when no element of it
+ * far its bottom edge runs below the first viewport, so a tall image that
+ * only starts in the first viewport gives way to the one shown whole there; `UNSHOWN_BOX` when no element of it
  * is laid out, such as a sharing image. Undefined when its elements are laid
  * out but every box is empty: the page holds the image without showing it,
  * as with a tracking pixel or a hidden slide.
@@ -62,7 +63,7 @@ const shownArea = (candidates: ImageCandidate[]) => {
     ...boxes.map(
       (layout) =>
         (layout.width * layout.height) /
-        (1 + Math.max(0, layout.top - FOLD) / DEPTH)
+        (1 + Math.max(0, layout.top + layout.height - FOLD) / DEPTH)
     )
   );
   return best === 0 ? undefined : best;
@@ -84,14 +85,24 @@ const contentWeight = (context: ImageContext | undefined) =>
   (context !== undefined && context.alt !== "" ? 1.2 : 1);
 
 /**
- * How much naming the image for sharing raises it. A sharing image that
- * looks like a site-wide card is held below any content image.
+ * How much naming the image for sharing raises it: most when the page also
+ * shows it, as a product page does its main photograph, since a larger
+ * image beside it is then a recommendation or a later view. A sharing image
+ * that looks like a site-wide card is held below any content image.
  */
 const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
   if (!candidates.some((candidate) => SHARING.has(candidate.source))) {
     return 1;
   }
-  return SITE_CARD.test(new URL(top.url).pathname) ? 0.01 : 1.5;
+  if (SITE_CARD.test(new URL(top.url).pathname)) {
+    return 0.01;
+  }
+  return candidates.some(
+    (candidate) =>
+      !SHARING.has(candidate.source) && candidate.source !== "json-ld"
+  )
+    ? 4
+    : 1.5;
 };
 
 /**

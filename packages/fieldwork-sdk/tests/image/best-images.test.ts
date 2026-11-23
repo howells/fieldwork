@@ -12,6 +12,10 @@ import { fieldwork, FieldworkError, router } from "../../src/index.js";
 import { fakeFetch, nth } from "../helpers.js";
 import { kernelReading } from "./kernel-reading.js";
 
+/** A large img of `name`, larger than any content image in a test that uses it. */
+const big = (name: string) =>
+  `<img src="https://shop.test/img/${name}.jpg" width="1600" height="1600" alt="">`;
+
 const fixture = (name: string) =>
   readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 
@@ -239,6 +243,45 @@ describe("best images on a page", () => {
       });
     }
   );
+
+  it("leaves out the site's header, navigation, footer and pop-up dialogs, but not a dialog in the content", async () => {
+    const url = "https://shop.test/products/lamp";
+    const { web } = kernelReading(
+      url,
+      `<html><body>
+<header>${big("header")}</header><nav>${big("nav")}</nav>
+<dialog open>${big("newsletter")}</dialog><div role="dialog">${big("promo")}</div>
+<main><img src="https://shop.test/img/lamp.jpg" width="800" height="800" alt="Lamp">
+<dialog>${big("lightbox")}</dialog></main>
+<footer>${big("footer")}</footer></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://shop.test/img/lightbox.jpg",
+      "https://shop.test/img/lamp.jpg",
+    ]);
+  });
+
+  it("returns an image once when the page names it at http and https, and at sizes of one original", async () => {
+    const url = "https://shop.test/";
+    const { web } = kernelReading(
+      url,
+      `<html><head>
+<meta property="og:image" content="http://shop.test/cdn/shop/files/logo.jpg">
+<meta property="og:image:secure_url" content="https://shop.test/cdn/shop/files/logo.jpg">
+<meta name="twitter:image" content="https://shop.test/cdn/shop/files/logo.jpg?crop=center&height=1200&width=1200">
+</head><body><main><img src="https://shop.test/img/room.jpg" width="1600" height="1000" alt="A room"></main></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://shop.test/img/room.jpg",
+      "https://shop.test/cdn/shop/files/logo.jpg",
+    ]);
+  });
 
   it("returns no images, without throwing, for a page whose only captcha guards a form", async () => {
     const url = "https://shop.test/contact";

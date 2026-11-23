@@ -1,5 +1,5 @@
 {
-  "collected": "kernel act, 2026-11-22",
+  "collected": "kernel act, 2026-11-22; interior studio and material pages 2026-11-23",
   "dropped": {
     "blog-figma.html.gz": "the render ran past its 90-second limit",
     "blog-goodreads.html.gz": "the render ran past its 90-second limit",
@@ -19,6 +19,7 @@
     "shop-nativeunion.html.gz": "the render ran past its 90-second limit",
     "shop-nike.html.gz": "the render ran past its 90-second limit",
     "shop-ridge.html.gz": "the render ran past its 90-second limit",
-    "shop-taylorstitch.html.gz": "the render ran past its 90-second limit"
+    "shop-taylorstitch.html.gz": "the render ran past its 90-second limit",
+    "shop-farrowball.html.gz": "the page stopped responding in the browser"
   }
 }

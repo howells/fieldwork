@@ -52,7 +52,11 @@ export interface BestImage {
   score: number;
 }
 
-/** Candidates in groups: one per element, merged where two elements name the same URL. */
+/** The URL that names an image whatever its size or scheme: its original's, over https. */
+const imageKey = (url: string) =>
+  resolveOriginal(url).url.replace(/^http:/u, "https:");
+
+/** Candidates in groups: one per element, merged where two elements name the same image. */
 const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   const parent = new Map<number, number>();
   const find = (element: number): number => {
@@ -66,9 +70,10 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   };
   const byUrl = new Map<string, number>();
   for (const { element, url } of candidates) {
-    const earlier = byUrl.get(url);
+    const key = imageKey(url);
+    const earlier = byUrl.get(key);
     if (earlier === undefined) {
-      byUrl.set(url, element);
+      byUrl.set(key, element);
     } else {
       const [a, b] = [find(earlier), find(element)];
       if (a !== b) {

@@ -23,14 +23,14 @@ import { bestImages } from "../../src/image.js";
 import type { BestImage } from "../../src/image.js";
 import { kernelReading, kernelRendering } from "./kernel-reading.js";
 
-/** The cheap path's precision@1 when its floor was set (0.48 before the ranking rules); raise it as ranking improves. */
-const CHEAP_FLOOR = 0.69;
+/** The cheap path's precision@1 when its floor was set, over 120 pages with the interior studio and material pages (0.658 before the rules that followed them); raise it as ranking improves. */
+const CHEAP_FLOOR = 0.725;
 
-/** The render path's precision@1 when its floor was set (0.815 before leaving out images a page holds without showing); raise it as ranking improves. */
-const RENDER_FLOOR = 0.827;
+/** The render path's precision@1 when its floor was set, over 100 rendered pages (0.83 before the rules that followed the interior studio and material pages); raise it as ranking improves. */
+const RENDER_FLOOR = 0.86;
 
-/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set (0.79 in MG-3567, 0.802 once unshown images were left out); raise it as ranking improves. */
-const AUTO_FLOOR = 0.802;
+/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set (0.77 before the rules that followed the interior studio and material pages); raise it as ranking improves. */
+const AUTO_FLOOR = 0.81;
 
 const Labels = z.object({
   pages: z.array(

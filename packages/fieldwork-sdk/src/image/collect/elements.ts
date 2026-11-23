@@ -22,8 +22,16 @@ export const contextOf = (
   node: CollectElement,
   from: CollectElement | null
 ): ImageContext => {
-  const chromeTags = new Set(["header", "nav", "footer"]);
-  const chromeRoles = new Set(["banner", "navigation", "contentinfo"]);
+  // The site's header, navigation and footer, and its pop-ups (newsletter
+  // and promotion dialogs), unless they sit in the page's main content.
+  const chromeTags = new Set(["header", "nav", "footer", "dialog"]);
+  const chromeRoles = new Set([
+    "banner",
+    "navigation",
+    "contentinfo",
+    "dialog",
+    "alertdialog",
+  ]);
   const context: ImageContext = {
     alt: (node.getAttribute("alt") ?? "").trim(),
     chrome: false,
