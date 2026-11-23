@@ -73,6 +73,10 @@ const runInStubPage = async (
       return await run(arg);
     },
     goto: async () => await Promise.resolve({ status: () => 200 }),
+    // Blocking other sites' scripts, on a second render: the stub loads none.
+    route: async () => {
+      await Promise.resolve();
+    },
     waitForLoadState: async () => {
       await Promise.resolve();
     },

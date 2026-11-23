@@ -43,15 +43,19 @@ export interface Rendered {
   blocked?: string | null;
 }
 
+/** The render script's value, or its error. */
+type Render = Rendered | { error: string };
+
 /**
  * A Fieldwork over Kernel that answers, in order: the read of `read.html`
- * when given, then the render script with `rendered` (or the script's
- * `error`). `failed` is empty unless given: the corpus renders were saved
- * before the script reported the images it could not load.
+ * when given, then each render script with the next of `rendered` (its
+ * value, or the script's `error`). `failed` is empty unless given: the
+ * corpus renders were saved before the script reported the images it could
+ * not load.
  */
 export const kernelRendering = (options: {
   read?: { url: string; html: string; status?: number };
-  rendered: Rendered | { error: string };
+  rendered: Render | Render[];
 }) => {
   const { read, rendered } = options;
   const { calls, fetch } = fakeFetch(
@@ -66,11 +70,15 @@ export const kernelRendering = (options: {
           },
           success: true,
         })),
-    ...session(
-      "error" in rendered
-        ? { error: rendered.error, success: false }
-        : { result: { failed: [], ...rendered }, success: true }
-    )
+    ...[rendered]
+      .flat()
+      .flatMap((render) =>
+        session(
+          "error" in render
+            ? { error: render.error, success: false }
+            : { result: { failed: [], ...render }, success: true }
+        )
+      )
   );
   const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),

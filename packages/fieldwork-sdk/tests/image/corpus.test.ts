@@ -9,8 +9,10 @@
 //
 // The render path answers the render script with what it returned in Kernel's
 // browser for the same pages, saved gzipped in renders/. renders.json records
-// where and when they came from, and the pages dropped because they timed out
-// or blocked the browser. "auto" reads the saved page, then answers with the
+// where and when they came from, the pages dropped because they timed out
+// or blocked the browser, and the pages that failed in the browser and were
+// rendered again with other sites' scripts blocked: for those, the first
+// render answers that the page stopped responding. "auto" reads the saved page, then answers with the
 // saved render when the read is not conclusive.
 
 import { readFileSync } from "node:fs";
@@ -26,11 +28,11 @@ import { kernelReading, kernelRendering } from "./kernel-reading.js";
 /** The cheap path's precision@1 when its floor was set, over 120 pages with the interior studio and material pages (0.658 before the rules that followed them); raise it as ranking improves. */
 const CHEAP_FLOOR = 0.725;
 
-/** The render path's precision@1 when its floor was set, over 100 rendered pages (0.83 before the rules that followed the interior studio and material pages); raise it as ranking improves. */
-const RENDER_FLOOR = 0.86;
+/** The render path's precision@1 when its floor was set, over 116 rendered pages, 16 of them rendered again with other sites' scripts blocked (0.86 over the 100 that rendered first time); raise it as ranking improves. */
+const RENDER_FLOOR = 0.845;
 
-/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set (0.77 before the rules that followed the interior studio and material pages); raise it as ranking improves. */
-const AUTO_FLOOR = 0.81;
+/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set, over 116 pages (0.81 over the 100 that rendered first time); raise it as ranking improves. */
+const AUTO_FLOOR = 0.802;
 
 const Labels = z.object({
   pages: z.array(
@@ -51,6 +53,8 @@ const Renders = z.object({
   collected: z.string(),
   /** Pages with no render, by file, with the reason. */
   dropped: z.record(z.string(), z.string()),
+  /** Pages whose saved render is the second, with other sites' scripts blocked, by file, with why. */
+  renderedAgain: z.record(z.string(), z.string()),
 });
 
 /** What the render script returned in Kernel's browser, as saved. */
@@ -94,16 +98,23 @@ const cheap = await Promise.all(
 const renderFile = (page: Page) =>
   `renders/${page.file.replace(/\.html\.gz$/u, ".json.gz")}`;
 
+/** The renders the fake Kernel answers for `page`: its saved render, after a page that stopped responding when it was rendered again. */
+const rendersOf = (page: Page) => {
+  const result = Render.parse(
+    JSON.parse(gunzipSync(read(renderFile(page))).toString("utf-8"))
+  );
+  return renders.renderedAgain[page.file] === undefined
+    ? [result]
+    : [{ error: "Error: the page stopped responding" }, result];
+};
+
 const rendered = pages.filter(
   (page) => renders.dropped[page.file] === undefined
 );
 
 const render = await Promise.all(
   rendered.map(async (page) => {
-    const result = Render.parse(
-      JSON.parse(gunzipSync(read(renderFile(page))).toString("utf-8"))
-    );
-    const { web } = kernelRendering({ rendered: result });
+    const { web } = kernelRendering({ rendered: rendersOf(page) });
     const { images } = await bestImages(web, page.url, { render: "always" });
     return pick(page, images);
   })
@@ -113,12 +124,9 @@ const render = await Promise.all(
 const auto = await Promise.all(
   rendered.map(async (page) => {
     const html = gunzipSync(read(`pages/${page.file}`)).toString("utf-8");
-    const result = Render.parse(
-      JSON.parse(gunzipSync(read(renderFile(page))).toString("utf-8"))
-    );
     const { web } = kernelRendering({
       read: { html, url: page.url },
-      rendered: result,
+      rendered: rendersOf(page),
     });
     const { images } = await bestImages(web, page.url, { render: "auto" });
     return pick(page, images);

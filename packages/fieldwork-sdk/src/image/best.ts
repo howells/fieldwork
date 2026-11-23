@@ -84,8 +84,12 @@ export interface BestImages {
    * is set only when one call ran; each call's own is in `raw`.
    */
   meta?: Meta;
-  /** The provider's response to each call made: the read, the render's `act`, or both. */
-  raw: { read?: unknown; act?: unknown };
+  /**
+   * The provider's response to each call made: the read, and each of the
+   * render's `act` calls in order (a second when the page failed in the
+   * browser and was rendered again with other sites' scripts blocked).
+   */
+  raw: { read?: unknown; act?: unknown[] };
 }
 
 /** Throws `InvalidRequest` unless `limit` is unset or a positive whole number. */
@@ -245,11 +249,18 @@ const canStandIn = (read: Read | undefined): read is Read =>
 
 /**
  * Whether a script error is the page failing in the browser (it stopped
- * responding or did not load in time), which the read can stand in for,
- * rather than the script breaking, which must throw.
+ * responding, did not load in time or crashed the tab), which a second
+ * render or the read can stand in for, rather than the script breaking,
+ * which must throw.
  */
 const pageFailed = (error: string) =>
-  error.includes(PAGE_STOPPED) || /\bTimeout \d+ms exceeded\b/u.test(error);
+  error.includes(PAGE_STOPPED) ||
+  /\bTimeout \d+ms exceeded\b/u.test(error) ||
+  error.includes("Target page, context or browser has been closed");
+
+/** The warning on a result whose page was rendered again with other sites' scripts blocked. */
+const RENDERED_AGAIN =
+  "the page failed in the browser, so it was rendered again with other sites' scripts blocked";
 
 /**
  * The render path's images, from the render script's value. Throws
@@ -290,9 +301,12 @@ const renderedImages = (
 };
 
 /**
- * Renders the page through `act` and ranks what it shows. When the provider
- * or the page fails (a Fieldwork error from `act` other than `Aborted`, or a
- * page that stopped responding or timed out) after a read that found
+ * Renders the page through `act` and ranks what it shows. A page that fails
+ * in the browser is rendered once more with other sites' scripts blocked,
+ * since ads, trackers and chat widgets keep some pages too busy to answer;
+ * the result then carries `RENDERED_AGAIN` in `meta.warnings`. When the
+ * provider or the page still fails (a Fieldwork error from `act` other than
+ * `Aborted`, or a page that failed in the browser) after a read that found
  * images, the read's images come back with the failure as `renderError`.
  * Anything else throws: a broken script, a value the script never returns,
  * an error status, and any error in ranking.
@@ -305,38 +319,59 @@ const renderWithReadFallback = async (
   options: BestImagesOptions,
   call: Call
 ): Promise<BestImages> => {
+  const acts: ActResult[] = [];
+  /** Every call's usage: the read's, each act's, and `thrown`'s, an act that threw. */
+  const metaOf = (thrown?: FieldworkError) =>
+    combined([
+      read?.page.meta,
+      ...acts.map((act) => act.meta),
+      thrown?.meta,
+      acts.length > 1 ? { warnings: [RENDERED_AGAIN] } : undefined,
+    ]);
+  const rawOf = () => ({
+    ...(read && { read: read.page.raw }),
+    ...(acts.length > 0 && { act: acts.map((act) => act.raw) }),
+  });
   const fallBack = (
     stand: Read,
     renderError: FieldworkError,
-    act?: ActResult
+    thrown?: FieldworkError
   ) =>
     resultOf(
       {
         images: stand.images,
-        meta: combined([stand.page.meta, act?.meta ?? renderError.meta]),
-        raw: { read: stand.page.raw, ...(act && { act: act.raw }) },
+        meta: metaOf(thrown),
+        raw: rawOf(),
         renderError,
         rendered: false,
       },
       options.limit
     );
-  let act: ActResult;
-  try {
-    act = await web.act(renderScript(url), {
+  const render = async (blockOtherSitesScripts: boolean) => {
+    const act = await web.act(renderScript(url, { blockOtherSitesScripts }), {
       ...call,
       timeout: RENDER_TIMEOUT,
     });
+    acts.push(act);
+    return act;
+  };
+  let act: ActResult;
+  try {
+    act = await render(false);
+    if (act.error !== undefined && pageFailed(act.error)) {
+      act = await render(true);
+    }
   } catch (error) {
     if (
       canStandIn(read) &&
       error instanceof FieldworkError &&
       error.code !== "Aborted"
     ) {
-      return fallBack(read, error);
+      return fallBack(read, error, error);
     }
     throw error;
   }
-  const meta = combined([read?.page.meta, act.meta]);
+  const meta = metaOf();
   if (act.error !== undefined) {
     const failure = new FieldworkError(
       "ProviderError",
@@ -344,7 +379,7 @@ const renderWithReadFallback = async (
       { cause: act.raw, provider: actor, ...(meta && { meta }) }
     );
     if (canStandIn(read) && pageFailed(act.error)) {
-      return fallBack(read, failure, act);
+      return fallBack(read, failure);
     }
     throw failure;
   }
@@ -352,7 +387,7 @@ const renderWithReadFallback = async (
     {
       images: renderedImages(actor, url, act, meta),
       meta,
-      raw: { ...(read && { read: read.page.raw }), act: act.raw },
+      raw: rawOf(),
       rendered: true,
     },
     options.limit

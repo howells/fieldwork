@@ -155,7 +155,7 @@ describe("render: auto", () => {
     const result = await bestImages(web, URL_APP);
 
     expect(result.raw).toMatchObject({
-      act: { execute: { result: { url: URL_APP } } },
+      act: [{ execute: { result: { url: URL_APP } } }],
       read: { execute: { result: { url: URL_APP } } },
     });
     expect(result.meta).toStrictEqual({
@@ -240,10 +240,56 @@ describe("render: auto", () => {
     expect(images.map((image) => image.url)).toStrictEqual([own]);
   });
 
-  it("falls back to the read's images when the render fails, and says the render failed", async () => {
+  it("renders a page that stopped responding again, with other sites' scripts blocked, and says so", async () => {
+    const { calls, web } = kernelRendering({
+      read: { html: page(), url: URL_APP },
+      rendered: [{ error: "Error: the page stopped responding" }, RENDER_ONE],
+    });
+
+    const result = await bestImages(web, URL_APP);
+
+    expect(result).toMatchObject({
+      images: [{ url: "https://app.test/img/dunes.jpg" }],
+      meta: {
+        usage: { units: { uptime_ms: 12_600 } },
+        warnings: [
+          "the page failed in the browser, so it was rendered again with other sites' scripts blocked",
+        ],
+      },
+      raw: { act: [{}, {}] },
+      rendered: true,
+    });
+    // Only the second render blocks other sites' scripts.
+    expect(
+      [nth(calls, 5), nth(calls, 9)].map(({ body }) =>
+        JSON.stringify(body).includes("page.route")
+      )
+    ).toStrictEqual([false, true]);
+  });
+
+  it("renders a page that crashed the browser's tab again", async () => {
+    const { web } = kernelRendering({
+      rendered: [
+        {
+          error:
+            "page.evaluate: Target page, context or browser has been closed",
+        },
+        RENDER_ONE,
+      ],
+    });
+
+    const result = await bestImages(web, URL_APP, { render: "always" });
+
+    expect(result.rendered).toBe(true);
+  });
+
+  it("falls back to the read's images when the render fails twice, and says the render failed", async () => {
     const { web } = kernelRendering({
       read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },
-      rendered: { error: "Error: the page stopped responding" },
+      rendered: [
+        { error: "Error: the page stopped responding" },
+        { error: "Error: the page stopped responding" },
+      ],
     });
 
     const result = await bestImages(web, URL_APP);
@@ -256,10 +302,13 @@ describe("render: auto", () => {
       provider: "kernel",
     });
     expect(result.meta).toStrictEqual({
-      usage: { units: { uptime_ms: 8400 } },
+      usage: { units: { uptime_ms: 12_600 } },
+      warnings: [
+        "the page failed in the browser, so it was rendered again with other sites' scripts blocked",
+      ],
     });
     expect(result.raw).toMatchObject({
-      act: { execute: { success: false } },
+      act: [{ execute: { success: false } }, { execute: { success: false } }],
       read: { execute: { result: { url: URL_APP } } },
     });
   });
@@ -291,7 +340,10 @@ describe("render: auto", () => {
   it("falls back to the read's images when the page times out in the browser", async () => {
     const { web } = kernelRendering({
       read: { html: page('src="/a.jpg" alt="Dunes"'), url: URL_APP },
-      rendered: { error: "page.goto: Timeout 30000ms exceeded." },
+      rendered: [
+        { error: "page.goto: Timeout 30000ms exceeded." },
+        { error: "page.goto: Timeout 30000ms exceeded." },
+      ],
     });
 
     const result = await bestImages(web, URL_APP);
@@ -303,13 +355,16 @@ describe("render: auto", () => {
   it("throws, with the usage of both calls, when the render fails and the read found no images", async () => {
     const { web } = kernelRendering({
       read: { html: page(), url: URL_APP },
-      rendered: { error: "Timeout 45000ms exceeded" },
+      rendered: [
+        { error: "Timeout 45000ms exceeded" },
+        { error: "Timeout 45000ms exceeded" },
+      ],
     });
 
     await expect(bestImages(web, URL_APP)).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("Timeout 45000ms exceeded"),
-      meta: { usage: { units: { uptime_ms: 8400 } } },
+      meta: { usage: { units: { uptime_ms: 12_600 } } },
       provider: "kernel",
     });
   });

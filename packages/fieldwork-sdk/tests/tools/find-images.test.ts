@@ -136,7 +136,11 @@ describe("find_images", () => {
         html: '<html><body><img src="/shirt.jpg" alt="Shirt"></body></html>',
         url: URL_SHOP,
       },
-      rendered: { error: "Error: the page stopped responding" },
+      // It fails again with other sites' scripts blocked.
+      rendered: [
+        { error: "Error: the page stopped responding" },
+        { error: "Error: the page stopped responding" },
+      ],
     });
     const tool = toolNamed(toolsFor(web), "find_images");
 

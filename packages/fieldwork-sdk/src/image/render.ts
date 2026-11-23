@@ -8,6 +8,7 @@
 // keep its main thread busy (ads, trackers and chat widgets, on Kernel's
 // browser) stops answering the script's calls into it; those calls are
 // capped too, and the script fails with "the page stopped responding".
+// `bestImages` then renders it again with other sites' scripts blocked.
 
 import { z } from "zod/mini";
 
@@ -54,13 +55,38 @@ export const PAGE_STOPPED = "the page stopped responding";
 export const RENDER_TIMEOUT = 90_000;
 
 /**
- * The Playwright script that renders `url` and returns a `Rendered`. The
+ * Stops the page loading scripts from other sites: the ad, tracking and chat
+ * scripts that keep some pages too busy to answer. A script's site is its
+ * host's last two labels, or three under a country's second level such as
+ * co.uk. Off by default, since some sites serve their own code from another
+ * domain (Kvadrat from azureedge.net) and render nothing without it.
+ */
+const BLOCK_OTHER_SITES_SCRIPTS = `
+const siteOf = (host) => {
+  const labels = host.split(".");
+  const secondLevel = labels.length > 2 && labels.at(-1).length === 2 && ["ac", "co", "com", "edu", "gov", "net", "org"].includes(labels.at(-2));
+  return labels.slice(secondLevel ? -3 : -2).join(".");
+};
+const ownSite = siteOf(new URL(url).hostname);
+await page.route("**/*", (route) => {
+  const request = route.request();
+  return request.resourceType() === "script" && siteOf(new URL(request.url()).hostname) !== ownSite ? route.abort() : route.continue();
+});
+`;
+
+/**
+ * The Playwright script that renders `url` and returns a `Rendered`, with
+ * other sites' scripts blocked when `blockOtherSitesScripts` is set. The
  * collector, resolver and `shownCandidate` go in as their own source; see
  * their files.
  */
-export const renderScript = (url: string) => `
-const caps = ${JSON.stringify(RENDER_CAPS)};
-const response = await page.goto(${JSON.stringify(url)}, { waitUntil: "domcontentloaded", timeout: caps.document });
+export const renderScript = (
+  url: string,
+  { blockOtherSitesScripts = false }: { blockOtherSitesScripts?: boolean } = {}
+) => `
+const url = ${JSON.stringify(url)};
+const caps = ${JSON.stringify(RENDER_CAPS)};${blockOtherSitesScripts ? BLOCK_OTHER_SITES_SCRIPTS : ""}
+const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: caps.document });
 // The load and network-idle waits only give the page time, each up to its cap: a page that never fires them (streaming, polling) is read as it stands, so a timeout there is safe to ignore; any other failure shows at the next call into the page.
 await page.waitForLoadState("load", { timeout: caps.load }).catch(() => undefined);
 await page.waitForLoadState("networkidle", { timeout: caps.settle }).catch(() => undefined);
