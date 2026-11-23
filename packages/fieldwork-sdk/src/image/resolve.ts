@@ -223,21 +223,80 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
       /[?&]size=\d+/gu,
       /[?&]quality=\d+/gu,
       /[?&]q=\d+/gu,
-      /[?&]\d+=/gu,
+      /[?&]\d+=[^&#]*/gu,
     ],
     where: [],
+  };
+
+  const protocols = new Set(["http:", "https:"]);
+  /** Parses `value` against `base` and returns it only when it is http or https. */
+  const httpUrl = (value: string, base?: string): URL | undefined => {
+    try {
+      const candidate = new URL(value, base);
+      return protocols.has(candidate.protocol) ? candidate : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  /** Rewrites `input` with one CDN pattern, keeping only a valid http or https URL. */
+  const rewrite = (pattern: Pattern, input: string, origin: string): string => {
+    let current = input;
+    const { extract, strip, suffixes } = pattern;
+    if (extract !== undefined && extract.pattern.test(current)) {
+      const extracted = httpUrl(
+        current.replace(extract.pattern, extract.replacement),
+        `${origin}/`
+      );
+      if (extracted !== undefined) {
+        current = extracted.href;
+      }
+    }
+    if (strip !== undefined) {
+      // Each parameter goes, keeping the `?` that opened the query so the next parameter still follows one.
+      for (const rule of strip) {
+        current = current.replaceAll(rule, (match) =>
+          match.startsWith("?") ? "?" : ""
+        );
+      }
+      current = current.replace(/\?&+/u, "?").replace(/[?&]+(?=#|$)/u, "");
+    }
+    if (suffixes !== undefined) {
+      const rewritten = httpUrl(current);
+      if (rewritten !== undefined) {
+        for (const suffix of suffixes) {
+          rewritten.pathname = rewritten.pathname.replace(
+            new RegExp(`${suffix}(?<extension>\\.\\w+)$`, "u"),
+            "$<extension>"
+          );
+        }
+        current = rewritten.href;
+      }
+    }
+    return current;
   };
 
   // Next.js's and Vercel's image optimizers: the image is the `url` parameter,
   // and the optimizer refuses a URL without its `w` and `q`, so unwrap it
   // rather than strip them, then resolve the image it wraps.
-  const page = new URL(url);
+  const page = httpUrl(url);
+  if (page === undefined) {
+    return { url, verified: true };
+  }
   const wrapped = /\/_(?:next|vercel)\/image$/u.test(page.pathname)
-    ? page.searchParams.get("url")
-    : null;
-  const source = wrapped === null ? url : new URL(wrapped, page.origin).href;
-
-  const parsed = new URL(source);
+    ? page.searchParams.get("url")?.trim()
+    : undefined;
+  const unwrapped =
+    wrapped !== undefined && wrapped !== ""
+      ? httpUrl(wrapped, page.origin)
+      : undefined;
+  // An optimizer URL that wraps no web image is the page's own: stripping its
+  // `w` and `q` would break it.
+  if (wrapped !== undefined && unwrapped === undefined) {
+    return { url, verified: true };
+  }
+  const source = unwrapped === undefined ? url : unwrapped.href;
+  const parsed = unwrapped ?? page;
   const host = parsed.hostname.toLowerCase();
   const href = parsed.href.toLowerCase();
   /** Whether a `where` token names this URL. */
@@ -254,48 +313,31 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
     return host === token || host.endsWith(`.${token}`);
   };
 
+  /** Resolves one pattern against `source`, returning a result when it rewrites or names dimensions. */
+  const resolveWith = (pattern: Pattern): ResolvedOriginal | undefined => {
+    const current = rewrite(pattern, source, parsed.origin);
+    const named = pattern.size?.exec(current)?.groups;
+    const hasSize = named?.width !== undefined && named.height !== undefined;
+    if (current === source && !hasSize) {
+      return undefined;
+    }
+    return {
+      url: current,
+      verified: current === url,
+      ...(hasSize && {
+        height: Number(named.height),
+        width: Number(named.width),
+      }),
+    };
+  };
+
   for (const pattern of [...PATTERNS, GENERIC]) {
     if (pattern !== GENERIC && !pattern.where.some(applies)) {
       continue;
     }
-    let current = source;
-    const { extract, size, strip, suffixes } = pattern;
-    if (extract !== undefined && extract.pattern.test(current)) {
-      current = new URL(
-        current.replace(extract.pattern, extract.replacement),
-        `${parsed.origin}/`
-      ).href;
-    }
-    if (strip !== undefined) {
-      // Each parameter goes, keeping the `?` that opened the query so the next parameter still follows one.
-      for (const rule of strip) {
-        current = current.replaceAll(rule, (match) =>
-          match.startsWith("?") ? "?" : ""
-        );
-      }
-      current = current.replace(/\?&+/u, "?").replace(/[?&]+(?=#|$)/u, "");
-    }
-    if (suffixes !== undefined) {
-      const rewritten = new URL(current);
-      for (const suffix of suffixes) {
-        rewritten.pathname = rewritten.pathname.replace(
-          new RegExp(`${suffix}(?<extension>\\.\\w+)$`, "u"),
-          "$<extension>"
-        );
-      }
-      current = rewritten.href;
-    }
-    if (current !== source) {
-      const named = size?.exec(current)?.groups;
-      return {
-        url: current,
-        verified: false,
-        ...(named?.width !== undefined &&
-          named.height !== undefined && {
-            height: Number(named.height),
-            width: Number(named.width),
-          }),
-      };
+    const resolved = resolveWith(pattern);
+    if (resolved !== undefined) {
+      return resolved;
     }
   }
   return { url: source, verified: source === url };

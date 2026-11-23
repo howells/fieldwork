@@ -19,6 +19,43 @@ export const collectSharing = (
     width?: number;
     height?: number;
   }[] = [];
+  const ogUrlKeys = new Set([
+    "og:image",
+    "og:image:url",
+    "og:image:secure_url",
+  ]);
+  const twitterKeys = new Set(["twitter:image", "twitter:image:src"]);
+  const addOg = (key: string, content: string | null) => {
+    const url = sink.absolute(content);
+    const last = og.at(-1);
+    if (url === undefined || last?.url === url) {
+      return;
+    }
+    // og:image:url and og:image:secure_url describe the preceding og:image, so
+    // they share its element and inherit any dimensions already seen for it.
+    if (key !== "og:image" && last !== undefined) {
+      og.push({
+        element: last.element,
+        height: last.height,
+        url,
+        width: last.width,
+      });
+      return;
+    }
+    og.push({ element: sink.next(), url });
+  };
+  const setDimension = (field: "width" | "height", content: string | null) => {
+    const last = og.at(-1);
+    const value = pixels(content);
+    if (last === undefined) {
+      return;
+    }
+    for (const entry of og) {
+      if (entry.element === last.element) {
+        entry[field] = value;
+      }
+    }
+  };
   for (const meta of nodeList(document.querySelectorAll("meta"))) {
     const key = (
       meta.getAttribute("property") ??
@@ -26,21 +63,11 @@ export const collectSharing = (
       ""
     ).toLowerCase();
     const content = meta.getAttribute("content");
-    if (
-      key === "og:image" ||
-      key === "og:image:url" ||
-      key === "og:image:secure_url"
-    ) {
-      const url = sink.absolute(content);
-      if (url !== undefined && og.at(-1)?.url !== url) {
-        og.push({ element: sink.next(), url });
-      }
+    if (ogUrlKeys.has(key)) {
+      addOg(key, content);
     } else if (key === "og:image:width" || key === "og:image:height") {
-      const last = og.at(-1);
-      if (last !== undefined) {
-        last[key === "og:image:width" ? "width" : "height"] = pixels(content);
-      }
-    } else if (key === "twitter:image" || key === "twitter:image:src") {
+      setDimension(key === "og:image:width" ? "width" : "height", content);
+    } else if (twitterKeys.has(key)) {
       sink.add(content, "twitter:image", sink.next());
     }
   }
@@ -108,9 +135,14 @@ export const collectJsonLd = (
       }
     }
   };
-  for (const script of nodeList(
-    document.querySelectorAll('script[type="application/ld+json"]')
-  )) {
+  for (const script of nodeList(document.querySelectorAll("script[type]"))) {
+    const mime = (script.getAttribute("type") ?? "")
+      .split(";")[0]
+      ?.trim()
+      .toLowerCase();
+    if (mime !== "application/ld+json") {
+      continue;
+    }
     try {
       const parsed: unknown = JSON.parse(script.textContent ?? "");
       walk(parsed);

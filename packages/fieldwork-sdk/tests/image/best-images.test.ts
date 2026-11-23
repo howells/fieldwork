@@ -244,24 +244,97 @@ describe("best images on a page", () => {
     }
   );
 
-  it("leaves out the site's header, navigation, footer and pop-up dialogs, but not a dialog in the content", async () => {
+  it("leaves out the site's header, navigation, footer and pop-up dialogs, including articles nested inside them, but keeps a hero also shown in main", async () => {
     const url = "https://shop.test/products/lamp";
     const { web } = kernelReading(
       url,
       `<html><body>
-<header>${big("header")}</header><nav>${big("nav")}</nav>
-<dialog open>${big("newsletter")}</dialog><div role="dialog">${big("promo")}</div>
-<main><img src="https://shop.test/img/lamp.jpg" width="800" height="800" alt="Lamp">
+<header>${big("header")}<img src="https://shop.test/img/hero.jpg" width="400" height="400" alt="Hero"></header><nav>${big("nav")}</nav>
+<dialog open>${big("newsletter")}<article>${big("dialog-article")}</article></dialog><div role="dialog">${big("promo")}</div>
+<main><img src="https://shop.test/img/hero.jpg" width="1200" height="900" alt="Hero"><img src="https://shop.test/img/lamp.jpg" width="800" height="800" alt="Lamp">
 <dialog>${big("lightbox")}</dialog></main>
-<footer>${big("footer")}</footer></body></html>`
+<footer>${big("footer")}<article>${big("footer-article")}</article></footer></body></html>`
     );
 
     const { images } = await bestImages(web, url, { render: "never" });
 
     expect(images.map((image) => image.url)).toStrictEqual([
       "https://shop.test/img/lightbox.jpg",
+      "https://shop.test/img/hero.jpg",
       "https://shop.test/img/lamp.jpg",
     ]);
+  });
+
+  it("prefers og:image:secure_url over http og:image even when dimensions come between them", async () => {
+    const url = "https://shop.test/";
+    const { web } = kernelReading(
+      url,
+      `<html><head>
+<meta property="og:image" content="http://shop.test/img/hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:secure_url" content="https://shop.test/img/hero.jpg">
+</head><body></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(nth(images, 0)).toMatchObject({
+      height: 630,
+      url: "https://shop.test/img/hero.jpg",
+      width: 1200,
+    });
+  });
+
+  it("lets a picture's source inherit its img's aspect ratio so a wider source beats a smaller fallback img", async () => {
+    const url = "https://shop.test/story";
+    const { web } = kernelReading(
+      url,
+      `<html><body><main><picture>
+        <source type="image/webp" srcset="https://shop.test/hero-1600.webp 1600w">
+        <img src="https://shop.test/hero-400.jpg" width="400" height="300" alt="Hero">
+      </picture></main></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(nth(images, 0)).toMatchObject({
+      height: 1200,
+      url: "https://shop.test/hero-1600.webp",
+      width: 1600,
+    });
+  });
+
+  it("reads JSON-LD scripts with a charset parameter and every url() in a multi-layer inline background", async () => {
+    const url = "https://shop.test/studio";
+    const { web } = kernelReading(
+      url,
+      `<html><head>
+        <script type="application/ld+json; charset=utf-8">{"@type":"Article","image":{"url":"https://shop.test/ld.jpg","width":1600,"height":1000}}</script>
+      </head><body><main>
+        <div style="background-image: url('/overlay.png'), url('/hero-bg.jpg')"></div>
+      </main></body></html>`
+    );
+
+    const { images } = await bestImages(web, url, { render: "never" });
+
+    expect(images.map((image) => image.url)).toStrictEqual([
+      "https://shop.test/ld.jpg",
+      "https://shop.test/overlay.png",
+      "https://shop.test/hero-bg.jpg",
+    ]);
+  });
+
+  it("refuses a non-http or invalid URL before opening a browser, even with render always", async () => {
+    const { calls, web } = kernelReading("https://shop.test/", "");
+
+    await expect(
+      bestImages(web, "file:///etc/passwd", { render: "always" })
+    ).rejects.toMatchObject({ code: "InvalidRequest" });
+    await expect(
+      bestImages(web, "not a url", { render: "always" })
+    ).rejects.toMatchObject({ code: "InvalidRequest" });
+    expect(calls).toHaveLength(0);
   });
 
   it("returns an image once when the page names it at http and https, and at sizes of one original", async () => {

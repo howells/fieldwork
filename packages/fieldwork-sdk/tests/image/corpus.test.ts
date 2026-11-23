@@ -28,11 +28,11 @@ import { kernelReading, kernelRendering } from "./kernel-reading.js";
 /** The cheap path's precision@1 when its floor was set, over 120 pages with the interior studio and material pages (0.658 before the rules that followed them); raise it as ranking improves. */
 const CHEAP_FLOOR = 0.725;
 
-/** The render path's precision@1 when its floor was set, over 116 rendered pages, 16 of them rendered again with other sites' scripts blocked (0.86 over the 100 that rendered first time); raise it as ranking improves. */
-const RENDER_FLOOR = 0.845;
+/** The render path's precision@1 when its floor was set, over 116 rendered pages, 16 of them rendered again with other sites' scripts blocked; raise it as ranking improves. */
+const RENDER_FLOOR = 0.853;
 
-/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set, over 116 pages (0.81 over the 100 that rendered first time); raise it as ranking improves. */
-const AUTO_FLOOR = 0.802;
+/** `render: "auto"`'s precision@1 on the rendered pages when its floor was set, over 116 pages; raise it as ranking improves. */
+const AUTO_FLOOR = 0.828;
 
 const Labels = z.object({
   pages: z.array(
@@ -60,6 +60,7 @@ const Renders = z.object({
 /** What the render script returned in Kernel's browser, as saved. */
 const Render = z.object({
   candidates: z.array(z.unknown()),
+  failed: z.array(z.string()).optional(),
   measured: z.array(
     z.object({ height: z.number(), url: z.string(), width: z.number() })
   ),

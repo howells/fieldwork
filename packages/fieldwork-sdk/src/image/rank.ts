@@ -84,7 +84,12 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   const groups = new Map<number, ImageCandidate[]>();
   for (const candidate of candidates) {
     const root = find(candidate.element);
-    groups.set(root, [...(groups.get(root) ?? []), candidate]);
+    const existing = groups.get(root);
+    if (existing === undefined) {
+      groups.set(root, [candidate]);
+    } else {
+      existing.push(candidate);
+    }
   }
   return [...groups.values()];
 };
@@ -137,9 +142,23 @@ const renderedPlace = (
   };
 };
 
+/** The size to report on the cheap path: the CDN original's embedded size, else the candidate's declared size. */
+const cheapSize = (
+  original: ReturnType<typeof resolveOriginal>,
+  shown: ImageCandidate
+): Size => {
+  if (original.width !== undefined && original.height !== undefined) {
+    return original;
+  }
+  return shown.width === undefined || shown.height === undefined
+    ? original
+    : shown;
+};
+
 /**
- * The URL an image is returned at and its size: measured, else declared,
- * else named by the CDN's URL. See `renderedPlace` for a rendered page.
+ * The URL an image is returned at and its size: measured, else the CDN
+ * original's embedded size when the CDN's URL names it, else declared. See
+ * `renderedPlace` for a rendered page.
  */
 const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
   const original = resolveOriginal(shown.url);
@@ -148,32 +167,53 @@ const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
   if (rendered !== null) {
     return rendered;
   }
-  const size =
-    shown.width === undefined || shown.height === undefined ? original : shown;
   return {
     measured: false,
     url: original.url,
     verified: original.verified,
-    ...sized(size),
+    ...sized(cheapSize(original, shown)),
   };
 };
 
 /**
+ * The best candidate in `candidates` that did not fail to load in the browser,
+ * paired with its resolved place, or null when every candidate failed.
+ */
+const pickPlace = (
+  candidates: ImageCandidate[],
+  measured: Measured | undefined
+) => {
+  const remaining = [...candidates];
+  while (remaining.length > 0) {
+    const shown = shownCandidate(remaining);
+    if (shown === undefined) {
+      break;
+    }
+    const place = placeOf(shown, measured);
+    if (place !== "failed") {
+      return { place, shown };
+    }
+    remaining.splice(remaining.indexOf(shown), 1);
+  }
+  return null;
+};
+
+/**
  * One image per group, at the group's best candidate, or undefined when the
- * rules leave it out or the browser could not load it.
+ * rules leave it out or the browser could not load any of its URLs.
  */
 const toImage = (
   candidates: ImageCandidate[],
   measured: Measured | undefined
 ): BestImage | undefined => {
-  const shown = shownCandidate(candidates);
-  if (shown === undefined) {
+  if (candidates.length === 0) {
     throw new Error("an image group has no candidates");
   }
-  const place = placeOf(shown, measured);
-  if (place === "failed") {
+  const picked = pickPlace(candidates, measured);
+  if (picked === null) {
     return undefined;
   }
+  const { place, shown } = picked;
   const score = judge(
     candidates,
     {
@@ -192,7 +232,9 @@ const toImage = (
     sources: [
       ...new Set(candidates.map((candidate) => candidate.source)),
       ...(candidates.some(
-        (candidate) => candidate.context?.layout?.lcp === true
+        (candidate) =>
+          candidate.context?.chrome !== true &&
+          candidate.context?.layout?.lcp === true
       )
         ? (["lcp"] as const)
         : []),

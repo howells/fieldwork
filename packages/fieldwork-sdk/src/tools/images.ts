@@ -50,16 +50,12 @@ export const findImages = (
   }
   const router: ImageRouter = web;
   return async (...args) => {
-    const [url, { timeout, signal, ...options }] = z.parse(Arguments, args);
-    // `timeout` is a deadline across the read and the render, so it joins the signal.
-    const signals = [
-      signal,
-      timeout === undefined ? undefined : AbortSignal.timeout(timeout),
-    ].filter((item) => item !== undefined);
-    const { renderError, ...found } = await bestImages(router, url, {
-      ...options,
-      signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
-    });
+    const [url, options] = z.parse(Arguments, args);
+    const {
+      raw: _raw,
+      renderError,
+      ...found
+    } = await bestImages(router, url, options);
     return z.parse(jsonValue, {
       ...found,
       ...(renderError && {

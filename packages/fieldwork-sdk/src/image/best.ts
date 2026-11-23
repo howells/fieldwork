@@ -6,6 +6,7 @@ import { createDocument } from "@mixmark-io/domino";
 
 import { FieldworkError, invalidRequest } from "../errors.js";
 import type { ActResult, Meta, Page } from "../types.js";
+import { checkCallSettings } from "../util.js";
 import { blockedBy } from "./blocked.js";
 import { collectImages } from "./collect.js";
 import { rankImages } from "./rank.js";
@@ -63,6 +64,8 @@ export interface BestImagesOptions {
   render?: "never" | "always" | "auto";
   /** Cancels the read and the render. */
   signal?: AbortSignal;
+  /** Bounds the read and the render together, in milliseconds. */
+  timeout?: number;
   /** How many times the read and the render repeat a request that can succeed on repeat; see `CallOptions`. */
   retries?: number;
 }
@@ -102,6 +105,20 @@ const checkLimit = (provider: string, limit: number | undefined) => {
   }
 };
 
+/** Throws `InvalidRequest` unless `url` parses and is http or https, before any provider call or browser session. */
+const checkUrl = (provider: string, url: string) => {
+  const parsed = URL.parse(url);
+  if (parsed === null) {
+    throw invalidRequest(provider, `cannot read ${url}: it is not a URL`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw invalidRequest(
+      provider,
+      `reads only http and https URLs, not ${parsed.protocol} (${url})`
+    );
+  }
+};
+
 /**
  * The page's HTML. Throws `ProviderError`, with the read's `meta`, when the
  * page answered with a status that is not 2xx or came back empty: an empty
@@ -111,9 +128,9 @@ const htmlOf = (provider: string, url: string, page: Page): string => {
   const { meta, statusCode } = page;
   if (statusCode !== undefined && (statusCode < 200 || statusCode > 299)) {
     throw new FieldworkError(
-      "ProviderError",
+      statusCode === 404 || statusCode === 410 ? "NotFound" : "ProviderError",
       `${provider} read ${url} but the page answered ${statusCode}`,
-      { cause: page.raw, meta, provider }
+      { cause: page.raw, meta, provider, status: statusCode }
     );
   }
   const html = page.rawHtml?.trim() ?? "";
@@ -263,10 +280,11 @@ const RENDERED_AGAIN =
   "the page failed in the browser, so it was rendered again with other sites' scripts blocked";
 
 /**
- * The render path's images, from the render script's value. Throws
- * `ProviderError`, with `meta` covering every call so far, when the script
- * returned something else, the page answered an error status, or it has no
- * images and is a bot check, captcha or consent wall instead.
+ * The render path's images, from the render script's value. Throws `NotFound`
+ * for 404/410 and `ProviderError` otherwise, with `meta` covering every call
+ * so far, when the script returned something else, the page answered an error
+ * status, or it has no images and is a bot check, captcha or consent wall
+ * instead.
  */
 const renderedImages = (
   provider: string,
@@ -274,11 +292,17 @@ const renderedImages = (
   act: ActResult,
   meta: Meta | undefined
 ): BestImage[] => {
-  const fail = (message: string, cause: unknown) =>
-    new FieldworkError("ProviderError", `${provider} ${message}`, {
+  const fail = (
+    message: string,
+    cause: unknown,
+    code: "NotFound" | "ProviderError" = "ProviderError",
+    status?: number
+  ) =>
+    new FieldworkError(code, `${provider} ${message}`, {
       cause,
       provider,
       ...(meta && { meta }),
+      ...(status !== undefined && { status }),
     });
   let rendered: RenderedPage;
   try {
@@ -288,7 +312,12 @@ const renderedImages = (
   }
   const { status } = rendered;
   if (status !== undefined && (status < 200 || status > 299)) {
-    throw fail(`rendered ${url} but the page answered ${status}`, act.raw);
+    throw fail(
+      `rendered ${url} but the page answered ${status}`,
+      act.raw,
+      status === 404 || status === 410 ? "NotFound" : "ProviderError",
+      status
+    );
   }
   const images = rankImages(rendered.candidates, rendered.measured);
   if (images.length === 0 && rendered.blocked !== undefined) {
@@ -299,6 +328,23 @@ const renderedImages = (
   }
   return images;
 };
+
+/** Attaches combined `meta` to a rethrown `FieldworkError` when earlier calls already ran. */
+const withCombinedMeta = (
+  error: FieldworkError,
+  meta: Meta | undefined
+): FieldworkError =>
+  meta === undefined
+    ? error
+    : new FieldworkError(error.code, error.message, {
+        cause: error.cause,
+        jobId: error.jobId,
+        meta,
+        provider: error.provider,
+        retryAfter: error.retryAfter,
+        retryable: error.retryable,
+        status: error.status,
+      });
 
 /**
  * Renders the page through `act` and ranks what it shows. A page that fails
@@ -317,7 +363,8 @@ const renderWithReadFallback = async (
   url: string,
   read: Read | undefined,
   options: BestImagesOptions,
-  call: Call
+  call: Call,
+  deadline: number | undefined
 ): Promise<BestImages> => {
   const acts: ActResult[] = [];
   /** Every call's usage: the read's, each act's, and `thrown`'s, an act that threw. */
@@ -348,9 +395,15 @@ const renderWithReadFallback = async (
       options.limit
     );
   const render = async (blockOtherSitesScripts: boolean) => {
+    const remaining =
+      deadline === undefined ? undefined : deadline - Date.now();
+    const timeout =
+      remaining === undefined
+        ? RENDER_TIMEOUT
+        : Math.max(1, Math.min(RENDER_TIMEOUT, remaining));
     const act = await web.act(renderScript(url, { blockOtherSitesScripts }), {
       ...call,
-      timeout: RENDER_TIMEOUT,
+      timeout,
     });
     acts.push(act);
     return act;
@@ -358,16 +411,21 @@ const renderWithReadFallback = async (
   let act: ActResult;
   try {
     act = await render(false);
-    if (act.error !== undefined && pageFailed(act.error)) {
+    if (
+      act.error !== undefined &&
+      pageFailed(act.error) &&
+      call.signal?.aborted !== true
+    ) {
       act = await render(true);
     }
   } catch (error) {
-    if (
-      canStandIn(read) &&
-      error instanceof FieldworkError &&
-      error.code !== "Aborted"
-    ) {
-      return fallBack(read, error, error);
+    if (error instanceof FieldworkError) {
+      if (canStandIn(read) && error.code !== "Aborted") {
+        return fallBack(read, error, error);
+      }
+      if (read !== undefined || acts.length > 0) {
+        throw withCombinedMeta(error, metaOf(error));
+      }
     }
     throw error;
   }
@@ -394,6 +452,34 @@ const renderWithReadFallback = async (
   );
 };
 
+/** Combines `signal` with a deadline from `timeout`, when either is set. */
+const callSignal = (
+  signal: AbortSignal | undefined,
+  timeout: number | undefined
+): AbortSignal | undefined => {
+  const signals = [
+    signal,
+    timeout === undefined ? undefined : AbortSignal.timeout(timeout),
+  ].filter((item) => item !== undefined);
+  return signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+};
+
+/** Resolves the providers `render` requires, throwing `Unsupported` when either is missing. */
+const providersFor = (
+  web: ImageRouter,
+  render: "never" | "always" | "auto"
+) => {
+  const reader = render === "always" ? undefined : web.providerFor("read");
+  if (render !== "always" && reader === undefined) {
+    throw new FieldworkError(
+      "Unsupported",
+      "this Fieldwork does not offer read"
+    );
+  }
+  const actor = render === "never" ? undefined : actProvider(web);
+  return { actor, primary: reader ?? actor ?? "fieldwork", reader };
+};
+
 /**
  * The best images on a page, largest first: `bestImages(web, url, { limit, render })`.
  * Reads the page through `web.read`, parses its HTML, gathers every image it
@@ -408,48 +494,54 @@ const renderWithReadFallback = async (
  * failure as `renderError`.
  *
  * Throws what the read or act throws, `Unsupported` when `web` cannot read
- * or act, `ProviderError` for an error status, an empty page, a page with no
- * images that is a bot check, captcha, access-denied page or consent wall,
- * or a failed render the read cannot stand in for (with the usage so far), and
- * `InvalidRequest` for a `limit` that is not a positive whole number.
+ * or act, `NotFound` for a 404 or 410 page, `ProviderError` for another error
+ * status, an empty page, a page with no images that is a bot check, captcha,
+ * access-denied page or consent wall, or a failed render the read cannot stand
+ * in for (with the usage so far), and `InvalidRequest` for an invalid URL,
+ * `timeout`, `retries` or a `limit` that is not a positive whole number.
  */
 export const bestImages = async <R extends ImageRouter>(
   web: R & RawReader<R>,
   url: string,
   options: BestImagesOptions = {}
 ): Promise<BestImages> => {
-  const provider = web.providerFor("read");
-  if (provider === undefined) {
-    throw new FieldworkError(
-      "Unsupported",
-      "this Fieldwork does not offer read"
-    );
-  }
-  checkLimit(provider, options.limit);
   const render = options.render ?? "auto";
-  const call: Call = { retries: options.retries, signal: options.signal };
-  if (render === "never") {
-    const read = await readImages(web, provider, url, call);
+  const { actor, primary, reader } = providersFor(web, render);
+  checkLimit(primary, options.limit);
+  checkUrl(primary, url);
+  checkCallSettings({ retries: options.retries, timeout: options.timeout });
+  const deadline =
+    options.timeout === undefined ? undefined : Date.now() + options.timeout;
+  const call: Call = {
+    retries: options.retries,
+    signal: callSignal(options.signal, options.timeout),
+  };
+  const read =
+    reader === undefined ? undefined : await readImages(web, reader, url, call);
+  if (render === "never" && read !== undefined && reader !== undefined) {
     if (read.blocked !== undefined) {
       throw new FieldworkError(
         "ProviderError",
-        `${provider} read ${url} but got ${read.blocked} instead of the page`,
+        `${reader} read ${url} but got ${read.blocked} instead of the page`,
         {
           cause: read.page.raw,
-          provider,
+          provider: reader,
           ...(read.page.meta && { meta: read.page.meta }),
         }
       );
     }
     return readResult(read, options.limit);
   }
-  const actor = actProvider(web);
-  const read =
-    render === "always"
-      ? undefined
-      : await readImages(web, provider, url, call);
   if (read !== undefined && hasSizedClearLeader(read.images)) {
     return readResult(read, options.limit);
   }
-  return await renderWithReadFallback(web, actor, url, read, options, call);
+  return await renderWithReadFallback(
+    web,
+    actor ?? actProvider(web),
+    url,
+    read,
+    options,
+    call,
+    deadline
+  );
 };

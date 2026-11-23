@@ -9,7 +9,7 @@
 // exception is leaving out SVGs, which the spec asks for and which costs
 // the corpus nothing.
 
-import type { ImageCandidate, ImageContext } from "./collect.js";
+import type { ImageCandidate } from "./collect.js";
 
 /** The sources that name an image for sharing the page. */
 const SHARING = new Set(["og:image", "twitter:image"]);
@@ -44,16 +44,21 @@ const DEPTH = 500;
  */
 const UNSHOWN_BOX = 100_000;
 
+/** The pathname of `url`, or empty when `url` cannot parse. */
+const pathnameOf = (url: string) => URL.parse(url)?.pathname ?? "";
+
 /**
- * The area of the largest box the page shows the image at, weighted by how
- * far its bottom edge runs below the first viewport, so a tall image that
- * only starts in the first viewport gives way to the one shown whole there; `UNSHOWN_BOX` when no element of it
- * is laid out, such as a sharing image. Undefined when its elements are laid
- * out but every box is empty: the page holds the image without showing it,
- * as with a tracking pixel or a hidden slide.
+ * The area of the largest non-chrome box the page shows the image at, weighted
+ * by how far its bottom edge runs below the first viewport, so a tall image
+ * that only starts in the first viewport gives way to the one shown whole
+ * there; `UNSHOWN_BOX` when no content element of it is laid out (or it is
+ * also named in metadata), such as a sharing image. Undefined when its content
+ * elements are laid out, every box is empty, and no metadata names it: the
+ * page holds the image without showing it, as with a tracking pixel or a
+ * hidden slide.
  */
-const shownArea = (candidates: ImageCandidate[]) => {
-  const boxes = candidates.flatMap(({ context }) =>
+const shownArea = (candidates: ImageCandidate[], content: ImageCandidate[]) => {
+  const boxes = content.flatMap(({ context }) =>
     context?.layout === undefined ? [] : [context.layout]
   );
   if (boxes.length === 0) {
@@ -66,7 +71,12 @@ const shownArea = (candidates: ImageCandidate[]) => {
         (1 + Math.max(0, layout.top + layout.height - FOLD) / DEPTH)
     )
   );
-  return best === 0 ? undefined : best;
+  if (best > 0) {
+    return best;
+  }
+  return candidates.some((candidate) => candidate.context === undefined)
+    ? UNSHOWN_BOX
+    : undefined;
 };
 
 /** The declared pixel area, or the area assumed for an image named without one. */
@@ -79,10 +89,17 @@ const areaOf = (candidates: ImageCandidate[], top: ImageCandidate) => {
     : UNSIZED_AREA;
 };
 
-/** How much a figure and alt text raise an image. */
-const contentWeight = (context: ImageContext | undefined) =>
-  (context?.figure === true ? 1.5 : 1) *
-  (context !== undefined && context.alt !== "" ? 1.2 : 1);
+/** How much a figure and alt text raise an image, across its non-chrome placements. */
+const contentWeight = (content: ImageCandidate[]) => {
+  const figure = content.some(
+    (candidate) => candidate.context?.figure === true
+  );
+  const alt = content.some(
+    (candidate) =>
+      candidate.context !== undefined && candidate.context.alt !== ""
+  );
+  return (figure ? 1.5 : 1) * (alt ? 1.2 : 1);
+};
 
 /**
  * How much naming the image for sharing raises it: most when the page also
@@ -94,7 +111,7 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
   if (!candidates.some((candidate) => SHARING.has(candidate.source))) {
     return 1;
   }
-  if (SITE_CARD.test(new URL(top.url).pathname)) {
+  if (SITE_CARD.test(pathnameOf(top.url))) {
     return 0.01;
   }
   return candidates.some(
@@ -109,34 +126,39 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
  * The score of an image, from its candidates and `top`, the largest of them:
  * its area, weighted by the rules. `rendered` says whether the page was
  * rendered, and so whether its boxes rank it. Undefined when the image is
- * left out: it sits in the site's header, nav or footer, it is an SVG, its
- * known size is too small for content (which leaves out 1×1 tracking
- * pixels and spacers), or a rendered page holds it without showing it.
+ * left out: every DOM placement sits in the site's header, nav, footer or
+ * pop-up dialog, it is an SVG, its known size is too small for content (which
+ * leaves out 1×1 tracking pixels and spacers), or a rendered page holds it
+ * without showing it.
  */
 export const judge = (
   candidates: ImageCandidate[],
   top: ImageCandidate,
   rendered: boolean
 ): number | undefined => {
-  const context = candidates.find(
-    (candidate) => candidate.context !== undefined
-  )?.context;
+  const dom = candidates.filter((candidate) => candidate.context !== undefined);
+  const content = dom.filter((candidate) => candidate.context?.chrome !== true);
   if (
-    context?.chrome === true ||
-    SVG_PATH.test(new URL(top.url).pathname) ||
+    (dom.length > 0 && content.length === 0) ||
+    SVG_PATH.test(pathnameOf(top.url)) ||
     (top.width ?? MIN_SIDE) < MIN_SIDE ||
     (top.height ?? MIN_SIDE) < MIN_SIDE
   ) {
     return undefined;
   }
-  const area = rendered ? shownArea(candidates) : areaOf(candidates, top);
+  const area = rendered
+    ? shownArea(candidates, content)
+    : areaOf(candidates, top);
   if (area === undefined) {
     return undefined;
   }
+  const lcp = content.some(
+    (candidate) => candidate.context?.layout?.lcp === true
+  );
   return (
     area *
-    contentWeight(context) *
+    contentWeight(content) *
     sharingWeight(candidates, top) *
-    (context?.layout?.lcp === true ? LCP_WEIGHT : 1)
+    (lcp ? LCP_WEIGHT : 1)
   );
 };

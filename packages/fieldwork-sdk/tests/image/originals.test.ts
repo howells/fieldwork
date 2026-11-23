@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bestImages } from "../../src/image.js";
+import { bestImages, resolveOriginal } from "../../src/image.js";
 import { nth } from "../helpers.js";
 import { kernelReading } from "./kernel-reading.js";
 
@@ -201,5 +201,70 @@ describe("each image at its largest original", () => {
     const image = await bestOf(shown);
 
     expect(image).toMatchObject({ url: shown, variants: [], verified: true });
+  });
+
+  it("reads Sanity and Storyblok dimensions even when the URL is already the original", () => {
+    expect(
+      resolveOriginal(
+        "https://cdn.sanity.io/images/project/production/abc123-2400x1600.jpg"
+      )
+    ).toStrictEqual({
+      height: 1600,
+      url: "https://cdn.sanity.io/images/project/production/abc123-2400x1600.jpg",
+      verified: true,
+      width: 2400,
+    });
+    expect(
+      resolveOriginal(
+        "https://a.storyblok.com/f/212319/3174x2381/f525b9e092/demo.png"
+      )
+    ).toStrictEqual({
+      height: 2381,
+      url: "https://a.storyblok.com/f/212319/3174x2381/f525b9e092/demo.png",
+      verified: true,
+      width: 3174,
+    });
+  });
+
+  it("reports the CDN original's embedded dimensions instead of smaller resized markup dimensions", async () => {
+    const { web } = kernelReading(
+      page,
+      `<html><body><main>
+        <img src="https://cdn.sanity.io/images/p/prod/hero-3000x2000.jpg?w=400" width="400" height="267" alt="Hero">
+      </main></body></html>`
+    );
+
+    const { images } = await bestImages(web, page, { render: "never" });
+
+    expect(nth(images, 0)).toMatchObject({
+      height: 2000,
+      measured: false,
+      url: "https://cdn.sanity.io/images/p/prod/hero-3000x2000.jpg",
+      verified: false,
+      width: 3000,
+    });
+  });
+
+  it("strips generic numeric query parameters cleanly without leaving their value behind", () => {
+    expect(
+      resolveOriginal("https://photos.site.test/lake.jpg?123=456&keep=1")
+    ).toStrictEqual({
+      url: "https://photos.site.test/lake.jpg?keep=1",
+      verified: false,
+    });
+  });
+
+  it.each([
+    "not a url",
+    "https://site.test/_next/image?url=&w=800&q=75",
+    "https://site.test/_next/image?url=http://[bad&w=800&q=75",
+    "https://site.test/_next/image?url=data:image/svg+xml,%3Csvg/%3E&w=800&q=75",
+    "https://site.test/_next/image?url=javascript:alert(1)&w=800&q=75",
+    "https://site.test/cdn-cgi/image/width=800/javascript:alert(1)",
+    "https://site.test/cdn-cgi/image/width=800/http://[bad",
+  ])("does not crash or escape http(s) on %s", (malformed) => {
+    const resolved = resolveOriginal(malformed);
+    expect(resolved.url).toBe(malformed);
+    expect(resolved.verified).toBe(true);
   });
 });

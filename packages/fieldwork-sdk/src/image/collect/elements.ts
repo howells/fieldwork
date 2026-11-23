@@ -37,17 +37,21 @@ export const contextOf = (
     chrome: false,
     figure: false,
   };
-  let content = false;
   for (let parent = from; parent !== null; parent = parent.parentNode) {
     const tag = parent.nodeName.toLowerCase();
-    content ||= tag === "main" || tag === "article";
     context.figure ||= tag === "figure";
-    context.chrome ||=
+    if (tag === "main" || tag === "article") {
+      // Any chrome tag seen so far sits inside the page's content, such as an
+      // article's own header or a lightbox dialog inside main.
+      context.chrome = false;
+    } else if (
       chromeTags.has(tag) ||
       (tag !== "#document" &&
-        chromeRoles.has(parent.getAttribute("role") ?? ""));
+        chromeRoles.has(parent.getAttribute("role") ?? ""))
+    ) {
+      context.chrome = true;
+    }
   }
-  context.chrome &&= !content;
   return context;
 };
 
@@ -75,10 +79,14 @@ export const addSrcset = (
         ?.groups ?? {};
     const value = Number(descriptor.value);
     let entryWidth: number | undefined;
-    if (descriptor.unit?.toLowerCase() === "w") {
+    if (descriptor.unit?.toLowerCase() === "w" && value > 0) {
       entryWidth = value;
-    } else if (descriptor.unit !== undefined && width !== undefined) {
-      entryWidth = width * value;
+    } else if (
+      descriptor.unit !== undefined &&
+      value > 0 &&
+      width !== undefined
+    ) {
+      entryWidth = Math.round(width * value);
     } else if (entry.descriptor === "") {
       entryWidth = width;
     }
@@ -143,7 +151,7 @@ export const addImg = (
 export const collectImgs = (document: CollectDocument, sink: CandidateSink) => {
   const pictures = new Map<
     CollectElement,
-    { context: ImageContext; element: number }
+    { context: ImageContext; declared: Declared; element: number }
   >();
   for (const img of nodeList(document.querySelectorAll("img"))) {
     if (isInside(img, "noscript")) {
@@ -153,15 +161,22 @@ export const collectImgs = (document: CollectDocument, sink: CandidateSink) => {
     const context = sink.placed(img, img.parentNode);
     const picture = img.parentNode;
     if (picture !== null && picture.nodeName.toLowerCase() === "picture") {
-      pictures.set(picture, { context, element });
+      pictures.set(picture, {
+        context,
+        declared: {
+          height: pixels(img.getAttribute("height")),
+          width: pixels(img.getAttribute("width")),
+        },
+        element,
+      });
     }
     addImg(sink, img, element, context, false);
   }
-  for (const [picture, { context, element }] of pictures) {
+  for (const [picture, { context, declared: fallback, element }] of pictures) {
     for (const source of nodeList(picture.querySelectorAll("source"))) {
       const declared = {
-        height: pixels(source.getAttribute("height")),
-        width: pixels(source.getAttribute("width")),
+        height: pixels(source.getAttribute("height")) ?? fallback.height,
+        width: pixels(source.getAttribute("width")) ?? fallback.width,
       };
       for (const name of ["srcset", ...lazyAttributes().srcset]) {
         addSrcset(
@@ -204,17 +219,22 @@ export const collectBackgrounds = (
 ) => {
   for (const styled of nodeList(document.querySelectorAll("[style]"))) {
     const style = styled.getAttribute("style") ?? "";
-    for (const match of style.matchAll(
-      /background(?:-image)?\s*:[^;]*?url\(\s*(?<quote>['"]?)(?<url>.*?)\k<quote>\s*\)/giu
+    for (const declaration of style.matchAll(
+      /background(?:-image)?\s*:(?<value>[^;]*)/giu
     )) {
-      sink.add(
-        match.groups?.url,
-        "css-background",
-        sink.next(),
-        undefined,
-        undefined,
-        sink.placed(styled, styled)
-      );
+      const value = declaration.groups?.value ?? "";
+      for (const match of value.matchAll(
+        /url\(\s*(?<quote>['"]?)(?<url>.*?)\k<quote>\s*\)/giu
+      )) {
+        sink.add(
+          match.groups?.url,
+          "css-background",
+          sink.next(),
+          undefined,
+          undefined,
+          sink.placed(styled, styled)
+        );
+      }
     }
   }
 };

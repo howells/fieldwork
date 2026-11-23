@@ -85,3 +85,25 @@ export const kernelRendering = (options: {
   });
   return { calls, web };
 };
+
+/** The page the render tests render. */
+export const URL_APP = "https://app.test/gallery";
+
+/** A candidate as the render script returns it: an img in the content, laid out. */
+export const shown = (
+  url: string,
+  element: number,
+  layout: { width: number; height: number; lcp?: boolean },
+  declared: { width?: number; height?: number } = {}
+) => ({
+  context: {
+    alt: "",
+    chrome: false,
+    figure: false,
+    layout: { lcp: false, top: 0, ...layout },
+  },
+  element,
+  source: "img",
+  url,
+  ...declared,
+});

@@ -67,12 +67,152 @@ const siteOf = (host) => {
   const secondLevel = labels.length > 2 && labels.at(-1).length === 2 && ["ac", "co", "com", "edu", "gov", "net", "org"].includes(labels.at(-2));
   return labels.slice(secondLevel ? -3 : -2).join(".");
 };
-const ownSite = siteOf(new URL(url).hostname);
+const pageSite = () => {
+  const current = typeof page.url === "function" ? page.url() : url;
+  try {
+    const target = current.startsWith("http://") || current.startsWith("https://") ? current : url;
+    return siteOf(new URL(target).hostname);
+  } catch {
+    return "";
+  }
+};
 await page.route("**/*", (route) => {
   const request = route.request();
-  return request.resourceType() === "script" && siteOf(new URL(request.url()).hostname) !== ownSite ? route.abort() : route.continue();
+  if (request.resourceType() !== "script") return route.continue();
+  let scriptUrl;
+  try {
+    scriptUrl = new URL(request.url());
+  } catch {
+    return route.continue();
+  }
+  if (scriptUrl.protocol !== "http:" && scriptUrl.protocol !== "https:") return route.continue();
+  const ownSite = pageSite();
+  return ownSite !== "" && siteOf(scriptUrl.hostname) !== ownSite ? route.abort() : route.continue();
 });
 `;
+
+/** Records the LCP element before any scroll, disconnects the observer, then scrolls to wake lazy images. */
+const LCP_AND_SCROLL = `
+await responding(page.evaluate((wait) => new Promise((resolve) => {
+  let observer;
+  const done = () => {
+    clearTimeout(timer);
+    observer?.disconnect?.();
+    resolve();
+  };
+  const timer = setTimeout(done, wait);
+  observer = new PerformanceObserver((list) => {
+    const last = list.getEntries().at(-1);
+    if (last !== undefined) window.__fieldworkLcp = last.element;
+    done();
+  });
+  observer.observe({ type: "largest-contentful-paint", buffered: true });
+}), caps.paint), caps.paint);
+await responding(page.evaluate(async ({ scroll, step }) => {
+  const end = Date.now() + scroll;
+  for (let y = innerHeight; y < document.documentElement.scrollHeight && Date.now() < end; y += innerHeight) {
+    scrollTo(0, y);
+    await new Promise((resolve) => setTimeout(resolve, step));
+  }
+  scrollTo(0, 0);
+}, caps), caps.scroll);`;
+
+/** Collects candidates with layout boxes, harvests loaded DOM img sizes, and measures the likeliest originals. */
+const COLLECT_AND_MEASURE = `
+const found = await responding(page.evaluate(async ({ images, measure }) => {
+  const collectImages = ${collectImagesSource};
+  const blockedBy = ${blockedBy.toString()};
+  const resolveOriginal = ${resolveOriginal.toString()};
+  const shownCandidate = ${shownCandidate.toString()};
+  const probe = (element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      height: Math.round(box.height),
+      lcp: element === window.__fieldworkLcp,
+      top: Math.round(box.top + scrollY),
+      width: Math.round(box.width),
+    };
+  };
+  const known = new Map();
+  for (const img of Array.from(document.querySelectorAll("img"))) {
+    const src = img.currentSrc || img.getAttribute("src");
+    if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 && typeof src === "string" && src !== "") {
+      try {
+        const abs = new URL(src, location.href).href;
+        if (abs.startsWith("http://") || abs.startsWith("https://")) {
+          known.set(abs, { height: img.naturalHeight, url: abs, width: img.naturalWidth });
+        }
+      } catch {}
+    }
+  }
+  const candidates = collectImages(document, location.href, probe);
+  const svgPath = /\\.svgz?$/iu;
+  const isSvg = (src) => {
+    try {
+      return svgPath.test(new URL(src).pathname);
+    } catch {
+      return false;
+    }
+  };
+  const imageKey = (src) => resolveOriginal(src).url.replace(/^http:/u, "https:");
+  const byElement = new Map();
+  for (const candidate of candidates) {
+    if (candidate.context?.chrome === true) continue;
+    const list = byElement.get(candidate.element);
+    if (list === undefined) byElement.set(candidate.element, [candidate]);
+    else list.push(candidate);
+  }
+  const byKey = new Map();
+  for (const group of byElement.values()) {
+    const shown = shownCandidate(group);
+    if (shown === undefined || isSvg(shown.url)) continue;
+    const key = imageKey(shown.url);
+    const merged = byKey.get(key);
+    if (merged === undefined) byKey.set(key, [...group]);
+    else merged.push(...group);
+  }
+  const weightedArea = (layout) => (layout.width * layout.height) / (1 + Math.max(0, layout.top + layout.height - 800) / 500);
+  const placed = [...byKey.values()].map((group) => {
+    const layouts = group.flatMap((candidate) => candidate.context?.layout === undefined ? [] : [candidate.context.layout]);
+    const lcp = layouts.some((layout) => layout.lcp);
+    const weight = layouts.length === 0 ? 0 : Math.max(...layouts.map(weightedArea));
+    return { hasLayout: layouts.length > 0, lcp, shown: shownCandidate(group), weight };
+  });
+  const laidOut = placed
+    .filter(({ hasLayout, weight }) => hasLayout && weight > 0)
+    .sort((a, b) => Number(b.lcp) - Number(a.lcp) || b.weight - a.weight)
+    .slice(0, images);
+  const named = placed.filter(({ hasLayout }) => !hasLayout).slice(0, images);
+  const likeliest = [...laidOut, ...named];
+  const urls = new Set();
+  for (const { shown } of likeliest) {
+    const original = resolveOriginal(shown.url);
+    if (!known.has(original.url)) urls.add(original.url);
+    if (!original.verified && !known.has(shown.url)) urls.add(shown.url);
+  }
+  let timer;
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(resolve, measure);
+  });
+  let sizes = [];
+  try {
+    sizes = await Promise.all([...urls].map((src) => Promise.race([
+      new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(image.naturalWidth > 0 ? { height: image.naturalHeight, url: src, width: image.naturalWidth } : undefined);
+        image.onerror = () => resolve({ failed: src });
+        image.src = src;
+      }),
+      deadline.then(() => undefined),
+    ])));
+  } finally {
+    clearTimeout(timer);
+  }
+  for (const size of sizes) {
+    if (size?.width !== undefined) known.set(size.url, size);
+  }
+  return { blocked: blockedBy(document, location.href) ?? null, candidates, failed: sizes.filter((size) => size?.failed !== undefined).map((size) => size.failed), measured: [...known.values()], url: location.href };
+}, caps), caps.measure);`;
 
 /**
  * The Playwright script that renders `url` and returns a `Rendered`, with
@@ -100,71 +240,7 @@ const responding = async (call, cap) => {
   } finally {
     clearTimeout(timer);
   }
-};
-await responding(page.evaluate((wait) => new Promise((resolve) => {
-  setTimeout(resolve, wait);
-  new PerformanceObserver((list) => {
-    const last = list.getEntries().at(-1);
-    if (last !== undefined) window.__fieldworkLcp = last.element;
-    resolve();
-  }).observe({ type: "largest-contentful-paint", buffered: true });
-}), caps.paint), caps.paint);
-await responding(page.evaluate(async ({ scroll, step }) => {
-  const end = Date.now() + scroll;
-  for (let y = innerHeight; y < document.documentElement.scrollHeight && Date.now() < end; y += innerHeight) {
-    scrollTo(0, y);
-    await new Promise((resolve) => setTimeout(resolve, step));
-  }
-  scrollTo(0, 0);
-}, caps), caps.scroll);
-const found = await responding(page.evaluate(async ({ images, measure }) => {
-  const collectImages = ${collectImagesSource};
-  const blockedBy = ${blockedBy.toString()};
-  const resolveOriginal = ${resolveOriginal.toString()};
-  const shownCandidate = ${shownCandidate.toString()};
-  const probe = (element) => {
-    const box = element.getBoundingClientRect();
-    return {
-      height: Math.round(box.height),
-      lcp: element === window.__fieldworkLcp,
-      top: Math.round(box.top + scrollY),
-      width: Math.round(box.width),
-    };
-  };
-  const candidates = collectImages(document, location.href, probe);
-  const groups = new Map();
-  for (const candidate of candidates) {
-    if (candidate.context?.chrome === true) continue;
-    groups.set(candidate.element, [...(groups.get(candidate.element) ?? []), candidate]);
-  }
-  const placed = [...groups.values()].map((group) => {
-    const layout = group.find((candidate) => candidate.context?.layout !== undefined)?.context.layout;
-    return { layout, shown: shownCandidate(group) };
-  });
-  const laidOut = placed
-    .filter(({ layout }) => layout !== undefined && layout.width * layout.height > 0)
-    .sort((a, b) => Number(b.layout.lcp) - Number(a.layout.lcp) || b.layout.width * b.layout.height - a.layout.width * a.layout.height)
-    .slice(0, images);
-  const named = placed.filter(({ layout }) => layout === undefined).slice(0, images);
-  const likeliest = [...laidOut, ...named];
-  const urls = new Set();
-  for (const { shown } of likeliest) {
-    const original = resolveOriginal(shown.url);
-    urls.add(original.url);
-    if (!original.verified) urls.add(shown.url);
-  }
-  const deadline = new Promise((resolve) => setTimeout(resolve, measure));
-  const sizes = await Promise.all([...urls].map((src) => Promise.race([
-    new Promise((resolve) => {
-      const image = new Image();
-      image.onload = () => resolve(image.naturalWidth > 0 ? { height: image.naturalHeight, url: src, width: image.naturalWidth } : undefined);
-      image.onerror = () => resolve({ failed: src });
-      image.src = src;
-    }),
-    deadline.then(() => undefined),
-  ])));
-  return { blocked: blockedBy(document, location.href) ?? null, candidates, failed: sizes.filter((size) => size?.failed !== undefined).map((size) => size.failed), measured: sizes.filter((size) => size?.width !== undefined), url: location.href };
-}, caps), caps.measure);
+};${LCP_AND_SCROLL}${COLLECT_AND_MEASURE}
 return { ...found, status: response?.status() ?? null };
 `;
 

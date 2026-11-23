@@ -1,30 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { FieldworkError } from "../../src/errors.js";
 import { bestImages } from "../../src/image.js";
 import { nth } from "../helpers.js";
-import { kernelRendering } from "./kernel-reading.js";
-
-const URL_APP = "https://app.test/gallery";
-
-/** A candidate as the render script returns it: an img in the content, laid out. */
-const shown = (
-  url: string,
-  element: number,
-  layout: { width: number; height: number; lcp?: boolean },
-  declared: { width?: number; height?: number } = {}
-) => ({
-  context: {
-    alt: "",
-    chrome: false,
-    figure: false,
-    layout: { lcp: false, top: 0, ...layout },
-  },
-  element,
-  source: "img",
-  url,
-  ...declared,
-});
+import { kernelRendering, shown, URL_APP } from "./kernel-reading.js";
 
 describe("best images on a rendered page", () => {
   it("finds the images a client-rendered page loads with JavaScript, at their measured sizes", async () => {
@@ -434,163 +414,62 @@ describe("render: never and always", () => {
     });
   });
 
-  it("throws, with the render's usage, when the rendered page answers an error status", async () => {
-    const { web } = kernelRendering({
+  it("throws, with the render's usage and status, when the rendered page answers an error status, and NotFound for 404 or 410", async () => {
+    const forbidden = kernelRendering({
       rendered: { ...RENDER_ONE, status: 403 },
     });
-
     await expect(
-      bestImages(web, URL_APP, { render: "always" })
+      bestImages(forbidden.web, URL_APP, { render: "always" })
     ).rejects.toMatchObject({
       code: "ProviderError",
       meta: { usage: { units: { uptime_ms: 4200 } } },
-    });
-  });
-});
-
-describe("what a render measures", () => {
-  const PATTERNED = "https://cdn.shopify.com/s/files/1/shirt_800x.jpg";
-  const ORIGINAL = "https://cdn.shopify.com/s/files/1/shirt.jpg";
-
-  it("returns a CDN original that loaded, as verified and measured", async () => {
-    const { web } = kernelRendering({
-      rendered: {
-        candidates: [shown(PATTERNED, 1, { height: 500, width: 400 })],
-        measured: [
-          { height: 3000, url: ORIGINAL, width: 2400 },
-          { height: 1000, url: PATTERNED, width: 800 },
-        ],
-        url: URL_APP,
-      },
+      status: 403,
     });
 
-    const { images } = await bestImages(web, URL_APP, { render: "always" });
-
-    expect(nth(images, 0)).toMatchObject({
-      height: 3000,
-      measured: true,
-      url: ORIGINAL,
-      variants: [PATTERNED],
-      verified: true,
-      width: 2400,
+    const missing = kernelRendering({
+      rendered: { ...RENDER_ONE, status: 404 },
+    });
+    await expect(
+      bestImages(missing.web, URL_APP, { render: "always" })
+    ).rejects.toMatchObject({
+      code: "NotFound",
+      meta: { usage: { units: { uptime_ms: 4200 } } },
+      status: 404,
     });
   });
 
-  it.each([
-    {
-      measured: [{ height: 1000, url: PATTERNED, width: 800 }],
-      name: "did not load",
-      size: { height: 1000, measured: true, width: 800 },
-    },
-    { measured: [], name: "was not tried", size: { measured: false } },
-  ])(
-    "replaces a CDN original that $name with the page's own URL",
-    async ({ measured, size }) => {
-      const { web } = kernelRendering({
-        rendered: {
-          candidates: [shown(PATTERNED, 1, { height: 500, width: 400 })],
-          measured,
-          url: URL_APP,
-        },
-      });
+  it("caps act's script timeout to the call's timeout", async () => {
+    const { calls, web } = kernelRendering({ rendered: RENDER_ONE });
 
-      const { images } = await bestImages(web, URL_APP, { render: "always" });
+    await bestImages(web, URL_APP, { render: "always", timeout: 25_000 });
 
-      expect(nth(images, 0)).toStrictEqual({
-        ...size,
-        score: expect.any(Number),
-        sources: ["img"],
-        url: PATTERNED,
-        variants: [],
-        verified: true,
-      });
-    }
-  );
-
-  it("keeps the page's own URL when the CDN original loads smaller than it, as a placeholder", async () => {
-    // ABC News: its CDN answers an image URL without width and height with a 100×100 placeholder.
-    const own =
-      "https://cdn.abc.test/7ddb025a?impolicy=crop&cropW=1920&cropH=1080&width=862&height=485";
-    const stripped =
-      "https://cdn.abc.test/7ddb025a?impolicy=crop&cropW=1920&cropH=1080";
-    const { web } = kernelRendering({
-      rendered: {
-        candidates: [shown(own, 1, { height: 405, lcp: true, width: 720 })],
-        measured: [
-          { height: 100, url: stripped, width: 100 },
-          { height: 485, url: own, width: 862 },
-        ],
-        url: URL_APP,
-      },
-    });
-
-    const { images } = await bestImages(web, URL_APP, { render: "always" });
-
-    expect(nth(images, 0)).toMatchObject({
-      height: 485,
-      measured: true,
-      url: own,
-      verified: true,
-      width: 862,
-    });
+    expect(nth(calls, 1).body).toMatchObject({ timeout_sec: 25 });
   });
 
-  it("puts the largest contentful paint ahead of a slightly larger image", async () => {
+  it("keeps the read's and first render's usage on a thrown error when the second render throws", async () => {
     const { web } = kernelRendering({
-      rendered: {
-        candidates: [
-          shown("https://app.test/img/banner.jpg", 1, {
-            height: 400,
-            width: 1200,
-          }),
-          shown("https://app.test/img/lead.jpg", 2, {
-            height: 500,
-            lcp: true,
-            width: 800,
-          }),
-        ],
-        measured: [
-          { height: 800, url: "https://app.test/img/banner.jpg", width: 2400 },
-          { height: 1500, url: "https://app.test/img/lead.jpg", width: 1200 },
-        ],
-        url: URL_APP,
-      },
+      read: { html: page(), url: URL_APP },
+      rendered: [{ error: "Error: the page stopped responding" }],
     });
-
-    const { images } = await bestImages(web, URL_APP, { render: "always" });
-
-    expect(images.map((image) => image.url)).toStrictEqual([
-      "https://app.test/img/lead.jpg",
-      "https://app.test/img/banner.jpg",
-    ]);
-    expect(images.map((image) => image.sources)).toStrictEqual([
-      ["img", "lcp"],
-      ["img"],
-    ]);
-  });
-
-  it("leaves out icons and logos too small to be content once measured", async () => {
-    const { web } = kernelRendering({
-      rendered: {
-        candidates: [
-          shown("https://app.test/img/lead.jpg", 1, {
-            height: 500,
-            width: 800,
-          }),
-          shown("https://app.test/img/badge.png", 2, { height: 48, width: 48 }),
-        ],
-        measured: [
-          { height: 1500, url: "https://app.test/img/lead.jpg", width: 1200 },
-          { height: 96, url: "https://app.test/img/badge.png", width: 96 },
-        ],
-        url: URL_APP,
+    // The first render stops responding; Kernel refuses the second.
+    let acts = 0;
+    const wrapped = {
+      ...web,
+      act: async (code: string, options: { timeout: number }) => {
+        acts += 1;
+        if (acts === 1) {
+          return await web.act(code, options);
+        }
+        throw new FieldworkError("RateLimited", "rate limited", {
+          meta: { usage: { units: { uptime_ms: 1000 } } },
+          provider: "kernel",
+        });
       },
+    };
+
+    await expect(bestImages(wrapped, URL_APP)).rejects.toMatchObject({
+      code: "RateLimited",
+      meta: { usage: { units: { uptime_ms: 9400 } } },
     });
-
-    const { images } = await bestImages(web, URL_APP, { render: "always" });
-
-    expect(images.map((image) => image.url)).toStrictEqual([
-      "https://app.test/img/lead.jpg",
-    ]);
   });
 });

@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import type * as Kernel from "../../src/adapters/kernel.js";
 import type * as Image from "../../src/image.js";
+import { nodeList } from "../../src/image/collect/markup.js";
 import type * as Index from "../../src/index.js";
 
 const dist = (name: string) =>
@@ -40,8 +41,12 @@ class Image {
   }
 }
 class PerformanceObserver {
-  constructor(report) { this.report = report; }
-  observe() { this.report({ getEntries: () => [{ element: document.querySelector("#lead") }] }); }
+  constructor(report) { this.report = report; this.disconnected = false; }
+  observe() {
+    observing(this);
+    this.report({ getEntries: () => [{ element: document.querySelector("#lead") }] });
+  }
+  disconnect() { this.disconnected = true; }
 }
 for (const element of document.querySelectorAll("*")) {
   const lead = element.id === "lead";
@@ -51,19 +56,103 @@ for (const element of document.querySelectorAll("*")) {
 
 const Execute = z.object({ code: z.string() });
 
-/** How the stub page behaves: a page that `hangs` never answers a script, and its clock runs a thousand times fast. */
-interface Stub {
-  hangs?: boolean;
+/** A request the stub page makes once it loads, which the script's route, when it set one, decides. */
+interface StubRequest {
+  resourceType: string;
+  url: string;
 }
+
+/** What the script's route did with a request. */
+interface RouteDecision {
+  action: "abort" | "continue";
+  url: string;
+}
+
+/** A Playwright route, as the stub hands one to the script's handler. */
+interface StubRoute {
+  abort: () => void;
+  continue: () => void;
+  request: () => { resourceType: () => string; url: () => string };
+}
+
+/** The LCP observer as the stub browser makes it. */
+interface StubObserver {
+  disconnected: boolean;
+}
+
+/** How the stub page behaves. Its clock runs a thousand times fast while it hangs. */
+interface Stub {
+  /** The page never answers a script. */
+  hangs?: boolean;
+  /** The page never answers a script that does not block other sites' scripts. */
+  hangsUntilBlocking?: boolean;
+  /** Where the page lands after its redirects. */
+  redirectTo?: string;
+  /** Requests the page makes once it loads. */
+  requests?: readonly StubRequest[];
+  /** Filled with what the script's route did with each request. */
+  decisions?: RouteDecision[];
+  /** Images the page has already loaded, by URL, at their natural width and height. */
+  loaded?: Readonly<Record<string, readonly [number, number]>>;
+  /** Filled, at each scroll, with whether the LCP observer had been disconnected. */
+  observerDisconnectedAtScroll?: boolean[];
+}
+
+/** What `handler` does with `request`. */
+const decide = (
+  handler: (route: StubRoute) => void,
+  request: StubRequest
+): RouteDecision => {
+  let action: RouteDecision["action"] = "continue";
+  handler({
+    abort: () => {
+      action = "abort";
+    },
+    continue: () => {
+      action = "continue";
+    },
+    request: () => ({
+      resourceType: () => request.resourceType,
+      url: () => request.url,
+    }),
+  });
+  return { action, url: request.url };
+};
+
+/** Marks the page's img elements in `loaded` as complete, at their natural sizes. */
+const markLoaded = (
+  document: ReturnType<typeof createDocument>,
+  loaded: Readonly<Record<string, readonly [number, number]>>
+) => {
+  for (const image of nodeList(document.querySelectorAll("img"))) {
+    const src = image.getAttribute("src") ?? "";
+    const size = loaded[src];
+    if (size !== undefined) {
+      Object.assign(image, {
+        complete: true,
+        currentSrc: src,
+        naturalHeight: size[1],
+        naturalWidth: size[0],
+      });
+    }
+  }
+};
 
 /** Runs `code` as the body of an async function, with `page` and the stub browser in scope. */
 const runInStubPage = async (
   code: string,
   html: string,
-  { hangs = false }: Stub
+  stub: Stub
 ): Promise<object> => {
+  const hangs =
+    stub.hangs === true ||
+    (stub.hangsUntilBlocking === true && !code.includes("page.route"));
   const document = createDocument(html);
   Object.assign(document.querySelector("html") ?? {}, { scrollHeight: 2000 });
+  markLoaded(document, stub.loaded ?? {});
+  let currentUrl = "about:blank";
+  let lcpObserver: StubObserver | undefined;
+  const routes: ((route: StubRoute) => void)[] = [];
   const page = {
     evaluate: async <A>(run: (arg: A) => Promise<object> | object, arg: A) => {
       if (hangs) {
@@ -72,11 +161,20 @@ const runInStubPage = async (
       }
       return await run(arg);
     },
-    goto: async () => await Promise.resolve({ status: () => 200 }),
-    // Blocking other sites' scripts, on a second render: the stub loads none.
-    route: async () => {
+    goto: async (target: string) => {
+      currentUrl = stub.redirectTo ?? target;
+      stub.decisions?.push(
+        ...(stub.requests ?? []).flatMap((request) =>
+          routes.map((handler) => decide(handler, request))
+        )
+      );
+      return await Promise.resolve({ status: () => 200 });
+    },
+    route: async (_pattern: string, handler: (route: StubRoute) => void) => {
+      routes.push(handler);
       await Promise.resolve();
     },
+    url: () => currentUrl,
     waitForLoadState: async () => {
       await Promise.resolve();
     },
@@ -97,9 +195,17 @@ const runInStubPage = async (
         ])
       ),
     },
-    location: { href: "https://shop.test/products/shirt" },
+    location: { href: stub.redirectTo ?? "https://shop.test/products/shirt" },
+    observing: (observer: StubObserver) => {
+      lcpObserver = observer;
+    },
     page,
-    scrollTo: () => 0,
+    scrollTo: () => {
+      stub.observerDisconnectedAtScroll?.push(
+        lcpObserver?.disconnected === true
+      );
+      return 0;
+    },
     scrollY: 0,
     setTimeout: hangs
       ? (run: () => void, ms: number) => setTimeout(run, ms / 1000)
@@ -139,8 +245,12 @@ const kernelRunningScripts =
     );
   };
 
-/** The built `bestImages`, rendering `html` in the stub page. */
-const renderInStub = async (html: string, stub: Stub = {}) => {
+/** The built `bestImages`, rendering `html` at `url` in the stub page. */
+const renderInStub = async (
+  html: string,
+  stub: Stub = {},
+  url = "https://shop.test/products/shirt"
+) => {
   if (!existsSync(dist("image"))) {
     throw new Error("dist/image.js is missing; run `pnpm build` first");
   }
@@ -154,9 +264,7 @@ const renderInStub = async (html: string, stub: Stub = {}) => {
       retries: 0,
     }),
   });
-  return await bestImages(web, "https://shop.test/products/shirt", {
-    render: "always",
-  });
+  return await bestImages(web, url, { render: "always" });
 };
 
 describe("the render script", () => {
@@ -218,6 +326,47 @@ describe("the render script", () => {
         width: 800,
       },
       { measured: true, url: "https://shop.test/img/share.jpg", width: 1200 },
+    ]);
+  });
+
+  it("disconnects the LCP observer before scrolling, and keeps the sizes of images the page already loaded", async () => {
+    const observerDisconnectedAtScroll: boolean[] = [];
+    const { images } = await renderInStub(PAGE, {
+      loaded: { "https://shop.test/img/detail.jpg": [1400, 900] },
+      observerDisconnectedAtScroll,
+    });
+
+    // Two steps down the 2000px page, then back to the top.
+    expect(observerDisconnectedAtScroll).toStrictEqual([true, true, true]);
+    expect(
+      images.find((image) => image.url === "https://shop.test/img/detail.jpg")
+    ).toMatchObject({ height: 900, measured: true, width: 1400 });
+  });
+
+  it("renders a page that stops responding again, blocking scripts from sites other than the one it redirected to", async () => {
+    const decisions: RouteDecision[] = [];
+    const { rendered } = await renderInStub(
+      PAGE,
+      {
+        decisions,
+        hangsUntilBlocking: true,
+        redirectTo: "https://www.newbrand.co.uk/products/shirt",
+        requests: [
+          { resourceType: "script", url: "https://cdn.newbrand.co.uk/app.js" },
+          { resourceType: "script", url: "https://tracker.ads.test/pixel.js" },
+          { resourceType: "script", url: "blob:https://www.newbrand.co.uk/1" },
+          { resourceType: "image", url: "https://cdn.other.test/hero.jpg" },
+        ],
+      },
+      "https://old.brand.test/products/shirt"
+    );
+
+    expect(rendered).toBe(true);
+    expect(decisions).toStrictEqual([
+      { action: "continue", url: "https://cdn.newbrand.co.uk/app.js" },
+      { action: "abort", url: "https://tracker.ads.test/pixel.js" },
+      { action: "continue", url: "blob:https://www.newbrand.co.uk/1" },
+      { action: "continue", url: "https://cdn.other.test/hero.jpg" },
     ]);
   });
 

@@ -17,45 +17,46 @@ export const blockedBy = (
   document: CollectDocument,
   url: string
 ): string | undefined => {
-  const title = (document.querySelector("title")?.textContent ?? "").trim();
-  const heading = (document.querySelector("h1")?.textContent ?? "").trim();
+  const text = (selector: string) =>
+    (document.querySelector(selector)?.textContent ?? "").trim();
+  const title = text("title");
+  const heading = text("h1");
   const has = (selectors: string) =>
     document.querySelectorAll(selectors).length > 0;
-  if (
-    /^just a moment/iu.test(title) ||
-    /^attention required!? \| cloudflare/iu.test(title) ||
-    has(
-      '#challenge-form, #challenge-stage, #cf-challenge-running, .cf-browser-verification, script[src*="challenges.cloudflare.com"]'
-    )
-  ) {
-    return "a Cloudflare challenge";
-  }
-  // PerimeterX's and DataDome's captchas appear only on their block pages;
-  // reCAPTCHA and hCaptcha also guard ordinary forms, so they count only
-  // under a title that asks for a check.
-  if (
-    has('#px-captcha, iframe[src*="captcha-delivery.com"]') ||
-    (/captcha|robot|human|verif|security check/iu.test(title) &&
-      has(
-        '.g-recaptcha, .h-captcha, iframe[src*="recaptcha"], iframe[src*="hcaptcha"]'
-      ))
-  ) {
-    return "a captcha";
-  }
-  if (/^access denied/iu.test(title) || /^access denied/iu.test(heading)) {
-    return "an Access Denied page";
-  }
   let host = "";
   try {
     host = new URL(url).hostname;
   } catch {
     // An unparseable URL names no consent host.
   }
-  if (
-    /^(?:consent|guce)\./iu.test(host) ||
-    has(".sp_veil, .fc-dialog-overlay, #consent-wall")
-  ) {
-    return "a consent wall";
-  }
-  return undefined;
+  const checks: [boolean, string][] = [
+    [
+      /^just a moment|^attention required!? \| cloudflare/iu.test(title) ||
+        has(
+          '#challenge-form, #challenge-stage, #cf-challenge-running, .cf-browser-verification, script[src*="challenges.cloudflare.com"]'
+        ),
+      "a Cloudflare challenge",
+    ],
+    // PerimeterX's and DataDome's captchas appear only on their block pages;
+    // reCAPTCHA and hCaptcha also guard ordinary forms, so they count only
+    // under a title that asks for a check.
+    [
+      has('#px-captcha, iframe[src*="captcha-delivery.com"]') ||
+        (/captcha|robot|human|verif|security check/iu.test(title) &&
+          has(
+            '.g-recaptcha, .h-captcha, iframe[src*="recaptcha"], iframe[src*="hcaptcha"]'
+          )),
+      "a captcha",
+    ],
+    [
+      /^access denied/iu.test(title) || /^access denied/iu.test(heading),
+      "an Access Denied page",
+    ],
+    [
+      /^(?:consent|guce)\./iu.test(host) ||
+        has(".sp_veil, .fc-dialog-overlay, #consent-wall"),
+      "a consent wall",
+    ],
+  ];
+  return checks.find(([matched]) => matched)?.[1];
 };
