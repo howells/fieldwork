@@ -8,7 +8,7 @@ import {
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { fieldworkFor, parseArgs } from "../src/config.js";
+import { clientsFor, parseArgs } from "../src/config.js";
 import { gatewayCatalog } from "../src/gateway/catalog.js";
 import { gatewayFromEnvironment } from "../src/gateway/environment.js";
 import { createFieldworkGateway } from "../src/gateway/http.js";
@@ -253,13 +253,13 @@ describe("find_images", () => {
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(kernelFetch(requests));
-    const web = fieldworkFor(
+    const { clients, defaults } = clientsFor(
       parseArgs(["--read", "kernel", "--act", "kernel"]),
       {
         kernel: "test-kernel-key",
       }
     );
-    const server = createFieldworkServer(web);
+    const server = createFieldworkServer(clients, { defaults });
     const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });
@@ -285,11 +285,11 @@ describe("find_images", () => {
   });
 
   it("is not served over stdio when the flags route read to a provider without HTML", async () => {
-    const web = fieldworkFor(
+    const { clients, defaults } = clientsFor(
       parseArgs(["--read", "firecrawl", "--act", "kernel"]),
       { firecrawl: "test-firecrawl-key", kernel: "test-kernel-key" }
     );
-    const server = createFieldworkServer(web);
+    const server = createFieldworkServer(clients, { defaults });
     const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });

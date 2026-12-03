@@ -8,9 +8,12 @@ import type {
   Fieldwork,
   JsonSchema,
 } from "@howells/fieldwork-sdk";
-import { toolsFor } from "@howells/fieldwork-sdk/tools";
+import {
+  collectToolVariants,
+  describeMultiProviderTool,
+  providerBranchSchema,
+} from "@howells/fieldwork-sdk/tools";
 import type { FieldworkTool, ToolsOptions } from "@howells/fieldwork-sdk/tools";
-import * as z from "zod/mini";
 
 import type { Provider } from "../config.js";
 import { MAX_CHARACTERS } from "./limits.js";
@@ -48,37 +51,9 @@ export interface GatewayTool {
   providers: string[];
 }
 
-const InputSchema = z.object({
-  oneOf: z.optional(z.array(z.json())),
-  properties: z.record(z.string(), z.json()),
-  required: z.optional(z.array(z.string())),
+const timeoutSchema = (maxTimeout: number): JsonSchema => ({
+  timeout: { maximum: maxTimeout, minimum: 1, type: "integer" },
 });
-
-/** One provider's input schema, with the gateway's `timeout` added. `explicit` fixes and requires `provider`. */
-const schemaFor = (
-  tool: FieldworkTool,
-  maxTimeout: number,
-  explicit: boolean
-): JsonSchema => {
-  const schema = z.parse(InputSchema, tool.inputSchema);
-  const properties: JsonSchema = {
-    ...schema.properties,
-    timeout: { maximum: maxTimeout, minimum: 1, type: "integer" },
-  };
-  if (explicit) {
-    properties.provider = { const: tool.provider, type: "string" };
-  }
-  const input: JsonSchema = {
-    additionalProperties: false,
-    properties,
-    required: [...(schema.required ?? []), ...(explicit ? ["provider"] : [])],
-    type: "object",
-  };
-  if (schema.oneOf !== undefined) {
-    input.oneOf = schema.oneOf;
-  }
-  return input;
-};
 
 const describe = (
   variants: readonly FieldworkTool[],
@@ -95,18 +70,23 @@ const describe = (
       tool.provider === (toolDefaults[tool.name] ?? defaults[tool.capability])
   );
   const providers = variants.map((tool) => tool.provider);
+  const extra = timeoutSchema(maxTimeout);
   return [
     {
       annotations: first.annotations,
       capability: first.capability,
       defaultProvider: defaultTool?.provider,
-      description: `${first.description} ${defaultTool === undefined ? "Name a provider explicitly." : `Defaults to ${defaultTool.provider}.`} Set provider to choose another supported provider; Fieldwork never switches providers after an error.`,
+      description: describeMultiProviderTool(
+        first,
+        providers,
+        defaultTool?.provider
+      ),
       inputSchema: {
         oneOf: [
           ...(defaultTool === undefined
             ? []
-            : [schemaFor(defaultTool, maxTimeout, false)]),
-          ...variants.map((tool) => schemaFor(tool, maxTimeout, true)),
+            : [providerBranchSchema(defaultTool, false, extra)]),
+          ...variants.map((tool) => providerBranchSchema(tool, true, extra)),
         ],
         properties: {
           provider: { enum: providers, type: "string" },
@@ -144,21 +124,10 @@ export const gatewayCatalog = (
   maxTimeout: number,
   options: ToolsOptions = {}
 ) => {
-  const entries = new Map<string, Map<string, FieldworkTool>>();
-  for (const client of clients) {
-    for (const tool of toolsFor(client, {
-      ...options,
-      maxCharactersLimit: MAX_CHARACTERS,
-    })) {
-      const variants =
-        entries.get(tool.name) ?? new Map<string, FieldworkTool>();
-      if (variants.has(tool.provider)) {
-        throw new Error(`Duplicate gateway provider for ${tool.name}`);
-      }
-      variants.set(tool.provider, tool);
-      entries.set(tool.name, variants);
-    }
-  }
+  const entries = collectToolVariants(clients, {
+    ...options,
+    maxCharactersLimit: MAX_CHARACTERS,
+  });
   const tools = [...entries.values()].flatMap((variants) =>
     describe([...variants.values()], defaults, toolDefaults, maxTimeout)
   );

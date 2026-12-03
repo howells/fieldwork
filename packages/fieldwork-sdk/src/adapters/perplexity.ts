@@ -96,7 +96,7 @@ const search = async (
       country: o.country,
       max_results: o.limit,
       max_tokens: o.maxTokens,
-      max_tokens_per_page: o.maxTokensPerPage,
+      max_tokens_per_page: o.maxTokensPerResult,
       query: queries.length > 1 ? queries : query,
       search_language_filter: languageCodes(o.language),
       search_type: o.searchType,

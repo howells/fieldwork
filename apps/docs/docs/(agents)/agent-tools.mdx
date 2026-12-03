@@ -59,7 +59,7 @@ const tools = Object.fromEntries(
 | `open_browser`, `close_browser` | `browser` |
 | `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor`, `list_monitor_events` | `monitor` |
 
-`toolsFor` makes a tool only for the capabilities the instance supports. On a [router](/docs/router), each tool is served by the provider its capability routes to.
+`toolsFor` makes a tool only for the capabilities the instance supports. On a [router](/docs/router), each tool is served by the provider its capability routes to. To expose several providers behind one tool name — such as lexical search (`brave`) and semantic search (`exa`) behind `search_web` — use `toolCatalog(clients, { defaults })`: multi-provider tools expose a `provider` enum with per-provider `oneOf` option branches and query-style guidance in `search_web`'s description, and never fall back on error.
 
 </AccordionItem>
 <AccordionItem title="Tools left out by default">

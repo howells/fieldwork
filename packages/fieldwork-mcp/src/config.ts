@@ -60,10 +60,10 @@ export interface ServerConfig {
   maxCharacters?: number;
   /** The Browserbase project new sessions belong to. */
   browserbaseProject?: string;
-  /** One provider for every capability it offers. */
-  provider?: Provider;
-  /** A provider per capability, which builds a router. */
-  routes: Partial<Record<Capability, Provider>>;
+  /** Providers enabled for every capability they offer, in preference order (first is default). */
+  providers: Provider[];
+  /** Providers per capability, in preference order (first is default). */
+  routes: Partial<Record<Capability, Provider[]>>;
   version: boolean;
 }
 
@@ -73,10 +73,13 @@ export const USAGE = `Usage: fieldwork-mcp [options]
 Serves Fieldwork's tools over MCP on stdin and stdout.
 
 Choose providers with one of:
-  --provider <name>            Every capability the provider offers.
-  --<capability> <name>        One provider per capability, for example
-                               --search parallel --read firecrawl
+  --provider <name>            Every capability the provider offers. Repeat or
+                               separate with commas to expose multiple providers
+                               (first listed is the default).
+  --<capability> <name>        One or more providers per capability, for example
+                               --search exa,brave --read firecrawl
                                --monitor firecrawl --browser browserbase.
+                               Repeat or separate with commas; first is default.
                                Capabilities: ${ROUTABLE.join(", ")}.
 
 Providers: ${PROVIDERS.join(", ")}.
@@ -120,6 +123,19 @@ const providerFrom = (value: string | undefined, flag: string): Provider => {
   return found;
 };
 
+/** Parses one provider name or a comma-separated list of provider names. */
+const providersFrom = (value: string | undefined, flag: string): Provider[] => {
+  if (value === undefined || value === "") {
+    throw invalid(`${flag} needs one of ${PROVIDERS.join(", ")}`);
+  }
+  return value.split(",").map((part) => providerFrom(part, flag));
+};
+
+const appendUnique = (
+  existing: readonly Provider[] | undefined,
+  added: readonly Provider[]
+): Provider[] => [...new Set([...(existing ?? []), ...added])];
+
 /** Applies one flag to the configuration, taking its value from `args` when it has one. */
 const readFlag = (config: ServerConfig, flag: string, args: string[]) => {
   const allowed = ALLOW_FLAGS.get(flag);
@@ -131,7 +147,10 @@ const readFlag = (config: ServerConfig, flag: string, args: string[]) => {
   } else if (allowed !== undefined) {
     config.allow = [...new Set([...config.allow, allowed])];
   } else if (flag === "--provider") {
-    config.provider = providerFrom(args.shift(), flag);
+    config.providers = appendUnique(
+      config.providers,
+      providersFrom(args.shift(), flag)
+    );
   } else if (flag === "--browserbase-project") {
     const value = args.shift();
     if (value === undefined || value === "" || value.startsWith("--")) {
@@ -147,7 +166,10 @@ const readFlag = (config: ServerConfig, flag: string, args: string[]) => {
   } else if (capability === undefined) {
     throw invalid(`Unknown option ${flag}`);
   } else {
-    config.routes[capability] = providerFrom(args.shift(), flag);
+    config.routes[capability] = appendUnique(
+      config.routes[capability],
+      providersFrom(args.shift(), flag)
+    );
   }
 };
 
@@ -162,6 +184,7 @@ export const parseArgs = (argv: readonly string[]): ServerConfig => {
   const config: ServerConfig = {
     allow: [],
     help: false,
+    providers: [],
     routes: {},
     version: false,
   };
@@ -202,45 +225,79 @@ export const adapterFor = (
   settings: AdapterSettings = {}
 ): AnyAdapter => FACTORIES[name](apiKey, settings);
 
+/** The Fieldwork clients and default providers built from a `ServerConfig`. */
+export interface ServerClients {
+  clients: Fieldwork<AnyAdapter>[];
+  defaults: Partial<Record<Capability, Provider>>;
+}
+
 /**
- * Builds the Fieldwork instance the configuration names. A route to a
- * provider that lacks the capability throws `Unsupported`.
+ * Builds the Fieldwork clients and capability defaults the configuration names.
+ * A route to a provider that lacks the capability throws `Unsupported`.
  *
  * `keys` gives a provider's key directly; the stdio server passes none, so
  * each adapter reads its own from the environment and throws `Unauthorized`
  * at startup when it is missing. Only the providers the configuration names
- * are built. Throws `InvalidRequest` for `provider` together with per-capability
- * routes, or for neither.
+ * are built. Throws `InvalidRequest` for `--provider` together with
+ * per-capability routes, or for neither.
  */
-export const fieldworkFor = (
+export const clientsFor = (
   config: ServerConfig,
   keys: ApiKeys = {}
-): Fieldwork<AnyAdapter> => {
+): ServerClients => {
   const routed = CAPABILITIES.filter(
-    (capability) => config.routes[capability] !== undefined
+    (capability) => (config.routes[capability]?.length ?? 0) > 0
   );
-  if (config.provider !== undefined && routed.length > 0) {
+  if (config.providers.length > 0 && routed.length > 0) {
     throw invalid("Use --provider or per-capability options, not both");
   }
-  if (config.provider !== undefined) {
-    return fieldwork({
-      adapter: adapterFor(config.provider, keys[config.provider], config),
-    });
+  if (config.providers.length > 0) {
+    const clients = config.providers.map((name) =>
+      fieldwork({ adapter: adapterFor(name, keys[name], config) })
+    );
+    const defaults: Partial<Record<Capability, Provider>> = {};
+    for (const capability of CAPABILITIES) {
+      const first = config.providers.find(
+        (_, index) => clients[index]?.supports(capability) === true
+      );
+      if (first !== undefined) {
+        defaults[capability] = first;
+      }
+    }
+    return { clients, defaults };
   }
   if (routed.length === 0) {
     throw invalid("Choose a provider");
   }
   const adapters = new Map<Provider, AnyAdapter>();
-  const routes: Routes = {};
-  for (const capability of routed) {
-    const name = config.routes[capability];
-    if (name !== undefined) {
-      const adapter =
-        adapters.get(name) ?? adapterFor(name, keys[name], config);
-      adapters.set(name, adapter);
-      routes[capability] = adapter;
+  const getAdapter = (name: Provider) => {
+    const existing = adapters.get(name);
+    if (existing !== undefined) {
+      return existing;
     }
+    const created = adapterFor(name, keys[name], config);
+    adapters.set(name, created);
+    return created;
+  };
+  const defaults: Partial<Record<Capability, Provider>> = {};
+  const depth = Math.max(
+    ...routed.map((capability) => config.routes[capability]?.length ?? 0)
+  );
+  const clients: Fieldwork<AnyAdapter>[] = [];
+  for (let layer = 0; layer < depth; layer += 1) {
+    const routes: Routes = {};
+    for (const capability of routed) {
+      const name = config.routes[capability]?.[layer];
+      if (name !== undefined) {
+        if (layer === 0) {
+          defaults[capability] = name;
+        }
+        routes[capability] = getAdapter(name);
+      }
+    }
+    // Each layer is checked at run time by runtimeRouter(); layer 0 holds all
+    // defaults (so compound tools like find_images keep read + act together).
+    clients.push(fieldwork({ adapter: runtimeRouter(routes) }));
   }
-  // The routes come from flags, so runtimeRouter() checks each one at run time.
-  return fieldwork({ adapter: runtimeRouter(routes) });
+  return { clients, defaults };
 };

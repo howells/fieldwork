@@ -224,3 +224,82 @@ export const stealth = (providers: readonly ProviderName[]): Field => ({
     "Use a stealth browser that hides automation and solves CAPTCHAs. Use when a site blocks or challenges the plain browser."
   ),
 });
+
+/** Total passage token budget across all results, split where bounds and prerequisites differ. */
+export const maxTokens = (): Field[] => [
+  {
+    name: "maxTokens",
+    providers: ["brave"],
+    schema: whole(
+      "Total token budget for all results' passages, 1024 to 32768. Requires content: true.",
+      1024,
+      32_768
+    ),
+  },
+  {
+    name: "maxTokens",
+    providers: ["perplexity"],
+    schema: whole("Total token budget for page content across all results.", 1),
+  },
+];
+
+/** Per-result passage token cap, split where bounds and prerequisites differ. */
+export const maxTokensPerResult = (): Field[] => [
+  {
+    name: "maxTokensPerResult",
+    providers: ["brave"],
+    schema: whole(
+      "Token cap for one result's passages, 512 to 8192. Requires content: true.",
+      512,
+      8192
+    ),
+  },
+  {
+    name: "maxTokensPerResult",
+    providers: ["perplexity"],
+    schema: whole("Token cap for each result's page content.", 1),
+  },
+];
+
+/** Per-result excerpt/passage character cap. */
+export const maxCharsPerResult = (
+  providers: readonly ProviderName[]
+): Field => ({
+  name: "maxCharsPerResult",
+  providers,
+  schema: whole(
+    "Cap on the characters of passages or excerpts returned for each result.",
+    1
+  ),
+});
+
+/** Total excerpt/passage character cap across all results. */
+export const maxCharsTotal = (providers: readonly ProviderName[]): Field => ({
+  name: "maxCharsTotal",
+  providers,
+  schema: whole(
+    "Cap on the characters of passages or excerpts returned across all results.",
+    1
+  ),
+});
+
+/** Per-page full text (`markdown`) character cap. */
+export const maxContentChars = (providers: readonly ProviderName[]): Field => ({
+  name: "maxContentChars",
+  providers,
+  schema: whole(
+    "Cap on the characters of full page text returned as markdown for each page.",
+    1
+  ),
+});
+
+/** Tavily's passage count cap per source page. */
+export const chunksPerSource = (maximum: number, note = ""): Field => ({
+  name: "chunksPerSource",
+  providers: ["tavily"],
+  schema: whole(
+    `Passages to return per page, 1 to ${maximum}. ${note}`.trim(),
+    1,
+    maximum
+  ),
+});

@@ -1,4 +1,5 @@
 import {
+  chunksPerSource,
   country,
   excludeDomains,
   includeDomains,
@@ -6,6 +7,10 @@ import {
   limit,
   maxAge,
   maxAgeAtLeast600,
+  maxCharsPerResult,
+  maxCharsTotal,
+  maxTokens,
+  maxTokensPerResult,
   publishedAfter,
   publishedBefore,
   recency,
@@ -96,6 +101,11 @@ export const SEARCH_SPECS: Spec[] = [
           "Include each result's page text. Slower and longer; leave out to get snippets only."
         ),
       },
+      ...maxTokens(),
+      ...maxTokensPerResult(),
+      maxCharsPerResult(["exa", "parallel"]),
+      maxCharsTotal(["parallel"]),
+      chunksPerSource(3),
       maxAge(["exa", "tavily"]),
       maxAgeAtLeast600(),
     ],

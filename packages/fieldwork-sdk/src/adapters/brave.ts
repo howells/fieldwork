@@ -202,7 +202,7 @@ const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
           context_threshold_mode: o.relevance,
           enable_source_metadata: o.sourceMetadata,
           maximum_number_of_tokens: o.maxTokens,
-          maximum_number_of_tokens_per_url: o.maxTokensPerUrl,
+          maximum_number_of_tokens_per_url: o.maxTokensPerResult,
           maximum_number_of_urls: o.limit,
         }),
         call

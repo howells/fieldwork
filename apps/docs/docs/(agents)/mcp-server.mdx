@@ -54,10 +54,10 @@ Use one provider for everything it offers:
 fieldwork-mcp --provider tavily
 ```
 
-Or one provider per capability. A capability without a provider has no tool, and nothing falls back to another provider:
+Or one or more providers per capability. Repeat a flag or separate names with commas to let the model pick a provider per call (first listed is default); nothing falls back to another provider:
 
 ```sh
-fieldwork-mcp --search brave --read firecrawl --product firecrawl --research exa \
+fieldwork-mcp --search exa,brave --read firecrawl --product firecrawl --research exa \
   --monitor firecrawl --browser browserbase --allow-monitor --allow-browser
 ```
 
@@ -70,8 +70,8 @@ Each provider reads its key from the environment; see [Keys](/docs/keys).
 
 | Option | Effect |
 | --- | --- |
-| `--provider <name>` | One provider for every capability it offers. |
-| `--<capability> <name>` | One provider for one capability, for example `--monitor firecrawl` or `--browser browserbase`. |
+| `--provider <name>` | Every capability the provider offers. Repeat or separate with commas for multiple providers (first is default). |
+| `--<capability> <name>` | One or more providers for a capability, for example `--search exa,brave` or `--monitor firecrawl`. First is default. |
 | `--allow-act` | Adds `run_browser_script`, which runs code in a remote browser. Off by default. |
 | `--allow-browser` | Adds `open_browser` and `close_browser`, which keep a remote browser open until it is closed or expires. Off by default. |
 | `--allow-monitor` | Adds `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. A monitor keeps running, and billing, until it is deleted. Off by default. |

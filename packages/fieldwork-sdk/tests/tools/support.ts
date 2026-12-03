@@ -132,6 +132,7 @@ const SCHEMA: JsonValue = {
 
 /** Valid values by field name, or by `tool.field` where a tool needs its own. */
 const SAMPLES = new Map<string, JsonValue>([
+  ["chunksPerSource", 2],
   ["code", "console.log(1)"],
   ["conditions", [{ description: "Sells stone tile", name: "tile" }]],
   ["content", true],
@@ -155,6 +156,11 @@ const SAMPLES = new Map<string, JsonValue>([
   ["list_monitor_events.limit", 5],
   ["match", "visual"],
   ["maxAge", 3600],
+  ["maxCharsPerResult", 800],
+  ["maxCharsTotal", 4000],
+  ["maxContentChars", 5000],
+  ["maxTokens", 2048],
+  ["maxTokensPerResult", 1024],
   ["objective", "tile makers in Europe"],
   ["pages", true],
   ["parse_document.name", "sheet.pdf"],
@@ -196,7 +202,11 @@ const ALTERNATES = new Map<string, JsonValue>([
 const COMPANIONS = new Map<string, JsonObject>([
   ["create_monitor.query@firecrawl", { urls: ["https://a.test/watch"] }],
   ["create_monitor@firecrawl", { query: "price drops" }],
+  ["maxTokens@brave", { content: true }],
+  ["maxTokensPerResult@brave", { content: true }],
   ["publishedBefore@brave", { publishedAfter: "2025-01-01" }],
+  ["read_page.chunksPerSource@tavily", { query: "oak flooring" }],
+  ["read_pages.chunksPerSource@tavily", { query: "oak flooring" }],
 ]);
 
 const lookup = <T>(

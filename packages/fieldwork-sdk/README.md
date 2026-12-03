@@ -50,7 +50,7 @@ Each instance has only the methods its provider offers, so a call the provider c
 
 - `answer` is a provider's own cited answer, returned in one call. `research` is a longer job of many steps, polled until it finishes.
 - `discover` returns a list of entities, such as companies or products, that meet every condition you give.
-- `decide` answers closed questions about a context: yes or no, a choice, or a score on a rubric, each with a probability.
+- `decide` answers closed questions about a context: yes or no, a choice, or a score on a rubric, each with a probability. Parallel's `decide` searches the live web and returns citations; Perplexity's `decide` judges only the given `context` (`citations` is empty), which suits pure-context checks such as verifying whether retrieved passages support a claim.
 - `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer; `act(code)` runs one script in a fresh session; on Kernel it is a Playwright script with `page`, `context` and `browser` in scope, and what it returns comes back as `result`.
 - `download` returns a file's bytes, its content type and the final URL after redirects, fetched through the provider's network. See [Downloading files](#downloading-files).
 - `reverseImage` takes an image's URL and returns the pages it appears on. Only SerpApi offers it, because it is the only provider that accepts an image as input. `engine` chooses where it looks: `"google_lens"` (the default), `"google_reverse_image"`, `"bing_reverse_image"` or `"yandex_images"`. Each match has `sourceUrl`, the page, on every engine; `url` is the matched image, and is absent from a Lens exact match, which names only the page. `kind` is `"exact"` for the same image and `"visual"` for a similar one, and is left out where the engine does not say. See [Reverse image search](#reverse-image-search).
@@ -73,6 +73,9 @@ Options are typed per provider. An option means the same thing under the same na
 | `query` | On `read`: return the passages that answer it as `excerpts`. On `reverseImage`: text to refine the search with. |
 | `match` | On `reverseImage`: `"exact"` for pages showing the same image, `"visual"` for similar ones. |
 | `content` | On `search`: include each result's page text. |
+| `maxTokens`, `maxTokensPerResult` | On `search`: total and per-result token caps for returned passages (Brave with `content: true`, Perplexity). |
+| `maxCharsPerResult`, `maxCharsTotal` | On `search`, `read` and `readMany`: per-result and total character caps for returned excerpts or highlights (Exa, Parallel). |
+| `maxContentChars` | On `read` and `readMany`: per-page character cap for full page `markdown` (Exa, Parallel). |
 | `continueFrom` | On `answer` and `research`: the `continuationId` of an earlier result, to ask a follow-up. |
 | `maxBytes` | On `download`: the largest file accepted, in bytes. Defaults to, and may not exceed, the provider's ceiling. |
 | `resume`, `interval` | On jobs: collect an earlier job by its id, and the milliseconds between status checks (unset: 500, doubling to 2000). |
@@ -339,6 +342,22 @@ const tools = Object.fromEntries(
 Exa extraction refuses JSON Schema `type` arrays (including nullable unions) with `InvalidRequest` and the schema path before sending. Tavily research requires `properties`, a single supported type and a description for every property, nested `properties` for objects, and `items` for arrays. Its supported types are object, string, integer, number and array; unsupported shapes fail with `InvalidRequest` before sending. Fieldwork never rewrites the caller's schema. Parallel supports nullable unions.
 
 Tools that start remote browsers or create lasting, billed resources are left out unless you allow them: `toolsFor(web, { allow: ["act", "browser", "monitor"] })`. `toolError(error)` formats an error for a model.
+
+To expose multiple providers behind one tool name without bloating the tool list — for example, both lexical search (`brave`) and semantic search (`exa`) behind one `search_web` tool — use `toolCatalog(clients, { defaults })`:
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { brave } from "@howells/fieldwork-sdk/brave";
+import { exa } from "@howells/fieldwork-sdk/exa";
+import { toolCatalog } from "@howells/fieldwork-sdk/tools";
+
+const { tools } = toolCatalog(
+  [fieldwork({ adapter: exa() }), fieldwork({ adapter: brave() })],
+  { defaults: { search: "exa" } }
+);
+```
+
+Multi-provider tools advertise a `provider` enum with per-provider `oneOf` option branches and query-style guidance in `search_web`'s description; single-provider tools keep their plain schema. Fieldwork never substitutes another provider on error.
 
 For MCP clients such as Claude, Cursor and Codex, [`@howells/fieldwork-mcp`](https://www.npmjs.com/package/@howells/fieldwork-mcp) serves these tools over stdio.
 

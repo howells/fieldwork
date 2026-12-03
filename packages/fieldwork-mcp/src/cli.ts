@@ -4,7 +4,7 @@
 
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
-import { USAGE, fieldworkFor, parseArgs } from "./config.js";
+import { USAGE, clientsFor, parseArgs } from "./config.js";
 import { createFieldworkServer } from "./server.js";
 import { VERSION } from "./version.js";
 
@@ -17,8 +17,10 @@ try {
   } else if (config.version) {
     process.stdout.write(`${VERSION}\n`);
   } else {
-    const server = createFieldworkServer(fieldworkFor(config), {
+    const { clients, defaults } = clientsFor(config);
+    const server = createFieldworkServer(clients, {
       allow: config.allow,
+      defaults,
       maxCharacters: config.maxCharacters,
     });
     await server.connect(new StdioServerTransport());

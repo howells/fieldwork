@@ -90,7 +90,8 @@ describe("exa search", () => {
   it("steers highlights and drops them when asked", async () => {
     const steered = client({ body: { results: [] } });
     await steered.web.search("tile", {
-      highlights: { maxCharacters: 500, query: "glaze" },
+      highlights: { query: "glaze" },
+      maxCharsPerResult: 500,
       summary: { query: "who makes it" },
     });
     expect(nth(steered.calls, 0).body).toMatchObject({
@@ -98,6 +99,12 @@ describe("exa search", () => {
         highlights: { maxCharacters: 500, query: "glaze" },
         summary: { query: "who makes it" },
       },
+    });
+    const capped = client({ body: { results: [] } });
+    await capped.web.search("tile", { maxCharsPerResult: 400 });
+    expect(nth(capped.calls, 0).body).toStrictEqual({
+      contents: { highlights: { maxCharacters: 400 } },
+      query: "tile",
     });
     const plain = client({ body: { results: [] } });
     await plain.web.search("tile", { highlights: false });
@@ -207,6 +214,10 @@ describe("exa search", () => {
       { category: "people", excludeDomains: ["a.test"] },
       /people/u
     );
+    await refused(
+      { highlights: false, maxCharsPerResult: 500 },
+      /maxCharsPerResult/u
+    );
     expect(calls).toHaveLength(0);
   });
 });
@@ -223,7 +234,8 @@ describe("exa read", () => {
       imageLimit: 0,
       linkLimit: 10,
       maxAge: 0,
-      maxCharacters: 2000,
+      maxCharsPerResult: 600,
+      maxContentChars: 2000,
       query: "size",
       snapshotAsOf: "2026-01-15",
       summary: { query: "what is it" },
@@ -232,7 +244,7 @@ describe("exa read", () => {
     expect(nth(calls, 0).url.pathname).toBe("/contents");
     expect(nth(calls, 0).body).toStrictEqual({
       extras: { links: 10 },
-      highlights: { query: "size" },
+      highlights: { maxCharacters: 600, query: "size" },
       maxAgeHours: 0,
       snapshotAsOf: "2026-01-15",
       summary: { query: "what is it" },

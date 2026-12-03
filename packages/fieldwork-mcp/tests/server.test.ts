@@ -1,12 +1,14 @@
 import { fieldwork } from "@howells/fieldwork-sdk";
 import type { AnyAdapter, Capability, Fieldwork } from "@howells/fieldwork-sdk";
+import { brave } from "@howells/fieldwork-sdk/brave";
+import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { toolsFor } from "@howells/fieldwork-sdk/tools";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { PROVIDERS, USAGE, fieldworkFor, parseArgs } from "../src/config.js";
+import { PROVIDERS, USAGE, clientsFor, parseArgs } from "../src/config.js";
 import { createFieldworkServer } from "../src/server.js";
 import type { FieldworkServerOptions } from "../src/server.js";
 
@@ -28,7 +30,7 @@ const replies = (...bodies: unknown[]) => {
 };
 
 const connect = async (
-  web: Fieldwork<AnyAdapter>,
+  web: Fieldwork<AnyAdapter> | readonly Fieldwork<AnyAdapter>[],
   options: FieldworkServerOptions = {}
 ) => {
   const server = createFieldworkServer(web, options);
@@ -181,15 +183,87 @@ describe("the Fieldwork MCP server", () => {
     });
     expect(requests).toHaveLength(0);
   });
+
+  it("serves one search_web tool across multiple retrievers and routes by provider", async () => {
+    const exaReplies = replies({
+      results: [
+        { highlights: ["semantic"], title: "Exa", url: "https://e.test" },
+      ],
+    });
+    const braveReplies = replies({
+      grounding: {
+        generic: [
+          { snippets: ["lexical"], title: "Brave", url: "https://b.test" },
+        ],
+      },
+      sources: {},
+    });
+    const client = await connect(
+      [
+        fieldwork({ adapter: exa({ apiKey: "k", fetch: exaReplies.fetch }) }),
+        fieldwork({
+          adapter: brave({ apiKey: "k", fetch: braveReplies.fetch }),
+        }),
+      ],
+      { defaults: { search: "exa" } }
+    );
+
+    const { tools } = await client.listTools();
+    const search = tools.find((tool) => tool.name === "search_web");
+    expect(search).toMatchObject({
+      _meta: {
+        "fieldwork/capability": "search",
+        "fieldwork/defaultProvider": "exa",
+        "fieldwork/providers": "exa,brave",
+      },
+      description: expect.stringContaining("Choose provider by query style:"),
+    });
+
+    const semantic = await client.callTool({
+      arguments: { maxCharsPerResult: 500, query: "porcelain slip resistance" },
+      name: "search_web",
+    });
+    expect(semantic).toMatchObject({
+      _meta: { "fieldwork/provider": "exa" },
+      structuredContent: { results: [{ url: "https://e.test" }] },
+    });
+
+    const lexical = await client.callTool({
+      arguments: {
+        content: true,
+        maxTokens: 2048,
+        provider: "brave",
+        query: '"ANSI A326.3"',
+      },
+      name: "search_web",
+    });
+    expect(lexical).toMatchObject({
+      _meta: { "fieldwork/provider": "brave" },
+      structuredContent: { results: [{ url: "https://b.test" }] },
+    });
+    expect(exaReplies.requests).toStrictEqual(["POST /search"]);
+    expect(braveReplies.requests).toStrictEqual(["GET /res/v1/llm/context"]);
+  });
 });
 
 describe("the command line", () => {
-  it("reads a provider per capability", () => {
+  it("reads one or more providers per capability, repeated or comma-separated", () => {
     expect(
       parseArgs(["--search", "parallel", "--read", "firecrawl"])
     ).toMatchObject({
       allow: [],
-      routes: { read: "firecrawl", search: "parallel" },
+      routes: { read: ["firecrawl"], search: ["parallel"] },
+    });
+    expect(
+      parseArgs(["--search", "exa", "--search", "brave", "--read", "firecrawl"])
+    ).toMatchObject({
+      routes: { read: ["firecrawl"], search: ["exa", "brave"] },
+    });
+    expect(
+      parseArgs(["--search", "exa,brave,exa", "--provider", "parallel"])
+    ).toMatchObject({
+      providers: ["parallel"],
+      routes: { search: ["exa", "brave"] },
     });
   });
 
@@ -207,11 +281,11 @@ describe("the command line", () => {
     expect(() => parseArgs(["--provider", "bing"])).toThrow(/needs one of/u);
     expect(() => parseArgs(["--allow-everything"])).toThrow(/Unknown option/u);
     expect(() =>
-      fieldworkFor(parseArgs(["--provider", "exa", "--search", "exa"]), {
+      clientsFor(parseArgs(["--provider", "exa", "--search", "exa"]), {
         exa: "k",
       })
     ).toThrow(/not both/u);
-    expect(() => fieldworkFor(parseArgs([]))).toThrow(/Choose a provider/u);
+    expect(() => clientsFor(parseArgs([]))).toThrow(/Choose a provider/u);
   });
 
   it("reads the Browserbase project from a flag, never the environment", () => {
@@ -225,15 +299,15 @@ describe("the command line", () => {
 
   it("refuses a route to a provider that lacks the capability", () => {
     expect(() =>
-      fieldworkFor(parseArgs(["--act", "tavily"]), { tavily: "k" })
+      clientsFor(parseArgs(["--act", "tavily"]), { tavily: "k" })
     ).toThrow(/does not offer act/u);
     expect(() =>
-      fieldworkFor(parseArgs(["--monitor", "tavily"]), { tavily: "k" })
+      clientsFor(parseArgs(["--monitor", "tavily"]), { tavily: "k" })
     ).toThrow(/does not offer monitor/u);
   });
 
   it("routes monitors to Firecrawl and browsers to Browserbase", async () => {
-    const web = fieldworkFor(
+    const { clients, defaults } = clientsFor(
       parseArgs([
         "--search",
         "brave",
@@ -248,10 +322,11 @@ describe("the command line", () => {
     );
     const capabilities: Capability[] = ["monitor", "browser", "search"];
     expect(
-      capabilities.map((capability) => web.providerFor(capability))
+      capabilities.map((capability) => clients[0]?.providerFor(capability))
     ).toStrictEqual(["firecrawl", "browserbase", "brave"]);
-    const client = await connect(web, {
+    const client = await connect(clients, {
       allow: parseArgs(["--allow-monitor", "--allow-browser"]).allow,
+      defaults,
     });
     const { tools } = await client.listTools();
     const providers = new Map(
@@ -265,13 +340,44 @@ describe("the command line", () => {
     expect(providers.has("run_browser_script")).toBe(false);
   });
 
+  it("builds multi-retriever clients from repeated --search or --provider flags", async () => {
+    const routed = clientsFor(
+      parseArgs(["--search", "exa,brave", "--read", "firecrawl"]),
+      { brave: "k", exa: "k", firecrawl: "k" }
+    );
+    expect(routed.defaults).toStrictEqual({ read: "firecrawl", search: "exa" });
+    const client = await connect(routed.clients, { defaults: routed.defaults });
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name)).toStrictEqual([
+      "search_web",
+      "read_page",
+    ]);
+    expect(tools[0]?._meta).toMatchObject({
+      "fieldwork/defaultProvider": "exa",
+      "fieldwork/providers": "exa,brave",
+    });
+    expect(tools[1]?._meta).toMatchObject({
+      "fieldwork/provider": "firecrawl",
+    });
+
+    const multiProvider = clientsFor(
+      parseArgs(["--provider", "exa", "--provider", "brave"]),
+      { brave: "k", exa: "k" }
+    );
+    expect(multiProvider.defaults).toMatchObject({
+      images: "brave",
+      read: "exa",
+      search: "exa",
+    });
+  });
+
   it("builds a server for each of the eleven providers", () => {
     expect(PROVIDERS).toHaveLength(11);
     for (const provider of PROVIDERS) {
-      const web = fieldworkFor(parseArgs(["--provider", provider]), {
+      const { clients } = clientsFor(parseArgs(["--provider", provider]), {
         [provider]: "k",
       });
-      expect(web.provider).toBe(provider);
+      expect(clients[0]?.provider).toBe(provider);
     }
   });
 

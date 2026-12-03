@@ -437,7 +437,7 @@ describe("brave adapter", () => {
         language: "en",
         limit: 10,
         maxTokens: 2048,
-        maxTokensPerUrl: 1024,
+        maxTokensPerResult: 1024,
         recency: "week",
         relevance: "strict",
         safesearch: "off",

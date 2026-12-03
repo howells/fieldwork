@@ -47,7 +47,7 @@ const ALLOWED = {
     ...SHARED,
     "content",
     "maxTokens",
-    "maxTokensPerUrl",
+    "maxTokensPerResult",
     "relevance",
     "sourceMetadata",
     "operators",

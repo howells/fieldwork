@@ -26,4 +26,21 @@ describe("structured cuts", () => {
       forModel({ markdown: "m".repeat(600), title: "t".repeat(500) }, 600)
     ).toStrictEqual({ markdown: "m".repeat(600), title: "t".repeat(500) });
   });
+
+  it("spends budget on excerpts and snippets before full markdown", () => {
+    const page = forModel(
+      {
+        excerpts: ["e".repeat(700)],
+        markdown: "m".repeat(1000),
+      },
+      800
+    );
+    expect(page.excerpts).toStrictEqual(["e".repeat(700)]);
+    expect(page.markdown).toBe(
+      `${"m".repeat(100)}\n\n[cut: 100 of 1000 characters shown]`
+    );
+    expect(page.truncated).toStrictEqual([
+      { length: 1000, path: "markdown", shown: 100 },
+    ]);
+  });
 });

@@ -47,8 +47,6 @@ export type ExaOutputSchema =
 export interface ExaHighlightOptions {
   /** Guides which passages Exa picks. Defaults to the search query. */
   query?: string;
-  /** Total highlight length per page, in characters. */
-  maxCharacters?: number;
 }
 
 /**
@@ -66,7 +64,8 @@ export interface ExaSearchOptions extends CallOptions {
    * `deep-reasoning` are legacy: Exa still accepts them and names `lite` (for
    * the first two) and `deep` as their replacements. `lite` accepts only
    * `limit`, `category`, `includeDomains`, `excludeDomains`, `publishedAfter`,
-   * `publishedBefore`, `country`, `moderation`, `content` and `highlights`.
+   * `publishedBefore`, `country`, `moderation`, `content`, `highlights` and
+   * `maxCharsPerResult`.
    */
   type?:
     | "auto"
@@ -108,6 +107,11 @@ export interface ExaSearchOptions extends CallOptions {
    */
   highlights?: boolean | ExaHighlightOptions;
   /**
+   * Cap on the characters of highlights returned for each result. Refused with
+   * `highlights: false`.
+   */
+  maxCharsPerResult?: number;
+  /**
    * A generated summary of each page, kept in `raw` (the normalized result has
    * no summary field). Not available on `lite`.
    */
@@ -134,8 +138,10 @@ export interface ExaSearchOptions extends CallOptions {
 export interface ExaReadOptions extends CallOptions {
   /** Return passages that answer this query as `excerpts`. */
   query?: string;
-  /** Limit the page text, in characters. */
-  maxCharacters?: number;
+  /** Cap on the characters of highlights returned as `excerpts` for each page. */
+  maxCharsPerResult?: number;
+  /** Cap on the characters of the page text returned as `markdown` for each page. */
+  maxContentChars?: number;
   /** Seconds a cached copy may be old; 0 fetches fresh, a negative value reads only the cache. */
   maxAge?: number;
   /** Read Exa's stored copy of the page as of this ISO date or date-time. */

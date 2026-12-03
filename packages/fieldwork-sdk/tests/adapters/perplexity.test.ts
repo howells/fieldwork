@@ -37,7 +37,7 @@ describe("perplexity search", () => {
       lastUpdatedBefore: "2026-02-28",
       limit: 5,
       maxTokens: 2000,
-      maxTokensPerPage: 500,
+      maxTokensPerResult: 500,
       publishedAfter: "2026-01-31",
       publishedBefore: "2026-03-01",
       queries: ["porcelain tile", "ceramic tile"],

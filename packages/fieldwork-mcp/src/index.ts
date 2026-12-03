@@ -7,10 +7,11 @@ export {
 } from "./server.js";
 export {
   type ApiKeys,
-  fieldworkFor,
+  clientsFor,
   parseArgs,
   type Provider,
   PROVIDERS,
+  type ServerClients,
   type ServerConfig,
 } from "./config.js";
 export { gatewayFromEnvironment } from "./gateway/environment.js";

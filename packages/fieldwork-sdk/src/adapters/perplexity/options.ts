@@ -70,7 +70,7 @@ export interface PerplexitySearchOptions
   /** Page-content tokens across all results. */
   maxTokens?: number;
   /** Page-content tokens for each result. */
-  maxTokensPerPage?: number;
+  maxTokensPerResult?: number;
 }
 
 /** An effort level, or a name pinned to a version such as `fast@2026-10-16.0`. */

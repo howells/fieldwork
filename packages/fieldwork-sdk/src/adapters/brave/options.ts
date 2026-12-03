@@ -68,7 +68,7 @@ export interface BraveWebSearchOptions extends BraveSearchBase {
   vertical?: "web";
   content?: false;
   maxTokens?: never;
-  maxTokensPerUrl?: never;
+  maxTokensPerResult?: never;
   relevance?: never;
   sourceMetadata?: never;
   /**
@@ -104,7 +104,7 @@ export interface BraveNewsSearchOptions extends BraveSearchBase {
   units?: never;
   textDecorations?: never;
   maxTokens?: never;
-  maxTokensPerUrl?: never;
+  maxTokensPerResult?: never;
   relevance?: never;
   sourceMetadata?: never;
   offset?: number;
@@ -125,7 +125,7 @@ export interface BraveVideoSearchOptions extends BraveSearchBase {
   textDecorations?: never;
   goggles?: never;
   maxTokens?: never;
-  maxTokensPerUrl?: never;
+  maxTokensPerResult?: never;
   relevance?: never;
   sourceMetadata?: never;
   offset?: number;
@@ -152,7 +152,7 @@ export interface BraveContentSearchOptions extends BraveSearchBase {
   /** Total token budget for all passages, 1024 to 32768 (Brave's default is 8192). */
   maxTokens?: number;
   /** Token cap for one page's passages, 512 to 8192 (default 4096). */
-  maxTokensPerUrl?: number;
+  maxTokensPerResult?: number;
   /** How strictly passages must match the query. */
   relevance?: "strict" | "balanced" | "lenient" | "disabled";
   /** Return the site name, favicon, thumbnail and description of each source. */
@@ -233,7 +233,7 @@ export interface SearchInput extends BraveSearchBase {
   goggles?: string | string[];
   textDecorations?: boolean;
   maxTokens?: number;
-  maxTokensPerUrl?: number;
+  maxTokensPerResult?: number;
   relevance?: string;
   sourceMetadata?: boolean;
 }

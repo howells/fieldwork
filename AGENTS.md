@@ -33,7 +33,7 @@ Lint is the bare `@howells/lint/oxlint/core` preset in every package; no config 
 
 Always:
 
-- Keep each provider's option names in its adapter's types, and use the shared names in the README's options table (`limit`, `includeDomains`, `excludeDomains`, `publishedAfter`, `publishedBefore`, `recency`, `maxAge`, `country`, `language`, `schema`, `prompt`, `query`, `content`, `continueFrom`, `resume`, `interval`) wherever the meaning is the same. A field that takes regular expressions or paths gets its own name, never `includeDomains`.
+- Keep each provider's option names in its adapter's types, and use the shared names in the README's options table (`limit`, `includeDomains`, `excludeDomains`, `publishedAfter`, `publishedBefore`, `recency`, `maxAge`, `country`, `language`, `schema`, `prompt`, `query`, `content`, `maxTokens`, `maxTokensPerResult`, `maxCharsPerResult`, `maxCharsTotal`, `maxContentChars`, `continueFrom`, `resume`, `interval`) wherever the meaning is the same. A field that takes regular expressions or paths gets its own name, never `includeDomains`.
 - Refuse an option combination the provider rejects or ignores with `refuseTogether` before sending.
 
 Ask Daniel first:

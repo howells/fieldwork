@@ -128,18 +128,29 @@ export const checkSearch = (o: ExaSearchOptions) => {
       'category "people" does not accept excludeDomains'
     );
   }
+  if (o.highlights === false && o.maxCharsPerResult !== undefined) {
+    throw invalidRequest(
+      provider,
+      "maxCharsPerResult cannot be used with highlights: false"
+    );
+  }
 };
 
 /** Exa's `highlights` option: `true`, or the query and length limit that steer the passages. */
 const highlightsOption = (
-  highlights: true | ExaHighlightOptions | undefined
-) =>
-  highlights === true || highlights === undefined
-    ? true
-    : compact({
-        maxCharacters: highlights.maxCharacters,
-        query: highlights.query,
-      });
+  highlights: true | ExaHighlightOptions | undefined,
+  maxCharsPerResult: number | undefined
+) => {
+  const query =
+    highlights === true || highlights === undefined
+      ? undefined
+      : highlights.query;
+  const options = compact({
+    maxCharacters: maxCharsPerResult,
+    query,
+  });
+  return Object.keys(options).length > 0 ? options : true;
+};
 
 /**
  * The `contents` of a search request. Highlights are on unless `highlights` is
@@ -148,7 +159,9 @@ const highlightsOption = (
 export const searchContents = (o: ExaSearchOptions) => {
   const contents = compact({
     highlights:
-      o.highlights === false ? undefined : highlightsOption(o.highlights),
+      o.highlights === false
+        ? undefined
+        : highlightsOption(o.highlights, o.maxCharsPerResult),
     maxAgeHours: hours(o.maxAge),
     summary: summaryOption(o.summary),
     text: o.content === true ? true : undefined,
@@ -195,8 +208,9 @@ export const generatedAnswer = (
 
 /**
  * The `/contents` options for a read. Page text is always requested (capped
- * when `maxCharacters` is set); `query` asks for highlights; links and image
- * links default to 100 each, and `0` leaves them out.
+ * when `maxContentChars` is set); `query` or `maxCharsPerResult` asks for
+ * highlights; links and image links default to 100 each, and `0` leaves them
+ * out.
  */
 export const readBody = (o: ExaReadOptions) => {
   const links = o.linkLimit ?? 100;
@@ -205,15 +219,20 @@ export const readBody = (o: ExaReadOptions) => {
     imageLinks: images > 0 ? images : undefined,
     links: links > 0 ? links : undefined,
   });
+  const highlights = compact({
+    maxCharacters: o.maxCharsPerResult,
+    query: o.query === undefined || o.query === "" ? undefined : o.query,
+  });
   return compact({
     extras: Object.keys(extras).length > 0 ? extras : undefined,
-    highlights:
-      o.query === undefined || o.query === "" ? undefined : { query: o.query },
+    highlights: Object.keys(highlights).length > 0 ? highlights : undefined,
     maxAgeHours: hours(o.maxAge),
     snapshotAsOf: o.snapshotAsOf,
     summary: summaryOption(o.summary),
     text:
-      o.maxCharacters === undefined ? true : { maxCharacters: o.maxCharacters },
+      o.maxContentChars === undefined
+        ? true
+        : { maxCharacters: o.maxContentChars },
   });
 };
 

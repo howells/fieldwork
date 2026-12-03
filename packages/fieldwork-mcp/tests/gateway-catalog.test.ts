@@ -32,11 +32,24 @@ describe("gateway configuration and advertised options", () => {
           branch.properties.provider
         ).success
     );
-    expect(exa?.properties).toHaveProperty("maxAge");
-    expect(firecrawl?.properties).not.toHaveProperty("maxAge");
+    expect(exa?.properties).toMatchObject({
+      maxAge: expect.any(Object),
+      maxCharsPerResult: expect.any(Object),
+    });
+    expect(firecrawl?.properties).not.toHaveProperty("maxCharsPerResult");
     expect(firecrawl?.properties).toHaveProperty("recency");
     expect(exa?.properties).not.toHaveProperty("recency");
     expect(oneOf).toHaveLength(3);
+  });
+
+  it("adds query-style guidance to search_web only for configured search providers", () => {
+    const { clients } = fixture();
+    const catalog = gatewayCatalog(clients, { search: "exa" }, {}, 45_000);
+    const search = catalog.tools.find((tool) => tool.name === "search_web");
+    expect(search?.description).toContain("Choose provider by query style:");
+    expect(search?.description).toContain("exa for neural/semantic");
+    expect(search?.description).toContain("firecrawl for web search");
+    expect(search?.description).not.toContain("brave for");
   });
 
   it("serves search_by_image from SerpApi alone, as its default", () => {

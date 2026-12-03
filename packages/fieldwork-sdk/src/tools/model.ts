@@ -29,10 +29,12 @@ const VERBATIM = new Set([
 const SPEND_FIRST = [
   "answer",
   "output",
+  "excerpts",
+  "snippet",
+  "summary",
   "markdown",
   "content",
   "text",
-  "summary",
 ];
 const SPEND_LAST = ["html", "rawHtml"];
 
