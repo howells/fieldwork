@@ -18,6 +18,7 @@ import {
   compact,
   meta,
   parseJson,
+  positiveWhole,
   refuseTogether,
   uniqueCitations,
 } from "../util.js";
@@ -447,19 +448,29 @@ const searching = (
 
   async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+    const maxCharsPerResult = positiveWhole(
+      provider,
+      "maxCharsPerResult",
+      o.maxCharsPerResult
+    );
+    const maxCharsTotal = positiveWhole(
+      provider,
+      "maxCharsTotal",
+      o.maxCharsTotal
+    );
     const response = await raw.request("POST", "/v1/search", {
       ...call,
       body: compact({
         advanced_settings: nonEmpty({
           excerpt_settings: nonEmpty({
-            max_chars_per_result: o.maxCharsPerResult,
+            max_chars_per_result: maxCharsPerResult,
           }),
           fetch_policy: fetchPolicy(o.maxAge),
           location: o.country,
           max_results: o.limit,
           source_policy: sourcePolicy(o),
         }),
-        max_chars_total: o.maxCharsTotal,
+        max_chars_total: maxCharsTotal,
         mode: o.mode,
         objective: o.objective ?? query,
         search_queries: o.queries ?? [query],

@@ -140,6 +140,20 @@ describe("parallel search", () => {
     });
     expect(calls).toHaveLength(0);
   });
+
+  it("refuses zero or non-integer character caps before sending", async () => {
+    const { web, calls } = connect();
+    await expect(
+      web.search("tile", { maxCharsPerResult: 0 })
+    ).rejects.toMatchObject({ code: "InvalidRequest", provider: "parallel" });
+    await expect(
+      web.search("tile", { maxCharsTotal: 0 })
+    ).rejects.toMatchObject({ code: "InvalidRequest", provider: "parallel" });
+    await expect(
+      web.search("tile", { maxCharsTotal: 10.5 })
+    ).rejects.toMatchObject({ code: "InvalidRequest", provider: "parallel" });
+    expect(calls).toHaveLength(0);
+  });
 });
 
 describe("parallel images", () => {
@@ -306,6 +320,22 @@ describe("parallel read", () => {
     const { web, calls } = connect();
     await expect(web.read(url, { maxAge: 0 })).rejects.toMatchObject({
       code: "InvalidRequest",
+    });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("refuses zero or non-integer character caps before sending", async () => {
+    const { web, calls } = connect();
+    await expect(web.read(url, { maxContentChars: 0 })).rejects.toMatchObject({
+      code: "InvalidRequest",
+      provider: "parallel",
+    });
+    await expect(web.read(url, { maxCharsPerResult: 0 })).rejects.toMatchObject(
+      { code: "InvalidRequest", provider: "parallel" }
+    );
+    await expect(web.read(url, { maxCharsTotal: 0 })).rejects.toMatchObject({
+      code: "InvalidRequest",
+      provider: "parallel",
     });
     expect(calls).toHaveLength(0);
   });

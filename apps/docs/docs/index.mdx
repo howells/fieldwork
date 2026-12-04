@@ -53,8 +53,8 @@ A research run or crawl that outlasts your timeout keeps running on the provider
 
 | Package | What it is |
 | --- | --- |
-| `@howells/fieldwork-sdk` | The client, one adapter per provider on its own subpath, and agent tool definitions at `/tools`. |
-| `@howells/fieldwork-mcp` | An MCP server over stdio that serves those tools to Claude, Cursor, Codex and other MCP clients. |
+| `@howells/fieldwork-sdk` | The client, one adapter per provider on its own subpath, `bestImages` at `/image`, and agent tool definitions at `/tools`. |
+| `@howells/fieldwork-mcp` | Those tools as an MCP server over stdio, and as an HTTP gateway with a JSON API, remote MCP and an OpenAPI description. |
 
 ## Where to go next
 
@@ -70,5 +70,11 @@ A research run or crawl that outlasts your timeout keeps running on the provider
   </Card>
   <Card title="MCP server" href="/docs/mcp-server" icon="plug">
     The same tools for any MCP client.
+  </Card>
+  <Card title="HTTP gateway" href="/docs/http-gateway" icon="globe">
+    Serve tools over HTTP and remote MCP behind bearer keys.
+  </Card>
+  <Card title="Provider guide" href="/tools" icon="compass">
+    Which provider to start with for each task.
   </Card>
 </CardGroup>

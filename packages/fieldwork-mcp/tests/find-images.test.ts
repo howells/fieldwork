@@ -304,4 +304,90 @@ describe("find_images", () => {
       await server.close();
     }
   });
+
+  it("stays available over stdio when Kernel is not the first --read provider", async () => {
+    const requests: string[] = [];
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(kernelFetch(requests));
+    const config = parseArgs([
+      "--read",
+      "firecrawl,kernel",
+      "--act",
+      "kernel",
+      "--allow-act",
+    ]);
+    const { clients, defaults } = clientsFor(config, {
+      firecrawl: "test-firecrawl-key",
+      kernel: "test-kernel-key",
+    });
+    const server = createFieldworkServer(clients, {
+      allow: config.allow,
+      defaults,
+    });
+    const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverSide);
+    const client = new Client({ name: "test", version: "0.0.0" });
+    await client.connect(clientSide);
+    try {
+      const { tools } = await client.listTools();
+      const findImages = tools.find((tool) => tool.name === "find_images");
+      expect(findImages?._meta).toStrictEqual({
+        "fieldwork/capability": "read",
+        "fieldwork/provider": "kernel",
+      });
+      expect(findImages?.inputSchema).not.toHaveProperty("oneOf");
+
+      const result = await client.callTool({
+        arguments: { render: "never", url: PAGE },
+        name: "find_images",
+      });
+      expect(result.structuredContent).toMatchObject({ images: [IMAGE] });
+      expect(requests).toContain("POST /browsers/s1/playwright/execute");
+    } finally {
+      await client.close();
+      await server.close();
+      fetch.mockRestore();
+    }
+  });
+
+  it("serves cross-provider find_images for --read firecrawl,browserbase --act kernel without duplicating act", async () => {
+    const config = parseArgs([
+      "--read",
+      "firecrawl,browserbase",
+      "--act",
+      "kernel",
+      "--allow-act",
+    ]);
+    const { clients, defaults } = clientsFor(config, {
+      browserbase: "test-browserbase-key",
+      firecrawl: "test-firecrawl-key",
+      kernel: "test-kernel-key",
+    });
+    const server = createFieldworkServer(clients, {
+      allow: config.allow,
+      defaults,
+    });
+    const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverSide);
+    const client = new Client({ name: "test", version: "0.0.0" });
+    await client.connect(clientSide);
+    try {
+      const { tools } = await client.listTools();
+      const findImages = tools.find((tool) => tool.name === "find_images");
+      const act = tools.find((tool) => tool.name === "run_browser_script");
+      expect(findImages?._meta).toStrictEqual({
+        "fieldwork/capability": "read",
+        "fieldwork/provider": "browserbase",
+      });
+      expect(act?._meta).toStrictEqual({
+        "fieldwork/capability": "act",
+        "fieldwork/provider": "kernel",
+      });
+      expect(findImages?.inputSchema).not.toHaveProperty("oneOf");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
 });

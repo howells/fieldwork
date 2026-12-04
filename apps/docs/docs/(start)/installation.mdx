@@ -7,7 +7,7 @@ description: Install @howells/fieldwork-sdk, pick a provider's adapter and make 
 npm i @howells/fieldwork-sdk
 ```
 
-Fieldwork is ESM only and needs Node 22 or later. Its one dependency is Zod.
+Fieldwork is ESM only and needs Node 22.12 or later. Its runtime dependencies are Zod, Turndown and domino.
 
 ## Make a first call
 
@@ -44,7 +44,7 @@ Each provider is its own subpath, so you only load the adapters you import.
 | LlamaParse | `import { llamaparse } from "@howells/fieldwork-sdk/llamaparse"` |
 | Reducto | `import { reducto } from "@howells/fieldwork-sdk/reducto"` |
 
-`fieldwork`, `router`, `runtimeRouter`, `FieldworkError` and the result types come from the package root. Agent tools come from `@howells/fieldwork-sdk/tools`.
+`fieldwork`, `router`, `runtimeRouter`, `FieldworkError` and the result types come from the package root. Agent tools come from `@howells/fieldwork-sdk/tools`, and `bestImages` comes from `@howells/fieldwork-sdk/image`.
 
 </AccordionItem>
 <AccordionItem title="Switch providers">

@@ -14,6 +14,7 @@ import { perplexity } from "@howells/fieldwork-sdk/perplexity";
 import { reducto } from "@howells/fieldwork-sdk/reducto";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
+import { EXCLUDED_BY_DEFAULT, toolsFor } from "@howells/fieldwork-sdk/tools";
 
 const apiKey = "docs-build";
 
@@ -76,3 +77,12 @@ export const CAPABILITY_ROWS: CapabilityRow[] = CAPABILITIES.map((name) => ({
   ),
   summary: SUMMARIES[name],
 }));
+
+/** Distinct agent tools across every provider with every capability allowed. */
+export const AGENT_TOOL_COUNT: number = new Set(
+  adapters.flatMap(({ adapter }) =>
+    toolsFor(fieldwork({ adapter }), {
+      allow: [...EXCLUDED_BY_DEFAULT],
+    }).map((tool) => tool.name)
+  )
+).size;

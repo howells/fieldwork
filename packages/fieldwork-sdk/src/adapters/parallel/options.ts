@@ -27,7 +27,7 @@ import type {
   Research,
   SearchResponse,
 } from "../../types.js";
-import { compact, refuseTogether } from "../../util.js";
+import { compact, positiveWhole, refuseTogether } from "../../util.js";
 import { nonEmpty, provider } from "./parse.js";
 
 /** Settings for `parallel()`. */
@@ -129,8 +129,8 @@ export interface ParallelReadOptions extends CallOptions {
   /** Seconds a cached copy may be old. Parallel's minimum is 600; lower values are refused. */
   maxAge?: number;
   /**
-   * Cap on the characters of the page text returned for each URL. Without it,
-   * or at 0, the full content is requested with no cap.
+   * Cap on the characters of the page text returned for each URL, at least 1.
+   * Without it, the full content is requested with no cap.
    */
   maxContentChars?: number;
   /** Cap on the characters of excerpts returned for each URL. */
@@ -525,23 +525,39 @@ export const frequency = (schedule: MonitorSchedule): string => {
 
 /**
  * The `/v1/extract` body that `read` and `readMany` share. It always asks for
- * `full_content`, capped only when `maxContentChars` is a non-zero number.
+ * `full_content`, capped when `maxContentChars` is set.
  */
-export const extractBody = (urls: string[], o: ParallelReadOptions) =>
-  compact({
+export const extractBody = (urls: string[], o: ParallelReadOptions) => {
+  const maxContentChars = positiveWhole(
+    provider,
+    "maxContentChars",
+    o.maxContentChars
+  );
+  const maxCharsPerResult = positiveWhole(
+    provider,
+    "maxCharsPerResult",
+    o.maxCharsPerResult
+  );
+  const maxCharsTotal = positiveWhole(
+    provider,
+    "maxCharsTotal",
+    o.maxCharsTotal
+  );
+  return compact({
     advanced_settings: compact({
       excerpt_settings: nonEmpty({
-        max_chars_per_result: o.maxCharsPerResult,
+        max_chars_per_result: maxCharsPerResult,
       }),
       fetch_policy: fetchPolicy(o.maxAge),
       full_content:
-        o.maxContentChars !== undefined && o.maxContentChars !== 0
-          ? { max_chars_per_result: o.maxContentChars }
-          : true,
+        maxContentChars === undefined
+          ? true
+          : { max_chars_per_result: maxContentChars },
     }),
-    max_chars_total: o.maxCharsTotal,
+    max_chars_total: maxCharsTotal,
     objective: o.query,
     search_queries: o.queries,
     session_id: o.sessionId,
     urls,
   });
+};

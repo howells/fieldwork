@@ -1,6 +1,7 @@
 // Multi-provider tool catalog: one tool per capability name across several
 // Fieldwork clients, with a `provider` input and per-provider `oneOf` option
-// branches when more than one provider serves a tool.
+// branches when more than one provider serves a tool (or when `providerSelection`
+// is "always", as on the HTTP gateway).
 
 import * as z from "zod/mini";
 
@@ -18,23 +19,43 @@ import type {
 } from "./build.js";
 import { toolsFor } from "./build.js";
 
-/** The provider each capability uses when a call names none. */
-export type ProviderDefaults = Partial<Record<Capability, string>>;
+/**
+ * Default provider choice: one provider name (strict — never substitutes
+ * another if absent) or an ordered preference list fixed at catalog build time
+ * (first listed provider that serves the tool wins).
+ */
+export type DefaultProvider = string | readonly string[];
 
-/** The provider a tool uses when a call names none, by tool name. */
-export type ToolDefaults = Readonly<Record<string, string>>;
+/** The provider (or ordered preference list) each capability uses when a call names none. */
+export type ProviderDefaults = Partial<Record<Capability, DefaultProvider>>;
 
-/** Settings for `toolCatalog`: `ToolsOptions` plus optional per-capability and per-tool defaults. */
+/** The provider (or ordered preference list) a tool uses when a call names none, by tool name. */
+export type ToolDefaults = Readonly<Record<string, DefaultProvider>>;
+
+/** Settings for `toolCatalog`: `ToolsOptions` plus defaults and optional transport schema extensions. */
 export interface ToolCatalogOptions extends ToolsOptions {
-  /** Default provider per capability. Never substitutes another provider when the named one is absent. */
+  /** Default provider (or ordered preference list) per capability. */
   defaults?: ProviderDefaults;
-  /** Default provider per tool name, overriding `defaults` for that tool only. */
+  /** Default provider (or ordered preference list) per tool name, overriding `defaults` for that tool only. */
   toolDefaults?: ToolDefaults;
+  /**
+   * Extra transport-level properties (such as the gateway's `timeout`) to add
+   * to the advertised schema of each branch and the top-level object. Callers
+   * are responsible for stripping and validating them before calling `execute`.
+   */
+  extraProperties?: JsonSchema;
+  /**
+   * `"multi"` (default): a single-provider tool with a default keeps its plain
+   * schema (`single: true`, no `provider` field). `"always"` (used by the HTTP
+   * gateway): every tool advertises the `provider`-switched `oneOf` schema and
+   * requires an explicit `defaults`/`toolDefaults` entry to have a default.
+   */
+  providerSelection?: "multi" | "always";
 }
 
 /**
- * One tool across one or more providers. When one provider serves the tool as
- * its default, `inputSchema` is that provider's plain schema; otherwise it is a
+ * One tool across one or more providers. When `single` is true, `inputSchema`
+ * is that provider's plain schema without a `provider` field; otherwise it is a
  * `oneOf` keyed by `provider`, keeping each provider's options in its own
  * branch.
  */
@@ -51,6 +72,8 @@ export interface CatalogTool {
   outputSchema: JsonSchema;
   /** The providers that serve this tool, in client order. */
   providers: string[];
+  /** True when one provider serves the tool as its default and `inputSchema` omits `provider`. */
+  single: boolean;
 }
 
 /** A multi-provider tool list and the selector that resolves a tool by name and provider. */
@@ -80,13 +103,7 @@ const SEARCH_PROVIDER_ROLES = new Map<string, string>([
   ["tavily", "tavily for hybrid search with chunked passages"],
 ]);
 
-/**
- * Retrieval-style guidance naming only the search providers present, or an
- * empty string when fewer than two providers are offered.
- */
-export const searchProviderGuidance = (
-  providers: readonly string[]
-): string => {
+const searchProviderGuidance = (providers: readonly string[]): string => {
   if (providers.length < 2) {
     return "";
   }
@@ -105,12 +122,7 @@ const InputSchema = z.object({
   required: z.optional(z.array(z.string())),
 });
 
-/**
- * One provider's schema branch for a multi-provider tool. `explicit` fixes and
- * requires `provider`; `extraProperties` adds transport-level fields such as
- * the gateway's `timeout`.
- */
-export const providerBranchSchema = (
+const providerBranchSchema = (
   tool: FieldworkTool,
   explicit: boolean,
   extraProperties: JsonSchema = {}
@@ -138,33 +150,49 @@ export const providerBranchSchema = (
 const resolveDefaultTool = (
   variants: ReadonlyMap<string, FieldworkTool>,
   first: FieldworkTool,
-  configured: string | undefined
+  configured: DefaultProvider | undefined,
+  alwaysSelect: boolean
 ): FieldworkTool | undefined => {
   if (configured === undefined) {
-    return variants.size === 1 ? first : undefined;
+    if (alwaysSelect || variants.size !== 1) {
+      return undefined;
+    }
+    return first;
   }
-  return variants.get(configured);
+  if (isText(configured)) {
+    return variants.get(configured);
+  }
+  for (const candidate of configured) {
+    const found = variants.get(candidate);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
 };
 
 const multiProviderSchema = (
   variants: readonly FieldworkTool[],
   defaultTool: FieldworkTool | undefined,
-  providers: readonly string[]
+  providers: readonly string[],
+  extraProperties: JsonSchema
 ): JsonSchema => ({
   oneOf: [
     ...(defaultTool === undefined
       ? []
-      : [providerBranchSchema(defaultTool, false)]),
-    ...variants.map((tool) => providerBranchSchema(tool, true)),
+      : [providerBranchSchema(defaultTool, false, extraProperties)]),
+    ...variants.map((tool) =>
+      providerBranchSchema(tool, true, extraProperties)
+    ),
   ],
   properties: {
     provider: { enum: [...providers], type: "string" },
+    ...extraProperties,
   },
   type: "object",
 });
 
-/** Describes a tool across its providers, including search retrieval-style guidance when several serve `search_web`. */
-export const describeMultiProviderTool = (
+const describeMultiProviderTool = (
   first: FieldworkTool,
   providers: readonly string[],
   defaultProvider: string | undefined
@@ -178,11 +206,7 @@ export const describeMultiProviderTool = (
   return `${first.description}${guidance} ${routing} Set provider to choose another supported provider; Fieldwork never switches providers after an error.`;
 };
 
-/**
- * Collects every client's tools grouped by tool name and provider. Throws when
- * two clients serve the same tool through the same provider.
- */
-export const collectToolVariants = (
+const collectToolVariants = (
   clients: readonly Fieldwork<AnyAdapter>[],
   options: ToolsOptions = {}
 ): Map<string, Map<string, FieldworkTool>> => {
@@ -192,7 +216,11 @@ export const collectToolVariants = (
       const variants =
         entries.get(tool.name) ?? new Map<string, FieldworkTool>();
       if (variants.has(tool.provider)) {
-        throw new Error(`Duplicate provider ${tool.provider} for ${tool.name}`);
+        throw new FieldworkError(
+          "InvalidRequest",
+          `Duplicate provider ${tool.provider} for ${tool.name}`,
+          { provider: tool.provider }
+        );
       }
       variants.set(tool.provider, tool);
       entries.set(tool.name, variants);
@@ -201,22 +229,80 @@ export const collectToolVariants = (
   return entries;
 };
 
+const catalogToolFor = (
+  first: FieldworkTool,
+  list: readonly FieldworkTool[],
+  defaultTool: FieldworkTool | undefined,
+  providers: string[],
+  single: boolean,
+  extraProperties: JsonSchema,
+  select: (name: string, provider?: string) => FieldworkTool
+): CatalogTool => {
+  const defaultProvider = defaultTool?.provider;
+  const singleSchema =
+    Object.keys(extraProperties).length > 0
+      ? providerBranchSchema(first, false, extraProperties)
+      : first.inputSchema;
+  return {
+    annotations: first.annotations,
+    capability: first.capability,
+    ...(defaultProvider !== undefined && { defaultProvider }),
+    description: single
+      ? first.description
+      : describeMultiProviderTool(first, providers, defaultProvider),
+    execute: async (input, call = {}) => {
+      if (!isJsonObject(input)) {
+        throw new FieldworkError(
+          "InvalidRequest",
+          `${first.name}: input must be an object`
+        );
+      }
+      if (single && defaultTool !== undefined) {
+        return await defaultTool.execute(input, call);
+      }
+      const { provider, ...args } = input;
+      if (provider !== undefined && !isText(provider)) {
+        throw new FieldworkError(
+          "InvalidRequest",
+          `${first.name}: provider must be a string`
+        );
+      }
+      return await select(first.name, provider).execute(args, call);
+    },
+    inputSchema: single
+      ? singleSchema
+      : multiProviderSchema(list, defaultTool, providers, extraProperties),
+    ...(first.method !== undefined && { method: first.method }),
+    name: first.name,
+    outputSchema: first.outputSchema,
+    providers,
+    single,
+  };
+};
+
 /**
  * Builds one tool per capability name across several Fieldwork clients. Each
  * provider keeps its own input schema branch and executor; no options are
- * merged and no call falls back to another provider.
+ * merged and no call falls back to another provider after an error.
  *
- * When a tool has one provider and no conflicting default was configured, it
- * uses that provider's plain schema without a `provider` field. When several
- * providers serve a tool (such as `search_web` over Brave and Exa), the tool
- * exposes a `provider` enum with per-provider `oneOf` branches and retrieval
- * guidance in its description.
+ * Under the default `providerSelection: "multi"`, a single-provider tool with
+ * a default keeps its plain schema (`single: true`, no `provider` field). When
+ * several providers serve a tool (such as `search_web` over Brave and Exa), the
+ * tool exposes a `provider` enum with per-provider `oneOf` branches and
+ * query-style guidance in `search_web`'s description.
  */
 export const toolCatalog = (
   clients: readonly Fieldwork<AnyAdapter>[],
   options: ToolCatalogOptions = {}
 ): ToolCatalog => {
-  const { defaults, toolDefaults, ...toolOptions } = options;
+  const {
+    defaults,
+    extraProperties = {},
+    providerSelection = "multi",
+    toolDefaults,
+    ...toolOptions
+  } = options;
+  const alwaysSelect = providerSelection === "always";
   const entries = collectToolVariants(clients, toolOptions);
   const defaultByTool = new Map<string, string | undefined>();
   const providersByTool = new Map<string, string[]>();
@@ -252,46 +338,30 @@ export const toolCatalog = (
     const providers = list.map((tool) => tool.provider);
     const configured =
       toolDefaults?.[first.name] ?? defaults?.[first.capability];
-    const defaultTool = resolveDefaultTool(variants, first, configured);
-    const defaultProvider = defaultTool?.provider;
-    defaultByTool.set(first.name, defaultProvider);
+    const defaultTool = resolveDefaultTool(
+      variants,
+      first,
+      configured,
+      alwaysSelect
+    );
+    defaultByTool.set(first.name, defaultTool?.provider);
     providersByTool.set(first.name, providers);
 
-    const single = list.length === 1 && defaultTool !== undefined;
-    tools.push({
-      annotations: first.annotations,
-      capability: first.capability,
-      ...(defaultProvider !== undefined && { defaultProvider }),
-      description: single
-        ? first.description
-        : describeMultiProviderTool(first, providers, defaultProvider),
-      execute: async (input, call = {}) => {
-        if (!isJsonObject(input)) {
-          throw new FieldworkError(
-            "InvalidRequest",
-            `${first.name}: input must be an object`
-          );
-        }
-        if (single) {
-          return await defaultTool.execute(input, call);
-        }
-        const { provider, ...args } = input;
-        if (provider !== undefined && !isText(provider)) {
-          throw new FieldworkError(
-            "InvalidRequest",
-            `${first.name}: provider must be a string`
-          );
-        }
-        return await select(first.name, provider).execute(args, call);
-      },
-      inputSchema: single
-        ? first.inputSchema
-        : multiProviderSchema(list, defaultTool, providers),
-      ...(first.method !== undefined && { method: first.method }),
-      name: first.name,
-      outputSchema: first.outputSchema,
-      providers,
-    });
+    const single =
+      providerSelection === "multi" &&
+      list.length === 1 &&
+      defaultTool !== undefined;
+    tools.push(
+      catalogToolFor(
+        first,
+        list,
+        defaultTool,
+        providers,
+        single,
+        extraProperties,
+        select
+      )
+    );
   }
 
   return { select, tools };

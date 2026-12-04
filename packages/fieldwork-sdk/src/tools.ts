@@ -11,15 +11,10 @@ export type {
   ToolOutput,
   ToolsOptions,
 } from "./tools/build.js";
-export {
-  collectToolVariants,
-  describeMultiProviderTool,
-  providerBranchSchema,
-  searchProviderGuidance,
-  toolCatalog,
-} from "./tools/catalog.js";
+export { toolCatalog } from "./tools/catalog.js";
 export type {
   CatalogTool,
+  DefaultProvider,
   ProviderDefaults,
   ToolCatalog,
   ToolCatalogOptions,

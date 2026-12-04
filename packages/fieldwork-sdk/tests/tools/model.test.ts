@@ -43,4 +43,72 @@ describe("structured cuts", () => {
       { length: 1000, path: "markdown", shown: 100 },
     ]);
   });
+
+  it("budgets excerpts across every page before spending on an earlier page's full markdown", () => {
+    const batch = forModel(
+      {
+        pages: [
+          {
+            excerpts: ["a".repeat(600)],
+            markdown: "m".repeat(1000),
+            url: "https://a.test",
+          },
+          {
+            excerpts: ["b".repeat(600)],
+            markdown: "n".repeat(1000),
+            url: "https://b.test",
+          },
+        ],
+      },
+      1400
+    );
+    expect(batch.pages).toStrictEqual([
+      {
+        excerpts: ["a".repeat(600)],
+        markdown: `${"m".repeat(200)}\n\n[cut: 200 of 1000 characters shown]`,
+        url: "https://a.test",
+      },
+      {
+        excerpts: ["b".repeat(600)],
+        markdown: "\n\n[cut: 0 of 1000 characters shown]",
+        url: "https://b.test",
+      },
+    ]);
+    expect(batch.truncated).toStrictEqual([
+      { length: 1000, path: "pages[0].markdown", shown: 200 },
+      { length: 1000, path: "pages[1].markdown", shown: 0 },
+    ]);
+  });
+
+  it("budgets answers and snippets across search results before full content and html", () => {
+    const search = forModel(
+      {
+        answer: "x".repeat(600),
+        results: [
+          {
+            content: "c".repeat(800),
+            html: "h".repeat(800),
+            snippet: "s".repeat(600),
+          },
+          {
+            content: "d".repeat(800),
+            snippet: "t".repeat(600),
+          },
+        ],
+      },
+      2000
+    );
+    expect(search.answer).toBe("x".repeat(600));
+    expect(search.results).toStrictEqual([
+      {
+        content: `${"c".repeat(200)}\n\n[cut: 200 of 800 characters shown]`,
+        html: "\n\n[cut: 0 of 800 characters shown]",
+        snippet: "s".repeat(600),
+      },
+      {
+        content: "\n\n[cut: 0 of 800 characters shown]",
+        snippet: "t".repeat(600),
+      },
+    ]);
+  });
 });

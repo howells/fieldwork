@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 
+import { FieldworkError } from "../../src/errors.js";
 import { toolCatalog } from "../../src/tools.js";
 import { fakeFetch } from "../helpers.js";
-import { webFor } from "./support.js";
+import { providersWith, webFor } from "./support.js";
 
 const Branches = z.object({
   oneOf: z.array(
@@ -143,12 +144,82 @@ describe("multi-provider tool catalog", () => {
     expect(exa.calls).toHaveLength(0);
   });
 
-  it("throws when two clients serve the same tool through the same provider", () => {
-    expect(() =>
+  it("throws InvalidRequest when two clients serve the same tool through the same provider", () => {
+    let caught: unknown;
+    try {
       toolCatalog([
         webFor("exa", fakeFetch().fetch),
         webFor("exa", fakeFetch().fetch),
-      ])
-    ).toThrow(/Duplicate provider exa/u);
+      ]);
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(FieldworkError);
+    expect(caught).toMatchObject({ code: "InvalidRequest", provider: "exa" });
+  });
+
+  it("describes query-style guidance for every search provider", () => {
+    const searchProviders = providersWith("search");
+    const catalog = toolCatalog(
+      searchProviders.map((name) => webFor(name, fakeFetch().fetch))
+    );
+    const search = catalog.tools.find((tool) => tool.name === "search_web");
+    const missing = searchProviders.filter(
+      (name) => !(search?.description.includes(`${name} for `) ?? false)
+    );
+    expect(missing).toStrictEqual([]);
+  });
+
+  it("resolves ordered preference defaults per tool so sole-provider tools stay plain", () => {
+    const catalog = toolCatalog(
+      [
+        webFor("firecrawl", fakeFetch().fetch),
+        webFor("kernel", fakeFetch().fetch),
+      ],
+      { defaults: { read: ["firecrawl", "kernel"] } }
+    );
+    const read = catalog.tools.find((tool) => tool.name === "read_page");
+    const findImages = catalog.tools.find(
+      (tool) => tool.name === "find_images"
+    );
+
+    expect(read).toMatchObject({
+      defaultProvider: "firecrawl",
+      providers: ["firecrawl", "kernel"],
+      single: false,
+    });
+    expect(findImages).toMatchObject({
+      defaultProvider: "kernel",
+      providers: ["kernel"],
+      single: true,
+    });
+    expect(findImages?.inputSchema).not.toHaveProperty("oneOf");
+  });
+
+  it("supports providerSelection always and extraProperties for gateway callers", () => {
+    const extra = { timeout: { minimum: 1, type: "integer" } };
+    const always = toolCatalog([webFor("exa", fakeFetch().fetch)], {
+      defaults: { search: "exa" },
+      extraProperties: extra,
+      providerSelection: "always",
+    });
+    const search = always.tools.find((tool) => tool.name === "search_web");
+    const read = always.tools.find((tool) => tool.name === "read_page");
+
+    expect(search).toMatchObject({
+      defaultProvider: "exa",
+      inputSchema: { properties: { timeout: extra.timeout } },
+      single: false,
+    });
+    expect(search?.inputSchema).toHaveProperty("oneOf");
+    expect(read?.defaultProvider).toBeUndefined();
+    expect(read?.single).toBe(false);
+
+    const single = toolCatalog([webFor("exa", fakeFetch().fetch)], {
+      extraProperties: extra,
+    }).tools.find((tool) => tool.name === "search_web");
+    expect(single?.inputSchema).toMatchObject({
+      properties: { timeout: extra.timeout },
+    });
   });
 });

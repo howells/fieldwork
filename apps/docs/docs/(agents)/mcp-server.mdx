@@ -1,13 +1,13 @@
 ---
 title: MCP server
-description: Run @howells/fieldwork-mcp to give Claude, Cursor, Codex or any MCP client Fieldwork's capabilities as tools, one provider per capability.
+description: Run @howells/fieldwork-mcp to give Claude, Cursor, Codex or any MCP client Fieldwork's capabilities as tools, one or more providers per capability.
 ---
 
 ```sh
 npx -y @howells/fieldwork-mcp --provider firecrawl
 ```
 
-Node 22 or later.
+Node 22.12 or later. For remote MCP over HTTP behind per-agent bearer keys, see [HTTP gateway](/docs/http-gateway).
 
 ## Configure a client
 
@@ -87,14 +87,14 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 
 | Tool | What it does | Providers |
 | --- | --- | --- |
-| `search_web` | Ranked pages for a query. | All eight |
+| `search_web` | Ranked pages for a query. | Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, Browserbase |
 | `search_images` | Images for a query, with the page each appears on. | Firecrawl, Tavily, Parallel, Brave, SerpApi |
 | `search_by_image` | The pages an image appears on, from the image's URL. | SerpApi |
 | `read_page` | One page as Markdown. Kernel loads it in a real browser, so JavaScript runs. | Exa, Firecrawl, Tavily, Parallel, Browserbase, Kernel |
 | `read_pages` | Several pages in one call; pages that fail come back in `failed`. | Exa, Firecrawl, Tavily, Parallel |
 | `extract_values` | The values a JSON Schema asks for, from one page. | Exa, Firecrawl, Parallel |
 | `read_product` | A product page's variants, from its structured data. | Firecrawl |
-| `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel |
+| `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel, or Browserbase reading with `--act kernel` |
 | `map_site` | A site's URLs, without reading them. | Firecrawl, Tavily |
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |
 | `answer_question` | A short answer with its sources, in one call. | Exa, Tavily, Parallel, Perplexity, Brave |

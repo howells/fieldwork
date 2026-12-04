@@ -24,7 +24,7 @@ const KEYWORDS = new Set([
 ]);
 
 const PATTERN =
-  /(?<comment>\/\/.*$)|(?<string>"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(?<word>[A-Za-z_$][\w$]*)\b/gu;
+  /(?<comment>\/\/.*$)|(?<string>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(?<word>[A-Za-z_$][\w$]*)\b/gu;
 
 const kindOf = (groups: Record<string, string | undefined>): TokenKind => {
   if (groups.comment !== undefined) {

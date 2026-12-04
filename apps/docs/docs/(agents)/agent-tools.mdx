@@ -3,7 +3,7 @@ title: Agent tools
 description: Turn a Fieldwork instance into tool definitions for a model, with JSON Schema inputs that list only the options its provider supports.
 ---
 
-One tool per capability, from `@howells/fieldwork-sdk/tools`. The definitions are plain JSON Schema with MCP annotations, so they work with the AI SDK, MCP servers and any framework that accepts JSON Schema tools.
+A tool for each capability the instance supports, from `@howells/fieldwork-sdk/tools`. The definitions are plain JSON Schema with MCP annotations, so they work with the AI SDK, MCP servers and any framework that accepts JSON Schema tools.
 
 ## With the AI SDK
 
@@ -95,4 +95,4 @@ try {
 
 ## Over MCP
 
-For MCP clients such as Claude, Cursor and Codex, the [MCP server](/docs/mcp-server) serves these tools over stdio.
+For MCP clients such as Claude, Cursor and Codex, the [MCP server](/docs/mcp-server) serves these tools over stdio, and the [HTTP gateway](/docs/http-gateway) serves them over HTTP and remote MCP.

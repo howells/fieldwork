@@ -225,11 +225,66 @@ export const adapterFor = (
   settings: AdapterSettings = {}
 ): AnyAdapter => FACTORIES[name](apiKey, settings);
 
-/** The Fieldwork clients and default providers built from a `ServerConfig`. */
+/** The Fieldwork clients and ordered default preference lists built from a `ServerConfig`. */
 export interface ServerClients {
   clients: Fieldwork<AnyAdapter>[];
-  defaults: Partial<Record<Capability, Provider>>;
+  defaults: Partial<Record<Capability, Provider[]>>;
 }
+
+/** Providers whose `read` returns raw HTML for `find_images`. */
+const HTML_READERS = new Set<Provider>(["browserbase", "kernel"]);
+/** Providers whose `act` runs the `find_images` Playwright render script. */
+const RENDERERS = new Set<Provider>(["kernel"]);
+
+const clientsForProviders = (
+  config: ServerConfig,
+  keys: ApiKeys
+): ServerClients => {
+  const clients = config.providers.map((name) =>
+    fieldwork({ adapter: adapterFor(name, keys[name], config) })
+  );
+  const defaults: Partial<Record<Capability, Provider[]>> = {};
+  for (const capability of CAPABILITIES) {
+    const supporting = config.providers.filter(
+      (_, index) => clients[index]?.supports(capability) === true
+    );
+    if (supporting.length > 0) {
+      defaults[capability] = supporting;
+    }
+  }
+  return { clients, defaults };
+};
+
+/**
+ * Pairs a cross-provider `find_images` HTML reader with a renderer when the
+ * renderer is not itself routed for `read` (e.g. `--read browserbase --act kernel`),
+ * moving `act` onto the reader's router so `run_browser_script` is never duplicated.
+ */
+const pairCrossProviderRenderer = (
+  config: ServerConfig,
+  byProvider: Map<Provider, Routes>,
+  getAdapter: (name: Provider) => AnyAdapter
+): void => {
+  const crossReader = (config.routes.read ?? []).find(
+    (name) => HTML_READERS.has(name) && byProvider.get(name)?.act === undefined
+  );
+  const crossRenderer = (config.routes.act ?? []).find(
+    (name) => RENDERERS.has(name) && byProvider.get(name)?.read === undefined
+  );
+  if (crossReader === undefined || crossRenderer === undefined) {
+    return;
+  }
+  const readerRoutes = byProvider.get(crossReader);
+  const rendererRoutes = byProvider.get(crossRenderer);
+  if (readerRoutes === undefined || rendererRoutes === undefined) {
+    return;
+  }
+  readerRoutes.act = getAdapter(crossRenderer);
+  delete rendererRoutes.act;
+  if (Object.keys(rendererRoutes).length === 0) {
+    byProvider.delete(crossRenderer);
+  }
+};
 
 /**
  * Builds the Fieldwork clients and capability defaults the configuration names.
@@ -252,19 +307,7 @@ export const clientsFor = (
     throw invalid("Use --provider or per-capability options, not both");
   }
   if (config.providers.length > 0) {
-    const clients = config.providers.map((name) =>
-      fieldwork({ adapter: adapterFor(name, keys[name], config) })
-    );
-    const defaults: Partial<Record<Capability, Provider>> = {};
-    for (const capability of CAPABILITIES) {
-      const first = config.providers.find(
-        (_, index) => clients[index]?.supports(capability) === true
-      );
-      if (first !== undefined) {
-        defaults[capability] = first;
-      }
-    }
-    return { clients, defaults };
+    return clientsForProviders(config, keys);
   }
   if (routed.length === 0) {
     throw invalid("Choose a provider");
@@ -279,25 +322,20 @@ export const clientsFor = (
     adapters.set(name, created);
     return created;
   };
-  const defaults: Partial<Record<Capability, Provider>> = {};
-  const depth = Math.max(
-    ...routed.map((capability) => config.routes[capability]?.length ?? 0)
-  );
-  const clients: Fieldwork<AnyAdapter>[] = [];
-  for (let layer = 0; layer < depth; layer += 1) {
-    const routes: Routes = {};
-    for (const capability of routed) {
-      const name = config.routes[capability]?.[layer];
-      if (name !== undefined) {
-        if (layer === 0) {
-          defaults[capability] = name;
-        }
-        routes[capability] = getAdapter(name);
-      }
+  const defaults: Partial<Record<Capability, Provider[]>> = {};
+  const byProvider = new Map<Provider, Routes>();
+  for (const capability of routed) {
+    const list = config.routes[capability] ?? [];
+    defaults[capability] = [...list];
+    for (const name of list) {
+      const routes = byProvider.get(name) ?? {};
+      routes[capability] = getAdapter(name);
+      byProvider.set(name, routes);
     }
-    // Each layer is checked at run time by runtimeRouter(); layer 0 holds all
-    // defaults (so compound tools like find_images keep read + act together).
-    clients.push(fieldwork({ adapter: runtimeRouter(routes) }));
   }
+  pairCrossProviderRenderer(config, byProvider, getAdapter);
+  const clients = [...byProvider.values()].map((routes) =>
+    fieldwork({ adapter: runtimeRouter(routes) })
+  );
   return { clients, defaults };
 };

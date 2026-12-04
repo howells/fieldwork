@@ -33,9 +33,9 @@ Use the first that is available.
    - The same tools are plain HTTP: `POST /api/v1/tools/{name}` with the tool input as JSON. `GET https://fieldwork-sdk.dev/api/v1/openapi.json` describes every tool and provider without a key.
 2. **Stdio MCP server**, with provider keys in its environment:
    ```sh
-   npx -y @howells/fieldwork-mcp --search exa --read firecrawl --parse reducto --browser browserbase --allow-browser
+   npx -y @howells/fieldwork-mcp --search exa,brave --read firecrawl --parse reducto --browser browserbase --allow-browser
    ```
-   `--provider <name>` takes every capability that provider has. `--allow-browser`, `--allow-act` and `--allow-monitor` add the tools that start remote browsers or lasting, billed monitors; they are off by default. Use stdio when you need those, or your own provider keys.
+   `--provider <name>` takes every capability that provider has. Repeat `--provider` or any `--<capability>` flag, or separate names with commas, to expose multiple providers behind one tool name (first listed is the default). `--allow-browser`, `--allow-act` and `--allow-monitor` add the tools that start remote browsers or lasting, billed monitors; they are off by default. Use stdio when you need those, or your own provider keys.
 3. **SDK**, `@howells/fieldwork-sdk`, for scripts and apps. Each adapter reads its key from the environment (`EXA_API_KEY`, `FIRECRAWL_API_KEY`, …; in the Fieldwork repo they live in `.env.local`, so run with `node --env-file=.env.local`). The SDK has options the tools leave out, validates Zod schemas, and never cuts text.
 
 The MCP tools appear under the `fieldwork` server, such as `fieldwork:search_web`.
@@ -44,9 +44,9 @@ The MCP tools appear under the `fieldwork` server, such as `fieldwork:search_web
 
 Climb only as far as the job needs.
 
-1. **`search_web`** when there is no URL yet. Shared filters: `limit`, `includeDomains`, `excludeDomains`, `publishedAfter`, `publishedBefore` (`YYYY-MM-DD`), `recency`, `country`, `language`. With `content: true` (Exa, Firecrawl, Tavily, Brave) each result carries its page text; use it and do not read those URLs again.
+1. **`search_web`** when there is no URL yet. Shared filters: `limit`, `includeDomains`, `excludeDomains`, `publishedAfter`, `publishedBefore` (`YYYY-MM-DD`), `recency`, `country`, `language`. Passage budgets (where the provider supports them): `maxTokens` and `maxTokensPerResult` (Brave with `content: true`, Perplexity), `maxCharsPerResult` (Exa, Parallel), `maxCharsTotal` (Parallel), and `chunksPerSource` (Tavily). With `content: true` (Exa, Firecrawl, Tavily, Brave) each result carries its page text; use it and do not read those URLs again.
 2. **`search_by_image`** when you have an image's URL and need the pages it appears on (SerpApi, Google Lens). `match: "exact"` for the same image, `"visual"` for similar ones; `query` refines the search but cannot go with `"exact"`. Each match's `sourceUrl` is the page. Exact matches may name only the page, with no `url` for the image; a warning in `meta.warnings` means some links are Google redirects, so repeat with the SDK's `noCache: true`.
-3. **`read_page`** for one known URL, **`read_pages`** for a list. URLs that fail come back in `failed` without failing the call; a 404 throws `NotFound`. Read the whole page and search it yourself; `query` returns only the passages that answer it, as `excerpts`, and suits one targeted fact. `maxAge: 0` forces a fresh fetch; a larger `maxAge` accepts a cached copy.
+3. **`read_page`** for one known URL, **`read_pages`** for a list. URLs that fail come back in `failed` without failing the call; a 404 throws `NotFound`. Read the whole page and search it yourself; `query` returns passages that answer it as `excerpts`, and `maxCharsPerResult` / `maxContentChars` (Exa, Parallel), `maxCharsTotal` (Parallel), or `chunksPerSource` (Tavily, with `query`) cap passage and Markdown length at the provider. `maxAge: 0` forces a fresh fetch; a larger `maxAge` accepts a cached copy.
 4. **`map_site`, then `read_pages`** for a page on a large site: list the URLs, pick the few that matter, read those. Map does not read pages.
 5. **`crawl_site`** only for the text of many pages in one section. Start at the section's URL and set a small `limit`. The tool takes only `url`, `limit` and `resume`; to scope by path, use the SDK with Firecrawl's `includePaths`, `excludePaths` (regular expressions on the path) and `maxDiscoveryDepth`. Map plus `read_pages` is often cheaper.
 6. **`extract_values`** for known fields on one page, with a JSON Schema and an optional `prompt`. Tools take plain JSON Schema; the SDK also takes Zod and rejects output that doesn't match. Exa extraction and Tavily research refuse `type` arrays, including nullable unions, with `InvalidRequest` and the schema path before sending; use a single type. Tavily also requires a description on every property, `properties` for objects and `items` for arrays; its supported types are object, string, integer, number and array. Parallel supports nullable unions but accepts a subset of JSON Schema. Fields spread across sites belong in `research_question` with a `schema`.
@@ -61,7 +61,7 @@ Climb only as far as the job needs.
 
 | Job | Gateway default | Choose instead |
 | --- | --- | --- |
-| Search | Exa | Parallel for the official page of an exact thing; SerpApi for Google's own ranking, and its verticals through the SDK's `engine` |
+| Search | Exa | Brave for lexical/keyword queries, search operators and token-budgeted chunks (`content: true`); Parallel for objective-driven semantic excerpts; Perplexity for hybrid token-budgeted snippets; SerpApi for Google/Bing SERPs and verticals through the SDK's `engine` |
 | Images | Brave | SerpApi |
 | Image source (where an image appears) | SerpApi (Google Lens) | The SDK's `engine`: `google_reverse_image`, `bing_reverse_image`, `yandex_images` |
 | Read | Firecrawl | Exa for clean full text and PDFs at a URL; Browserbase with `country` to fetch through a proxy; Kernel when the content loads with JavaScript |
@@ -70,7 +70,7 @@ Climb only as far as the job needs.
 | Research | Exa | Parallel when each field needs its source |
 | Map, crawl | Firecrawl | Tavily |
 | Parse | Firecrawl (Markdown, `pages` per page) | Reducto when word and table-cell positions matter; LlamaParse also places words and lines and can leave out hidden text |
-| Entities, decisions | Parallel | Perplexity for decisions |
+| Entities, decisions | Parallel | Perplexity for pure-context `decide` (`citations` is empty; Parallel's `decide` searches the live web) |
 | Usage | Firecrawl | Tavily, SerpApi, Browserbase |
 
 ## Cost
@@ -85,7 +85,7 @@ Climb only as far as the job needs.
 
 Tool results drop the provider's `raw` response and share a default budget of 20,000 characters (`--max-characters` on stdio, `toolsFor(web, { maxCharacters })` in the SDK). Every tool accepts a positive integer `maxCharacters` to override that budget for one call; it never reaches the provider. HTTP and remote MCP cap it at 200,000; larger values fail with `InvalidRequest` before a provider call. The cap leaves room for JSON escaping and MCP's two result copies under Vercel's 4.5 MB response limit; oversized encoded results also fail with `InvalidRequest`.
 
-Check the top-level `truncated` array before treating a result as complete. It is absent when nothing was cut; otherwise each entry has `path` (such as `markdown` or `results[2].text`), `shown` and original `length`, measured in JavaScript string characters. Each cut field also ends with `[cut: N of M characters shown]`; `shown` excludes that note. Text of 500 characters or fewer never spends the budget. Increase `maxCharacters` within the cap, use `read_page` with `query` for the part you need, or use the SDK and write the full page to a file. A client that overflows on a result does not mean the provider failed; keep the `jobId` and resume rather than rerun.
+Check the top-level `truncated` array before treating a result as complete. It is absent when nothing was cut; otherwise each entry has `path` (such as `markdown` or `results[2].text`), `shown` and original `length`, measured in JavaScript string characters. Each cut field also ends with `[cut: N of M characters shown]`; `shown` excludes that note. Text of 500 characters or fewer never spends the budget, and focused passages (`excerpts`, `snippet`, `summary`) spend the budget before full page bodies (`markdown`, `content`). Increase `maxCharacters` within the cap, cap passages at the provider (`maxCharsPerResult`, `maxContentChars`, `maxTokens`), use `read_page` with `query`, or use the SDK and write the full page to a file. A client that overflows on a result does not mean the provider failed; keep the `jobId` and resume rather than rerun.
 
 ## Batch enrichment
 

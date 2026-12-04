@@ -187,6 +187,25 @@ export const meta = (parts: {
 };
 
 /**
+ * Refuses an option value that is not a positive whole number (`>= 1`),
+ * throwing `InvalidRequest` before anything is sent. Undefined passes through.
+ */
+export const positiveWhole = (
+  provider: string,
+  name: string,
+  value: number | undefined
+): number | undefined => {
+  if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
+    throw new FieldworkError(
+      "InvalidRequest",
+      `${provider}: ${name} must be a whole number of at least 1 (got ${value})`,
+      { provider }
+    );
+  }
+  return value;
+};
+
+/**
  * Refuses a request that sets more than one of `names` (a name counts as set
  * unless its value is undefined), for options the provider rejects or ignores
  * when combined. Throws before anything is sent.

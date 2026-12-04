@@ -1,36 +1,58 @@
 ---
-import { CODE_SURFACE_SAMPLE, MCP_SURFACE_SAMPLE, TOOLS_SURFACE_SAMPLE } from "../../lib/samples";
+import {
+  CODE_SURFACE_SAMPLE,
+  HTTP_SURFACE_SAMPLE,
+  MCP_SURFACE_SAMPLE,
+  TOOLS_SURFACE_SAMPLE,
+} from "../../lib/samples";
 import Code from "./code.astro";
 
-const SURFACES = [
+interface Surface {
+  caption: string;
+  captionHref?: string;
+  code: string;
+  href: string;
+  title: string;
+  tone: "dark" | "light";
+}
+
+const SURFACES: Surface[] = [
   {
+    caption: "@howells/fieldwork-sdk",
     code: CODE_SURFACE_SAMPLE,
     href: "/docs/installation",
-    pkg: "@howells/fieldwork-sdk",
     title: "In your code",
-    tone: "light" as const,
+    tone: "light",
   },
   {
+    caption: "@howells/fieldwork-sdk/tools",
     code: TOOLS_SURFACE_SAMPLE,
     href: "/docs/agent-tools",
-    pkg: "@howells/fieldwork-sdk/tools",
     title: "In your agents",
-    tone: "light" as const,
+    tone: "light",
   },
   {
+    caption: "@howells/fieldwork-mcp",
     code: MCP_SURFACE_SAMPLE,
     href: "/docs/mcp-server",
-    pkg: "@howells/fieldwork-mcp",
     title: "In your MCP client",
-    tone: "dark" as const,
+    tone: "dark",
+  },
+  {
+    caption: "GET /api/v1/openapi.json",
+    captionHref: "/reference",
+    code: HTTP_SURFACE_SAMPLE,
+    href: "/docs/http-gateway",
+    title: "Over HTTP",
+    tone: "dark",
   },
 ];
 ---
 
 <section class="border-t border-rule bg-wash">
   <div class="home-wrap py-16 md:py-[120px]">
-    <h2 class="type-heading max-w-[760px]">The same methods in your code, your agents and your MCP client.</h2>
-    <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-3 lg:gap-8">
+    <h2 class="type-heading max-w-[780px]">The same methods in code, in agents, over MCP and over HTTP.</h2>
+    <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-2 lg:gap-8">
       {SURFACES.map((surface) => (
         <div class="flex min-w-0 flex-col gap-3 border-t border-ink pt-3">
           <h3 class="type-body m-0 font-medium text-ink">
@@ -44,7 +66,11 @@ const SURFACES = [
           >
             <Code code={surface.code} size="sm" tone={surface.tone} />
           </div>
-          <p class="type-small m-0 font-mono text-graphite">{surface.pkg}</p>
+          {surface.captionHref === undefined ? (
+            <p class="type-small m-0 font-mono text-graphite">{surface.caption}</p>
+          ) : (
+            <a class="type-small relative inline-flex items-center self-start font-mono text-graphite underline-offset-4 before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] hover:text-map-blue hover:underline" href={surface.captionHref}>{surface.caption}</a>
+          )}
         </div>
       ))}
     </div>

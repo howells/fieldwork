@@ -2,6 +2,7 @@
 // Fieldwork clients. `register.ts` does the registering, shared with the
 // gateway's per-request servers in gateway/mcp.ts.
 
+import { FieldworkError } from "@howells/fieldwork-sdk";
 import type { AnyAdapter, Fieldwork } from "@howells/fieldwork-sdk";
 import { toolCatalog } from "@howells/fieldwork-sdk/tools";
 import type { ToolCatalogOptions } from "@howells/fieldwork-sdk/tools";
@@ -13,6 +14,8 @@ import { VERSION } from "./version.js";
 
 /** Which tools the server registers and which providers default; the same options as `toolCatalog`. */
 export type FieldworkServerOptions = ToolCatalogOptions;
+
+const OptionalProvider = z.optional(z.string());
 
 /**
  * An MCP server with one tool per capability, or per method of a group
@@ -38,7 +41,6 @@ export const createFieldworkServer = (
     version: VERSION,
   });
   for (const tool of catalog.tools) {
-    const single = tool.providers.length === 1;
     registerTool(
       server,
       {
@@ -47,11 +49,13 @@ export const createFieldworkServer = (
         inputSchema: tool.inputSchema,
         meta: {
           "fieldwork/capability": tool.capability,
-          "fieldwork/method": tool.method,
-          ...(single
+          ...(tool.method !== undefined && { "fieldwork/method": tool.method }),
+          ...(tool.single
             ? { "fieldwork/provider": tool.providers[0] }
             : {
-                "fieldwork/defaultProvider": tool.defaultProvider,
+                ...(tool.defaultProvider !== undefined && {
+                  "fieldwork/defaultProvider": tool.defaultProvider,
+                }),
                 "fieldwork/providers": tool.providers.join(","),
               }),
         },
@@ -59,18 +63,21 @@ export const createFieldworkServer = (
         outputSchema: tool.outputSchema,
       },
       async (input, signal) => {
-        const result = await tool.execute(input, { signal });
-        if (single) {
-          return { result };
+        if (tool.single) {
+          return { result: await tool.execute(input, { signal }) };
         }
-        const provider = z.safeParse(z.string(), input.provider);
-        const selected = catalog.select(
-          tool.name,
-          provider.success ? provider.data : undefined
-        );
+        const { provider, ...args } = input;
+        const parsed = z.safeParse(OptionalProvider, provider);
+        if (!parsed.success) {
+          throw new FieldworkError(
+            "InvalidRequest",
+            `${tool.name}: provider must be a string`
+          );
+        }
+        const selected = catalog.select(tool.name, parsed.data);
         return {
           meta: { "fieldwork/provider": selected.provider },
-          result,
+          result: await selected.execute(args, { signal }),
         };
       }
     );

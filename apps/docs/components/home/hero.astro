@@ -1,5 +1,5 @@
 ---
-import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
+import { AGENT_TOOL_COUNT, CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
 import { HERO_SAMPLES } from "../../lib/samples";
 import Code from "./code.astro";
 import Contours from "./contours.astro";
@@ -9,7 +9,7 @@ import TabList from "./tab-list.astro";
 const STATS = [
   { label: "Providers", value: PROVIDERS.length },
   { label: "Capabilities", value: CAPABILITY_ROWS.length },
-  { label: "Dependency", value: 1 },
+  { label: "Agent tools", value: AGENT_TOOL_COUNT },
   { label: "Error type", value: 1 },
 ];
 
@@ -21,10 +21,10 @@ const initial = HERO_SAMPLES.findIndex((sample) => sample.label === "Firecrawl")
   <div class="home-wrap relative pt-12 pb-14 md:pt-[104px] md:pb-24">
     <a
       class="type-small group inline-flex min-h-11 items-center gap-2.5"
-      href="/docs/errors#retries"
+      href="/docs/mcp-server"
     >
-      <span class="font-medium text-map-blue">0.4</span>
-      <span class="text-graphite group-hover:text-ink">Failed requests now retry by default</span>
+      <span class="font-medium text-map-blue">0.13</span>
+      <span class="text-graphite group-hover:text-ink">Several providers behind one agent tool</span>
       <span aria-hidden="true" class="text-ink transition-transform group-hover:translate-x-0.5">→</span>
     </a>
     <h1 class="type-display mt-6 max-w-[1180px] text-ink md:mt-7">

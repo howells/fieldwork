@@ -24,6 +24,7 @@ import {
   compact,
   hours,
   meta,
+  positiveWhole,
   requireJobId,
   uniqueCitations,
 } from "../../util.js";
@@ -91,6 +92,7 @@ const summaryOption = (
 
 /** Refuses option combinations Exa does not accept, before the request is sent. */
 export const checkSearch = (o: ExaSearchOptions) => {
+  positiveWhole(provider, "maxCharsPerResult", o.maxCharsPerResult);
   if (o.type === "lite") {
     const unsupported = (
       [
@@ -213,6 +215,16 @@ export const generatedAnswer = (
  * out.
  */
 export const readBody = (o: ExaReadOptions) => {
+  const maxCharsPerResult = positiveWhole(
+    provider,
+    "maxCharsPerResult",
+    o.maxCharsPerResult
+  );
+  const maxContentChars = positiveWhole(
+    provider,
+    "maxContentChars",
+    o.maxContentChars
+  );
   const links = o.linkLimit ?? 100;
   const images = o.imageLimit ?? 100;
   const extras = compact({
@@ -220,7 +232,7 @@ export const readBody = (o: ExaReadOptions) => {
     links: links > 0 ? links : undefined,
   });
   const highlights = compact({
-    maxCharacters: o.maxCharsPerResult,
+    maxCharacters: maxCharsPerResult,
     query: o.query === undefined || o.query === "" ? undefined : o.query,
   });
   return compact({
@@ -230,9 +242,7 @@ export const readBody = (o: ExaReadOptions) => {
     snapshotAsOf: o.snapshotAsOf,
     summary: summaryOption(o.summary),
     text:
-      o.maxContentChars === undefined
-        ? true
-        : { maxCharacters: o.maxContentChars },
+      maxContentChars === undefined ? true : { maxCharacters: maxContentChars },
   });
 };
 

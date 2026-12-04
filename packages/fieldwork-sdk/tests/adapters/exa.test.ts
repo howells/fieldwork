@@ -218,6 +218,8 @@ describe("exa search", () => {
       { highlights: false, maxCharsPerResult: 500 },
       /maxCharsPerResult/u
     );
+    await refused({ maxCharsPerResult: 0 }, /maxCharsPerResult/u);
+    await refused({ maxCharsPerResult: 1.5 }, /maxCharsPerResult/u);
     expect(calls).toHaveLength(0);
   });
 });
@@ -333,6 +335,21 @@ describe("exa read", () => {
     await expect(web.read(url)).rejects.toMatchObject({
       code: "ProviderError",
     });
+  });
+
+  it("refuses zero or non-integer character caps before sending", async () => {
+    const { web, calls } = client();
+    await expect(web.read(url, { maxCharsPerResult: 0 })).rejects.toMatchObject(
+      { code: "InvalidRequest", provider: "exa" }
+    );
+    await expect(web.read(url, { maxContentChars: 0 })).rejects.toMatchObject({
+      code: "InvalidRequest",
+      provider: "exa",
+    });
+    await expect(
+      web.read(url, { maxContentChars: 12.5 })
+    ).rejects.toMatchObject({ code: "InvalidRequest", provider: "exa" });
+    expect(calls).toHaveLength(0);
   });
 });
 

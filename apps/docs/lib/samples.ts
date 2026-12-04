@@ -1,5 +1,9 @@
 // The home page's code samples. Each provider's hero sample calls only methods
-// that provider offers; the capability table on the same page proves it.
+// that provider offers; the check below proves it against the SDK at build time.
+
+import { CAPABILITIES } from "@howells/fieldwork-sdk";
+
+import { PROVIDERS } from "./capabilities";
 
 const imports = (factory: string) =>
   `import { fieldwork } from "@howells/fieldwork-sdk";
@@ -102,7 +106,35 @@ session.cdpUrl;    // connect Playwright here
 session.raw;       // Browserbase's own response`,
     label: "Browserbase",
   },
+  {
+    code: `${imports("kernel")}
+const page = await web.read("https://frame.work/laptop13");
+const run = await web.act("return await page.title();");
+const session = await web.browser.open();
+
+page.markdown;     // the page after its JavaScript runs
+run.result;        // what the script returned
+session.raw;       // Kernel's own response`,
+    label: "Kernel",
+  },
 ];
+
+for (const sample of HERO_SAMPLES) {
+  const provider = PROVIDERS.find((entry) => entry.label === sample.label);
+  if (provider === undefined) {
+    throw new Error(`hero sample references unknown provider ${sample.label}`);
+  }
+  for (const match of sample.code.matchAll(/\bweb\.(?<method>\w+)\b/gu)) {
+    const capability = CAPABILITIES.find(
+      (name) => name === match.groups?.method
+    );
+    if (capability === undefined || !provider.supports[capability]) {
+      throw new Error(
+        `hero sample for ${sample.label} calls unsupported web.${match.groups?.method ?? ""}`
+      );
+    }
+  }
+}
 
 export const HONEST_SAMPLE = `
 const web = fieldwork({ adapter: tavily() });
@@ -149,12 +181,17 @@ const { output, sources } =
   );`;
 
 export const TOOLS_SURFACE_SAMPLE = `
-toolsFor(web).map((t) => t.name);
-// search_web, read_page, read_pages,
-// answer_question, find_entities,
-// create_monitor, … 22 in all`;
+const tools = toolsFor(web);
+tools.map((t) => t.name);
+// search_web, read_page, extract_values,
+// answer_question, … only what web's provider serves`;
 
 export const MCP_SURFACE_SAMPLE = `$ npx -y @howells/fieldwork-mcp \\
-    --search parallel \\
+    --search exa,brave \\
     --read firecrawl \\
     --research exa`;
+
+export const HTTP_SURFACE_SAMPLE = `$ curl $FIELDWORK_URL/api/v1/tools/search_web \\
+    -H "authorization: Bearer $FIELDWORK_AGENT_KEY" \\
+    -H "content-type: application/json" \\
+    -d '{"query":"USB4 laptops"}'`;
