@@ -14,6 +14,7 @@ import { createFieldworkGateway } from "./http.js";
 const KEY_NAMES: Record<Provider, string> = {
   brave: "BRAVE_API_KEY",
   browserbase: "BROWSERBASE_API_KEY",
+  dataforseo: "DATAFORSEO_API_KEY",
   exa: "EXA_API_KEY",
   firecrawl: "FIRECRAWL_API_KEY",
   kernel: "KERNEL_API_KEY",

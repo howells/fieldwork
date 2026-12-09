@@ -29,14 +29,14 @@ export const AGENT_CAPABILITIES: readonly Capability[] = [
 /** Cheapest or most complete first, for each capability. */
 const PREFERENCE: Readonly<Partial<Record<Capability, readonly ProviderId[]>>> =
   {
-    answer: ["exa", "tavily", "parallel", "perplexity", "brave"],
+    answer: ["exa", "tavily", "parallel", "perplexity", "brave", "dataforseo"],
     decide: ["parallel", "perplexity"],
     discover: ["parallel"],
     extract: ["firecrawl", "exa", "parallel"],
     map: ["firecrawl", "tavily"],
     monitor: ["firecrawl", "exa", "parallel"],
     product: ["firecrawl"],
-    read: ["firecrawl", "exa", "tavily", "parallel", "browserbase"],
+    read: ["firecrawl", "exa", "tavily", "parallel", "browserbase", "kernel"],
     readMany: ["firecrawl", "exa", "tavily", "parallel"],
     research: ["tavily", "exa", "parallel", "perplexity", "firecrawl"],
     search: [
@@ -46,6 +46,7 @@ const PREFERENCE: Readonly<Partial<Record<Capability, readonly ProviderId[]>>> =
       "firecrawl",
       "parallel",
       "perplexity",
+      "dataforseo",
       "serpapi",
       "browserbase",
     ],

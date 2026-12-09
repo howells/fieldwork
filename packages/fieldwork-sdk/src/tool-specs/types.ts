@@ -11,6 +11,7 @@ import type { FieldSchema } from "./schema.js";
 export type ProviderName =
   | "brave"
   | "browserbase"
+  | "dataforseo"
   | "exa"
   | "firecrawl"
   | "kernel"

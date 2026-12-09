@@ -31,6 +31,7 @@ const READ_ORDER: readonly ProviderId[] = [
   "parallel",
   "tavily",
   "browserbase",
+  "kernel",
 ];
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five"];

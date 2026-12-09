@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 
 import { brave } from "../../src/adapters/brave.js";
 import { browserbase } from "../../src/adapters/browserbase.js";
+import { dataforseo } from "../../src/adapters/dataforseo.js";
 import { exa } from "../../src/adapters/exa.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { kernel } from "../../src/adapters/kernel.js";
@@ -500,6 +501,36 @@ describe.skipIf(!has("LLAMA_CLOUD_API_KEY"))("llamaparse, live", () => {
     expect(document.blocks?.some((block) => block.lines !== undefined)).toBe(
       true
     );
+  });
+});
+
+describe.skipIf(!has("DATAFORSEO_API_KEY"))("dataforseo, live", () => {
+  const web = lazy(() => fieldwork({ adapter: dataforseo() }));
+  it("searches Google organic", async () => {
+    const { results, meta } = await web().search(QUERY, { depth: 10 });
+    expect(results[0]?.url).toMatch(URL_PATTERN);
+    expect(meta?.usage?.costUsd).toBeGreaterThan(0);
+  });
+  it("searches Google images", async () => {
+    const { results } = await web().images("glazed ceramic tile", {
+      depth: 10,
+    });
+    expect(results[0]?.url).toMatch(URL_PATTERN);
+  });
+  it("finds where an image appears", async () => {
+    const { results } = await web().reverseImage(REVERSE_IMAGE, {
+      interval: 3000,
+      priority: 2,
+    });
+    expect(results[0]?.sourceUrl).toMatch(URL_PATTERN);
+  }, 120_000);
+  it("answers through ChatGPT web scraper", async () => {
+    const answer = await web().answer("What is the Framework Laptop 13?");
+    expect(answer.answer.length).toBeGreaterThan(20);
+  });
+  it("reports account usage", async () => {
+    const usage = await web().usage();
+    expect(usage.remaining).toBeGreaterThanOrEqual(0);
   });
 });
 

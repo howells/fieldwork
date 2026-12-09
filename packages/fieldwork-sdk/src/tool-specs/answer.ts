@@ -91,8 +91,11 @@ export const ANSWER_SPECS: Spec[] = [
       publishedAfter(["tavily"]),
       publishedBefore(["tavily"]),
       ...recency([], ["tavily"]),
-      country(["exa", "tavily", "brave"], "Localize the answer to"),
-      language(["tavily", "brave"]),
+      country(
+        ["exa", "tavily", "brave", "dataforseo"],
+        "Localize the answer to"
+      ),
+      language(["tavily", "brave", "dataforseo"]),
       maxAge(["tavily"]),
     ],
     idempotent: true,

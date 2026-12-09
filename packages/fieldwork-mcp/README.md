@@ -1,6 +1,6 @@
 # Fieldwork MCP server
 
-Web search, image search, reverse image search, page reading, value extraction, site maps, crawls, answers, research, entity discovery, decisions, document parsing, remote browsers, monitors and account usage as tools for any MCP client, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, Browserbase, Kernel, LlamaParse and Reducto. It serves the tools from [`@howells/fieldwork-sdk`](https://www.npmjs.com/package/@howells/fieldwork-sdk) over stdio, or from an [HTTP gateway](#http-gateway) as a JSON API and remote MCP.
+Web search, image search, reverse image search, page reading, value extraction, site maps, crawls, answers, research, entity discovery, decisions, document parsing, remote browsers, monitors and account usage as tools for any MCP client, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto. It serves the tools from [`@howells/fieldwork-sdk`](https://www.npmjs.com/package/@howells/fieldwork-sdk) over stdio, or from an [HTTP gateway](#http-gateway) as a JSON API and remote MCP.
 
 ```sh
 npx -y @howells/fieldwork-mcp --provider firecrawl
@@ -36,6 +36,7 @@ Each provider reads its key from the environment.
 | `perplexity` | `PERPLEXITY_API_KEY` | `search`, `answer`, `research`, `decide` |
 | `brave` | `BRAVE_API_KEY` | `search`, `images`, `answer` |
 | `serpapi` | `SERPAPI_API_KEY` | `search`, `images`, `reverseImage`, `usage` |
+| `dataforseo` | `DATAFORSEO_API_KEY` (`login:password`) | `search`, `images`, `reverseImage`, `answer`, `usage` |
 | `browserbase` | `BROWSERBASE_API_KEY`; the project comes from `--browserbase-project` when the key has several | `search`, `read`, `browser`, `usage` |
 | `kernel` | `KERNEL_API_KEY` | `read`, `act`, `browser` |
 | `llamaparse` | `LLAMA_CLOUD_API_KEY` | `parse` |
@@ -94,9 +95,9 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 
 | Tool | What it does | Providers |
 | --- | --- | --- |
-| `search_web` | Ranked pages for a query. | all eight |
-| `search_images` | Images for a query, with the page each appears on. | Firecrawl, Tavily, Parallel, Brave, SerpApi |
-| `search_by_image` | The pages an image appears on, from the image's URL. | SerpApi |
+| `search_web` | Ranked pages for a query. | Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase |
+| `search_images` | Images for a query, with the page each appears on. | Firecrawl, Tavily, Parallel, Brave, SerpApi, DataForSEO |
+| `search_by_image` | The pages an image appears on, from the image's URL. | SerpApi, DataForSEO |
 | `read_page` | One page as Markdown. Kernel loads it in a real browser, so JavaScript runs. | Exa, Firecrawl, Tavily, Parallel, Browserbase, Kernel |
 | `read_pages` | Several pages in one call; pages that fail come back in `failed`. | Exa, Firecrawl, Tavily, Parallel |
 | `extract_values` | The values a JSON Schema asks for, from one page. | Exa, Firecrawl, Parallel |
@@ -104,12 +105,12 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 | `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel |
 | `map_site` | A site's URLs, without reading them. | Firecrawl, Tavily |
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |
-| `answer_question` | A short answer with its sources, in one call. | Exa, Tavily, Parallel, Perplexity, Brave |
+| `answer_question` | A short answer with its sources, in one call. | Exa, Tavily, Parallel, Perplexity, Brave, DataForSEO |
 | `research_question` | An answer with sources, from a job of many steps. | Exa, Firecrawl, Tavily, Parallel, Perplexity |
 | `find_entities` | Entities of one kind that meet every condition you list. | Parallel |
 | `make_decisions` | Yes or no, choice and score answers about a context, with probabilities. | Parallel, Perplexity |
 | `parse_document` | A PDF, DOCX, XLSX, PPTX, HTML or CSV file as Markdown. | Firecrawl, LlamaParse, Reducto |
-| `check_usage` | Credits used and remaining. | Firecrawl, Tavily, SerpApi, Browserbase |
+| `check_usage` | Credits used and remaining. | Firecrawl, Tavily, SerpApi, DataForSEO, Browserbase |
 | `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl, Kernel |
 | `open_browser` | A remote browser to drive over CDP. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `close_browser` | Closes a browser opened with `open_browser`. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |

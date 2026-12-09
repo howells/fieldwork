@@ -1,11 +1,12 @@
 {
   "name": "@howells/fieldwork-sdk",
   "version": "0.13.0",
-  "description": "One API for web search, reverse image search, page reading, extraction, crawling, answers, research, browser sessions, monitoring and document parsing across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, Browserbase, Kernel, LlamaParse and Reducto.",
+  "description": "One API for web search, reverse image search, page reading, extraction, crawling, answers, research, browser sessions, monitoring and document parsing across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto.",
   "keywords": [
     "agents",
     "brave",
     "browserbase",
+    "dataforseo",
     "document-parsing",
     "exa",
     "extraction",
@@ -71,6 +72,10 @@
     "./serpapi": {
       "types": "./dist/serpapi.d.ts",
       "import": "./dist/serpapi.js"
+    },
+    "./dataforseo": {
+      "types": "./dist/dataforseo.d.ts",
+      "import": "./dist/dataforseo.js"
     },
     "./browserbase": {
       "types": "./dist/browserbase.d.ts",

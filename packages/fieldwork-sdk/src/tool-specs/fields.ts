@@ -91,6 +91,7 @@ export const publishedBefore = (providers: readonly ProviderName[]): Field => ({
 /** The providers whose adapters refuse recency with a date bound, as each one's API does. */
 const RECENCY_REFUSERS = new Map<ProviderName, string>([
   ["brave", "Brave"],
+  ["dataforseo", "DataForSEO"],
   ["firecrawl", "Firecrawl"],
   ["serpapi", "SerpApi"],
 ]);

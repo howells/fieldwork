@@ -16,10 +16,14 @@ import type {
 } from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
 import { browserbase } from "@howells/fieldwork-sdk/browserbase";
+import { dataforseo } from "@howells/fieldwork-sdk/dataforseo";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
+import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { llamaparse } from "@howells/fieldwork-sdk/llamaparse";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 import { perplexity } from "@howells/fieldwork-sdk/perplexity";
+import { reducto } from "@howells/fieldwork-sdk/reducto";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
 
@@ -44,10 +48,14 @@ const FACTORIES: Readonly<
 > = {
   brave: (option) => brave(option),
   browserbase: (option) => browserbase(option),
+  dataforseo: (option) => dataforseo(option),
   exa: (option) => exa(option),
   firecrawl: (option) => firecrawl(option),
+  kernel: (option) => kernel(option),
+  llamaparse: (option) => llamaparse(option),
   parallel: (option) => parallel(option),
   perplexity: (option) => perplexity(option),
+  reducto: (option) => reducto(option),
   serpapi: (option) => serpapi(option),
   tavily: (option) => tavily(option),
 };
@@ -140,6 +148,7 @@ export const READ_PROVIDERS = [
   "tavily",
   "parallel",
   "browserbase",
+  "kernel",
 ] as const;
 export type ReadProvider = (typeof READ_PROVIDERS)[number];
 
@@ -158,6 +167,10 @@ const READERS: Readonly<Record<ReadProvider, (option: KeyOption) => ReadPage>> =
     },
     firecrawl: (option) => {
       const web = fieldwork({ adapter: firecrawl(option) });
+      return async (url, options) => await web.read(url, options);
+    },
+    kernel: (option) => {
+      const web = fieldwork({ adapter: kernel(option) });
       return async (url, options) => await web.read(url, options);
     },
     parallel: (option) => {

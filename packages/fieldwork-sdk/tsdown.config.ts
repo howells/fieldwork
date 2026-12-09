@@ -6,6 +6,7 @@ export default defineConfig({
   entry: {
     brave: "src/adapters/brave.ts",
     browserbase: "src/adapters/browserbase.ts",
+    dataforseo: "src/adapters/dataforseo.ts",
     exa: "src/adapters/exa.ts",
     firecrawl: "src/adapters/firecrawl.ts",
     image: "src/image.ts",

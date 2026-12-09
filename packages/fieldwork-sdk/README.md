@@ -1,6 +1,6 @@
 # Fieldwork
 
-One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, Browserbase, Kernel, LlamaParse and Reducto.
+One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto.
 
 ```sh
 npm i @howells/fieldwork-sdk
@@ -24,27 +24,27 @@ Swap the adapter to switch providers. Everything below the constructor stays the
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
 
-| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | Browserbase | Kernel | LlamaParse | Reducto |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |
-| `images(query)` |  | yes | yes | yes |  | yes | yes |  |  |  |  |
-| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes |  |  |  |  |
-| `read(url)` | yes | yes | yes | yes |  |  |  | yes | yes |  |  |
-| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |
-| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |
-| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |
-| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |
-| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |
-| `answer(question)` | yes |  | yes | yes | yes | yes |  |  |  |  |  |
-| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |
-| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |
-| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |
-| `act(code)` |  | yes |  |  |  |  |  |  | yes |  |  |
-| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  | yes | yes |  |  |
-| `parse(document)` |  | yes |  |  |  |  |  |  |  | yes | yes |
-| `download(url)` |  | yes |  |  |  |  |  | yes | yes |  |  |
-| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |
-| `usage()` |  | yes | yes |  |  |  | yes | yes |  |  |  |
+| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | LlamaParse | Reducto |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |
+| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |
+| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |
+| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes |  |  |
+| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |
+| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |
+| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |
+| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |
+| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |
+| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |
+| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |
+| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |
+| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |
+| `act(code)` |  | yes |  |  |  |  |  |  |  | yes |  |  |
+| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |
+| `parse(document)` |  | yes |  |  |  |  |  |  |  |  | yes | yes |
+| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |
+| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |
+| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |
 
 `web.capabilities` and `web.supports("crawl")` report the same table at runtime.
 
@@ -53,7 +53,7 @@ Each instance has only the methods its provider offers, so a call the provider c
 - `decide` answers closed questions about a context: yes or no, a choice, or a score on a rubric, each with a probability. Parallel's `decide` searches the live web and returns citations; Perplexity's `decide` judges only the given `context` (`citations` is empty), which suits pure-context checks such as verifying whether retrieved passages support a claim.
 - `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer; `act(code)` runs one script in a fresh session; on Kernel it is a Playwright script with `page`, `context` and `browser` in scope, and what it returns comes back as `result`.
 - `download` returns a file's bytes, its content type and the final URL after redirects, fetched through the provider's network. See [Downloading files](#downloading-files).
-- `reverseImage` takes an image's URL and returns the pages it appears on. Only SerpApi offers it, because it is the only provider that accepts an image as input. `engine` chooses where it looks: `"google_lens"` (the default), `"google_reverse_image"`, `"bing_reverse_image"` or `"yandex_images"`. Each match has `sourceUrl`, the page, on every engine; `url` is the matched image, and is absent from a Lens exact match, which names only the page. `kind` is `"exact"` for the same image and `"visual"` for a similar one, and is left out where the engine does not say. See [Reverse image search](#reverse-image-search).
+- `reverseImage` takes an image's URL and returns the pages it appears on. SerpApi (synchronous, across `"google_lens"`, `"google_reverse_image"`, `"bing_reverse_image"` and `"yandex_images"`) and DataForSEO (asynchronous Google Search by Image via `task_post`/`task_get` with `resume` and `priority`) offer it. Each match has `sourceUrl`, the page; `url` is the matched image when the provider returns one, and `kind` is `"exact"` or `"visual"` where the engine distinguishes them. See [Reverse image search](#reverse-image-search).
 - `monitor` repeats a search or a page check on a schedule and reports what changed. Exa and Parallel monitors watch a query; Firecrawl monitors also watch specific pages (`urls`).
 
 ### Options
@@ -81,7 +81,7 @@ Options are typed per provider. An option means the same thing under the same na
 | `maxBytes` | On `download`: the largest file accepted, in bytes. Defaults to, and may not exceed, the provider's ceiling. |
 | `resume`, `interval` | On jobs: collect an earlier job by its id, and the milliseconds between status checks (unset: 500, doubling to 2000). |
 
-Options only one provider has keep that provider's meaning and values, such as Tavily's `topic`, Exa's `category`, SerpApi's `engine` or Firecrawl's `proxy`. A combination a provider would reject or silently ignore, such as `includeDomains` with `excludeDomains` on Parallel, throws `InvalidRequest` before anything is sent.
+Options only one provider has keep that provider's meaning and values, such as Tavily's `topic`, Exa's `category`, SerpApi's `engine`, Firecrawl's `proxy`, or DataForSEO's `engine` (`"google"`, `"google_news"`, `"bing"` on `search`; `"chatgpt"`, `"gemini"` on `answer`), `depth` (SERP parsing depth, 1 to 200), `location`, `locationCode`, `device`, `os`, `searchParam`, `loadAsyncAiOverview` and `forceWebSearch` (DataForSEO defaults to US / `"en"` when location and language are omitted). A combination a provider would reject or silently ignore, such as `includeDomains` with `excludeDomains` on Parallel, throws `InvalidRequest` before anything is sent.
 
 ### Structured output
 
@@ -377,19 +377,20 @@ On a router, `raw` is keyed by provider name.
 
 ## Keys
 
-| Adapter         | Environment variable  |
-| --------------- | --------------------- |
-| `exa()`         | `EXA_API_KEY`         |
-| `firecrawl()`   | `FIRECRAWL_API_KEY`   |
-| `tavily()`      | `TAVILY_API_KEY`      |
-| `parallel()`    | `PARALLEL_API_KEY`    |
-| `perplexity()`  | `PERPLEXITY_API_KEY`  |
-| `brave()`       | `BRAVE_API_KEY`       |
-| `serpapi()`     | `SERPAPI_API_KEY`     |
-| `browserbase()` | `BROWSERBASE_API_KEY` |
-| `kernel()`      | `KERNEL_API_KEY`      |
-| `llamaparse()`  | `LLAMA_CLOUD_API_KEY` |
-| `reducto()`     | `REDUCTO_API_KEY`     |
+| Adapter         | Environment variable                    |
+| --------------- | --------------------------------------- |
+| `exa()`         | `EXA_API_KEY`                           |
+| `firecrawl()`   | `FIRECRAWL_API_KEY`                     |
+| `tavily()`      | `TAVILY_API_KEY`                        |
+| `parallel()`    | `PARALLEL_API_KEY`                      |
+| `perplexity()`  | `PERPLEXITY_API_KEY`                    |
+| `brave()`       | `BRAVE_API_KEY`                         |
+| `serpapi()`     | `SERPAPI_API_KEY`                       |
+| `dataforseo()`  | `DATAFORSEO_API_KEY` (`login:password`) |
+| `browserbase()` | `BROWSERBASE_API_KEY`                   |
+| `kernel()`      | `KERNEL_API_KEY`                        |
+| `llamaparse()`  | `LLAMA_CLOUD_API_KEY`                   |
+| `reducto()`     | `REDUCTO_API_KEY`                       |
 
 Pass `apiKey` (and Browserbase's `projectId`) to override, and `fetch` to supply your own. Requests follow redirects only within the provider's origin; a redirect to any other host, scheme or port fails before the key is sent there.
 

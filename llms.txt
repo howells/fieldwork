@@ -1,18 +1,19 @@
 # Fieldwork
 
-> One TypeScript API for web and image search, reverse image search, page reading, value extraction, product data, site maps, crawls, cited answers, research, entity discovery, closed-question decisions, monitors, remote browsers, document parsing and file downloads across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, Browserbase, Kernel, LlamaParse and Reducto. Each instance has only the methods its provider offers; nothing falls back to another provider. Published as @howells/fieldwork-sdk, with an MCP server as @howells/fieldwork-mcp.
+> One TypeScript API for web and image search, reverse image search, page reading, value extraction, product data, site maps, crawls, cited answers, research, entity discovery, closed-question decisions, monitors, remote browsers, document parsing and file downloads across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto. Each instance has only the methods its provider offers; nothing falls back to another provider. Published as @howells/fieldwork-sdk, with an MCP server as @howells/fieldwork-mcp.
 
 ## Packages
 
-- [@howells/fieldwork-sdk README](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md): installation, the capability table by provider, results, shared options, results and `meta`, long jobs, monitors and browsers, the router, errors and recovery, agent tools, keys.
-- [@howells/fieldwork-mcp README](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-mcp/README.md): running the MCP server, choosing providers per capability, client configuration, the tool list.
+- [@howells/fieldwork-sdk README](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md): installation, the capability table by provider, results, shared options and passage budgets, `meta`, long jobs, monitors and browsers, the router, best images, errors and recovery, agent tools (`toolsFor`, `toolCatalog`), keys.
+- [@howells/fieldwork-mcp README](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-mcp/README.md): running the MCP server over stdio or as an HTTP gateway (`/api/v1`, `/mcp`, `/api/v1/openapi.json`), choosing one or more providers per capability, client configuration, the 24-tool list.
 
 ## Reference
 
-- [Capabilities by provider](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#capabilities): which of the 19 capabilities each of the eleven providers offers, and the shared option names.
+- [Capabilities by provider](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#capabilities): which of the 19 capabilities each of the twelve providers offers, and the shared option names including passage-level budgets.
 - [Errors](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#errors): the eleven error codes, what each means and what to do, `retryable`, `retryAfter` and `jobId`.
 - [Downloading files](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#downloading-files): `download(url)` returns a file's bytes, content type and final URL through Firecrawl, Kernel or Browserbase, with each provider's size ceiling and cost. SDK only.
-- [Agent tools](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#agent-tools): `toolsFor()` tool definitions with JSON Schema inputs and outputs, for the AI SDK and other frameworks.
+- [Best images](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#best-images): `@howells/fieldwork-sdk/image` (`bestImages`, `find_images`) ranks a page's images best first at their largest known URL through Kernel (`read` + `act`).
+- [Agent tools](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#agent-tools): `toolsFor()` and `toolCatalog()` tool definitions with JSON Schema inputs, multi-provider `oneOf` branches, and output budgeting.
 - [Result types](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/src/types.ts): the normalized shapes every adapter returns.
 
 ## Contributing

@@ -1,6 +1,7 @@
 import type { AnyAdapter } from "../../src/adapter.js";
 import { brave } from "../../src/adapters/brave.js";
 import { browserbase } from "../../src/adapters/browserbase.js";
+import { dataforseo } from "../../src/adapters/dataforseo.js";
 import { exa } from "../../src/adapters/exa.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { kernel } from "../../src/adapters/kernel.js";
@@ -39,6 +40,10 @@ const FACTORIES = new Map<string, Factory>([
         projectId: "p",
         retries: 0,
       }),
+  ],
+  [
+    "dataforseo",
+    (fetchImpl) => dataforseo({ apiKey: "k", fetch: fetchImpl, retries: 0 }),
   ],
   ["exa", (fetchImpl) => exa({ apiKey: "k", fetch: fetchImpl, retries: 0 })],
   [
@@ -151,7 +156,7 @@ const SAMPLES = new Map<string, JsonValue>([
   ["imageUrl", "https://a.test/i.png"],
   ["idleTimeout", 120],
   ["includeDomains", ["a.test"]],
-  ["language", "en"],
+  ["language", "de"],
   ["limit", 3],
   ["list_monitor_events.limit", 5],
   ["match", "visual"],
@@ -288,7 +293,9 @@ const CREATED: JsonObject = {
   job_id: "job-1",
   run_id: "job-1",
   session_id: "job-1",
+  status_code: 20_000,
   success: true,
+  tasks: [{ id: "job-1", status_code: 20_100 }],
 };
 
 export interface Recorded {

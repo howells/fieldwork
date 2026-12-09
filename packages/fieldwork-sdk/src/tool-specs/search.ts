@@ -14,6 +14,7 @@ import {
   publishedAfter,
   publishedBefore,
   recency,
+  resume,
 } from "./fields.js";
 import {
   IMAGES_OUTPUT,
@@ -71,6 +72,7 @@ export const SEARCH_SPECS: Spec[] = [
         "perplexity",
         "brave",
         "serpapi",
+        "dataforseo",
       ]),
       publishedBefore([
         "exa",
@@ -79,8 +81,12 @@ export const SEARCH_SPECS: Spec[] = [
         "perplexity",
         "brave",
         "serpapi",
+        "dataforseo",
       ]),
-      ...recency(["firecrawl", "perplexity", "serpapi"], ["tavily", "brave"]),
+      ...recency(
+        ["firecrawl", "perplexity", "serpapi", "dataforseo"],
+        ["tavily", "brave"]
+      ),
       country(
         [
           "exa",
@@ -90,10 +96,11 @@ export const SEARCH_SPECS: Spec[] = [
           "perplexity",
           "brave",
           "serpapi",
+          "dataforseo",
         ],
         "Localize results to"
       ),
-      language(["tavily", "perplexity", "brave", "serpapi"]),
+      language(["tavily", "perplexity", "brave", "serpapi", "dataforseo"]),
       {
         name: "content",
         providers: ["exa", "firecrawl", "tavily", "brave"],
@@ -134,14 +141,14 @@ export const SEARCH_SPECS: Spec[] = [
       ]),
       includeDomains("images", ["tavily"]),
       excludeDomains("images", ["tavily"]),
-      publishedAfter(["serpapi"]),
-      publishedBefore(["serpapi"]),
-      ...recency(["serpapi"], []),
+      publishedAfter(["serpapi", "dataforseo"]),
+      publishedBefore(["serpapi", "dataforseo"]),
+      ...recency(["serpapi", "dataforseo"], []),
       country(
-        ["firecrawl", "parallel", "brave", "serpapi"],
+        ["firecrawl", "parallel", "brave", "serpapi", "dataforseo"],
         "Localize results to"
       ),
-      language(["brave", "serpapi"]),
+      language(["brave", "serpapi", "dataforseo"]),
     ],
     idempotent: true,
     name: "search_images",
@@ -178,8 +185,9 @@ export const SEARCH_SPECS: Spec[] = [
           ["exact", "visual"]
         ),
       },
-      country(["serpapi"], "Localize results to"),
-      language(["serpapi"]),
+      country(["serpapi", "dataforseo"], "Localize results to"),
+      language(["serpapi", "dataforseo"]),
+      resume(["dataforseo"]),
     ],
     idempotent: true,
     name: "search_by_image",

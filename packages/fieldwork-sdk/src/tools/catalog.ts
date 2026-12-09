@@ -89,6 +89,10 @@ const SEARCH_PROVIDER_ROLES = new Map<string, string>([
     "brave for lexical/keyword queries, search operators and token-budgeted passages (content: true)",
   ],
   ["browserbase", "browserbase for managed web search"],
+  [
+    "dataforseo",
+    "dataforseo for Google/Bing SERPs, AI Overviews and exact keyword queries at low per-query cost",
+  ],
   ["exa", "exa for neural/semantic queries and capped highlights"],
   ["firecrawl", "firecrawl for web search with full-page Markdown"],
   [

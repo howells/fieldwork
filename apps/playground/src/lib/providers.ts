@@ -12,7 +12,11 @@ export const PROVIDER_IDS = [
   "perplexity",
   "brave",
   "serpapi",
+  "dataforseo",
   "browserbase",
+  "kernel",
+  "llamaparse",
+  "reducto",
 ] as const;
 
 export type ProviderId = (typeof PROVIDER_IDS)[number];
@@ -20,10 +24,14 @@ export type ProviderId = (typeof PROVIDER_IDS)[number];
 export const PROVIDER_LABELS: Readonly<Record<ProviderId, string>> = {
   brave: "Brave",
   browserbase: "Browserbase",
+  dataforseo: "DataForSEO",
   exa: "Exa",
   firecrawl: "Firecrawl",
+  kernel: "Kernel",
+  llamaparse: "LlamaParse",
   parallel: "Parallel",
   perplexity: "Perplexity",
+  reducto: "Reducto",
   serpapi: "SerpApi",
   tavily: "Tavily",
 };
