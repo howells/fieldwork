@@ -14,10 +14,6 @@ const EXCEPTIONS = new Map([
     "components/home/code.astro",
     "the code sample sets its own size through its size prop",
   ],
-  [
-    "components/home/router.astro",
-    "the route diagram is an SVG; its text is sized in the drawing's own units",
-  ],
 ]);
 
 const NAMED_TEXT_SIZE = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/u;

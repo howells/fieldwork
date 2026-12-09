@@ -756,30 +756,129 @@ pre,
   font-variant-ligatures: none;
 }
 
-/* Header and doc shell: align every page onto the same 1440px frame (20px /
-   48px / 96px gutters) so the logo never jumps sideways between marketing,
-   Compare, Provider guide, Docs and API reference. */
+/* Header and doc shell: keep the floating header pinned to one consistent
+   viewport gutter (20px / 32px / 48px) on every route so the brand and nav
+   never jump sideways between container pages and full-width docs/reference
+   pages. */
 [data-blume-header] {
-  border-bottom: 1px solid var(--color-rule);
   padding-inline: 20px;
+}
+
+/*
+ * The floating header. There is no bar: at the top of a page the wordmark and
+ * the links sit flat on the paper like a letterhead. Once the page scrolls,
+ * each group lifts onto its own plate, the brand in one corner and the links
+ * in the other, the way a map's title and legend float over the ground, and
+ * the page shows between them. A short wash keeps text from colliding with
+ * the plates as it passes under.
+ */
+[data-blume-header] {
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+[data-blume-header] > :not(.flex-1) {
+  pointer-events: auto;
+}
+
+[data-blume-header]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.94) 0%,
+    rgb(255 255 255 / 0.72) 50%,
+    rgb(255 255 255 / 0) 100%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+/* The plates: the brand group on the left, the links and search on the
+   right. Each reaches past the frame's gutter by its own padding, so at rest
+   the wordmark still lines up with the page's left edge. */
+[data-blume-header] > div:first-child,
+[data-blume-header] > div:last-child {
+  border-radius: 10px;
+  padding-block: 2px;
+  transition:
+    background-color 220ms ease-out,
+    box-shadow 220ms ease-out;
+}
+
+[data-blume-header] > div:first-child {
+  justify-self: start;
+  margin-inline-start: -14px;
+  padding-inline: 14px 16px;
+}
+
+[data-blume-header] > div:last-child {
+  margin-inline-end: -6px;
+  padding-inline: 6px;
+}
+
+:is(
+  [data-blume-header][data-lifted],
+  [data-blume-nav-open] [data-blume-header]
+)::before {
+  opacity: 1;
+}
+
+:is([data-blume-header][data-lifted], [data-blume-nav-open] [data-blume-header])
+  > :is(div:first-child, div:last-child) {
+  background-color: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow:
+    0 0 0 1px var(--color-rule),
+    0 1px 2px rgb(18 20 23 / 0.05),
+    0 10px 28px -12px rgb(18 20 23 / 0.2);
+}
+
+/* With a docs menu button, the left plate starts at the button instead. */
+[data-blume-header] > div:first-child:has([data-blume-nav-toggle]) {
+  margin-inline-start: -6px;
+  padding-inline-start: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-blume-header]::before,
+  [data-blume-header] > :is(div:first-child, div:last-child) {
+    transition: none;
+  }
+}
+
+/* The wordmark eases back a touch under the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  [data-blume-header] a[href="/"]:has(img) {
+    transition: opacity 160ms ease-out;
+  }
+
+  [data-blume-header] a[href="/"]:has(img):hover {
+    opacity: 0.72;
+  }
 }
 
 @media (width >= 48rem) {
   [data-blume-header] {
-    padding-inline: max(48px, calc((100% - 1440px) / 2 + 48px));
+    padding-inline: 32px;
   }
-}
 
-@media (width >= 80rem) {
-  [data-blume-header] {
-    padding-inline: max(96px, calc((100% - 1440px) / 2 + 96px));
+  body:has([data-blume-doc-grid]) .site-footer .home-wrap {
+    max-width: none;
+    padding-inline: 32px;
   }
 }
 
 @media (width >= 64rem) {
   [data-blume-doc-grid] {
-    max-width: 1440px;
-    padding-inline: 48px;
+    max-width: none;
+    width: 100%;
+    padding-inline: 32px;
     grid-template-columns: 14rem minmax(0, 1fr);
   }
 
@@ -789,8 +888,21 @@ pre,
 }
 
 @media (width >= 80rem) {
+  [data-blume-header] {
+    padding-inline: 48px;
+  }
+
+  body:has([data-blume-doc-grid]) .site-footer .home-wrap {
+    max-width: none;
+    padding-inline: 48px;
+  }
+
   [data-blume-doc-grid] {
-    padding-inline: 96px;
+    padding-inline: 48px;
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  [data-blume-doc-grid]:has(> main + aside) {
     grid-template-columns: 14rem minmax(0, 1fr) 12.5rem;
   }
 
@@ -899,4 +1011,25 @@ body:has([data-blume-nav-tree] a[aria-current="page"][href^="/reference"])
   a[href="/reference"] {
   color: var(--color-ink);
   font-weight: 500;
+}
+
+/* A line a code sample gains while the reader works it flashes once, then
+   settles. */
+@keyframes code-line-fresh {
+  from {
+    background-color: var(--color-selected-wash);
+  }
+}
+
+.code-line-fresh {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: 3px;
+  animation: code-line-fresh 1200ms var(--ease-out-quint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-line-fresh {
+    animation: none;
+  }
 }

@@ -27,8 +27,8 @@ const formatReplayStatus = (
   if (errDone > 0) {
     const errWord = errDone === 1 ? "error" : "errors";
     parts.push(`${okDone} succeeded`, `${errDone} ${errWord}`);
-  } else if (finished) {
-    parts.push(`${okDone} of ${okDone} succeeded`);
+  } else if (finished && okDone > 1) {
+    parts.push(`All ${okDone} succeeded`);
   } else {
     parts.push(`${okDone} succeeded`);
   }

@@ -36,13 +36,15 @@ const adapters = [
 
 export interface Provider {
   label: string;
+  /** The adapter's name: its factory, its subpath, and what `providerFor` returns. */
+  name: string;
   supports: Readonly<Record<Capability, boolean>>;
 }
 
-export const PROVIDERS: Provider[] = adapters.map(({ adapter, label }) => ({
-  label,
-  supports: fieldwork({ adapter }).capabilities,
-}));
+export const PROVIDERS: Provider[] = adapters.map(({ adapter, label }) => {
+  const web = fieldwork({ adapter });
+  return { label, name: web.provider, supports: web.capabilities };
+});
 
 const SUMMARIES: Record<Capability, string> = {
   act: "A browser script, run once",

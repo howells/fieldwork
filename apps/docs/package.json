@@ -14,6 +14,7 @@
   "dependencies": {
     "@howells/fieldwork-mcp": "workspace:*",
     "@howells/fieldwork-sdk": "workspace:*",
+    "@tanstack/table-core": "^9.3.1",
     "blume": "catalog:"
   },
   "devDependencies": {

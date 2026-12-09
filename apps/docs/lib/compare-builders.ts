@@ -51,7 +51,7 @@ const formatSearchAvg = (
   if (avgSnippetChars > 0) {
     return `${avgSnippetChars.toLocaleString("en-US")} chars avg`;
   }
-  return "Titles & URLs only";
+  return "Titles and URLs only";
 };
 
 export const buildSearchRows = (unit: "s" | "min"): SearchRowView[] => {

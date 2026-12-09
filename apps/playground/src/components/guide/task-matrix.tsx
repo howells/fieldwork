@@ -3,7 +3,7 @@
 // The task matrix: find a task, see the capability and provider to start
 // with, why, and the docs for it. The filters sit in the
 // address, so a filtered view can be linked to and survives a reload.
-import type { GuideTask } from "@guide/tool-guide";
+import type { GuideChoice, GuideTask } from "@guide/tool-guide";
 import { GUIDE_PROVIDERS, GUIDE_TASKS, TASK_GROUPS } from "@guide/tool-guide";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,8 +18,11 @@ const FIELD =
 
 const LINK = "text-map-blue hit-area underline-offset-2 hover:underline";
 
+const choiceText = (choice: GuideChoice): string =>
+  [choice.name, choice.product, choice.mode].filter(Boolean).join(" ");
+
 const searchable = (task: GuideTask): string =>
-  [task.title, ...task.capabilities, ...task.choices, task.why]
+  [task.title, ...task.capabilities, ...task.choices.map(choiceText), task.why]
     .join(" ")
     .toLowerCase();
 
@@ -63,8 +66,17 @@ const TaskRow = ({ task }: { task: GuideTask }) => (
     <div>
       <Label>Start with</Label>
       {task.choices.map((choice) => (
-        <p className="type-body" key={choice}>
-          {choice}
+        <p
+          className="type-body flex flex-wrap items-baseline gap-x-1.5"
+          key={choiceText(choice)}
+        >
+          <span>{choice.name}</span>
+          {choice.product !== undefined && (
+            <span className="text-graphite">{choice.product}</span>
+          )}
+          {choice.mode !== undefined && (
+            <span className="type-code text-graphite">{choice.mode}</span>
+          )}
         </p>
       ))}
     </div>

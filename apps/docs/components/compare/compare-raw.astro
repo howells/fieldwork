@@ -11,15 +11,14 @@ const defaultSet = new Set(
 );
 ---
 
-<div class="flex flex-col gap-4" data-pane-raw hidden>
+<div class="flex flex-col gap-6" data-pane-raw hidden>
   {view.okLanes.length > 1 && (
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="type-small pr-1 text-graphite">Compare two payloads</span>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div aria-label="Choose two responses" class="flex flex-wrap items-center gap-2" role="group">
         {view.okLanes.map((lane) => (
           <button
             aria-pressed={defaultSet.has(lane.id) ? "true" : "false"}
-            class="compare-chip type-small inline-flex h-11 cursor-pointer items-center rounded-[6px] border border-rule bg-paper px-3.5 text-graphite"
+            class="compare-chip type-small inline-flex h-11 cursor-pointer items-center rounded-[6px] border border-rule bg-paper px-3.5 text-graphite transition-colors hover:border-rule-strong md:h-9"
             data-raw-pick={lane.id}
             type="button"
           >{lane.label}</button>
@@ -33,19 +32,19 @@ const defaultSet = new Set(
 
   <div class="grid gap-6 lg:grid-cols-2">
     {view.okLanes.map((lane) => (
-      <div
-        class="min-w-0 overflow-clip rounded-[8px] border border-rule bg-paper"
+      <figure
+        class="m-0 min-w-0 overflow-clip rounded-[8px] border border-rule bg-paper"
         data-raw-card={lane.id}
         hidden={!defaultSet.has(lane.id)}
       >
-        <div class="flex h-12 items-center justify-between border-b border-rule bg-wash px-5">
-          <span class="type-small font-mono font-medium text-ink">{lane.id}.raw</span>
-          <div class="type-small flex items-baseline gap-3 text-graphite tabular-nums">
+        <figcaption class="flex h-12 items-center justify-between gap-4 border-b border-rule bg-wash px-5">
+          <span class="type-small font-mono text-ink">{lane.id}.raw</span>
+          <span class="type-small flex items-baseline gap-4 text-graphite tabular-nums">
             {lane.rawBytesLabel !== "" && <span>{lane.rawBytesLabel}</span>}
             <span>{lane.durationLabel}</span>
-          </div>
-        </div>
-        <div class="raw-pre type-small max-h-[460px] overflow-auto px-4 py-4 font-mono">
+          </span>
+        </figcaption>
+        <div class="raw-pre type-small max-h-[480px] overflow-auto px-3 py-4 font-mono">
           {lane.rawLines.map((line) => (
             <div class={line.mappedTo === undefined ? "raw-line" : "raw-line raw-line-mapped"}>
               <span class="raw-text">{line.text}</span>
@@ -53,7 +52,7 @@ const defaultSet = new Set(
             </div>
           ))}
         </div>
-      </div>
+      </figure>
     ))}
   </div>
 </div>

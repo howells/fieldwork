@@ -109,7 +109,7 @@ const formatSearchOutput = (run: ReplayProviderRun): OutputSummary => {
   }
   const avg = requireNumberStat(run, "avgSnippetChars");
   const suffix =
-    avg > 0 ? `${avg.toLocaleString("en-US")} chars avg` : "titles & URLs";
+    avg > 0 ? `${avg.toLocaleString("en-US")} chars avg` : "titles and URLs";
   return { empty: total === 0, label: `${total} results, ${suffix}` };
 };
 

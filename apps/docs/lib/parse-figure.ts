@@ -81,7 +81,13 @@ const LLAMAPARSE: Box = [0.40784, 0.42082, 0.06692, 0.02261];
 const REDUCTO: Box = [0.40737, 0.42131, 0.06768, 0.02158];
 const FIRECRAWL: Box = [0.3125, 0.4023, 0.3733, 0.5015];
 
-const CELL_CODE = `const { blocks } = await web.parse(sheet, {
+const SHEET = `const sheet = {
+  name: "spec-sheet.pdf",
+  data: await readFile("spec-sheet.pdf"),
+};
+`;
+
+const CELL_CODE = `${SHEET}const { blocks } = await web.parse(sheet, {
   wordBoxes: true,
 });
 const table = blocks.find((b) => b.cells);
@@ -93,7 +99,7 @@ export const PARSER_BOXES: ParserBox[] = [
   { box: REDUCTO, code: CELL_CODE, label: "Reducto" },
   {
     box: FIRECRAWL,
-    code: `const { blocks } = await web.parse(sheet, {
+    code: `${SHEET}const { blocks } = await web.parse(sheet, {
   blocks: true,
 });
 const table = blocks.find((b) => b.type === "table");

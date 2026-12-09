@@ -8,13 +8,21 @@ export const TASK_GROUPS = [
 
 type TaskGroup = Exclude<(typeof TASK_GROUPS)[number]["id"], "all">;
 
+/** A provider to start with. `mode` is a literal option value, shown in mono;
+ * `product` names the provider's own product, shown in plain graphite. */
+export interface GuideChoice {
+  name: string;
+  mode?: string;
+  product?: string;
+}
+
 export interface GuideTask {
   id: string;
   title: string;
   group: TaskGroup;
   capabilities: string[];
   providers: string[];
-  choices: string[];
+  choices: GuideChoice[];
   why: string;
   docs: string;
 }
@@ -22,7 +30,7 @@ export interface GuideTask {
 export const GUIDE_TASKS: GuideTask[] = [
   {
     capabilities: ["search"],
-    choices: ["Parallel · fast"],
+    choices: [{ mode: "fast", name: "Parallel" }],
     docs: "/docs/capabilities",
     group: "find",
     id: "exact-source",
@@ -32,7 +40,11 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["search"],
-    choices: ["Exa · auto", "Parallel · advanced", "Perplexity"],
+    choices: [
+      { mode: "auto", name: "Exa" },
+      { mode: "advanced", name: "Parallel" },
+      { name: "Perplexity" },
+    ],
     docs: "/docs/capabilities",
     group: "find",
     id: "broad-question",
@@ -42,7 +54,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["search"],
-    choices: ["Brave", "SerpApi", "DataForSEO"],
+    choices: [{ name: "Brave" }, { name: "SerpApi" }, { name: "DataForSEO" }],
     docs: "/docs/options",
     group: "find",
     id: "exact-keywords",
@@ -52,7 +64,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["read", "readMany"],
-    choices: ["Exa · read"],
+    choices: [{ mode: "read", name: "Exa" }],
     docs: "/docs/results",
     group: "read",
     id: "known-page",
@@ -62,7 +74,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["read"],
-    choices: ["Kernel · read"],
+    choices: [{ mode: "read", name: "Kernel" }],
     docs: "/docs/capabilities",
     group: "read",
     id: "js-page",
@@ -72,7 +84,10 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["extract", "research"],
-    choices: ["Firecrawl · JSON", "Parallel Task · base"],
+    choices: [
+      { mode: "json", name: "Firecrawl" },
+      { mode: "base", name: "Parallel", product: "Task" },
+    ],
     docs: "/docs/structured-output",
     group: "read",
     id: "structured-fields",
@@ -82,7 +97,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["product"],
-    choices: ["Firecrawl"],
+    choices: [{ name: "Firecrawl" }],
     docs: "/docs/capabilities",
     group: "read",
     id: "product-details",
@@ -92,7 +107,10 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["answer"],
-    choices: ["Exa · fast", "Parallel · low"],
+    choices: [
+      { mode: "fast", name: "Exa" },
+      { mode: "low", name: "Parallel" },
+    ],
     docs: "/docs/capabilities",
     group: "reason",
     id: "precise-answer",
@@ -102,7 +120,10 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["research"],
-    choices: ["Exa Agent · low", "Parallel Task · base"],
+    choices: [
+      { mode: "low", name: "Exa", product: "Agent" },
+      { mode: "base", name: "Parallel", product: "Task" },
+    ],
     docs: "/docs/long-jobs",
     group: "reason",
     id: "compare-sources",
@@ -112,17 +133,21 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["read", "parse"],
-    choices: ["Exa · read", "Firecrawl · parse", "Reducto · parse"],
+    choices: [
+      { mode: "read", name: "Exa" },
+      { mode: "parse", name: "Firecrawl" },
+      { mode: "parse", name: "Reducto" },
+    ],
     docs: "/docs/capabilities",
     group: "read",
     id: "pdf",
     providers: ["Exa", "Firecrawl", "Reducto", "LlamaParse"],
     title: "Read a PDF",
-    why: "Read a PDF at a URL with Exa. Parse a file you hold with Firecrawl for Markdown, or with Reducto when you need where each word and table cell sits. LlamaParse places words as well and can leave out hidden text.",
+    why: "Read a PDF at a URL with Exa. Parse a local PDF with Firecrawl for Markdown, or use Reducto when you need word and table-cell coordinates. LlamaParse also returns word coordinates and can strip hidden text.",
   },
   {
     capabilities: ["map"],
-    choices: ["Firecrawl"],
+    choices: [{ name: "Firecrawl" }],
     docs: "/docs/capabilities",
     group: "explore",
     id: "site-urls",
@@ -132,7 +157,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["crawl"],
-    choices: ["Firecrawl"],
+    choices: [{ name: "Firecrawl" }],
     docs: "/docs/long-jobs",
     group: "explore",
     id: "site-section",
@@ -142,7 +167,11 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["browser", "act"],
-    choices: ["Firecrawl", "Browserbase", "Kernel"],
+    choices: [
+      { name: "Firecrawl" },
+      { name: "Browserbase" },
+      { name: "Kernel" },
+    ],
     docs: "/docs/monitors-and-browsers",
     group: "explore",
     id: "interactive-page",
@@ -152,17 +181,17 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["read", "act"],
-    choices: ["Kernel"],
+    choices: [{ name: "Kernel" }],
     docs: "/docs/best-images",
     group: "read",
     id: "page-images",
     providers: ["Kernel"],
     title: "Find a page's best images",
-    why: "Kernel reads the page, and renders it in a browser when the HTML leaves no clear best image. Each image comes at its largest known original.",
+    why: "Kernel reads the page, and renders it in a browser when the HTML leaves no clear best image. Each image is returned at its largest available resolution.",
   },
   {
     capabilities: ["images"],
-    choices: ["Brave", "SerpApi", "DataForSEO"],
+    choices: [{ name: "Brave" }, { name: "SerpApi" }, { name: "DataForSEO" }],
     docs: "/docs/capabilities",
     group: "find",
     id: "find-images",
@@ -172,7 +201,10 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["reverseImage"],
-    choices: ["SerpApi · Google Lens", "DataForSEO · Search by Image"],
+    choices: [
+      { name: "SerpApi", product: "Google Lens" },
+      { name: "DataForSEO", product: "Search by Image" },
+    ],
     docs: "/docs/capabilities",
     group: "find",
     id: "image-source",
@@ -182,7 +214,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["decide"],
-    choices: ["Parallel", "Perplexity"],
+    choices: [{ name: "Parallel" }, { name: "Perplexity" }],
     docs: "/docs/capabilities",
     group: "reason",
     id: "classify-facts",
@@ -192,7 +224,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["discover"],
-    choices: ["Parallel · FindAll"],
+    choices: [{ name: "Parallel", product: "FindAll" }],
     docs: "/docs/capabilities",
     group: "find",
     id: "matching-entities",
@@ -202,7 +234,7 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["monitor"],
-    choices: ["Exa", "Firecrawl", "Parallel"],
+    choices: [{ name: "Exa" }, { name: "Firecrawl" }, { name: "Parallel" }],
     docs: "/docs/monitors-and-browsers",
     group: "explore",
     id: "watch-changes",
@@ -212,7 +244,13 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["usage"],
-    choices: ["Firecrawl", "Tavily", "SerpApi", "DataForSEO", "Browserbase"],
+    choices: [
+      { name: "Firecrawl" },
+      { name: "Tavily" },
+      { name: "SerpApi" },
+      { name: "DataForSEO" },
+      { name: "Browserbase" },
+    ],
     docs: "/docs/capabilities",
     group: "explore",
     id: "check-quota",

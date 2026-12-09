@@ -18,7 +18,7 @@ const COLUMNS = [
       { href: "/docs/http-gateway", label: "HTTP gateway" },
       { href: "/reference", label: "API reference" },
     ],
-    title: "Surfaces",
+    title: "Tools & API",
   },
   {
     links: [
@@ -36,9 +36,8 @@ const COLUMNS = [
   <div class="home-wrap flex flex-col gap-10 py-12 md:flex-row md:justify-between md:py-14">
     <div class="contents md:flex md:w-[320px] md:flex-col md:justify-between md:gap-8">
       <div class="flex flex-col gap-3">
-        <a class="type-body inline-flex min-h-11 items-center gap-2.5 font-medium text-ink md:min-h-0" href="/">
-          <img alt="" height="20" src="/logo.svg" width="20" />
-          Fieldwork
+        <a class="inline-flex min-h-11 items-center md:min-h-0" href="/">
+          <img alt="Fieldwork" height="20" src="/logo.svg" width="112" />
         </a>
         <p class="type-small m-0 max-w-[280px] text-graphite">One API for searching, reading and researching the web.</p>
       </div>
@@ -63,3 +62,16 @@ const COLUMNS = [
     </nav>
   </div>
 </footer>
+
+{/* The floating header (theme.css) sits flat at the top of a page and lifts
+    onto its plates once anything scrolls beneath it. The footer is on every
+    page, so it carries the script; inline, because Astro does not bundle a
+    slot override's scripts. It runs again on each client-router swap, and
+    adding the same listener twice is a no-op. */}
+<script is:inline>
+  window.fieldworkHeaderLift ??= () => {
+    document.querySelector("[data-blume-header]")?.toggleAttribute("data-lifted", window.scrollY > 4);
+  };
+  addEventListener("scroll", window.fieldworkHeaderLift, { passive: true });
+  window.fieldworkHeaderLift();
+</script>

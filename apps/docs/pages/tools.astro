@@ -4,11 +4,11 @@ import data from "blume:data";
 
 import Choosing from "../components/guide/choosing.astro";
 import TaskMatrix from "../components/guide/task-matrix.astro";
+import Contours from "../components/home/contours.astro";
 import SiteFooter from "../components/site-footer.astro";
 
 const { config } = data;
-const title = "Choose the right tool for the job.";
-const lead = "The provider to start with for each task.";
+const lead = "Where to start for each job. Every provider answers the same call, so switching later means changing one import.";
 ---
 
 <PageLayout
@@ -17,7 +17,7 @@ const lead = "The provider to start with for each task.";
   banner={config.banner}
   favicon={config.favicon}
   fontCssVars={data.fontCssVars}
-  lastModified="2026-12-04"
+  lastModified="2026-12-09"
   logo={config.logo}
   navigation={data.navigation}
   ogEnabled={config.og.enabled}
@@ -28,25 +28,22 @@ const lead = "The provider to start with for each task.";
   themeMode={config.theme.mode}
   ui={data.ui}
 >
-  <div class="tool-guide">
-    <header class="home-wrap pt-8 pb-6 md:pt-12 md:pb-8">
-      <h1 class="type-heading m-0 max-w-3xl text-ink">{title}</h1>
-      <p class="type-lead mt-3 mb-0 max-w-2xl text-graphite">{lead}</p>
+  <div class="tool-guide text-ink">
+    <header class="relative overflow-clip">
+      <Contours class="top-[-190px] left-[60%] hidden md:block" seed={4} />
+      <div class="home-wrap relative pt-10 pb-10 md:pt-16 md:pb-14">
+        <h1 class="type-heading m-0 max-w-3xl text-ink">The right provider for each task.</h1>
+        <p class="type-lead mt-4 mb-0 max-w-[60ch] text-graphite">{lead}</p>
+      </div>
     </header>
-    <div class="home-wrap flex flex-col gap-16 pb-20 md:gap-20 md:pb-24">
-      <TaskMatrix />
-      <Choosing />
-    </div>
+    <TaskMatrix />
+    <Choosing />
   </div>
   <SiteFooter slot="footer" />
 </PageLayout>
 
 <style is:global>
-  .tool-guide { color: var(--color-ink); }
   .tool-guide [id] { scroll-margin-top: 96px; }
-  .guide-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: var(--color-map-blue); text-decoration: none; cursor: pointer; }
-  @media (hover: hover) and (pointer: fine) {
-    .guide-text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  }
-  .tool-guide :is(a, button, input, select, summary):focus-visible { outline: 2px solid var(--color-map-blue); outline-offset: 4px; }
+  .tool-guide :is(a, button, input, select):focus-visible { outline: 2px solid var(--color-map-blue); outline-offset: 2px; }
+  .tool-guide summary:focus-visible { outline: 2px solid var(--color-map-blue); outline-offset: -2px; }
 </style>

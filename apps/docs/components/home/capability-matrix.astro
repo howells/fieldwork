@@ -1,54 +1,267 @@
 ---
+// Which provider offers which method, read from the SDK (lib/capabilities.ts)
+// and driven by TanStack Table (lib/matrix.ts). The server renders the whole
+// table, so it reads without JavaScript; the script sorts, filters and
+// narrows it to the providers being compared by moving the rendered rows.
 import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
+import type { MatrixData } from "../../lib/matrix";
+
+const providers = PROVIDERS.map((provider) => provider.label);
+const data: MatrixData = {
+  providers,
+  rows: CAPABILITY_ROWS.map((row) => ({ name: row.name, providers: row.providers, summary: row.summary })),
+};
+const methodsFor = (label: string) => CAPABILITY_ROWS.filter((row) => row.providers.includes(label)).length;
+
+const sortButton =
+  "inline-flex min-h-11 items-center gap-1 rounded-[4px] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-map-blue md:min-h-9";
 ---
 
 <section class="border-t border-rule">
-  <div class="home-wrap py-16 md:py-[120px]">
+  <div class="home-wrap pt-16 md:pt-[120px]">
     <h2 class="type-heading md:max-w-[520px]">Change the provider.<br />Keep every call.</h2>
+  </div>
 
-    <table class="mt-10 hidden w-full border-collapse text-left md:mt-16 lg:table">
-      <caption class="sr-only">Which capabilities each provider offers</caption>
-      <thead>
-        <tr class="border-b border-ink">
-          <th class="type-small pr-4 pb-4 text-graphite" scope="col">Method</th>
-          <th class="pr-4 pb-4" scope="col"><span class="sr-only">What it does</span></th>
-          {PROVIDERS.map((provider) => (
-            <th class="type-small px-1.5 pb-4 text-center whitespace-nowrap font-medium text-ink" scope="col">{provider.label}</th>
+  <div class="mx-auto mt-10 max-w-[1760px] px-5 pb-16 md:mt-14 md:px-8 md:pb-[120px] xl:px-12" data-matrix>
+
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+      <label class="relative block shrink-0 lg:w-[260px]">
+        <span class="sr-only">Filter methods</span>
+        <svg aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" fill="none" height="16" viewBox="0 0 16 16" width="16">
+          <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
+          <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.4" />
+        </svg>
+        <input
+          autocomplete="off"
+          class="type-small h-11 w-full rounded-[6px] border border-rule bg-paper pr-3 pl-9 text-ink placeholder:text-graphite hover:border-rule-strong focus-visible:border-map-blue focus-visible:outline-none md:h-9"
+          data-matrix-filter
+          placeholder="Filter methods"
+          spellcheck="false"
+          type="search"
+        />
+      </label>
+
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="type-small shrink-0 text-graphite" id="matrix-compare-label">Compare</span>
+        <div aria-labelledby="matrix-compare-label" class="tab-strip -my-1 flex min-w-0 gap-0.5 py-1" role="group">
+          {providers.map((label) => (
+            <button
+              aria-pressed="false"
+              class="matrix-chip type-small inline-flex h-11 shrink-0 items-center rounded-[6px] border border-transparent px-2.5 whitespace-nowrap text-graphite transition-colors hover:bg-wash hover:text-ink md:h-8 md:px-2"
+              data-matrix-provider={label}
+              type="button"
+            >{label}</button>
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {CAPABILITY_ROWS.map((row) => (
-          <tr class="border-b border-rule">
-            <th class="type-small h-[52px] pr-4 whitespace-nowrap font-mono text-ink" scope="row">{row.name}</th>
-            <td class="type-small pr-4 text-graphite">{row.summary}</td>
-            {PROVIDERS.map((provider) => (
-              <td class="text-center">
-                {provider.supports[row.name] ? (
-                  <span class="inline-block size-[7px] rounded-full bg-map-blue"><span class="sr-only">Yes</span></span>
-                ) : (
-                  <span class="inline-block h-px w-3 bg-rule align-middle"><span class="sr-only">No</span></span>
-                )}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <dl class="mt-8 border-t border-ink lg:hidden">
-      {CAPABILITY_ROWS.map((row) => (
-        <div class="flex flex-col gap-1 border-b border-rule py-3">
-          <dt class="type-small font-mono font-medium text-ink">{row.name}</dt>
-          <dd class="type-small m-0 text-graphite">
-            {row.providers.length === PROVIDERS.length ? "Every provider" : row.providers.join(", ")}
-          </dd>
         </div>
-      ))}
-    </dl>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 lg:ml-auto lg:justify-end">
+        <p aria-live="polite" class="type-small m-0 whitespace-nowrap text-graphite tabular-nums" data-matrix-status>{CAPABILITY_ROWS.length} methods</p>
+        <button
+          class="type-small inline-flex h-11 items-center rounded-[6px] px-2 font-medium text-map-blue hover:underline md:h-8"
+          data-matrix-reset
+          hidden
+          type="button"
+        >Clear filters</button>
+      </div>
+    </div>
+
+    <div class="matrix-scroll relative mt-5 overflow-x-auto overscroll-x-contain" data-matrix-scroll>
+      <table class="matrix w-full border-separate border-spacing-0 text-left">
+        <caption class="sr-only">Which methods each provider offers. Sort by any column; filter and compare providers above.</caption>
+        <thead>
+          <tr>
+            <th class="matrix-first type-small text-graphite" data-col="method" scope="col">
+              <button class:list={[sortButton, "matrix-sort"]} data-sort="method" type="button">Method<span class="matrix-arrow" aria-hidden="true"></span></button>
+            </th>
+            {providers.map((label) => (
+              <th class="type-small text-center font-medium whitespace-nowrap text-ink" data-col={label} scope="col">
+                <button class:list={[sortButton, "matrix-sort justify-center"]} data-sort={label} type="button">{label}<span class="matrix-arrow" aria-hidden="true"></span></button>
+              </th>
+            ))}
+            <th class="type-small text-right whitespace-nowrap text-graphite" data-col="count" scope="col">
+              <button class:list={[sortButton, "matrix-sort justify-end"]} data-sort="count" type="button">Providers<span class="matrix-arrow" aria-hidden="true"></span></button>
+            </th>
+          </tr>
+        </thead>
+        <tbody data-matrix-body>
+          {CAPABILITY_ROWS.map((row) => (
+            <tr data-providers={row.providers.join(" ")} data-row={row.name} data-summary={row.summary}>
+              <th class="matrix-first" data-col="method" scope="row">
+                <span class="type-small block font-mono font-medium text-ink">{row.name}</span>
+                <span class="type-small block text-graphite">{row.summary}</span>
+              </th>
+              {PROVIDERS.map((provider) => (
+                <td class="text-center" data-col={provider.label}>
+                  {provider.supports[row.name] ? (
+                    <span class="inline-block size-[7px] rounded-full bg-map-blue align-middle"><span class="sr-only">{provider.label} offers {row.name}</span></span>
+                  ) : (
+                    <span class="inline-block h-px w-3 bg-rule align-middle"><span class="sr-only">{provider.label} does not offer {row.name}</span></span>
+                  )}
+                </td>
+              ))}
+              <td class="type-small text-right text-graphite tabular-nums" data-col="count">{row.providers.length}</td>
+            </tr>
+          ))}
+          <tr data-matrix-empty hidden>
+            <td class="type-small py-8 text-graphite" colspan={providers.length + 2}>
+              <span data-matrix-empty-message>No methods match that filter.</span>
+              <button
+                class="type-small ml-3 inline-flex items-center font-medium text-map-blue underline-offset-4 hover:underline"
+                data-matrix-reset
+                type="button"
+              >Clear filters</button>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th class="matrix-first type-small text-graphite" data-col="method" scope="row">Methods offered</th>
+            {providers.map((label) => (
+              <td class="type-small text-center text-graphite tabular-nums" data-col={label}>{methodsFor(label)}</td>
+            ))}
+            <td data-col="count"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
 
     <div class="mt-6 flex justify-start md:justify-end">
-      <a class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline" href="/tools">Which provider for which task</a>
+      <a class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline" href="/tools">See which provider fits each task</a>
     </div>
   </div>
 </section>
+
+<style>
+  .matrix :is(th, td) {
+    height: 52px;
+    padding-inline: 6px;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: middle;
+  }
+
+  .matrix thead th {
+    height: 48px;
+    border-bottom-color: var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  .matrix tbody th {
+    padding-block: 8px;
+  }
+
+  .matrix tfoot :is(th, td) {
+    border-bottom: 0;
+  }
+
+  .matrix td[data-col]:not([data-col="method"], [data-col="count"]) {
+    min-width: 64px;
+  }
+
+  /* The method column stays put while the providers scroll past it. */
+  .matrix-first {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 150px;
+    padding-left: 0 !important;
+    padding-right: 16px !important;
+    background: var(--color-paper);
+    transition: box-shadow 160ms ease-out;
+  }
+
+  @media (width >= 48rem) {
+    .matrix-first {
+      min-width: 236px;
+    }
+  }
+
+  [data-matrix-scroll][data-scrolled] .matrix-first {
+    box-shadow: 1px 0 0 var(--color-rule);
+  }
+
+  .matrix [data-col="count"] {
+    min-width: 76px;
+    padding-right: 0;
+  }
+
+  /* When every column fits, nothing scrolls sideways, so the header can
+     follow the page just under the floating header. Paper above it hides
+     the rows passing between the header's plates. */
+  [data-matrix-scroll][data-fits] {
+    overflow: visible;
+  }
+
+  [data-matrix-scroll][data-fits] .matrix thead th {
+    position: sticky;
+    top: 64px;
+    z-index: 2;
+  }
+
+  [data-matrix-scroll][data-fits][data-stuck] .matrix thead th {
+    box-shadow: 0 -64px 0 var(--color-paper);
+  }
+
+  /* Rows and columns light up under the pointer, so a cell reads as a pair. */
+  .matrix tbody tr:not([data-matrix-empty]):hover > *,
+  .matrix .is-hot {
+    background-color: var(--color-wash);
+  }
+
+  .matrix tbody tr:hover > .is-hot {
+    background-color: var(--color-selected-wash);
+  }
+
+  /* A method none of the compared providers offers steps back. */
+  .matrix tr[data-none] > * {
+    opacity: 0.4;
+  }
+
+  .matrix-chip[aria-pressed="true"] {
+    border-color: var(--color-map-blue);
+    background: var(--color-selected-wash);
+    color: var(--color-map-blue);
+  }
+
+  .matrix-sort[aria-pressed="true"] {
+    color: var(--color-map-blue);
+  }
+
+  .matrix-arrow {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 2px;
+    border-right: 1.4px solid currentColor;
+    border-bottom: 1.4px solid currentColor;
+    opacity: 0;
+    transform: translateY(-2px) rotate(45deg) scale(0.8);
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms var(--ease-out-quint);
+  }
+
+  [aria-sort="descending"] .matrix-arrow {
+    opacity: 1;
+    transform: translateY(-2px) rotate(45deg) scale(0.8);
+  }
+
+  [aria-sort="ascending"] .matrix-arrow {
+    opacity: 1;
+    transform: translateY(2px) rotate(225deg) scale(0.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .matrix-arrow,
+    .matrix-first {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { bindAll } from "../../lib/bind";
+  import { bindMatrix } from "../../lib/matrix-view";
+
+  bindAll("[data-matrix]", bindMatrix);
+</script>

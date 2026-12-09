@@ -95,7 +95,8 @@ export default defineConfig({
   integrations: [blumeTypescriptExternal, gatewayRoutes],
   // Each page's date comes from the last commit that touched it.
   lastModified: "git",
-  logo: { image: "/logo.svg", text: "Fieldwork" },
+  // The image is the whole wordmark, so no text beside it.
+  logo: { image: "/logo.svg", text: "" },
   markdown: {
     code: { theme: { dark: fieldworkLight, light: fieldworkLight } },
   },

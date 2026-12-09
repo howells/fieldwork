@@ -11,17 +11,17 @@ import Panel from "./panel.astro";
         <li class="border-b border-rule pt-5 pb-[22px]">
           <h3 class="type-body m-0 font-medium text-ink">No fallbacks</h3>
           <p class="type-small m-0 mt-1.5 text-graphite">
-            A call goes to the provider you chose, or it doesn’t go. Nothing quietly switches to another provider.
+            A call runs on the provider you chose, or it fails. Nothing switches providers automatically.
           </p>
         </li>
         <li class="border-b border-rule pt-5 pb-[22px]">
-          <h3 class="type-body m-0 font-medium text-ink">Refused by the types</h3>
+          <h3 class="type-body m-0 font-medium text-ink">Checked by TypeScript</h3>
           <p class="type-small m-0 mt-1.5 text-graphite">
             An unsupported method is a type error. In plain JavaScript it throws before any request is sent.
           </p>
         </li>
         <li class="border-b border-rule pt-5 pb-[22px]">
-          <h3 class="type-body m-0 font-medium text-ink">The provider’s response, kept</h3>
+          <h3 class="type-body m-0 font-medium text-ink">Original response kept</h3>
           <p class="type-small m-0 mt-1.5 text-graphite">
             Every result is normalized, and the original response is on it as <code class="font-mono text-ink">raw</code>.
           </p>
@@ -29,11 +29,11 @@ import Panel from "./panel.astro";
         <li class="border-b border-rule pt-5 pb-[22px]">
           <h3 class="type-body m-0 font-medium text-ink">One error type</h3>
           <p class="type-small m-0 mt-1.5 text-graphite">
-            Every failure is a <code class="font-mono text-ink">FieldworkError</code> with a code, whether repeating can succeed, and the job’s id.
+            Every failure is a <code class="font-mono text-ink">FieldworkError</code> with an error code, a <code class="font-mono text-ink">retryable</code> flag, and the job’s id.
           </p>
         </li>
       </ul>
-      <Panel caption="Tavily" class="lg:flex-1" code={HONEST_SAMPLE} fault="act" file="honest.ts" />
+      <Panel caption="Tavily" class="lg:flex-1" code={HONEST_SAMPLE} fault="act" file="types.ts" />
     </div>
   </div>
 </section>

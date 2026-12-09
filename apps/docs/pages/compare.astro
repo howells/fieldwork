@@ -4,8 +4,8 @@ import data from "blume:data";
 
 import CompareRace from "../components/compare/compare-race.astro";
 import CompareResults from "../components/compare/compare-results.astro";
-import Code from "../components/home/code.astro";
 import Contours from "../components/home/contours.astro";
+import Panel from "../components/home/panel.astro";
 import SiteFooter from "../components/site-footer.astro";
 import { COMPARE_VIEWS } from "../lib/compare-data";
 
@@ -54,30 +54,27 @@ const capLabel = (label: string) =>
   <div class="compare-page text-ink" data-compare-app>
     <header class="relative overflow-clip">
       <Contours class="top-[-170px] left-[58%] hidden md:block" />
-      <div class="home-wrap relative pt-8 pb-6 md:pt-12 md:pb-8">
-        <div class="max-w-3xl">
-          <h1 class="type-heading m-0 text-ink">One call, every provider.</h1>
-          <p class="type-lead mt-3 mb-0 text-graphite">
-            Replay the same recorded request across every provider that offers it.
-          </p>
-        </div>
+      <div class="home-wrap relative pt-10 pb-10 md:pt-16 md:pb-14">
+        <h1 class="type-heading m-0 max-w-3xl text-ink">One call, every provider.</h1>
+        <p class="type-lead mt-4 mb-0 max-w-[60ch] text-graphite">
+          Replay the same recorded request across every provider that offers it.
+        </p>
       </div>
     </header>
 
-    {/* Capability strip */}
-    <div class="border-y border-rule bg-wash">
-      <div class="home-wrap flex items-center justify-between gap-4 py-1.5">
-        <div class="compare-scroll-fade relative min-w-0 flex-1 md:after:hidden">
+    <div class="border-b border-rule">
+      <div class="home-wrap">
+        <div class="compare-scroll-fade relative md:after:hidden">
           <div
             aria-label="Capabilities"
-            class="compare-no-scrollbar flex items-center gap-1 overflow-x-auto pr-14 md:overflow-visible md:pr-0"
+            class="tab-strip flex items-center gap-6 pr-14 md:gap-8 md:pr-0"
             role="tablist"
           >
             {COMPARE_VIEWS.map((view, idx) => (
               <button
                 aria-controls={`cap-panel-${view.capability}`}
                 aria-selected={idx === 0 ? "true" : "false"}
-                class="compare-cap-tab type-small inline-flex h-11 shrink-0 cursor-pointer items-center rounded-[6px] px-3 text-graphite transition-colors hover:text-ink"
+                class="compare-cap-tab type-small inline-flex h-12 shrink-0 cursor-pointer items-center text-graphite transition-colors hover:text-ink"
                 data-cap-tab={view.capability}
                 id={`cap-tab-${view.capability}`}
                 role="tab"
@@ -87,10 +84,6 @@ const capLabel = (label: string) =>
             ))}
           </div>
         </div>
-        <a
-          class="type-small hidden min-h-11 shrink-0 items-center font-medium text-map-blue underline-offset-4 hover:underline md:inline-flex"
-          href="/tools"
-        >Provider guide</a>
       </div>
     </div>
 
@@ -106,42 +99,24 @@ const capLabel = (label: string) =>
         id={`cap-panel-${view.capability}`}
         role="tabpanel"
       >
-        {/* Inline SDK call summary bar */}
-        <div class="border-b border-rule bg-paper">
-          <div class="home-wrap flex flex-col gap-2 py-3 md:flex-row md:items-baseline md:justify-between md:gap-6">
-            <div class="min-w-0 flex-1">
-              <p class="type-small m-0 font-mono wrap-anywhere text-ink md:overflow-x-auto md:whitespace-nowrap">
-                {view.inlineCall}
-              </p>
-            </div>
-            <p class="type-small m-0 shrink-0 text-graphite tabular-nums">
-              {view.supportedCount} providers offer {view.label}
-            </p>
-          </div>
-        </div>
-
         <CompareRace view={view} />
         <CompareResults view={view} />
 
-        {/* The call */}
-        <section aria-label={`${view.label} SDK example`} class="border-t border-rule bg-wash">
-          <div class="home-wrap py-12 md:py-16">
-            <div class="flex items-baseline justify-between gap-4">
+        <section aria-label={`${view.label} SDK example`} class="border-t border-rule">
+          <div class="home-wrap pt-12 pb-16 md:pt-16 md:pb-24">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h2 class="type-title m-0 text-ink">The call</h2>
               <a
                 class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline"
                 href={view.docsHref}
-              >Read the docs</a>
+              >{capLabel(view.label)} docs</a>
             </div>
-            <div class="mt-5 overflow-clip rounded-[8px] border border-rule bg-paper">
-              <div class="flex h-11 items-center justify-between border-b border-rule bg-wash px-5">
-                <span class="type-small font-mono text-ink">{view.capability}.ts</span>
-                <span class="type-small text-graphite">{view.exampleProvider.label}</span>
-              </div>
-              <div class="p-5 sm:p-6">
-                <Code code={fullSnippet(view.capability, view.exampleProvider.id, view.codeSnippet)} />
-              </div>
-            </div>
+            <Panel
+              caption={view.exampleProvider.label}
+              class="mt-5"
+              code={fullSnippet(view.capability, view.exampleProvider.id, view.codeSnippet)}
+              file={`${view.capability}.ts`}
+            />
           </div>
         </section>
       </div>
@@ -163,11 +138,13 @@ const capLabel = (label: string) =>
     outline-offset: 2px;
   }
 
+  /* The current capability: ink text and an ink edge sitting on the strip's rule. */
   .compare-cap-tab[aria-selected="true"] {
-    background: var(--color-paper);
     color: var(--color-ink);
+    box-shadow: inset 0 -2px 0 var(--color-ink);
   }
 
+  /* Segmented controls share the home tab strip's shape: a paper pill on a wash track. */
   .compare-seg[aria-pressed="true"] {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -175,7 +152,7 @@ const capLabel = (label: string) =>
   }
 
   .compare-chip[aria-pressed="true"] {
-    border-color: var(--color-map-blue);
+    border-color: var(--color-contour);
     background: var(--color-selected-wash);
     color: var(--color-map-blue);
   }
@@ -253,28 +230,15 @@ const capLabel = (label: string) =>
     opacity: 0.22;
   }
 
-  .compare-no-scrollbar {
-    scrollbar-width: none;
-  }
-
-  .compare-no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
   .compare-scroll-fade::after {
     pointer-events: none;
     position: absolute;
     top: 0;
     right: 0;
-    bottom: 0;
+    bottom: 1px;
     width: 56px;
-    background: linear-gradient(90deg, transparent 0%, var(--color-wash) 75%, var(--color-wash) 100%);
+    background: linear-gradient(90deg, transparent 0%, var(--color-paper) 75%);
     content: "";
-  }
-
-  .compare-scroll-fade-paper::after,
-  [data-pane-normalized] .compare-scroll-fade::after {
-    background: linear-gradient(90deg, transparent 0%, var(--color-paper) 75%, var(--color-paper) 100%);
   }
 
   .raw-pre {

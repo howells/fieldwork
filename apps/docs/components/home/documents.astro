@@ -39,14 +39,24 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
 <section class="border-t border-rule bg-wash">
   <div class="home-wrap py-16 md:py-[120px]">
     <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-      <h2 class="type-heading md:max-w-[560px]">Boxes line up across parsers.</h2>
-      <p class="type-lead m-0 text-graphite lg:max-w-[460px]">
-        Every box is a fraction of the page from its top-left corner. LlamaParse and Reducto place each word and table cell.
+      <h2 class="type-heading md:max-w-[600px]">Parse the PDFs a search turns up.</h2>
+      <p class="type-lead m-0 text-graphite lg:max-w-[480px]">
+        Some answers live in a PDF spec sheet or report, not a web page. <code class="font-mono text-ink">parse</code> turns a PDF into Markdown and positioned blocks with LlamaParse, Reducto or Firecrawl.
       </p>
     </div>
 
     <div class="mt-10 min-w-0 overflow-clip rounded-[8px] border border-rule bg-paper md:mt-16" data-provider-tabs>
-      <TabList id="parse" label="Parser" tabs={PARSER_BOXES.map((parser) => parser.label)} />
+      <div class="flex flex-col border-b border-rule bg-wash sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0 flex-1 [&>[role=tablist]]:border-b-0"><TabList id="parse" label="Parser" tabs={PARSER_BOXES.map((parser) => parser.label)} /></div>
+        <p class="type-small m-0 flex items-center gap-2 border-t border-rule px-4 py-3 text-graphite sm:border-t-0 sm:px-5 sm:py-0">
+          <svg aria-hidden="true" class="shrink-0" fill="none" height="16" viewBox="0 0 16 16" width="16">
+            <path d="M4 1.75H9.5L12.25 4.5V14.25H4V1.75Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.2" />
+            <path d="M9.25 1.75V4.75H12.25" stroke="currentColor" stroke-linejoin="round" stroke-width="1.2" />
+          </svg>
+          <span class="font-mono text-ink">spec-sheet.pdf</span>
+          <span>page 1</span>
+        </p>
+      </div>
       <div class="grid lg:grid-cols-[minmax(0,1fr)_480px]">
         <figure
           aria-hidden="true"
@@ -147,8 +157,11 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
       </div>
     </div>
 
-    <div class="mt-6 flex justify-start md:justify-end">
-      <a class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline" href="/docs/results">What parse returns</a>
+    <div class="mt-6 flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-10">
+      <p class="type-small m-0 text-graphite md:max-w-[620px]">
+        Every box is a fraction of the page from its top-left corner, so a table cell lands in the same place whichever parser you use. LlamaParse and Reducto place each word and cell; Firecrawl places blocks.
+      </p>
+      <a class="type-small inline-flex min-h-11 shrink-0 items-center font-medium text-map-blue underline-offset-4 hover:underline md:min-h-0" href="/docs/results">What parse returns</a>
     </div>
   </div>
 </section>

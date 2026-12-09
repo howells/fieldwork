@@ -1,124 +1,212 @@
 ---
-import { ROUTER_SAMPLE } from "../../lib/samples";
+// The router, as a patch bay. Choose a capability, then a provider that
+// offers it, and router.ts rewrites itself; choose the same provider again to
+// remove the route. Which providers can take a capability comes from the SDK
+// (lib/capabilities.ts), so the bay never offers a route the router would
+// refuse.
+import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
+import { INITIAL_FOCUS, INITIAL_ROUTES, routerCode } from "../../lib/router-code";
 import Panel from "./panel.astro";
 
-// The diagram mirrors ROUTER_SAMPLE: each routed capability draws a line to
-// the one provider it goes to, and the rest have no route.
-const ROUTES = new Map([
-  ["product", "Firecrawl"],
-  ["read", "Firecrawl"],
-  ["research", "Exa"],
-  ["search", "Parallel"],
-]);
-const CAPABILITIES = ["search", "read", "extract", "product", "map", "crawl", "research", "act", "parse"];
-const PROVIDERS = [
-  { label: "Parallel", phoneY: 60, y: 54 },
-  { label: "Firecrawl", phoneY: 180, y: 162 },
-  { label: "Exa", phoneY: 300, y: 270 },
-];
-
-const DOT_X = 96;
-const BOX_X = 320;
-const BOX_WIDTH = 140;
-const rowY = (index: number) => 18 + index * 36;
-const providerY = (label: string) => {
-  const provider = PROVIDERS.find((candidate) => candidate.label === label);
-  if (provider === undefined) {
-    throw new Error(`the router diagram has no provider ${label}`);
-  }
-  return provider.y;
-};
-const curve = (y1: number, y2: number) =>
-  `M${DOT_X} ${y1}C${DOT_X + 112} ${y1} ${BOX_X - 108} ${y2} ${BOX_X} ${y2}`;
-
-const PHONE_DOT_X = 88;
-const PHONE_BOX_X = 236;
-const PHONE_BOX_WIDTH = 112;
-const phoneRowY = (index: number) => 20 + index * 40;
-const phoneProviderY = (label: string) => {
-  const provider = PROVIDERS.find((candidate) => candidate.label === label);
-  if (provider === undefined) {
-    throw new Error(`the phone router diagram has no provider ${label}`);
-  }
-  return provider.phoneY;
-};
-const phoneCurve = (y1: number, y2: number) =>
-  `M${PHONE_DOT_X} ${y1}C${PHONE_DOT_X + 74} ${y1} ${PHONE_BOX_X - 70} ${y2} ${PHONE_BOX_X} ${y2}`;
+const capabilities = CAPABILITY_ROWS.map((row) => row.name);
+const routes = new Map(INITIAL_ROUTES);
+const offers = Object.fromEntries(
+  capabilities.map((capability) => [
+    capability,
+    PROVIDERS.filter((provider) => provider.supports[capability]).map((provider) => provider.name),
+  ])
+);
 ---
 
 <section class="border-t border-rule">
   <div class="home-wrap py-16 md:py-[120px]">
-    <h2 class="type-heading md:max-w-[540px]">One provider for each capability.</h2>
-    <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-stretch lg:gap-14">
-      <Panel class="flex flex-col" code={ROUTER_SAMPLE} file="router.ts" tone="light" />
-      <figure class="m-0 flex items-center">
-        <svg class="h-auto w-full md:hidden" fill="none" role="img" viewBox="0 0 350 364">
-          <title>search goes to Parallel, read and product to Firecrawl, research to Exa; extract, map, crawl, act and parse have no route</title>
-          {CAPABILITIES.map((name, index) => {
-            const target = ROUTES.get(name);
-            const y = phoneRowY(index);
-            return (
-              <g>
-                {target !== undefined && (
-                  <path d={phoneCurve(y, phoneProviderY(target))} stroke="var(--color-map-blue)" stroke-width="1.35" />
-                )}
-                <text
-                  class="font-mono"
-                  fill={target === undefined ? "var(--color-graphite)" : "var(--color-ink)"}
-                  font-size="13"
-                  text-anchor="end"
-                  x={PHONE_DOT_X - 12}
-                  y={y + 4.5}
-                >{name}</text>
-                {target === undefined ? (
-                  <circle cx={PHONE_DOT_X} cy={y} fill="var(--color-paper)" r="2.6" stroke="var(--color-rule-strong)" />
-                ) : (
-                  <circle cx={PHONE_DOT_X} cy={y} fill="var(--color-map-blue)" r="3" />
-                )}
-              </g>
-            );
-          })}
-          {PROVIDERS.map((provider) => (
-            <g>
-              <rect fill="var(--color-paper)" height="44" rx="6" stroke="var(--color-ink)" width={PHONE_BOX_WIDTH} x={PHONE_BOX_X} y={provider.phoneY - 22} />
-              <text fill="var(--color-ink)" font-family="var(--blume-font-body)" font-size="14" x={PHONE_BOX_X + 16} y={provider.phoneY + 5}>{provider.label}</text>
-            </g>
-          ))}
-        </svg>
-        <svg class="hidden h-auto w-full md:block" fill="none" role="img" viewBox="0 0 464 326">
-          <title>search goes to Parallel, read and product to Firecrawl, research to Exa; extract, map, crawl, act and parse have no route</title>
-          {CAPABILITIES.map((name, index) => {
-            const target = ROUTES.get(name);
-            const y = rowY(index);
-            return (
-              <g>
-                {target !== undefined && (
-                  <path d={curve(y, providerY(target))} stroke="var(--color-map-blue)" stroke-width="1.35" />
-                )}
-                <text
-                  class="font-mono"
-                  fill={target === undefined ? "var(--color-graphite)" : "var(--color-ink)"}
-                  font-size="12.5"
-                  text-anchor="end"
-                  x={DOT_X - 12}
-                  y={y + 4}
-                >{name}</text>
-                {target === undefined ? (
-                  <circle cx={DOT_X} cy={y} fill="var(--color-paper)" r="2.6" stroke="var(--color-rule-strong)" />
-                ) : (
-                  <circle cx={DOT_X} cy={y} fill="var(--color-map-blue)" r="3" />
-                )}
-              </g>
-            );
-          })}
-          {PROVIDERS.map((provider) => (
-            <g>
-              <rect fill="var(--color-paper)" height="46" rx="6" stroke="var(--color-ink)" width={BOX_WIDTH} x={BOX_X} y={provider.y - 23} />
-              <text fill="var(--color-ink)" font-family="var(--blume-font-body)" font-size="13.5" x={BOX_X + 18} y={provider.y + 4.5}>{provider.label}</text>
-            </g>
-          ))}
-        </svg>
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+      <h2 class="type-heading md:max-w-[540px]">One provider for each capability.</h2>
+      <p class="type-lead m-0 text-graphite lg:max-w-[460px]">
+        Route each capability to a provider that offers it. Anything without a route is unsupported, and failed calls never fall back.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14" data-bay>
+      <div class="min-w-0 lg:sticky lg:top-24 lg:self-start" data-bay-code>
+        <Panel code={routerCode(routes, INITIAL_FOCUS)} file="router.ts" tone="light" />
+      </div>
+
+      <figure class="m-0 min-w-0">
+        <div class="bay relative flex justify-between gap-4" role="group" aria-label="Routes">
+          <svg aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible" data-bay-wires></svg>
+
+          <ul class="m-0 flex list-none flex-col p-0" aria-label="Capabilities">
+            {capabilities.map((capability) => {
+              const target = routes.get(capability);
+              return (
+                <li>
+                  <button
+                    aria-pressed="false"
+                    class="bay-capability type-small group flex w-full items-center justify-end gap-2.5 rounded-[6px] pr-1 pl-2 font-mono text-graphite transition-colors"
+                    data-capability={capability}
+                    data-initial={target}
+                    data-offers={offers[capability]?.join(" ")}
+                    data-routed={target === undefined ? undefined : ""}
+                    type="button"
+                  >
+                    <span>{capability}</span>
+                    <span aria-hidden="true" class="bay-port" data-port></span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <ul class="m-0 flex list-none flex-col justify-between p-0 py-1" aria-label="Providers">
+            {PROVIDERS.map((provider) => (
+              <li>
+                <button
+                  aria-disabled="false"
+                  aria-pressed="false"
+                  class="bay-provider type-small relative flex h-10 w-[112px] items-center rounded-[6px] border border-rule bg-paper pr-2 pl-4 text-graphite transition-[color,border-color,background-color,opacity] sm:w-[132px]"
+                  data-provider={provider.name}
+                  data-used={[...routes.values()].includes(provider.name) ? "" : undefined}
+                  type="button"
+                >
+                  <span aria-hidden="true" class="bay-port absolute top-1/2 -left-[4px] -translate-y-1/2" data-port></span>
+                  {provider.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <figcaption class="mt-6 flex min-h-11 items-center justify-between gap-4 border-t border-rule pt-4">
+          <p aria-live="polite" class="type-small m-0 text-graphite" data-bay-caption>Choose a capability, then a provider that offers it.</p>
+          <button class="type-small inline-flex h-11 shrink-0 items-center px-2 font-medium text-map-blue hover:underline md:h-8" data-bay-reset hidden type="button">Reset routes</button>
+        </figcaption>
       </figure>
+    </div>
+
+    <div class="mt-6 flex justify-start md:justify-end">
+      <a class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline" href="/docs/router">How the router checks routes</a>
     </div>
   </div>
 </section>
+
+<style>
+  .bay-capability {
+    height: 30px;
+  }
+
+  @media (pointer: coarse) {
+    .bay-capability {
+      height: 40px;
+    }
+  }
+
+  /* A port: hollow where nothing is wired, filled map blue where a wire
+     lands. */
+  .bay-port {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 9999px;
+    background: var(--color-paper);
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+
+  .bay-capability[data-routed],
+  .bay-provider[data-used] {
+    color: var(--color-ink);
+  }
+
+  .bay-provider[data-used] {
+    border-color: var(--color-ink);
+  }
+
+  :is(.bay-capability[data-routed], .bay-provider[data-used]) .bay-port {
+    border-color: var(--color-map-blue);
+    background: var(--color-map-blue);
+  }
+
+  /* What could be wired to what's under the pointer or chosen. */
+  .bay-capability[data-can],
+  .bay-provider[data-can] {
+    color: var(--color-ink);
+  }
+
+  :is(.bay-capability, .bay-provider)[data-can] .bay-port {
+    border-color: var(--color-map-blue);
+  }
+
+  .bay-capability[aria-pressed="true"] {
+    background: var(--color-selected-wash);
+    color: var(--color-map-blue);
+  }
+
+  .bay-provider[aria-pressed="true"] {
+    border-color: var(--color-map-blue);
+    background: var(--color-selected-wash);
+    color: var(--color-map-blue);
+  }
+
+  .bay-provider[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bay-capability:hover {
+      color: var(--color-ink);
+    }
+
+    .bay[data-choosing] .bay-provider[aria-disabled="false"]:hover {
+      border-color: var(--color-map-blue);
+      color: var(--color-map-blue);
+    }
+  }
+
+  .bay :is(button):focus-visible {
+    outline: 2px solid var(--color-map-blue);
+    outline-offset: 2px;
+  }
+
+  /* Wires: map blue, stepping back while another capability is chosen, and
+     drawn in from the capability when made. */
+  .bay :global([data-wire]) {
+    fill: none;
+    stroke: var(--color-map-blue);
+    stroke-width: 1.35;
+    transition:
+      opacity 160ms ease-out,
+      stroke-width 160ms ease-out;
+  }
+
+  .bay :global([data-wire][data-dim]) {
+    opacity: 0.35;
+  }
+
+  .bay :global([data-wire][data-hot]) {
+    stroke-width: 2;
+  }
+
+  .bay :global([data-wire][data-drawing]) {
+    transition: stroke-dashoffset 420ms var(--ease-out-quint);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bay-port,
+    .bay :global([data-wire]),
+    .bay :global([data-wire][data-drawing]) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { bindAll } from "../../lib/bind";
+  import { bindBay } from "../../lib/router-bay";
+
+  bindAll("[data-bay]", bindBay);
+</script>

@@ -163,18 +163,6 @@ try {
   }
 }`;
 
-export const ROUTER_SAMPLE = `
-const web = fieldwork({
-  adapter: router({
-    search: parallel(),
-    read: firecrawl(),
-    product: firecrawl(),
-    research: exa(),
-  }),
-});
-
-web.supports("crawl");  // false`;
-
 export const RESUME_SAMPLE = `
 try {
   return await web.research(question, { timeout: 60_000 });

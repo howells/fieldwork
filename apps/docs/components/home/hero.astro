@@ -18,7 +18,7 @@ const initial = HERO_SAMPLES.findIndex((sample) => sample.label === "Firecrawl")
 ---
 
 <section class="relative overflow-clip">
-  <Contours class="top-[-30px] left-[37.5%] hidden md:block" />
+  <Contours class="top-[-30px] left-[37.5%] hidden md:block" seed={initial} />
   <div class="home-wrap relative pt-10 pb-14 md:pt-20 md:pb-24">
     <h1 class="type-display m-0 max-w-[1100px] text-ink">
       Search, read and research the web through one API.
@@ -91,6 +91,8 @@ const initial = HERO_SAMPLES.findIndex((sample) => sample.label === "Firecrawl")
       for (const panel of panels) {
         panel.hidden = panel.dataset.heroPanel !== value;
       }
+      // A new provider, a new landscape under the same calls.
+      root.closest("section")?.dispatchEvent(new CustomEvent("terrain:seed", { detail: Number(value) }));
     });
   });
 </script>
