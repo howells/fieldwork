@@ -23,7 +23,7 @@ Swap the adapter to switch providers; the calls stay the same.
 ## How it behaves
 
 <Accordion>
-<AccordionItem title="A call goes to the provider you chose, or it doesn't go">
+<AccordionItem title="No automatic fallbacks">
 
 Nothing falls back to another provider and nothing is emulated. A provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
 
@@ -40,10 +40,10 @@ Results are normalized into shared shapes, and the provider's own response stays
 </AccordionItem>
 <AccordionItem title="Every failure is one error type">
 
-A `FieldworkError` carries a code, whether repeating can succeed, and the id of any job that had already started.
+A `FieldworkError` carries an error code, a `retryable` flag, and the id of any job that had already started.
 
 </AccordionItem>
-<AccordionItem title="Long jobs can be collected later">
+<AccordionItem title="Resume long jobs after a timeout">
 
 A research run or crawl that outlasts your timeout keeps running on the provider. Pass its id back as `resume` instead of paying for a second job.
 

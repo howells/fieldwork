@@ -215,11 +215,13 @@ import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 
+const firecrawlAdapter = firecrawl();
+
 const web = fieldwork({
   adapter: router({
     search: brave(),
-    read: firecrawl(),
-    product: firecrawl(),
+    read: firecrawlAdapter,
+    product: firecrawlAdapter,
     answer: parallel(),
     research: exa(),
   }),
