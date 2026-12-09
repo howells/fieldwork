@@ -1,24 +1,15 @@
 ---
 import { GUIDE_RULES } from "../../lib/tool-guide";
-import Chevron from "../chevron.astro";
 ---
 
 <section aria-labelledby="choosing-heading" id="how-to-choose">
   <h2 class="type-title" id="choosing-heading">How to choose</h2>
-  <ol class="mt-6 mb-0 list-none border-t border-ink p-0">
-    {GUIDE_RULES.map((rule, index) => (
-      <li class="border-b border-rule">
-        <details class="disclosure">
-          <summary>
-            <span class="type-small w-6 shrink-0 text-graphite tabular-nums">{index + 1}</span>
-            <span class="type-body flex-1 font-medium">{rule.title}</span>
-            <Chevron />
-          </summary>
-          <div class="pb-6 pl-10">
-            <p class="type-small m-0 max-w-2xl text-graphite">{rule.detail}</p>
-          </div>
-        </details>
+  <ul class="mt-6 mb-0 list-none border-t border-ink p-0">
+    {GUIDE_RULES.map((rule) => (
+      <li class="grid gap-1.5 border-b border-rule py-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,2.5fr)_16px] lg:items-baseline lg:gap-6">
+        <h3 class="type-body m-0 font-medium text-ink">{rule.title}</h3>
+        <p class="type-small m-0 max-w-[620px] text-graphite">{rule.detail}</p>
       </li>
     ))}
-  </ol>
+  </ul>
 </section>

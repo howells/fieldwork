@@ -77,26 +77,20 @@ export interface ParserBox {
   code: string;
 }
 
-const fixed = (box: Box) => {
-  const [left, top, width, height] = box.map((value) => value.toFixed(3));
-  return `// { left: ${left}, top: ${top},\n//   width: ${width}, height: ${height} }`;
-};
-
 const LLAMAPARSE: Box = [0.40784, 0.42082, 0.06692, 0.02261];
 const REDUCTO: Box = [0.40737, 0.42131, 0.06768, 0.02158];
 const FIRECRAWL: Box = [0.3125, 0.4023, 0.3733, 0.5015];
 
-const cellCode = (box: Box) => `const { blocks } = await web.parse(sheet, {
+const CELL_CODE = `const { blocks } = await web.parse(sheet, {
   wordBoxes: true,
 });
 const table = blocks.find((b) => b.cells);
 
-table.cells[1].box;
-${fixed(box)}`;
+table.cells[1].box;`;
 
 export const PARSER_BOXES: ParserBox[] = [
-  { box: LLAMAPARSE, code: cellCode(LLAMAPARSE), label: "LlamaParse" },
-  { box: REDUCTO, code: cellCode(REDUCTO), label: "Reducto" },
+  { box: LLAMAPARSE, code: CELL_CODE, label: "LlamaParse" },
+  { box: REDUCTO, code: CELL_CODE, label: "Reducto" },
   {
     box: FIRECRAWL,
     code: `const { blocks } = await web.parse(sheet, {
@@ -105,8 +99,7 @@ export const PARSER_BOXES: ParserBox[] = [
 const table = blocks.find((b) => b.type === "table");
 
 // Firecrawl places blocks, not cells
-table.box;
-${fixed(FIRECRAWL)}`,
+table.box;`,
     label: "Firecrawl",
   },
 ];

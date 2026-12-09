@@ -1,0 +1,206 @@
+{
+  "capability": "extract",
+  "codeSnippet": "const { data, fields } = await web.extract(\"https://frame.work/laptop13\", {\n  schema: laptopSpecsSchema,\n});",
+  "defaultSpeed": 1,
+  "label": "extract",
+  "providers": [
+    {
+      "durationMs": 1247,
+      "httpCalls": 1,
+      "id": "exa",
+      "label": "Exa",
+      "ok": true,
+      "rawBytes": 908,
+      "rawPreview": "{\n  \"requestId\": \"18d8526c9db0cd673b7f7a1ca643a283\",\n  \"results\": [\n    {\n      \"id\": \"https://frame.work/laptop13\",\n      \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n      \"url\": \"https://frame.work/laptop13\",\n      \"author\": null,\n      \"summary\": \"{\\\"display\\\":\\\"13.5” diagonal, 3:2 aspect ratio\\\",\\\"expansionCards\\\":\\\"Not specified\\\",\\\"maxMemory\\\":\\\"Up to 96GB DDR5\\\",\\\"productName\\\":\\\"Framework Laptop 13 with AMD Ryzen™ AI 300 Series\\\",\\\"startingPrice\\\":null}\",\n      \"image\": \"https://images.prismic.io/frameworkmarketplace/Z7crXp7c43Q3gA-1_fw13_family_hero_mobile.jpg?auto=format,compress\"\n    }\n  ],\n  \"statuses\": [\n    {\n      \"id\": \"https://frame.work/laptop13\",\n      \"status\": \"success\",\n      \"source\": \"cached\"\n    }\n  ],\n  \"costDollars\": {\n    \"total\": 0.001,\n    \"contents\": {\n      \"summary\": 0.001\n    }\n  },\n  \"searchTime\": 1073.2134789999982\n}",
+      "result": {
+        "data": {
+          "display": "13.5” diagonal, 3:2 aspect ratio",
+          "expansionCards": "Not specified",
+          "maxMemory": "Up to 96GB DDR5",
+          "productName": "Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+          "startingPrice": null
+        }
+      },
+      "stats": {
+        "citedFields": 0,
+        "fieldsFilled": 4,
+        "fieldsTotal": 5
+      },
+      "ttfbMs": 1246,
+      "usage": {
+        "costUsd": 0.001
+      }
+    },
+    {
+      "durationMs": 4981,
+      "httpCalls": 1,
+      "id": "firecrawl",
+      "label": "Firecrawl",
+      "ok": true,
+      "rawBytes": 3420,
+      "rawPreview": "{\n  \"success\": true,\n  \"data\": {\n    \"metadata\": {\n      \"google-apis-key\": \"[redacted]\",\n      \"msapplication-TileColor\": \"#1F1F1F\",\n      \"og:type\": \"product\",\n      \"challenges-enabled\": \"true\",\n      \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n      \"release-revision\": \"41546a83cab0e1995169212ee7465452b248429d\",\n      \"release-version\": \"v7175\",\n      \"twitter:card\": \"summary\",\n      \"datadog-application-id\": \"4d609250-0a09-4cf7-b0cc-9ac48ec8c44b\",\n      \"name\": [\n        \"Framework Laptop 13 (AMD Ryzen™ AI 300 Series)\",\n        \"Framework Laptop 13 DIY Edition (AMD Ryzen™ AI 300 Series)\"\n      ],\n      \"price\": [\n        \"$1,049.00\",\n        \"$849.00\"\n      ],\n      \"robots\": [\n        \"noindex, nofollow\",\n        \"noindex, nofollow\"\n      ],\n      \"currency\": \"usd\",\n      \"language\": [\n        \"en-US\",\n        \"en\"\n      ],\n      \"ogTitle\": \"Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n      \"action-cable-url\": \"/cable\",\n      \"ogImage\": \"https://images.prismic.io/frameworkmarketplace/Z7crXp7c43Q3gA-1_fw13_family_hero_mobile.jpg?auto=format,compress\",\n      \"datadog-client-token\": \"[redacted]\",\n      \"country\": \"us\",\n      \"og:description\": \"Framework Laptop: A thin, light, high-performance notebook that's customizable, upgradeable, and repairable. Order now for the latest AMD processors.\",\n      \"compliance-enabled\": \"true\",\n      \"csrf-token\": \"[redacted]\",\n      \"policy-id\": \"55865674\",\n      \"viewport\": [\n        \"width=device-width, initial-scale=1, maximum-scale=2, shrink-to-fit=no\",\n        \"width=device-width, initial-scale=1, maximum-scale=1\",\n        \"width=device-width, initial-scale=1\",\n        \"width=device-width, initial-scale=1, maximum-scale=1\"\n      ],\n      \"theme-color\": \"#ffffff\",\n      \"release-stage\": \"production\",\n      \"description\": \"Framework Laptop: A thin, light, high-performance notebook that's customizable, upgradeable, and repairable. Order now for the latest AMD processors.\",\n      \"ogDescription\": \"Framework Laptop: A thin, light, high-performance notebook that's customizable, upgradeable, and repairable. Order now for the latest AMD processors.\",\n      \"ogSiteName\": \"Framework\",\n      \"og:site_name\": \"Framework\",\n      \"analytics-key\": \"pe\n… (3,420 bytes total)",
+      "result": {
+        "data": {
+          "display": "13.5 inches, 3:2 aspect ratio",
+          "expansionCards": "4 user-selectable slots",
+          "maxMemory": "Up to 96GB DDR5-5600",
+          "productName": "Framework Laptop 13 DIY Edition",
+          "startingPrice": "$849"
+        }
+      },
+      "stats": {
+        "citedFields": 0,
+        "fieldsFilled": 5,
+        "fieldsTotal": 5
+      },
+      "ttfbMs": 4981,
+      "usage": {
+        "credits": 5
+      }
+    },
+    {
+      "durationMs": 30123,
+      "httpCalls": 18,
+      "id": "parallel",
+      "label": "Parallel",
+      "ok": true,
+      "optionsNote": "processor: \"lite\"",
+      "polls": [
+        {
+          "atMs": 431,
+          "statusCode": 200
+        },
+        {
+          "atMs": 1067,
+          "statusCode": 200
+        },
+        {
+          "atMs": 2205,
+          "statusCode": 200
+        },
+        {
+          "atMs": 4347,
+          "statusCode": 200
+        },
+        {
+          "atMs": 6487,
+          "statusCode": 200
+        },
+        {
+          "atMs": 8624,
+          "statusCode": 200
+        },
+        {
+          "atMs": 10769,
+          "statusCode": 200
+        },
+        {
+          "atMs": 12907,
+          "statusCode": 200
+        },
+        {
+          "atMs": 15038,
+          "statusCode": 200
+        },
+        {
+          "atMs": 17177,
+          "statusCode": 200
+        },
+        {
+          "atMs": 19313,
+          "statusCode": 200
+        },
+        {
+          "atMs": 21450,
+          "statusCode": 200
+        },
+        {
+          "atMs": 23584,
+          "statusCode": 200
+        },
+        {
+          "atMs": 25722,
+          "statusCode": 200
+        },
+        {
+          "atMs": 27861,
+          "statusCode": 200
+        },
+        {
+          "atMs": 29992,
+          "statusCode": 200
+        },
+        {
+          "atMs": 30123,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 2896,
+      "rawPreview": "{\n  \"run\": {\n    \"run_id\": \"trun_e31be0f7fc3b48eb9368daa9c0d4d2fc\",\n    \"interaction_id\": \"trun_e31be0f7fc3b48eb9368daa9c0d4d2fc\",\n    \"status\": \"completed\",\n    \"is_active\": false,\n    \"warnings\": [\n      {\n        \"type\": \"spec_validation_warning\",\n        \"message\": \"All output schema properties must be required; missing properties have been added to 'required'. Use nullable types for unknown values.\",\n        \"detail\": {\n          \"documentation_url\": \"https://docs.parallel.ai/task-api/guides/specify-a-task\"\n        }\n      }\n    ],\n    \"processor\": \"lite\",\n    \"metadata\": {},\n    \"created_at\": \"2026-12-05T10:39:13.979624Z\",\n    \"modified_at\": \"2026-12-05T10:39:42.327009Z\"\n  },\n  \"output\": {\n    \"basis\": [\n      {\n        \"field\": \"display\",\n        \"citations\": [\n          {\n            \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n            \"url\": \"https://frame.work/laptop13\",\n            \"excerpts\": [\n              \"A 13.5” screen in a taller 3:2 aspect ratio for more efficient browsing, coding, writing, and more — now available in 2.2K (2256x1504, matte surface) and 2.8K (2880x1920, matte surface) offerings for improved visibility.\"\n            ]\n          }\n        ],\n        \"reasoning\": \"The page describes the screen as 13.5 inches with a taller 3:2 aspect ratio and lists the 2.2K and 2.8K resolutions.\",\n        \"confidence\": \"high\"\n      },\n      {\n        \"field\": \"maxMemory\",\n        \"citations\": [\n          {\n            \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n            \"url\": \"https://frame.work/laptop13\",\n            \"excerpts\": [\n              \"You can upgrade your RAM whenever you need to unlock higher performance. Our latest generation supports up to a massive 96GB of high-speed DDR5.\"\n            ]\n          }\n        ],\n        \"reasoning\": \"The page states that its latest generation supports up to 96GB of high-speed DDR5 memory.\",\n        \"confidence\": \"high\"\n      },\n      {\n        \"field\": \"productName\",\n        \"citations\": [\n          {\n            \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n            \"url\": \"https://frame.work/laptop13\",\n            \"excerpts\": [\n              \"## Framework Laptop 13 is a thin, light, and fast 13.5” notebook that is simple to customize, upgrade, and repair, so it stays yours\n… (2,896 bytes total)",
+      "result": {
+        "data": {
+          "display": "13.5-inch diagonal, 3:2 aspect ratio; available in 2.2K (2256 × 1504) and 2.8K (2880 × 1920)",
+          "maxMemory": "Up to 96GB high-speed DDR5",
+          "expansionCards": "",
+          "startingPrice": "",
+          "productName": "Framework Laptop 13"
+        },
+        "fields": [
+          {
+            "citations": [
+              {
+                "excerpts": [
+                  "A 13.5” screen in a taller 3:2 aspect ratio for more efficient browsing, coding, writing, and more — now available in 2.2K (2256x1504, matte surface) and 2.8K (2880x1920, matte sur…"
+                ],
+                "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+                "url": "https://frame.work/laptop13"
+              }
+            ],
+            "confidence": "high",
+            "field": "display",
+            "reasoning": "The page describes the screen as 13.5 inches with a taller 3:2 aspect ratio and lists the 2.2K and 2.8K resolutions."
+          },
+          {
+            "citations": [
+              {
+                "excerpts": [
+                  "You can upgrade your RAM whenever you need to unlock higher performance. Our latest generation supports up to a massive 96GB of high-speed DDR5."
+                ],
+                "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+                "url": "https://frame.work/laptop13"
+              }
+            ],
+            "confidence": "high",
+            "field": "maxMemory",
+            "reasoning": "The page states that its latest generation supports up to 96GB of high-speed DDR5 memory."
+          },
+          {
+            "citations": [
+              {
+                "excerpts": [
+                  "## Framework Laptop 13 is a thin, light, and fast 13.5” notebook that is simple to customize, upgrade, and repair, so it stays yours for longer."
+                ],
+                "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+                "url": "https://frame.work/laptop13"
+              }
+            ],
+            "confidence": "high",
+            "field": "productName",
+            "reasoning": "The page identifies the product as Framework Laptop 13."
+          }
+        ]
+      },
+      "stats": {
+        "citedFields": 3,
+        "fieldsFilled": 3,
+        "fieldsTotal": 5
+      },
+      "ttfbMs": 271
+    }
+  ],
+  "recordedAt": "2026-12-05T10:39:44.030Z",
+  "requestSummary": "https://frame.work/laptop13 → 5 spec fields",
+  "sdkVersion": "0.13.0",
+  "summary": "Named values from a page, by schema",
+  "unrecordedProviders": []
+}

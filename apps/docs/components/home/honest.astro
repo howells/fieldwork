@@ -1,46 +1,39 @@
 ---
 import { HONEST_SAMPLE } from "../../lib/samples";
-import Chevron from "../chevron.astro";
 import Panel from "./panel.astro";
-
-const PRINCIPLES = [
-  {
-    body: "A call goes to the provider you chose, or it doesn't go. Nothing quietly switches to another provider.",
-    title: "No fallbacks",
-  },
-  {
-    body: "An unsupported method is a type error. In plain JavaScript it throws before any request is sent.",
-    title: "Refused by the types",
-  },
-  {
-    body: "Every result is normalized, and the original response is on it as raw.",
-    title: "The provider's response, kept",
-  },
-  {
-    body: "Every failure is a FieldworkError with a code, whether repeating can succeed, and the job's id.",
-    title: "One error type",
-  },
-];
 ---
 
 <section class="border-t border-rule bg-wash">
   <div class="home-wrap py-16 md:py-[120px]">
-    <h2 class="type-heading max-w-[640px]">A call the provider can't serve doesn't compile.</h2>
+    <h2 class="type-heading max-w-[640px]">A call the provider can’t serve doesn’t compile.</h2>
     <div class="mt-10 flex flex-col-reverse gap-12 md:mt-16 lg:flex-row lg:items-start lg:gap-16">
       <ul class="m-0 list-none border-t border-ink p-0 lg:w-[480px] lg:shrink-0">
-        {PRINCIPLES.map((principle) => (
-          <li class="border-b border-rule">
-            <details class="disclosure">
-              <summary>
-                <span class="type-body flex-1 font-medium text-ink">{principle.title}</span>
-                <Chevron />
-              </summary>
-              <p class="type-small m-0 pb-5 text-graphite">{principle.body}</p>
-            </details>
-          </li>
-        ))}
+        <li class="border-b border-rule pt-5 pb-[22px]">
+          <h3 class="type-body m-0 font-medium text-ink">No fallbacks</h3>
+          <p class="type-small m-0 mt-1.5 text-graphite">
+            A call goes to the provider you chose, or it doesn’t go. Nothing quietly switches to another provider.
+          </p>
+        </li>
+        <li class="border-b border-rule pt-5 pb-[22px]">
+          <h3 class="type-body m-0 font-medium text-ink">Refused by the types</h3>
+          <p class="type-small m-0 mt-1.5 text-graphite">
+            An unsupported method is a type error. In plain JavaScript it throws before any request is sent.
+          </p>
+        </li>
+        <li class="border-b border-rule pt-5 pb-[22px]">
+          <h3 class="type-body m-0 font-medium text-ink">The provider’s response, kept</h3>
+          <p class="type-small m-0 mt-1.5 text-graphite">
+            Every result is normalized, and the original response is on it as <code class="font-mono text-ink">raw</code>.
+          </p>
+        </li>
+        <li class="border-b border-rule pt-5 pb-[22px]">
+          <h3 class="type-body m-0 font-medium text-ink">One error type</h3>
+          <p class="type-small m-0 mt-1.5 text-graphite">
+            Every failure is a <code class="font-mono text-ink">FieldworkError</code> with a code, whether repeating can succeed, and the job’s id.
+          </p>
+        </li>
       </ul>
-      <Panel caption="Tavily" class="lg:flex-1" code={HONEST_SAMPLE} fault="await web.act(script);" file="honest.ts" />
+      <Panel caption="Tavily" class="lg:flex-1" code={HONEST_SAMPLE} fault="act" file="honest.ts" />
     </div>
   </div>
 </section>

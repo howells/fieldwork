@@ -12,14 +12,15 @@ const ROUTES = new Map([
 ]);
 const CAPABILITIES = ["search", "read", "extract", "product", "map", "crawl", "research", "act", "parse"];
 const PROVIDERS = [
-  { label: "Parallel", width: 86, y: 60 },
-  { label: "Firecrawl", width: 98, y: 180 },
-  { label: "Exa", width: 62, y: 300 },
+  { label: "Parallel", phoneY: 60, y: 54 },
+  { label: "Firecrawl", phoneY: 180, y: 162 },
+  { label: "Exa", phoneY: 300, y: 270 },
 ];
 
 const DOT_X = 96;
-const BOX_X = 410;
-const rowY = (index: number) => 20 + index * 40;
+const BOX_X = 320;
+const BOX_WIDTH = 140;
+const rowY = (index: number) => 18 + index * 36;
 const providerY = (label: string) => {
   const provider = PROVIDERS.find((candidate) => candidate.label === label);
   if (provider === undefined) {
@@ -27,27 +28,64 @@ const providerY = (label: string) => {
   }
   return provider.y;
 };
-// The order routes draw in on first view, and the first route to reach each
-// provider, which sets when that provider's box lights.
-const ROUTED = CAPABILITIES.filter((name) => ROUTES.has(name));
-const arrival = (label: string) => {
-  const index = ROUTED.findIndex((name) => ROUTES.get(name) === label);
-  if (index === -1) {
-    throw new Error(`the router diagram has no route to ${label}`);
-  }
-  return index;
-};
 const curve = (y1: number, y2: number) =>
-  `M${DOT_X} ${y1}C${DOT_X + 170} ${y1} ${BOX_X - 150} ${y2} ${BOX_X} ${y2}`;
+  `M${DOT_X} ${y1}C${DOT_X + 112} ${y1} ${BOX_X - 108} ${y2} ${BOX_X} ${y2}`;
+
+const PHONE_DOT_X = 88;
+const PHONE_BOX_X = 236;
+const PHONE_BOX_WIDTH = 112;
+const phoneRowY = (index: number) => 20 + index * 40;
+const phoneProviderY = (label: string) => {
+  const provider = PROVIDERS.find((candidate) => candidate.label === label);
+  if (provider === undefined) {
+    throw new Error(`the phone router diagram has no provider ${label}`);
+  }
+  return provider.phoneY;
+};
+const phoneCurve = (y1: number, y2: number) =>
+  `M${PHONE_DOT_X} ${y1}C${PHONE_DOT_X + 74} ${y1} ${PHONE_BOX_X - 70} ${y2} ${PHONE_BOX_X} ${y2}`;
 ---
 
 <section class="border-t border-rule">
   <div class="home-wrap py-16 md:py-[120px]">
-    <h2 class="type-heading md:max-w-[520px]">One provider for each capability.</h2>
-    <div class="mt-10 flex flex-col gap-12 md:mt-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
-      <Panel class="lg:w-[616px] lg:shrink-0" code={ROUTER_SAMPLE} file="router.ts" tone="light" />
-      <figure class="m-0 hidden md:block lg:w-[520px]" data-reveal="">
-        <svg class="h-auto w-full max-w-[520px]" fill="none" role="img" viewBox="0 0 520 360">
+    <h2 class="type-heading md:max-w-[540px]">One provider for each capability.</h2>
+    <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-stretch lg:gap-14">
+      <Panel class="flex flex-col" code={ROUTER_SAMPLE} file="router.ts" tone="light" />
+      <figure class="m-0 flex items-center">
+        <svg class="h-auto w-full md:hidden" fill="none" role="img" viewBox="0 0 350 364">
+          <title>search goes to Parallel, read and product to Firecrawl, research to Exa; extract, map, crawl, act and parse have no route</title>
+          {CAPABILITIES.map((name, index) => {
+            const target = ROUTES.get(name);
+            const y = phoneRowY(index);
+            return (
+              <g>
+                {target !== undefined && (
+                  <path d={phoneCurve(y, phoneProviderY(target))} stroke="var(--color-map-blue)" stroke-width="1.35" />
+                )}
+                <text
+                  class="font-mono"
+                  fill={target === undefined ? "var(--color-graphite)" : "var(--color-ink)"}
+                  font-size="13"
+                  text-anchor="end"
+                  x={PHONE_DOT_X - 12}
+                  y={y + 4.5}
+                >{name}</text>
+                {target === undefined ? (
+                  <circle cx={PHONE_DOT_X} cy={y} fill="var(--color-paper)" r="2.6" stroke="var(--color-rule-strong)" />
+                ) : (
+                  <circle cx={PHONE_DOT_X} cy={y} fill="var(--color-map-blue)" r="3" />
+                )}
+              </g>
+            );
+          })}
+          {PROVIDERS.map((provider) => (
+            <g>
+              <rect fill="var(--color-paper)" height="44" rx="6" stroke="var(--color-ink)" width={PHONE_BOX_WIDTH} x={PHONE_BOX_X} y={provider.phoneY - 22} />
+              <text fill="var(--color-ink)" font-family="var(--blume-font-body)" font-size="14" x={PHONE_BOX_X + 16} y={provider.phoneY + 5}>{provider.label}</text>
+            </g>
+          ))}
+        </svg>
+        <svg class="hidden h-auto w-full md:block" fill="none" role="img" viewBox="0 0 464 326">
           <title>search goes to Parallel, read and product to Firecrawl, research to Exa; extract, map, crawl, act and parse have no route</title>
           {CAPABILITIES.map((name, index) => {
             const target = ROUTES.get(name);
@@ -55,28 +93,28 @@ const curve = (y1: number, y2: number) =>
             return (
               <g>
                 {target !== undefined && (
-                  <path class="route" d={curve(y, providerY(target))} pathLength="1" stroke="var(--color-map-blue)" stroke-width="1.2" style={`--i: ${ROUTED.indexOf(name)}`} />
+                  <path d={curve(y, providerY(target))} stroke="var(--color-map-blue)" stroke-width="1.35" />
                 )}
                 <text
                   class="font-mono"
-                  fill={target === undefined ? "#8A8F97" : "var(--color-ink)"}
-                  font-size="13"
+                  fill={target === undefined ? "var(--color-graphite)" : "var(--color-ink)"}
+                  font-size="12.5"
                   text-anchor="end"
                   x={DOT_X - 12}
-                  y={y + 4.5}
+                  y={y + 4}
                 >{name}</text>
                 {target === undefined ? (
-                  <circle cx={DOT_X} cy={y} fill="var(--color-paper)" r="2.6" stroke="#B4B8BE" />
+                  <circle cx={DOT_X} cy={y} fill="var(--color-paper)" r="2.6" stroke="var(--color-rule-strong)" />
                 ) : (
-                  <circle class="route-start" cx={DOT_X} cy={y} fill="var(--color-map-blue)" r="3" style={`--i: ${ROUTED.indexOf(name)}`} />
+                  <circle cx={DOT_X} cy={y} fill="var(--color-map-blue)" r="3" />
                 )}
               </g>
             );
           })}
           {PROVIDERS.map((provider) => (
             <g>
-              <rect class="route-end" fill="var(--color-paper)" height="42" rx="6" stroke="var(--color-ink)" style={`--i: ${arrival(provider.label)}`} width={provider.width} x={BOX_X} y={provider.y - 21} />
-              <text fill="var(--color-ink)" font-family="var(--blume-font-body)" font-size="14" x={BOX_X + 18} y={provider.y + 5}>{provider.label}</text>
+              <rect fill="var(--color-paper)" height="46" rx="6" stroke="var(--color-ink)" width={BOX_WIDTH} x={BOX_X} y={provider.y - 23} />
+              <text fill="var(--color-ink)" font-family="var(--blume-font-body)" font-size="13.5" x={BOX_X + 18} y={provider.y + 4.5}>{provider.label}</text>
             </g>
           ))}
         </svg>
@@ -84,42 +122,3 @@ const curve = (y1: number, y2: number) =>
     </div>
   </div>
 </section>
-
-<style>
-  /* On first view each route draws from its capability to its provider, one
-     after another, and the provider's box darkens as the route arrives. */
-  .route {
-    stroke-dasharray: 1;
-    transition: stroke-dashoffset 700ms var(--ease-out-quint) calc(var(--i) * 90ms + 150ms);
-  }
-
-  .route-start {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 250ms var(--ease-out-quint) calc(var(--i) * 90ms);
-  }
-
-  .route-end {
-    transition: stroke 200ms ease calc(var(--i) * 90ms + 600ms);
-  }
-
-  [data-reveal="waiting"] .route {
-    stroke-dashoffset: 1;
-  }
-
-  [data-reveal="waiting"] .route-start {
-    transform: scale(0.4);
-  }
-
-  [data-reveal="waiting"] .route-end {
-    stroke: var(--color-rule);
-  }
-
-  [data-reveal="waiting"] :is(.route, .route-start, .route-end) {
-    transition: none;
-  }
-</style>
-
-<script>
-  import "../../lib/reveal";
-</script>

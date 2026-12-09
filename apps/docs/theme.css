@@ -9,9 +9,15 @@
   --color-ink: #121417;
   --color-graphite: #565b63;
   --color-rule: #e4e5e2;
+  --color-rule-strong: #c9ccc8;
   --color-wash: #f5f6f3;
   --color-map-blue: #1f3fd1;
   --color-contour: #dce3fb;
+  --color-selected-wash: #eef2fd;
+  --color-error: #b42318;
+  --color-error-ink: #7a1a12;
+  --color-error-rule: #f3d3cd;
+  --color-error-wash: #fdf3f1;
   --color-fault: #e5484d;
   /* Motion: entrances and exits, and movement between two places. */
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
@@ -61,6 +67,11 @@ html {
   :is(input, select, textarea) {
     font-size: 16px;
   }
+
+  /* Hero provider switcher sits right beside 14px index.ts inside a compact bar. */
+  [data-hero-select] {
+    font-size: 0.875rem;
+  }
 }
 
 ::selection {
@@ -95,16 +106,20 @@ html {
   font-family: var(--blume-font-display);
   font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
   font-weight: 300;
+  hyphens: manual;
   letter-spacing: -0.025em;
   line-height: 1.05;
+  text-wrap: balance;
 }
 
 @utility type-heading {
   font-family: var(--blume-font-display);
   font-size: 2.25rem;
   font-weight: 300;
+  hyphens: manual;
   letter-spacing: -0.02em;
   line-height: 2.5rem;
+  text-wrap: balance;
 
   @variant md {
     font-size: 3rem;
@@ -191,19 +206,338 @@ html {
 }
 
 /* Docs tables are dense reference: tighter cells keep a provider matrix
-   inside the text column instead of scrolling. */
+   inside the text column instead of scrolling. Strip outer rounded box chrome
+   and inline-code grey pills on Packages so it sits flush in the hairline
+   ink-on-paper system. */
 .prose :is(th, td) {
   padding-inline: 0.625rem;
+}
+
+.prose .blume-table-scroll {
+  border: 0;
+  border-radius: 0;
+}
+
+.prose table {
+  border: 0;
+  border-top: 1px solid var(--color-ink);
+}
+
+.prose thead tr {
+  background: transparent;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.prose tbody tr {
+  background: transparent;
+}
+
+.prose :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.prose :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.prose td code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--color-ink);
+}
+
+@media (width >= 40rem) {
+  .prose :is(th, td):first-child code {
+    white-space: nowrap;
+  }
+}
+
+/* On phones, turn 2-column reference tables (like Packages) into clean
+   full-width ruled rows so descriptions aren't squeezed into a narrow strip. */
+@media (width < 40rem) {
+  .prose
+    .blume-table-scroll:has(table > thead > tr > th:nth-child(2):last-child) {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .prose table:has(> thead > tr > th:nth-child(2):last-child) {
+    display: block;
+    border: 0;
+  }
+
+  .prose table:has(> thead > tr > th:nth-child(2):last-child) thead {
+    display: none;
+  }
+
+  .prose table:has(> thead > tr > th:nth-child(2):last-child) tbody {
+    display: block;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .prose table:has(> thead > tr > th:nth-child(2):last-child) tr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-bottom: 1px solid var(--color-rule);
+    padding-block: 14px;
+    background: transparent;
+  }
+
+  .prose table:has(> thead > tr > th:nth-child(2):last-child) td {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+  }
 }
 
 .prose strong {
   @apply font-medium;
 }
 
-.hero-panel {
-  box-shadow:
-    0 1px 2px rgb(18 20 23 / 4%),
-    0 24px 48px -24px rgb(18 20 23 / 18%);
+/* Bring Blume's Docs & API Reference surfaces onto the site's ink-on-paper
+   hairline language: no boxed accordions, no icon card grids, no green verb
+   badges, no stacked endpoint cards, and no decorative page chrome. */
+.prose [data-blume-accordion] {
+  border-color: var(--color-rule);
+}
+
+.prose div:has(> [data-blume-accordion]) {
+  border: 0;
+  border-top: 1px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.prose [data-blume-accordion] > summary {
+  padding-inline: 0;
+  min-height: 52px;
+}
+
+.prose [data-blume-accordion] > div {
+  padding-inline: 0;
+}
+
+/* "Where to go next" and other CardGroups: a clean two-column ruled index,
+   never identical boxed icon cards. */
+.prose a[data-blume-card] {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.prose a[data-blume-card]:hover {
+  border-top-color: var(--color-ink);
+}
+
+.prose a[data-blume-card] > div {
+  padding: 16px 0 12px;
+}
+
+.prose a[data-blume-card] > div > div:first-child:has(svg) {
+  display: none;
+}
+
+.prose a[data-blume-card]:hover p {
+  color: var(--color-map-blue);
+}
+
+/* Docs code blocks share the crisp hairline paper surface. */
+.prose pre.astro-code {
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+  background-color: var(--color-paper) !important;
+}
+
+.prose button[data-blume-copy] {
+  background: transparent !important;
+}
+
+@media (width < 40rem) {
+  .prose pre.astro-code {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .prose pre.astro-code > code {
+    display: flex;
+    flex-direction: column;
+    white-space: normal;
+  }
+
+  .prose pre.astro-code > code > .line {
+    display: block;
+    min-height: 1.5em;
+    padding-left: 1.5ch;
+    text-indent: -1.5ch;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+}
+
+/* TypeScript code blocks wrap on phones with a 1.5ch hanging indent past each
+   statement's own indentation; desktop keeps lines unwrapped. */
+.code-wrap-line {
+  padding-left: calc(var(--indent, 0ch) + 1.5ch);
+  text-indent: -1.5ch;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+@media (width >= 40rem) {
+  .code-wrap-line {
+    padding-left: var(--indent, 0ch);
+    text-indent: 0;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+}
+
+/* Live right-edge fade on horizontally scrollable site code blocks. */
+.code-scroll[data-overflow-right="true"]::after {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 36px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-paper) 90%);
+  content: "";
+}
+
+.code-scroll[data-tone="dark"][data-overflow-right="true"]::after {
+  background: linear-gradient(90deg, transparent 0%, var(--color-ink) 90%);
+}
+
+/* Remove decorative furniture on Docs & Reference pages. */
+[data-blume-page-feedback],
+[data-blume-scroll-top],
+[data-blume-page-end] nav a svg {
+  display: none;
+}
+
+/* Phone "On this page" disclosure: a quiet hairline row, not a floating box. */
+#blume-content > details {
+  border-inline: 0;
+  border-radius: 0;
+  border-color: var(--color-rule);
+}
+
+#blume-content > details > summary {
+  padding-inline: 0;
+  min-height: 44px;
+}
+
+@media (pointer: coarse), (width < 40rem) {
+  #blume-content > details a,
+  [data-blume-page-actions] :is(a, button, summary) {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .prose button[data-blume-copy] {
+    top: 1px !important;
+    right: 4px !important;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  a[href="#blume-content"]:focus {
+    min-height: 44px;
+  }
+}
+
+/* API Reference: drop sidebar verb pills, hide version stamp and bare
+   "Base URL /" metadata, and compose the endpoint list as one quiet
+   hairline-ruled index grouped by capability instead of 16 heavy sections
+   with repeated grey badges. */
+[data-blume-nav-tree] a span span.rounded-full,
+.prose > div:has(> div.not-prose.flex > code) > div.not-prose {
+  display: none;
+}
+
+.prose:has(ul.not-prose a[href^="/reference/"]) h2 {
+  font-family: var(--blume-font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+  letter-spacing: 0;
+  color: var(--color-graphite);
+  margin-top: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.prose:has(ul.not-prose a[href^="/reference/"]) h2:first-of-type {
+  margin-top: 2rem;
+}
+
+.prose ul.not-prose:has(a[href^="/reference/"]) {
+  gap: 0;
+  margin-top: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.prose:has(ul.not-prose a[href^="/reference/"])
+  h2:first-of-type
+  + ul.not-prose {
+  border-top-color: var(--color-ink);
+}
+
+.prose ul.not-prose:has(a[href^="/reference/"]) > li > a {
+  align-items: baseline;
+  gap: 16px;
+  border: 0;
+  border-bottom: 1px solid var(--color-rule);
+  border-radius: 0;
+  padding: 10px 4px;
+  background: transparent;
+}
+
+.prose ul.not-prose:has(a[href^="/reference/"]) > li > a:hover {
+  background: var(--color-wash);
+}
+
+.prose ul.not-prose:has(a[href^="/reference/"]) > li > a > span:first-child {
+  min-width: 44px;
+  justify-content: flex-start;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-graphite);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.prose ul.not-prose:has(a[href^="/reference/"]) > li > a > div {
+  flex: 1 1 0%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+@media (width >= 40rem) {
+  .prose ul.not-prose:has(a[href^="/reference/"]) > li > a > div {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+}
+
+.prose ul.not-prose:has(a[href^="/reference/"]) > li > a code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  color: var(--color-graphite);
 }
 
 /* Token colours for the home page's hand-set code (lib/code.ts). */
@@ -345,6 +679,18 @@ details[open] > summary .disclosure-chevron {
   }
 }
 
+/* Horizontal tab strips scroll without showing desktop scrollbar chrome or
+   triggering an accidental vertical scrollbar from the expanded hit target. */
+.tab-strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
 /* The selected tab's highlight, one shape that slides between tabs. Until the
    script places it, each selected tab draws its own. */
 .tab-indicator {
@@ -410,10 +756,47 @@ pre,
   font-variant-ligatures: none;
 }
 
-/* Header, as in the design: a hairline under the bar and the one call to
-   action as an ink button rather than a blue pill. */
+/* Header and doc shell: align every page onto the same 1440px frame (20px /
+   48px / 96px gutters) so the logo never jumps sideways between marketing,
+   Compare, Provider guide, Docs and API reference. */
 [data-blume-header] {
   border-bottom: 1px solid var(--color-rule);
+  padding-inline: 20px;
+}
+
+@media (width >= 48rem) {
+  [data-blume-header] {
+    padding-inline: max(48px, calc((100% - 1440px) / 2 + 48px));
+  }
+}
+
+@media (width >= 80rem) {
+  [data-blume-header] {
+    padding-inline: max(96px, calc((100% - 1440px) / 2 + 96px));
+  }
+}
+
+@media (width >= 64rem) {
+  [data-blume-doc-grid] {
+    max-width: 1440px;
+    padding-inline: 48px;
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  [data-blume-doc-grid] [data-blume-nav-drawer] {
+    padding-left: 0;
+  }
+}
+
+@media (width >= 80rem) {
+  [data-blume-doc-grid] {
+    padding-inline: 96px;
+    grid-template-columns: 14rem minmax(0, 1fr) 12.5rem;
+  }
+
+  [data-blume-doc-grid] aside:last-child {
+    padding-right: 0;
+  }
 }
 
 [data-blume-header] a.bg-accent {
@@ -429,24 +812,50 @@ pre,
 }
 
 /* Keep the shared navigation usable by touch on every site page. */
-[data-blume-header] :is(a, button),
-[data-blume-nav-drawer] a {
+[data-blume-header] :is(a, button) {
   min-height: 44px;
   align-items: center;
+}
+
+@media (pointer: coarse), (width < 64rem) {
+  [data-blume-nav-drawer] a {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* On desktop, keep Docs and API reference sidebars scoped to the active section
+   so Reference opens at the top instead of scrolling mid-list under the header. */
+@media (width >= 64rem) {
+  [data-blume-nav-tree]
+    > ul:has(a[aria-current="page"])
+    > li:not(:has(a[aria-current="page"])) {
+    display: none;
+  }
+
+  [data-blume-nav-tree]
+    > ul:has(a[aria-current="page"])
+    > li:has(a[aria-current="page"]) {
+    margin-top: 0;
+  }
 }
 
 [data-blume-header] button {
   min-width: 44px;
 }
 
-/* Phones: Blume hides every header link below sm, and with no tabs there is
-   no drawer to hold them. Keep the two places on the site, leaving out Docs
-   where the menu already opens the docs. Get started is the Docs page's first
-   card and GitHub is in the footer. */
+/* Phones: keep Docs and Compare reachable below 480px without colliding with
+   the wordmark, and show Provider guide from 480px up. Leave out Docs when
+   the docs menu drawer is present. */
 @media (width < 40rem) {
-  [data-blume-header] :is(a[href="/docs"], a[href="/tools"]) {
+  [data-blume-header] a[href="/"] {
+    flex-shrink: 0;
+  }
+
+  [data-blume-header] :is(a[href="/docs"], a[href="/compare"]) {
     display: inline-flex;
     padding-inline: 0.5rem;
+    white-space: nowrap;
   }
 
   [data-blume-header] a.bg-accent,
@@ -455,6 +864,39 @@ pre,
   }
 }
 
-[data-blume-header] a[aria-current="page"] {
+@media (30rem <= width < 40rem) {
+  [data-blume-header] a[href="/tools"] {
+    display: inline-flex;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+}
+
+/* Active sidebar page uses the site's selected wash and map blue, matching
+   the Compare and Home active states. */
+[data-blume-nav-tree] a[aria-current="page"] {
+  background-color: var(--color-selected-wash);
   color: var(--color-map-blue);
+  font-weight: 500;
+}
+
+/* Active route in the shared top bar: ink at medium weight, inactive links in
+   graphite at regular weight, computed cleanly without client JavaScript. */
+[data-blume-header] nav a:not(.bg-accent),
+[data-blume-header] > div a:not([href="/"]):not(.bg-accent) {
+  font-weight: 400;
+  color: var(--color-graphite);
+}
+
+[data-blume-header] a[aria-current="page"],
+body:has(.compare-page) [data-blume-header] a[href="/compare"],
+body:has(.tool-guide) [data-blume-header] a[href="/tools"],
+body:has([data-blume-nav-tree] a[aria-current="page"][href^="/docs"])
+  [data-blume-header]
+  a[href="/docs"],
+body:has([data-blume-nav-tree] a[aria-current="page"][href^="/reference"])
+  [data-blume-header]
+  a[href="/reference"] {
+  color: var(--color-ink);
+  font-weight: 500;
 }

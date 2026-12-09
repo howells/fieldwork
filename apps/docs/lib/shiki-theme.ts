@@ -9,7 +9,7 @@ const GRAPHITE = "#62676f";
 
 export const fieldworkLight = {
   colors: {
-    "editor.background": "#f5f6f3",
+    "editor.background": "#ffffff",
     "editor.foreground": INK,
   },
   name: "fieldwork-light",

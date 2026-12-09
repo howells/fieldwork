@@ -1,0 +1,338 @@
+{
+  "capability": "search",
+  "codeSnippet": "const { results } = await web.search(\n  \"Framework Laptop 13 AMD Ryzen AI 300 USB4 ports\",\n  { limit: 5 }\n);",
+  "defaultSpeed": 1,
+  "label": "search",
+  "providers": [
+    {
+      "durationMs": 592,
+      "httpCalls": 1,
+      "id": "tavily",
+      "label": "Tavily",
+      "ok": true,
+      "rawBytes": 4186,
+      "rawPreview": "{\n  \"query\": \"Framework Laptop 13 AMD Ryzen AI 300 USB4 ports\",\n  \"follow_up_questions\": null,\n  \"answer\": null,\n  \"images\": [],\n  \"results\": [\n    {\n      \"url\": \"https://framewiki.net/products/framework-laptop-13/ai-300-series\",\n      \"title\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series) | Framewiki\",\n      \"score\": 0.820757,\n      \"content\": \"### Connectivity\\n\\n#### Expansion Cards\\n\\nFramework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.\\n\\n#### Wireless\\n\\nRyzen AI 300 Series Series comes with the AMD RZ717 Wireless card, with support for Wi-Fi 7.4\\n\\n### Battery\\n\\nFramework Laptop 13 (AMD Ryzen AI 300 Series) comes with the 61 Wh battery.5\\n\\n### Display\",\n      \"raw_content\": null,\n      \"id\": \"edf58d-00\"\n    },\n    {\n      \"url\": \"https://nxtmag.tech/2025/03/04/meet-the-next-gen-framework-laptop-13-now-with-amd-ryzen-ai-300-series\",\n      \"title\": \"Meet the Next-Gen Framework Laptop 13: Now with AMD Ryzen AI 300 Series\",\n      \"score\": 0.8197491,\n      \"content\": \"To keep things cool and quiet, Framework has redesigned the thermal system with a larger 10mm heat pipe and Honeywell’s PTM7958 phase change thermal interface material. The Mainboard still supports up to 96GB of DDR5-5600 RAM and an 8TB PCIe 4.0 M.2 2280 SSD. Connectivity gets a boost with Wi-Fi 7 via the AMD RZ717 module, while the Expansion Card slots now feature two USB4 ports at the rear and two USB 3.2 plus DisplayPort slots at the front, allowing up to four simultaneous display outputs.\",\n      \"raw_content\": null,\n      \"id\": \"5b14f4-01\"\n    },\n    {\n      \"url\": \"https://github.com/framewiki/framewiki.net/blob/main//wiki/products/framework-laptop-13/ai-300-series.md\",\n      \"title\": \"framewiki.net/wiki/products/framework-laptop-13/ai-300-series.md at main · framewiki/framewiki.net · GitHub\",\n      \"score\": 0.8118252,\n      \"content\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.\\n\\nRyzen AI 300 Series Series comes with the AMD RZ717 Wireless card, with support for Wi-Fi 7.4\\n\\nFramework Laptop 13 (AMD Ryzen AI 300 Series) comes with the 61 Wh battery.5\",\n      \"raw\n… (4,186 bytes total)",
+      "result": {
+        "results": [
+          {
+            "score": 0.820757,
+            "snippet": "### Connectivity\n\n#### Expansion Cards\n\nFramework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.\n\n#### Wire…",
+            "title": "Framework Laptop 13 (AMD Ryzen AI 300 Series) | Framewiki",
+            "url": "https://framewiki.net/products/framework-laptop-13/ai-300-series"
+          },
+          {
+            "score": 0.8197491,
+            "snippet": "To keep things cool and quiet, Framework has redesigned the thermal system with a larger 10mm heat pipe and Honeywell’s PTM7958 phase change thermal interface material. The Mainboard still supports up to 96GB of DDR5-5600 RAM and an 8TB PCIe 4.0 M.2 2280 SSD.…",
+            "title": "Meet the Next-Gen Framework Laptop 13: Now with AMD Ryzen AI 300 Series",
+            "url": "https://nxtmag.tech/2025/03/04/meet-the-next-gen-framework-laptop-13-now-with-amd-ryzen-ai-300-series"
+          },
+          {
+            "score": 0.8118252,
+            "snippet": "Framework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.\n\nRyzen AI 300 Series Series comes with the AMD RZ7…",
+            "title": "framewiki.net/wiki/products/framework-laptop-13/ai-300-series.md at main · framewiki/framewiki.net · GitHub",
+            "url": "https://github.com/framewiki/framewiki.net/blob/main//wiki/products/framework-laptop-13/ai-300-series.md"
+          },
+          {
+            "score": 0.8118252,
+            "snippet": "Framework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.\n\nRyzen AI 300 Series Series comes with the AMD RZ7…",
+            "title": "framewiki.net/wiki/products/framework-laptop-13/ai-300-series.md at main · framewiki/framewiki.net · GitHub",
+            "url": "https://github.com/framewiki/framewiki.net/blob/main/wiki/products/framework-laptop-13/ai-300-series.md"
+          },
+          {
+            "score": 0.8085212,
+            "snippet": "And while earlier Framework 13 laptops with AMD chips could only drive up to three external displays, new models with Ryzen AI 300 chips support up to four external displays – each of the USB4 ports on the mainboard can be used for display output. [...] Other…",
+            "title": "Framework Laptop 13 gets an AMD Ryzen 300 update - Liliputing",
+            "url": "https://liliputing.com/framework-laptop-13-gets-an-amd-ryzen-300-update"
+          }
+        ]
+      },
+      "stats": {
+        "avgSnippetChars": 462,
+        "hasAnswer": false,
+        "results": 5,
+        "withDates": 0
+      },
+      "ttfbMs": 591,
+      "usage": {
+        "credits": 1,
+        "units": {
+          "responseTimeSeconds": 0.42
+        }
+      }
+    },
+    {
+      "durationMs": 909,
+      "httpCalls": 1,
+      "id": "brave",
+      "label": "Brave",
+      "ok": true,
+      "rawBytes": 41617,
+      "rawPreview": "{\n  \"type\": \"search\",\n  \"query\": {\n    \"original\": \"Framework Laptop 13 AMD Ryzen AI 300 USB4 ports\",\n    \"show_strict_warning\": false,\n    \"is_navigational\": false,\n    \"is_news_breaking\": false,\n    \"spellcheck_off\": false,\n    \"country\": \"us\",\n    \"bad_results\": false,\n    \"should_fallback\": false,\n    \"postal_code\": \"\",\n    \"city\": \"\",\n    \"header_country\": \"\",\n    \"more_results_available\": true,\n    \"state\": \"\",\n    \"related_queries\": []\n  },\n  \"discussions\": {\n    \"type\": \"search\",\n    \"results\": [\n      {\n        \"title\": \"Thunderbolt/USB4 support on the new AMD FW 13\",\n        \"url\": \"https://www.reddit.com/r/framework/comments/1j8r5sd/thunderboltusb4_support_on_the_new_amd_fw_13/\",\n        \"is_source_local\": false,\n        \"is_source_both\": false,\n        \"description\": \"There's information about improved support of usb c features in the 2nd gen event Livestream\",\n        \"fetched_content_timestamp\": 1781748754,\n        \"language\": \"en\",\n        \"family_friendly\": true,\n        \"type\": \"discussion\",\n        \"subtype\": \"generic\",\n        \"is_live\": false,\n        \"meta_url\": {\n          \"scheme\": \"https\",\n          \"netloc\": \"reddit.com\",\n          \"hostname\": \"www.reddit.com\",\n          \"favicon\": \"https://imgs.search.brave.com/U-eHNCapRHVNWWCVPPMTIvOofZULh0_A_FQKe8xTE4I/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvN2ZiNTU0M2Nj/MTFhZjRiYWViZDlk/MjJiMjBjMzFjMDRk/Y2IzYWI0MGI0MjVk/OGY5NzQzOGQ5NzQ5/NWJhMWI0NC93d3cu/cmVkZGl0LmNvbS8\",\n          \"path\": \"› r  › framework  › comments  › 1j8r5sd  › thunderboltusb4_support_on_the_new_amd_fw_13\"\n        },\n        \"age\": \"March 11, 2025\",\n        \"data\": {\n          \"forum_name\": \"r/framework\",\n          \"num_answers\": 9,\n          \"score\": \"11\",\n          \"title\": \"Thunderbolt/USB4 support on the new AMD FW 13\",\n          \"question\": \"<p>\\n      Hi!<br>Does anyone know if the new Ryzen AI CPU&#39;s in the FW 13 handle it the same as the previous AMD ones? (USB4/DP on the back two, USB3.2/DP on front left and USB 3.2 on the front right)<br>I couldn&#39;t find any information about it online, sadly.\\n    </p>\",\n          \"top_comment\": \"There's information about improved support of usb c features in the 2nd gen event Livestream\"\n        }\n      },\n      {\n        \"title\": \"USB4 eGPU limited to PCIe Gen1 x1 on Framework 13 (Ryzen AI 300) — BIOS 03.05\",\n        \"url\": \"https://comm\n… (41,617 bytes total)",
+      "result": {
+        "results": [
+          {
+            "kind": "web",
+            "snippet": "Supports USB4 with DisplayPort output and USB-PD power input on the rear two slots\n\nBase Ryzen™ AI 5 340 (up to 4.8GHz, 6-core/12-thread) Extended Productivity Ryzen™ AI 5 340 (up to 4.8GHz, 6-core/12-thread) Performance Ryzen™ AI 7 350 (up to 5.0GHz, 8-core/1…",
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?tab=specs"
+          },
+          {
+            "kind": "web",
+            "snippet": "Framework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports.\n\nFramework Laptop 13 (Ryzen AI 300) was announced on February 25, 2025 during the Framework [2nd Gen] event.[^1] Preorders opened the same day, immediately following…",
+            "title": "Framework Laptop 13 (AMD Ryzen AI 300 Series) | Framewiki",
+            "url": "https://framewiki.net/products/framework-laptop-13/ai-300-series"
+          },
+          {
+            "kind": "web",
+            "publishedAt": "2026-02-02T00:00:00",
+            "snippet": "With keyboard face up, this configuration supports USB 4 and DP 2.0 UHBR20 on the upper left and right slots.\n\nPlease note this guide is for the Framework Laptop 13 (AMD Ryzen™ AI 300 Series) only, if you are setting up one our Intel Core Laptops please refer…",
+            "title": "Framework Laptop 13 (AMD Ryzen™ AI 300 Series) DIY Edition Quick Start Guide - Framework Guides",
+            "url": "https://guides.frame.work/Guide/Framework+Laptop+13+(AMD+Ryzen%E2%84%A2+AI+300+Series)+DIY+Edition+Quick+Start+Guide/404"
+          },
+          {
+            "kind": "web",
+            "snippet": "4x user-selectable Expansion Card slots (USB4) · Screen Size 13.5-inch 3:2 Aspect Ratio, Matte Anti-glare (2256x1504 2.2K or 2880x1920 2.8K).\n\nFramework Laptop 13 (AMD Ryzen AI 300 Series) Full specifications, price, performance, and comparisons",
+            "title": "Framework Laptop 13 (AMD Ryzen AI 300 Series) Full Laptop specs and review",
+            "url": "https://consolesniper.com/laptop/framework-laptop-13-amd-ryzen-ai-300-series"
+          },
+          {
+            "kind": "web",
+            "snippet": "Finally, on the four Expansion Card slots, the rear two support USB4 and both of the front two now handle USB 3.2 plus DisplayPort, enabling up to…\n\nWe’re excited to announce the new AMD Ryzen AI 300 Series-powered Framework Laptop 13, available for pre-order…",
+            "title": "Introducing the Framework Laptop 13 powered by AMD Ryzen AI 300 Series",
+            "url": "https://web.archive.org/web/20250415185537/https:/frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series"
+          }
+        ]
+      },
+      "stats": {
+        "avgSnippetChars": 383,
+        "hasAnswer": false,
+        "results": 18,
+        "withDates": 7
+      },
+      "ttfbMs": 907
+    },
+    {
+      "durationMs": 1482,
+      "httpCalls": 1,
+      "id": "exa",
+      "label": "Exa",
+      "ok": true,
+      "rawBytes": 6045,
+      "rawPreview": "{\n  \"requestId\": \"9cf3cd775ed2fdd3a4ce7abce2f946ec\",\n  \"resolvedSearchType\": \"\",\n  \"results\": [\n    {\n      \"id\": \"https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series/\",\n      \"title\": \"Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen\",\n      \"url\": \"https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series/\",\n      \"publishedDate\": \"2025-02-25T00:00:00.000Z\",\n      \"highlights\": [\n        \"# Introducing the Framework Laptop 13 powered by AMD Ryzen AI 300 Series \\n\\nHardware Feb 25 2025 by Nirav Patel \\n\\n \\n\\nWe’re excited to announce the new AMD Ryzen AI 300 Series-powered Framework Laptop 13, available for pre-order today with first shipments in April.\\n\\n...\\n\\nWe’ve additionally brought connectivity up to Wi-Fi 7 using AMD’s RZ717 module. Finally, on the four Expansion Card slots, the rear two support USB4 and both of the front two now handle USB 3.2 plus DisplayPort, enabling up to four simultaneous display outputs.\"\n      ],\n      \"image\": \"https://images.prismic.io/frameworkmarketplace/Z7yhRJ7c43Q3gJds_Hero.png?auto=format,compress\"\n    },\n    {\n      \"id\": \"https://framewiki.net/products/framework-laptop-13/ai-300-series\",\n      \"title\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series) | Framewiki\",\n      \"url\": \"https://framewiki.net/products/framework-laptop-13/ai-300-series\",\n      \"highlights\": [\n        \"### Connectivity\\n\\n#### Expansion Cards\\n\\nFramework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.\"\n      ],\n      \"image\": \"https://framewiki.net/assets/framework-laptop-13-ryzen-ai-300.png\"\n    },\n    {\n      \"id\": \"https://frame.work/laptop13?slug=laptop13-amd-ai300&tab=specs\",\n      \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n      \"url\": \"https://frame.work/laptop13?slug=laptop13-amd-ai300&tab=specs\",\n      \"highlights\": [\n        \"Updated for 2025 with AMD's latest Ryzen™ AI 300 Series processors, with up to 12 CPU cores.\\n\\n...\\n\\nAvailable with the latest AMD Ryzen™ AI 300 Series processors.\\n\\n Specs \\n\\n Release Year \\n\\n2025\\n\\n...\\n\\nProcessor options \\n\\nRyzen™ AI 5 340 Up to 4.8GHz 6 cores 12 threads Ryzen™ AI 7 350 Up to 5.0GHz 8 cores 16 threa\n… (6,045 bytes total)",
+      "result": {
+        "results": [
+          {
+            "publishedAt": "2025-02-25T00:00:00.000Z",
+            "snippet": "# Introducing the Framework Laptop 13 powered by AMD Ryzen AI 300 Series \n\nHardware Feb 25 2025 by Nirav Patel \n\n \n\nWe’re excited to announce the new AMD Ryzen AI 300 Series-powered Framework Laptop 13, available for pre-order today with first shipments in Apr…",
+            "title": "Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen",
+            "url": "https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series/"
+          },
+          {
+            "snippet": "### Connectivity\n\n#### Expansion Cards\n\nFramework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on the previous generation AMD Ryzen 7040 Series boards.",
+            "title": "Framework Laptop 13 (AMD Ryzen AI 300 Series) | Framewiki",
+            "url": "https://framewiki.net/products/framework-laptop-13/ai-300-series"
+          },
+          {
+            "snippet": "Updated for 2025 with AMD's latest Ryzen™ AI 300 Series processors, with up to 12 CPU cores.\n\n...\n\nAvailable with the latest AMD Ryzen™ AI 300 Series processors.\n\n Specs \n\n Release Year \n\n2025\n\n...\n\nProcessor options \n\nRyzen™ AI 5 340 Up to 4.8GHz 6 cores 12 t…",
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?slug=laptop13-amd-ai300&tab=specs"
+          },
+          {
+            "author": "T Karlilar",
+            "publishedAt": "2026-07-15T15:38:46.000Z",
+            "snippet": "July 28, 2026 July 15, 2026 by T Karlilar\n\n...\n\n## Expansion Card System\n\nInstead of fixing most ports permanently into the chassis, Framework provides four recessed USB-C-based Expansion Card bays.\n\nAvailable modules include:\n\n- USB-C\n- USB-A\n- HDMI\n- Display…",
+            "title": "Framework Laptop 13 Review 2026: Is It Worth It?",
+            "url": "https://www.computercritique.com/framework-laptop-13-review/"
+          },
+          {
+            "snippet": "Ports 5\n\nExpansion Card slots\n\n4, user-selectable\n\nRear two slots\n\nUSB4 with DisplayPort and USB-PD charging\n\nFront two slots\n\nUSB 3.2 with DisplayPort and USB-PD charging\n\nCard choices\n\nUSB-C, USB-A, HDMI, DisplayPort, Ethernet, 10G Ethernet, 250GB or 1TB sto…",
+            "title": "Framework Laptop 13 (AMD Ryzen AI 300) specs and verdict",
+            "url": "https://shawwp.com/laptops/framework-laptop-13/"
+          }
+        ]
+      },
+      "stats": {
+        "avgSnippetChars": 736,
+        "hasAnswer": false,
+        "results": 5,
+        "withDates": 2
+      },
+      "ttfbMs": 1480,
+      "usage": {
+        "costUsd": 0.007
+      }
+    },
+    {
+      "durationMs": 1862,
+      "httpCalls": 1,
+      "id": "parallel",
+      "label": "Parallel",
+      "ok": true,
+      "rawBytes": 12172,
+      "rawPreview": "{\n  \"search_id\": \"search_534307b8b31e515beefc34fa15585f2e\",\n  \"results\": [\n    {\n      \"url\": \"https://knowledgebase.frame.work/en_us/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge\",\n      \"title\": \"USB Port Definition Matrix (Framework Laptop 13)\",\n      \"publish_date\": \"2026-09-29\",\n      \"excerpts\": [\n        \"## USB Port Definition Matrix (Framework Laptop 13)\\n\\nSeptember 29 2026 9:27pm • Est. Read Time: 2 MIN\\n\\nBelow are the specifications for our **Framework Laptop 13** devices’ USB ports.\\n\\nFor our newer devices a link is provided below to help with Expansion Card functionality.\\n\\n...\\n\\n### Framework Laptop 13 (11th Generation Intel®)\\n\\n|**Port number** |**PD** |**Power Role** |**USB** |**Display** |\\n| --- | --- | --- | --- | --- |\\n|1\\\\* |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |Thunderbolt 4 |DisplayPort 1.4 |\\n|2 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |Thunderbolt 4 |DisplayPort 1.4 |\\n|3 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |Thunderbolt 4 |DisplayPort 1.4 |\\n|4 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |Thunderbolt 4 |DisplayPort 1.4 |\\n\\n\\\\*\\\\*\\\\* All ports are also spec compliant with the following protocols: USB3.2 gen2x1, Multifunction USB-C (DP + USB3.2)  \\n\\\\*\\\\*\\\\*\\\\* For full Thunderbolt capability, make sure you are updated to the most recent BIOS\\n\\n### Framework Laptop 13 (12th and 13th Generation Intel®)\\n\\n...\\n\\n### Framework Laptop 13 (Intel® Core™ Ultra Series 1)\\n\\n...\\n\\n### Framework Laptop 13 (AMD Ryzen™ 7040 Series)\\n\\n|**Port number** |**PD** |**Power Role** |**USB** |**Display** |\\n| --- | --- | --- | --- | --- |\\n|3 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |USB 4 |DisplayPort 1.4a |\\n|4 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |USB 3.2 Gen2x1 |DisplayPort 1.4a |\\n|2 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |USB 3.2 Gen2x1 |None |\\n|1 |PD 3.0 |20V/5A input, 5V/3A output\\\\*\\\\* |USB 4 |DisplayPort 1.4a |\\n\\nUSB4 ports are also spec compliant with the following protocols: USB3.2 gen2x1, Multifunction USB-C (DP + USB3.2)  \\n[Expansion Card Functionality](knowledgebase.frame.work/en_us/expansion-card-functionality-on-framework-laptop-13-amd-ryzen-7040-series-SkrVx7gAh)\\n\\n### Framework Laptop 13 (AMD Ryzen™ AI 300 Series)\\n\\n|**Port number** |**PD** |**Power Role** |**USB** |**Display** |\\n| --- | --- | --- | --- | --- |\\n|3 |PD 3.1 (SPR) |20V/5A input, 5V/3A output\\\\*\\\\* |USB 4 |DisplayPort 2.0 (UHB\n… (12,172 bytes total)",
+      "result": {
+        "results": [
+          {
+            "publishedAt": "2026-09-29",
+            "snippet": "## USB Port Definition Matrix (Framework Laptop 13)\n\nSeptember 29 2026 9:27pm • Est. Read Time: 2 MIN\n\nBelow are the specifications for our **Framework Laptop 13** devices’ USB ports.\n\nFor our newer devices a link is provided below to help with Expansion Card…",
+            "title": "USB Port Definition Matrix (Framework Laptop 13)",
+            "url": "https://knowledgebase.frame.work/en_us/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge"
+          },
+          {
+            "publishedAt": "2026-09-29",
+            "snippet": "* About Deutsch English (US) Español Français Italiano Nederlands 中文 (香港)\nHelp Center Products Framework Laptop 13\n\nUSB Port Definition Matrix (Framework Laptop 13)\n\nSeptember 29 2026 9:27pm • Est. Read Time: 2 MIN\nBelow are the specifications for our Framewor…",
+            "title": "USB Port Definition Matrix (Framework Laptop 13)",
+            "url": "https://knowledgebase.frame.work/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge"
+          },
+          {
+            "publishedAt": "2025-02-25",
+            "snippet": "Create your account\nSign in\nor Create account\nlocal_mall\nUnited States USD\nUnited States USD\nSample Link content Sample Button content\nclose\nAll News Hardware Environment Reviews\n\nIntroducing the Framework Laptop 13 powered by AMD Ryzen AI 300 Series\n\nHardware…",
+            "title": "Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen",
+            "url": "https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series"
+          },
+          {
+            "publishedAt": "2025-04-17",
+            "snippet": "The new AMD Framework 13 atop the last-gen AMD and Intel models. If not for the orange USB-C port even I wouldn’t be able to tell them apart.\nLike the last-gen AMD model , the new Framework 13’s four USB-C-based expansion slots aren’t all the same speed. The r…",
+            "title": "Framework Laptop 13 (2025) review: getting better with age | The Verge",
+            "url": "http://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300?commentID=c94331b2-a56c-4d0f-822b-841ba4309118"
+          },
+          {
+            "publishedAt": "2026-11-17",
+            "snippet": "* Framework Laptop\n* Community\n* About Deutsch English (US) Español Français Italiano Nederlands 中文 (香港)\nHelp Center Products Framework Desktop\n\nThunderbolt Compatibility\n\nNovember 17 2026 6:19pm\nWhen using Thunderbolt devices ( such as docking stations and eG…",
+            "title": "Thunderbolt Compatibility",
+            "url": "https://knowledgebase.frame.work/en_us/thunderbolt-compatibility-HkL6uykRle"
+          }
+        ]
+      },
+      "stats": {
+        "avgSnippetChars": 2055,
+        "hasAnswer": false,
+        "results": 5,
+        "withDates": 5
+      },
+      "ttfbMs": 1861,
+      "usage": {
+        "units": {
+          "sku_search": 1
+        }
+      }
+    },
+    {
+      "durationMs": 2382,
+      "httpCalls": 1,
+      "id": "firecrawl",
+      "label": "Firecrawl",
+      "ok": true,
+      "rawBytes": 2009,
+      "rawPreview": "{\n  \"success\": true,\n  \"data\": {\n    \"web\": [\n      {\n        \"url\": \"https://frame.work/laptop13?tab=specs\",\n        \"title\": \"Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n        \"description\": \"# This isn’t our computer.   It’s yours.\\n## Want to learn more?\\nSupports USB4 with DisplayPort output and USB-PD power input on the rear two slots\",\n        \"position\": 1\n      },\n      {\n        \"url\": \"https://frame.work/laptop13\",\n        \"title\": \"Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n        \"description\": \"# This isn’t our computer.   It’s yours.\\n## Want to learn more?\\nSupports USB4 with DisplayPort output and USB-PD power input on the rear two slots\",\n        \"position\": 2\n      },\n      {\n        \"url\": \"https://www.reddit.com/r/framework/comments/1j8r5sd/thunderboltusb4_support_on_the_new_amd_fw_13/\",\n        \"title\": \"Thunderbolt/USB4 support on the new AMD FW 13 : r/framework\",\n        \"description\": \"AMD Ryzen™ AI 300 Series supports power input and display output on all four Expansion Card slots, and USB4 on the rear two.\",\n        \"position\": 3\n      },\n      {\n        \"url\": \"https://community.frame.work/t/usb-c-speeds-on-fw-13-amd-ai-300-versions/67249\",\n        \"title\": \"USB-C Speeds on FW-13\\\" AMD AI-300 Versions\",\n        \"description\": \"The rear ports are USB4 40 Gbps, while the front ports are USB 3.2 spec. This is close to the maximum I/O that the AI 300 series offers.\",\n        \"position\": 4\n      },\n      {\n        \"url\": \"https://github.com/framewiki/framewiki.net/blob/main/wiki/products/framework-laptop-13/ai-300-series.md\",\n        \"title\": \"ai-300-series.md - framework-laptop-13\",\n        \"description\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on ...\",\n        \"position\": 5,\n        \"category\": \"github\"\n      }\n    ]\n  },\n  \"id\": \"01a245c9-4401-713c-9fe8-92ab6efdc916\",\n  \"creditsUsed\": 2\n}",
+      "result": {
+        "results": [
+          {
+            "kind": "web",
+            "snippet": "# This isn’t our computer.   It’s yours.\n## Want to learn more?\nSupports USB4 with DisplayPort output and USB-PD power input on the rear two slots",
+            "title": "Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?tab=specs"
+          },
+          {
+            "kind": "web",
+            "snippet": "# This isn’t our computer.   It’s yours.\n## Want to learn more?\nSupports USB4 with DisplayPort output and USB-PD power input on the rear two slots",
+            "title": "Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13"
+          },
+          {
+            "kind": "web",
+            "snippet": "AMD Ryzen™ AI 300 Series supports power input and display output on all four Expansion Card slots, and USB4 on the rear two.",
+            "title": "Thunderbolt/USB4 support on the new AMD FW 13 : r/framework",
+            "url": "https://www.reddit.com/r/framework/comments/1j8r5sd/thunderboltusb4_support_on_the_new_amd_fw_13/"
+          },
+          {
+            "kind": "web",
+            "snippet": "The rear ports are USB4 40 Gbps, while the front ports are USB 3.2 spec. This is close to the maximum I/O that the AI 300 series offers.",
+            "title": "USB-C Speeds on FW-13\" AMD AI-300 Versions",
+            "url": "https://community.frame.work/t/usb-c-speeds-on-fw-13-amd-ai-300-versions/67249"
+          },
+          {
+            "kind": "github",
+            "snippet": "Framework Laptop 13 (AMD Ryzen AI 300 Series) Series has two USB 4 ports and 2 USB 3.2 ports. All four ports support display output, an upgrade from two on ...",
+            "title": "ai-300-series.md - framework-laptop-13",
+            "url": "https://github.com/framewiki/framewiki.net/blob/main/wiki/products/framework-laptop-13/ai-300-series.md"
+          }
+        ]
+      },
+      "stats": {
+        "avgSnippetChars": 142,
+        "hasAnswer": false,
+        "results": 5,
+        "withDates": 0
+      },
+      "ttfbMs": 2381,
+      "usage": {
+        "credits": 2
+      }
+    },
+    {
+      "durationMs": 2419,
+      "httpCalls": 1,
+      "id": "browserbase",
+      "label": "Browserbase",
+      "ok": true,
+      "rawBytes": 1974,
+      "rawPreview": "{\n  \"requestId\": \"search_d998f07403b1a2ffa2417a9a6838bd08\",\n  \"query\": \"Framework Laptop 13 AMD Ryzen AI 300 USB4 ports\",\n  \"results\": [\n    {\n      \"id\": \"https://knowledgebase.frame.work/en_us/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge\",\n      \"url\": \"https://knowledgebase.frame.work/en_us/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge\",\n      \"title\": \"USB Port Definition Matrix (Framework Laptop 13)\",\n      \"publishedDate\": \"2026-09-29T00:00:00.000Z\"\n    },\n    {\n      \"id\": \"https://knowledgebase.frame.work/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge\",\n      \"url\": \"https://knowledgebase.frame.work/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge\",\n      \"title\": \"USB Port Definition Matrix (Framework Laptop 13)\",\n      \"publishedDate\": \"2026-09-29T00:00:00.000Z\"\n    },\n    {\n      \"id\": \"https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series\",\n      \"url\": \"https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series\",\n      \"title\": \"Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen\",\n      \"publishedDate\": \"2025-02-25T00:00:00.000Z\"\n    },\n    {\n      \"id\": \"https://frame.work/laptop13?slug=laptop-diy-13-gen-amd&tab=specs\",\n      \"url\": \"https://frame.work/laptop13?slug=laptop-diy-13-gen-amd&tab=specs\",\n      \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\"\n    },\n    {\n      \"id\": \"http://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300?commentID=c94331b2-a56c-4d0f-822b-841ba4309118\",\n      \"url\": \"http://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300?commentID=c94331b2-a56c-4d0f-822b-841ba4309118\",\n      \"title\": \"Framework Laptop 13 (2025) review: getting better with age | The Verge\",\n      \"publishedDate\": \"2025-04-17T00:00:00.000Z\"\n    }\n  ],\n  \"provider\": \"parallel\",\n  \"mode\": \"advanced\"\n}",
+      "result": {
+        "results": [
+          {
+            "publishedAt": "2026-09-29T00:00:00.000Z",
+            "title": "USB Port Definition Matrix (Framework Laptop 13)",
+            "url": "https://knowledgebase.frame.work/en_us/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge"
+          },
+          {
+            "publishedAt": "2026-09-29T00:00:00.000Z",
+            "title": "USB Port Definition Matrix (Framework Laptop 13)",
+            "url": "https://knowledgebase.frame.work/usb-port-definition-matrix-framework-laptop-13-HkHVUHaTge"
+          },
+          {
+            "publishedAt": "2025-02-25T00:00:00.000Z",
+            "title": "Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen",
+            "url": "https://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series"
+          },
+          {
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?slug=laptop-diy-13-gen-amd&tab=specs"
+          },
+          {
+            "publishedAt": "2025-04-17T00:00:00.000Z",
+            "title": "Framework Laptop 13 (2025) review: getting better with age | The Verge",
+            "url": "http://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300?commentID=c94331b2-a56c-4d0f-822b-841ba4309118"
+          }
+        ]
+      },
+      "stats": {
+        "avgSnippetChars": 0,
+        "hasAnswer": false,
+        "results": 5,
+        "withDates": 4
+      },
+      "ttfbMs": 2418
+    },
+    {
+      "durationMs": 143,
+      "error": {
+        "code": "Unauthorized",
+        "message": "serpapi GET /search returned 401: Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key",
+        "status": 401
+      },
+      "httpCalls": 1,
+      "id": "serpapi",
+      "label": "SerpApi",
+      "ok": false,
+      "optionsNote": "engine: \"google\"",
+      "ttfbMs": 141,
+      "stats": {}
+    }
+  ],
+  "recordedAt": "2026-12-05T10:39:09.912Z",
+  "requestSummary": "Framework Laptop 13 AMD Ryzen AI 300 USB4 ports",
+  "sdkVersion": "0.13.0",
+  "summary": "Pages that answer a query",
+  "unrecordedProviders": ["Perplexity"]
+}

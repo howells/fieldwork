@@ -1,0 +1,265 @@
+{
+  "capability": "images",
+  "codeSnippet": "const { results } = await web.images(\"Framework Laptop 13 mainboard\");",
+  "defaultSpeed": 1,
+  "label": "images",
+  "providers": [
+    {
+      "durationMs": 945,
+      "httpCalls": 1,
+      "id": "brave",
+      "label": "Brave",
+      "ok": true,
+      "optionsNote": "limit: 6",
+      "rawBytes": 9170,
+      "rawPreview": "{\n  \"type\": \"images\",\n  \"query\": {\n    \"original\": \"Framework Laptop 13 mainboard\",\n    \"spellcheck_off\": false,\n    \"show_strict_warning\": false\n  },\n  \"results\": [\n    {\n      \"type\": \"image_result\",\n      \"title\": \"RISC-V Mainboard for Framework Laptop 13 is now available\",\n      \"url\": \"https://frame.work/blog/risc-v-mainboard-for-framework-laptop-13-is-now-available\",\n      \"source\": \"frame.work\",\n      \"page_fetched\": \"2026-11-16T10:05:16Z\",\n      \"thumbnail\": {\n        \"src\": \"https://imgs.search.brave.com/kxK-MbjLWrZ0L3Arb82InHoyR67UnESVxXWFseYxG2Q/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuZnJhbWUud29y/ay9mcmFtZXdvcmtt/YXJrZXRwbGFjZS9a/NkpPZEpicXN0Sjkt/T05nXzIwMjUwMTE1/QmxvZ1Bvc3QtUklT/Qy1WTWFpbmJvYXJk/Zm9yRnJhbWV3b3Jr/TGFwdG9wMTNpc25v/d2F2YWlsYWJsZS5w/bmc_YXV0bz1mb3Jt/YXQsY29tcHJlc3M\",\n        \"width\": 500,\n        \"height\": 365\n      },\n      \"properties\": {\n        \"url\": \"https://images.frame.work/frameworkmarketplace/Z6JOdJbqstJ9-ONg_20250115BlogPost-RISC-VMainboardforFrameworkLaptop13isnowavailable.png?auto=format,compress\",\n        \"placeholder\": \"https://imgs.search.brave.com/XJEd-c2Hi19totVmKQdlZ-PkxEVvWqQMJkTrseYIwjk/rs:fit:76:0:0:0/g:ce/q:10/aHR0cHM6Ly9pbWFn/ZXMuZnJhbWUud29y/ay9mcmFtZXdvcmtt/YXJrZXRwbGFjZS9a/NkpPZEpicXN0Sjkt/T05nXzIwMjUwMTE1/QmxvZ1Bvc3QtUklT/Qy1WTWFpbmJvYXJk/Zm9yRnJhbWV3b3Jr/TGFwdG9wMTNpc25v/d2F2YWlsYWJsZS5w/bmc_YXV0bz1mb3Jt/YXQsY29tcHJlc3M\",\n        \"width\": 3742,\n        \"height\": 2730\n      },\n      \"meta_url\": {\n        \"scheme\": \"https\",\n        \"netloc\": \"frame.work\",\n        \"hostname\": \"frame.work\",\n        \"favicon\": \"https://imgs.search.brave.com/Ch8LV8X11UBc4kh8XypUoj41ltp_B9rPeFcbVftyfEQ/rs:fit:32:32:1:0/g:ce/aHR0cDovL2Zhdmlj/b25zLnNlYXJjaC5i/cmF2ZS5jb20vaWNv/bnMvYjM2ZDdmM2Nh/MWZlMWFhMzVhMDUy/MzFlODNlMjVmNTY0/NzI4NTBmMTI2ZTZl/Yjg2MTMwNTcyZDBk/MjUxNmZkMC9mcmFt/ZS53b3JrLw\",\n        \"path\": \"› blog  › risc-v-mainboard-for-framework-laptop-13-is-now-available\"\n      },\n      \"confidence\": \"high\"\n    },\n    {\n      \"type\": \"image_result\",\n      \"title\": \"Framework Laptop 13 Mainboard (AMD Ryzen™ AI 300 Series) - Back\",\n      \"url\": \"https://frame.work/products/mainboard-amd-ai300?v=FRANTE0009\",\n      \"source\": \"frame.work\",\n      \"page_fetched\": \"2026-11-17T15:40:40Z\",\n      \"thumbnail\": {\n        \"src\": \"https://imgs.search.brave.com/VCI2flahRbO0Ec6vxPBnh9pIrzXzz9Ktxl8j2S8jz7k/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF\n… (9,170 bytes total)",
+      "result": {
+        "results": [
+          {
+            "height": 2730,
+            "sourceUrl": "https://frame.work/blog/risc-v-mainboard-for-framework-laptop-13-is-now-available",
+            "thumbnailUrl": "https://imgs.search.brave.com/kxK-MbjLWrZ0L3Arb82InHoyR67UnESVxXWFseYxG2Q/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMuZnJhbWUud29y/ay9mcmFtZXdvcmtt/YXJrZXRwbGFjZS9a/NkpPZEpicXN0Sjkt/T05nXzIwMjUwMTE1/QmxvZ1Bvc3QtUklT/Qy1WTWFpbmJvYXJk/Zm9yRnJhbWV3b3Jr/TGFwdG9wMTNpc25v/d2F2YWlsYWJsZS5w/bmc_YXV0bz1mb3Jt/YXQsY29tcHJlc3M",
+            "title": "RISC-V Mainboard for Framework Laptop 13 is now available",
+            "url": "https://images.frame.work/frameworkmarketplace/Z6JOdJbqstJ9-ONg_20250115BlogPost-RISC-VMainboardforFrameworkLaptop13isnowavailable.png?auto=format,compress",
+            "width": 3742
+          },
+          {
+            "height": 256,
+            "sourceUrl": "https://frame.work/products/mainboard-amd-ai300?v=FRANTE0009",
+            "thumbnailUrl": "https://imgs.search.brave.com/VCI2flahRbO0Ec6vxPBnh9pIrzXzz9Ktxl8j2S8jz7k/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMuZnJhbWUud29y/ay9wcjIxZGdscXpx/ZnozdDQ0bTY5dHdh/bzloNnkz",
+            "title": "Framework Laptop 13 Mainboard (AMD Ryzen™ AI 300 Series) - Back",
+            "url": "https://static.frame.work/pr21dglqzqfz3t44m69twao9h6y3",
+            "width": 210
+          },
+          {
+            "height": 675,
+            "sourceUrl": "https://www.pcgamer.com/framework-13-laptop-intel-core-i7-1370p-mainboard-review-benchmarks/",
+            "thumbnailUrl": "https://imgs.search.brave.com/VGQi5towFYlnpFPmP8MGQHfk1mx3mNBqK3qBn7Vv_gU/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/bW9zLmNtcy5mdXR1/cmVjZG4ubmV0LzNQ/amlueHhUWFo5enBS/eGNZb3dUeGMtMTIw/MC04MC5qcGc",
+            "title": "Framework 13 Intel 13th Gen mainboard upgrade",
+            "url": "https://cdn.mos.cms.futurecdn.net/3PjinxxTXZ9zpRxcYowTxc-1200-80.jpg",
+            "width": 1200
+          },
+          {
+            "height": 675,
+            "sourceUrl": "https://www.pcgamer.com/framework-13-amd-mainboard-review-performance/",
+            "thumbnailUrl": "https://imgs.search.brave.com/-Me5XcUUk6ytYwzMExvEjuHNavpNu4XxNnzTPjcdNZs/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/bW9zLmNtcy5mdXR1/cmVjZG4ubmV0L1cz/amRIc2pldm9NRmRD/SlRuVGQ3c1QtMTIw/MC04MC5qcGc",
+            "title": "Framework 13 with AMD mainboard",
+            "url": "https://cdn.mos.cms.futurecdn.net/W3jdHsjevoMFdCJTnTd7sT-1200-80.jpg",
+            "width": 1200
+          },
+          {
+            "height": 675,
+            "sourceUrl": "https://www.pcgamer.com/framework-13-amd-mainboard-review-performance/",
+            "thumbnailUrl": "https://imgs.search.brave.com/AgdZVDkoBrOV29EMs9DOHdXllMxfRZVaCXqysyDUmM8/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/bW9zLmNtcy5mdXR1/cmVjZG4ubmV0LzQy/WjV1RmprRlpkbVht/QkJ6R0ptaFQtMTIw/MC04MC5qcGc",
+            "title": "Framework 13 with AMD mainboard",
+            "url": "https://cdn.mos.cms.futurecdn.net/42Z5uFjkFZdmXmBBzGJmhT-1200-80.jpg",
+            "width": 1200
+          },
+          {
+            "height": 1600,
+            "sourceUrl": "https://frame.work/marketplace/mainboards",
+            "thumbnailUrl": "https://imgs.search.brave.com/EfRJSvnFKSRQjytd-GoGhxsSKYY2LXJCgufC_1ynMf0/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMuZnJhbWUud29y/ay95MWJuaDc3czZn/eG9mOW9vazlxa21p/aW5na2Yw",
+            "title": "Framework Laptop 13 Mainboard (AMD Ryzen™ AI 300 Series) - Front",
+            "url": "https://static.frame.work/y1bnh77s6gxof9ook9qkmiingkf0",
+            "width": 1310
+          }
+        ]
+      },
+      "stats": {
+        "images": 6,
+        "withDimensions": 6,
+        "withSourceUrl": 6
+      },
+      "ttfbMs": 945
+    },
+    {
+      "durationMs": 1190,
+      "httpCalls": 1,
+      "id": "parallel",
+      "label": "Parallel",
+      "ok": true,
+      "optionsNote": "mode: \"fast\", limit: 6",
+      "rawBytes": 2056,
+      "rawPreview": "{\n  \"search_id\": \"search_1406528a72d84d2ebdd4d1eb1452b284\",\n  \"session_id\": \"session_1406528a72d84d2ebdd4d1eb1452b284\",\n  \"results\": [\n    {\n      \"title\": \"Framework Laptop 13 Pro Mainboard Replacement\",\n      \"image_url\": \"https://guide-images.cdn.ifixit.com/igi/ciH6FqdwMPslrsAF.full\",\n      \"source_page_url\": \"https://www.ifixit.com/Guide/Framework+Laptop+13+Pro+Mainboard+Replacement/216838\"\n    },\n    {\n      \"title\": \"Framework-Laptop-13/Mainboard at main · FrameworkComputer/Framework-Laptop-13\",\n      \"image_url\": \"https://repository-images.githubusercontent.com/462058408/a398a589-990d-40b5-9b0c-5e6635432e39\",\n      \"source_page_url\": \"https://github.com/FrameworkComputer/Framework-Laptop-13/tree/main/Mainboard\"\n    },\n    {\n      \"title\": \"Framework Laptop 13 Mainboard (AMD Ryzen™ AI 300 Series) - Front\",\n      \"image_url\": \"https://static.frame.work/4bg9qupyj8xy4un92cm3vjqa9sw4\",\n      \"source_page_url\": \"https://frame.work/products/mainboard-amd-ai300?v=FRANTE0007\",\n      \"width\": 210,\n      \"height\": 257\n    },\n    {\n      \"title\": \"Framework Laptop 13 Mainboard Replacement\",\n      \"image_url\": \"https://guide-images.cdn.ifixit.com/igi/bFbpd1E4DWCHKliE.full\",\n      \"source_page_url\": \"https://www.ifixit.com/Guide/Framework+Laptop+13+Mainboard+Replacement/208496\"\n    },\n    {\n      \"title\": \"Framework Laptop 13 Pro Mainboard Replacement, Before you begin: step 1, image 2 of 2\",\n      \"image_url\": \"https://guide-images.cdn.ifixit.com/igi/P6gMGGMEHT5ACgFR.medium\",\n      \"source_page_url\": \"https://www.ifixit.com/Guide/Framework+Laptop+13+Pro+Mainboard+Replacement/216838\",\n      \"width\": 592,\n      \"height\": 443\n    },\n    {\n      \"title\": \"Framework Laptop 13 Pro Mainboard (Intel® Core™ Ultra Series 3)\",\n      \"image_url\": \"https://static.frame.work/eicx7y8ktbrqins9nuikzoc3h0sa\",\n      \"source_page_url\": \"https://frame.work/products/laptop13pro-mainboard-intel-ultra-3?v=FRANJZ0007\",\n      \"width\": 1056,\n      \"height\": 1290\n    }\n  ],\n  \"usage\": [\n    {\n      \"name\": \"sku_search\",\n      \"count\": 1\n    }\n  ]\n}",
+      "result": {
+        "results": [
+          {
+            "sourceUrl": "https://www.ifixit.com/Guide/Framework+Laptop+13+Pro+Mainboard+Replacement/216838",
+            "title": "Framework Laptop 13 Pro Mainboard Replacement",
+            "url": "https://guide-images.cdn.ifixit.com/igi/ciH6FqdwMPslrsAF.full"
+          },
+          {
+            "sourceUrl": "https://github.com/FrameworkComputer/Framework-Laptop-13/tree/main/Mainboard",
+            "title": "Framework-Laptop-13/Mainboard at main · FrameworkComputer/Framework-Laptop-13",
+            "url": "https://repository-images.githubusercontent.com/462058408/a398a589-990d-40b5-9b0c-5e6635432e39"
+          },
+          {
+            "height": 257,
+            "sourceUrl": "https://frame.work/products/mainboard-amd-ai300?v=FRANTE0007",
+            "title": "Framework Laptop 13 Mainboard (AMD Ryzen™ AI 300 Series) - Front",
+            "url": "https://static.frame.work/4bg9qupyj8xy4un92cm3vjqa9sw4",
+            "width": 210
+          },
+          {
+            "sourceUrl": "https://www.ifixit.com/Guide/Framework+Laptop+13+Mainboard+Replacement/208496",
+            "title": "Framework Laptop 13 Mainboard Replacement",
+            "url": "https://guide-images.cdn.ifixit.com/igi/bFbpd1E4DWCHKliE.full"
+          },
+          {
+            "height": 443,
+            "sourceUrl": "https://www.ifixit.com/Guide/Framework+Laptop+13+Pro+Mainboard+Replacement/216838",
+            "title": "Framework Laptop 13 Pro Mainboard Replacement, Before you begin: step 1, image 2 of 2",
+            "url": "https://guide-images.cdn.ifixit.com/igi/P6gMGGMEHT5ACgFR.medium",
+            "width": 592
+          },
+          {
+            "height": 1290,
+            "sourceUrl": "https://frame.work/products/laptop13pro-mainboard-intel-ultra-3?v=FRANJZ0007",
+            "title": "Framework Laptop 13 Pro Mainboard (Intel® Core™ Ultra Series 3)",
+            "url": "https://static.frame.work/eicx7y8ktbrqins9nuikzoc3h0sa",
+            "width": 1056
+          }
+        ]
+      },
+      "stats": {
+        "images": 6,
+        "withDimensions": 3,
+        "withSourceUrl": 6
+      },
+      "ttfbMs": 1189,
+      "usage": {
+        "units": {
+          "sku_search": 1
+        }
+      }
+    },
+    {
+      "durationMs": 2567,
+      "httpCalls": 1,
+      "id": "tavily",
+      "label": "Tavily",
+      "ok": true,
+      "rawBytes": 25913,
+      "rawPreview": "{\n  \"query\": \"Framework Laptop 13 mainboard\",\n  \"follow_up_questions\": null,\n  \"answer\": null,\n  \"images\": [\n    {\n      \"url\": \"https://images.prismic.io/frameworkmarketplace/Z6JOdJbqstJ9-ONg_20250115BlogPost-RISC-VMainboardforFrameworkLaptop13isnowavailable.png?auto=format,compress\",\n      \"title\": \"Framework | RISC-V Mainboard for Framework Laptop 13 is now available\",\n      \"description\": \"A black computing framework mainboard with a cooling fan, multiple QR codes, and various ports and components laid out against a solid orange background.\"\n    },\n    {\n      \"url\": \"https://d3t0tbmlie281e.cloudfront.net/igi/framework/nISqCFRNXtK2W6xu.full\",\n      \"title\": \"Mainboard Replacement for Framework Laptop 13 - Framework Guides\",\n      \"description\": \"The Framework Laptop 13 mainboard is displayed in an open chassis, revealing its intricate components including a central processor, various connectors, and a cooling fan system.\"\n    },\n    {\n      \"url\": \"https://www.jeffgeerling.com/blog/2026/arm-mainboard-for-framework-laptop/metacomputing-arm-framework-hero.jpg\",\n      \"title\": \"An Arm Mainboard for the Framework Laptop - Jeff Geerling\",\n      \"description\": \"The Framework Laptop 13 Pro's internal mainboard is displayed on a wooden table, showcasing its intricate circuitry and components, with the laptop's silver chassis visible in the background.\"\n    },\n    {\n      \"url\": \"https://user-images.githubusercontent.com/28994301/155036191-9f03d3c9-7e09-4d69-83da-5ba8b3641d95.jpg\",\n      \"title\": \"GitHub - FrameworkComputer/Framework-Laptop-13: Documentation for the  Mainboard and other modules in the Framework Laptop 13 · GitHub\",\n      \"description\": null\n    },\n    {\n      \"url\": \"https://images.prismic.io/frameworkmarketplace/ac30338e-c5b1-4340-9f71-899144d5c71b_Blog21003+-+Mainboard+-+img01.jpg?auto=compress,format\",\n      \"title\": \"Framework | Framework Laptop The Upgradeable Mainboard\",\n      \"description\": \"An open Framework laptop reveals its internal components, including the mainboard, RAM sticks, battery, and cooling fan, showcasing the modular design intended for user upgrades.\"\n    }\n  ],\n  \"results\": [\n    {\n      \"url\": \"https://www.techpowerup.com/332110/framework-releases-risc-v-mainboard-for-framework-laptop-13\",\n      \"title\": \"Framework Releases RISC-V Mainboard for Framework Laptop 13 | TechPowerUp\",\n      \"score\": 0.8020909,\n      \"content\"\n… (25,913 bytes total)",
+      "result": {
+        "results": [
+          {
+            "description": "A black computing framework mainboard with a cooling fan, multiple QR codes, and various ports and components laid out against a solid orang…",
+            "url": "https://images.prismic.io/frameworkmarketplace/Z6JOdJbqstJ9-ONg_20250115BlogPost-RISC-VMainboardforFrameworkLaptop13isnowavailable.png?auto=format,compress"
+          },
+          {
+            "description": "The Framework Laptop 13 mainboard is displayed in an open chassis, revealing its intricate components including a central processor, various…",
+            "url": "https://d3t0tbmlie281e.cloudfront.net/igi/framework/nISqCFRNXtK2W6xu.full"
+          },
+          {
+            "description": "The Framework Laptop 13 Pro's internal mainboard is displayed on a wooden table, showcasing its intricate circuitry and components, with the…",
+            "url": "https://www.jeffgeerling.com/blog/2026/arm-mainboard-for-framework-laptop/metacomputing-arm-framework-hero.jpg"
+          },
+          {
+            "url": "https://user-images.githubusercontent.com/28994301/155036191-9f03d3c9-7e09-4d69-83da-5ba8b3641d95.jpg"
+          },
+          {
+            "description": "An open Framework laptop reveals its internal components, including the mainboard, RAM sticks, battery, and cooling fan, showcasing the modu…",
+            "url": "https://images.prismic.io/frameworkmarketplace/ac30338e-c5b1-4340-9f71-899144d5c71b_Blog21003+-+Mainboard+-+img01.jpg?auto=compress,format"
+          }
+        ]
+      },
+      "stats": {
+        "images": 5,
+        "withDimensions": 0,
+        "withSourceUrl": 0
+      },
+      "ttfbMs": 2566,
+      "usage": {
+        "credits": 1,
+        "units": {
+          "responseTimeSeconds": 2.44
+        }
+      }
+    },
+    {
+      "durationMs": 3730,
+      "httpCalls": 1,
+      "id": "firecrawl",
+      "label": "Firecrawl",
+      "ok": true,
+      "optionsNote": "limit: 6",
+      "rawBytes": 2664,
+      "rawPreview": "{\n  \"success\": true,\n  \"data\": {\n    \"images\": [\n      {\n        \"title\": \"Framework | RISC-V Mainboard for Framework Laptop 13 is now available\",\n        \"imageUrl\": \"https://images.prismic.io/frameworkmarketplace/Z6JOdJbqstJ9-ONg_20250115BlogPost-RISC-VMainboardforFrameworkLaptop13isnowavailable.png?auto=format,compress\",\n        \"imageWidth\": 3742,\n        \"imageHeight\": 2730,\n        \"url\": \"https://frame.work/blog/risc-v-mainboard-for-framework-laptop-13-is-now-available\",\n        \"position\": 1\n      },\n      {\n        \"title\": \"Framework Laptop 13 - Framework Guides\",\n        \"imageUrl\": \"https://d3t0tbmlie281e.cloudfront.net/igi/framework/KDrrwKRMhVGZqnMr.large\",\n        \"imageWidth\": 800,\n        \"imageHeight\": 600,\n        \"url\": \"https://guides.frame.work/c/Framework_Laptop\",\n        \"position\": 2\n      },\n      {\n        \"title\": \"An Arm Mainboard for the Framework Laptop - Jeff Geerling\",\n        \"imageUrl\": \"https://www.jeffgeerling.com/blog/2026/arm-mainboard-for-framework-laptop/metacomputing-arm-framework-hero.jpg\",\n        \"imageWidth\": 1400,\n        \"imageHeight\": 787,\n        \"url\": \"https://www.jeffgeerling.com/blog/2026/arm-mainboard-for-framework-laptop/\",\n        \"position\": 3\n      },\n      {\n        \"title\": \"Framework Launches the RISC-V DeepComputing Laptop 13 Mainboard, Warns It's  \\\"Developer-Focused\\\" - Hackster.io\",\n        \"imageUrl\": \"https://hackster.imgix.net/uploads/attachments/1818218/image_hRs2K3scb1.png?auto=compress%2Cformat&w=830&h=466.875&fit=min&dpr=2.625\",\n        \"imageWidth\": 900,\n        \"imageHeight\": 506,\n        \"url\": \"https://www.hackster.io/news/framework-launches-the-risc-v-deepcomputing-laptop-13-mainboard-warns-it-s-developer-focused-6ded46de9a44\",\n        \"position\": 4\n      },\n      {\n        \"title\": \"GitHub - FrameworkComputer/Framework-Laptop-13: Documentation for the  Mainboard and other modules in the Framework Laptop 13 · GitHub\",\n        \"imageUrl\": \"https://user-images.githubusercontent.com/28994301/155036191-9f03d3c9-7e09-4d69-83da-5ba8b3641d95.jpg\",\n        \"imageWidth\": 5792,\n        \"imageHeight\": 2849,\n        \"url\": \"https://github.com/FrameworkComputer/Framework-Laptop-13\",\n        \"position\": 5\n      },\n      {\n        \"title\": \"Framework 13: Brand New Laptop in 20 Minutes - iFixit\",\n        \"imageUrl\": \"https://valkyrie.cdn.ifixit.com/media/2023/05/16104109/Framework_13-thumb.jpg\",\n… (2,664 bytes total)",
+      "result": {
+        "results": [
+          {
+            "height": 2730,
+            "sourceUrl": "https://frame.work/blog/risc-v-mainboard-for-framework-laptop-13-is-now-available",
+            "title": "Framework | RISC-V Mainboard for Framework Laptop 13 is now available",
+            "url": "https://images.prismic.io/frameworkmarketplace/Z6JOdJbqstJ9-ONg_20250115BlogPost-RISC-VMainboardforFrameworkLaptop13isnowavailable.png?auto=format,compress",
+            "width": 3742
+          },
+          {
+            "height": 600,
+            "sourceUrl": "https://guides.frame.work/c/Framework_Laptop",
+            "title": "Framework Laptop 13 - Framework Guides",
+            "url": "https://d3t0tbmlie281e.cloudfront.net/igi/framework/KDrrwKRMhVGZqnMr.large",
+            "width": 800
+          },
+          {
+            "height": 787,
+            "sourceUrl": "https://www.jeffgeerling.com/blog/2026/arm-mainboard-for-framework-laptop/",
+            "title": "An Arm Mainboard for the Framework Laptop - Jeff Geerling",
+            "url": "https://www.jeffgeerling.com/blog/2026/arm-mainboard-for-framework-laptop/metacomputing-arm-framework-hero.jpg",
+            "width": 1400
+          },
+          {
+            "height": 506,
+            "sourceUrl": "https://www.hackster.io/news/framework-launches-the-risc-v-deepcomputing-laptop-13-mainboard-warns-it-s-developer-focused-6ded46de9a44",
+            "title": "Framework Launches the RISC-V DeepComputing Laptop 13 Mainboard, Warns It's  \"Developer-Focused\" - Hackster.io",
+            "url": "https://hackster.imgix.net/uploads/attachments/1818218/image_hRs2K3scb1.png?auto=compress%2Cformat&w=830&h=466.875&fit=min&dpr=2.625",
+            "width": 900
+          },
+          {
+            "height": 2849,
+            "sourceUrl": "https://github.com/FrameworkComputer/Framework-Laptop-13",
+            "title": "GitHub - FrameworkComputer/Framework-Laptop-13: Documentation for the  Mainboard and other modules in the Framework Laptop 13 · GitHub",
+            "url": "https://user-images.githubusercontent.com/28994301/155036191-9f03d3c9-7e09-4d69-83da-5ba8b3641d95.jpg",
+            "width": 5792
+          },
+          {
+            "height": 1281,
+            "sourceUrl": "https://www.ifixit.com/News/75395/framework-13-brand-new-laptop-in-20-minutes-en",
+            "title": "Framework 13: Brand New Laptop in 20 Minutes - iFixit",
+            "url": "https://valkyrie.cdn.ifixit.com/media/2023/05/16104109/Framework_13-thumb.jpg",
+            "width": 1922
+          }
+        ]
+      },
+      "stats": {
+        "images": 6,
+        "withDimensions": 6,
+        "withSourceUrl": 6
+      },
+      "ttfbMs": 3730,
+      "usage": {
+        "credits": 2
+      }
+    },
+    {
+      "durationMs": 120,
+      "error": {
+        "code": "Unauthorized",
+        "message": "serpapi GET /search returned 401: Invalid API key. Your API key should be here: https://serpapi.com/manage-api-key",
+        "status": 401
+      },
+      "httpCalls": 1,
+      "id": "serpapi",
+      "label": "SerpApi",
+      "ok": false,
+      "ttfbMs": 120,
+      "stats": {}
+    }
+  ],
+  "recordedAt": "2026-12-05T10:39:54.251Z",
+  "requestSummary": "Framework Laptop 13 mainboard",
+  "sdkVersion": "0.13.0",
+  "summary": "Images for a query",
+  "unrecordedProviders": []
+}

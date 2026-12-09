@@ -1,72 +1,96 @@
 ---
-import { AGENT_TOOL_COUNT, CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
+import { PROVIDERS } from "../../lib/capabilities";
 import { HERO_SAMPLES } from "../../lib/samples";
 import Code from "./code.astro";
 import Contours from "./contours.astro";
 import InstallCommand from "./install-command.astro";
-import TabList from "./tab-list.astro";
 
-const STATS = [
-  { label: "Providers", value: PROVIDERS.length },
-  { label: "Capabilities", value: CAPABILITY_ROWS.length },
-  { label: "Agent tools", value: AGENT_TOOL_COUNT },
-  { label: "Error type", value: 1 },
-];
+const WORDS = new Map([
+  [10, "Ten"],
+  [11, "Eleven"],
+  [12, "Twelve"],
+  [13, "Thirteen"],
+  [14, "Fourteen"],
+]);
+const providerCount = WORDS.get(PROVIDERS.length) ?? String(PROVIDERS.length);
 
 const initial = HERO_SAMPLES.findIndex((sample) => sample.label === "Firecrawl");
 ---
 
 <section class="relative overflow-clip">
   <Contours class="top-[-30px] left-[37.5%] hidden md:block" />
-  <div class="home-wrap relative pt-12 pb-14 md:pt-[104px] md:pb-24">
-    <a
-      class="type-small group inline-flex min-h-11 items-center gap-2.5"
-      href="/docs/mcp-server"
-    >
-      <span class="font-medium text-map-blue">0.13</span>
-      <span class="text-graphite group-hover:text-ink">Several providers behind one agent tool</span>
-      <span aria-hidden="true" class="text-ink transition-transform group-hover:translate-x-0.5">→</span>
-    </a>
-    <h1 class="type-display mt-6 max-w-[1180px] text-ink md:mt-7">
+  <div class="home-wrap relative pt-10 pb-14 md:pt-20 md:pb-24">
+    <h1 class="type-display m-0 max-w-[1100px] text-ink">
       Search, read and research the web through one API.
     </h1>
 
-    <div class="mt-8 flex flex-col gap-12 md:mt-[52px] lg:flex-row lg:items-start lg:justify-between lg:gap-14">
-      <div class="flex flex-col gap-8 pt-2 lg:w-[520px] lg:shrink-0 lg:gap-10">
-        <p class="type-lead text-graphite">
-          Eleven providers behind the same methods.
+    <div class="mt-8 flex flex-col gap-10 md:mt-12 lg:flex-row lg:items-start lg:justify-between lg:gap-14">
+      <div class="flex flex-col gap-7 pt-1 lg:w-[480px] lg:shrink-0 lg:gap-8">
+        <p class="type-lead m-0 text-graphite">
+          {providerCount} providers behind the same methods. Change one import to switch between them.
         </p>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
           <InstallCommand />
           <a
-            class="type-small inline-flex h-12 items-center justify-center rounded-[6px] border border-rule bg-paper px-[18px] font-medium text-ink press hover:border-[#c9cbc6]"
+            class="type-small press inline-flex h-12 items-center justify-center rounded-[6px] border border-rule bg-paper px-[18px] font-medium text-ink hover:border-rule-strong"
             href="/docs"
           >Read the docs</a>
         </div>
-        <dl class="grid grid-cols-2 gap-y-6 border-t border-rule pt-6 sm:grid-cols-4">
-          {STATS.map((stat) => (
-            <div class="flex flex-col-reverse gap-1">
-              <dt class="type-small text-graphite">{stat.label}</dt>
-              <dd class="type-heading m-0 text-ink">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
-      <div class="hero-panel min-w-0 overflow-clip rounded-[12px] border border-rule bg-paper lg:w-[672px] lg:shrink" data-provider-tabs>
-        <TabList id="hero" initial={initial} label="Provider" tabs={HERO_SAMPLES.map((sample) => sample.label)} />
+      <div class="min-w-0 overflow-clip rounded-[8px] border border-rule bg-paper lg:w-[680px] lg:shrink" data-hero-switcher>
+        <div class="flex h-[52px] items-center justify-between gap-4 border-b border-rule bg-wash px-5">
+          <span class="type-small font-mono text-graphite">index.ts</span>
+          <label class="relative inline-flex items-center">
+            <span class="sr-only">Choose provider example</span>
+            <select
+              class="type-small h-11 cursor-pointer appearance-none rounded-[6px] border border-rule bg-paper pr-8 pl-3 font-medium text-ink transition-colors hover:border-rule-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-map-blue md:h-9"
+              data-hero-select
+            >
+              {HERO_SAMPLES.map((sample, index) => (
+                <option selected={index === initial} value={String(index)}>{sample.label}</option>
+              ))}
+            </select>
+            <svg
+              aria-hidden="true"
+              class="pointer-events-none absolute right-2.5 text-graphite"
+              fill="none"
+              height="14"
+              viewBox="0 0 16 16"
+              width="14"
+            >
+              <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+            </svg>
+          </label>
+        </div>
         {HERO_SAMPLES.map((sample, index) => (
           <div
-            aria-labelledby={`hero-tab-${index}`}
-            class="py-6 pr-7 pl-5"
+            class="px-5 py-5 md:px-6 md:py-6"
+            data-hero-panel={String(index)}
             hidden={index !== initial}
-            id={`hero-panel-${index}`}
-            role="tabpanel"
           >
-            <Code code={sample.code} numbered />
+            <Code code={sample.code} />
           </div>
         ))}
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { bindAll } from "../../lib/bind";
+
+  bindAll("[data-hero-switcher]", (root) => {
+    const select = root.querySelector<HTMLSelectElement>("[data-hero-select]");
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-hero-panel]")];
+    if (select === null) {
+      return;
+    }
+    select.addEventListener("change", () => {
+      const { value } = select;
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.heroPanel !== value;
+      }
+    });
+  });
+</script>

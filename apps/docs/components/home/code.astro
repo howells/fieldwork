@@ -8,21 +8,85 @@ interface Props {
   numbered?: boolean;
   size?: "md" | "sm";
   label?: string;
-  /** A line, exactly as written, to underline as a type error. */
+  /** Exact line text or token substring to underline as a type error. */
   fault?: string;
 }
 
 const { code, fault, label, numbered = false, size = "md", tone = "light" } = Astro.props;
-const lines = tokenize(code);
-const text = size === "md" ? "text-[14px] leading-[26px]" : "text-[13px] leading-[22px]";
+const lines = tokenize(code).map((tokens) => {
+  const [first] = tokens;
+  const leadMatch = first?.kind === "plain" ? /^(?<spaces> +)/u.exec(first.text) : null;
+  const lead = leadMatch?.groups?.spaces?.length ?? 0;
+  const trimmed =
+    lead > 0 && first !== undefined
+      ? [{ ...first, text: first.text.slice(lead) }, ...tokens.slice(1)]
+      : tokens;
+  const raw = tokens.map((token) => token.text).join("");
+  return { lead, raw, tokens: trimmed };
+});
+const splitFaultToken = (text: string, target: string) => {
+  const idx = text.indexOf(target);
+  if (idx === -1) {
+    return null;
+  }
+  return {
+    after: text.slice(idx + target.length),
+    before: text.slice(0, idx),
+    match: target,
+  };
+};
+const text =
+  size === "md"
+    ? "text-[13px] leading-[22px] sm:text-[14px] sm:leading-[26px]"
+    : "text-[13px] leading-[21px] sm:text-[13px] sm:leading-[22px]";
 ---
 
-<pre
-  tabindex="0"
-  aria-label={label}
-  class:list={["code-tokens m-0 overflow-x-auto rounded-[4px] font-mono focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-map-blue", text, tone === "dark" ? "code-dark" : "code-light"]}
-><code class="grid">{lines.map((tokens, index) => (
-  <span class="flex">{numbered && (<span aria-hidden="true" class="code-gutter w-5 shrink-0 select-none text-right">{index + 1}</span>)}<span class:list={["whitespace-pre", numbered && "pl-5", fault !== undefined && tokens.map((token) => token.text).join("") === fault && "code-fault"]}>{tokens.length === 0 ? " " : tokens.map((token) => (
-    <span class={`tok-${token.kind}`}>{token.text}</span>
-  ))}</span></span>
-))}</code></pre>
+<div class="code-scroll relative" data-code-scroll data-tone={tone}>
+  <pre
+    tabindex="0"
+    aria-label={label}
+    class:list={[
+      "code-tokens m-0 overflow-x-auto rounded-[4px] font-mono focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-map-blue",
+      text,
+      tone === "dark" ? "code-dark" : "code-light",
+    ]}
+  ><code class="grid">{lines.map((line, index) => {
+    const isWholeFault = fault !== undefined && line.raw === fault;
+    const hasSubFault =
+      fault !== undefined && !isWholeFault && line.raw.includes(fault);
+    return (
+      <span class="flex">{numbered && (<span aria-hidden="true" class="code-gutter w-4 shrink-0 select-none text-right sm:w-5">{index + 1}</span>)}<span class:list={["min-w-0 flex-1", numbered && "pl-3 sm:pl-5"]}><span
+        class="code-wrap-line block"
+        style={line.lead > 0 ? `--indent: ${line.lead}ch` : undefined}
+      ><span class:list={[isWholeFault && "code-fault"]}>{line.tokens.length === 0 ? " " : line.tokens.map((token) => {
+        if (hasSubFault && fault !== undefined) {
+          const split = splitFaultToken(token.text, fault);
+          if (split !== null) {
+            return (
+              <span class={`tok-${token.kind}`}>{split.before}<span class="code-fault">{split.match}</span>{split.after}</span>
+            );
+          }
+        }
+        return <span class={`tok-${token.kind}`}>{token.text}</span>;
+      })}</span></span></span></span>
+    );
+  })}</code></pre>
+</div>
+
+<script>
+  import { bindAll } from "../../lib/bind";
+
+  bindAll("[data-code-scroll]", (wrap) => {
+    const pre = wrap.querySelector<HTMLElement>("pre");
+    if (pre === null) {
+      return;
+    }
+    const sync = () => {
+      const hasRight = pre.scrollWidth - pre.clientWidth - pre.scrollLeft > 2;
+      wrap.dataset.overflowRight = String(hasRight);
+    };
+    pre.addEventListener("scroll", sync, { passive: true });
+    new ResizeObserver(sync).observe(pre);
+    sync();
+  });
+</script>

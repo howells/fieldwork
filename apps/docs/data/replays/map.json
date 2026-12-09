@@ -1,0 +1,106 @@
+{
+  "capability": "map",
+  "codeSnippet": "const { links } = await web.map(\"https://frame.work\", { limit: 25 });",
+  "defaultSpeed": 1,
+  "label": "map",
+  "providers": [
+    {
+      "durationMs": 5631,
+      "httpCalls": 1,
+      "id": "firecrawl",
+      "label": "Firecrawl",
+      "ok": true,
+      "optionsNote": "limit: 25",
+      "rawBytes": 7163,
+      "rawPreview": "{\n  \"success\": true,\n  \"id\": \"01a245c9-fa6e-7257-8fa5-5a2169c4fe11\",\n  \"links\": [\n    {\n      \"url\": \"https://community.frame.work/raw/68686\"\n    },\n    {\n      \"url\": \"https://community.frame.work/t/core-ultra-3-better-communication-on-up-to-22-performance-penalty-due-to-slow-ram-7467mt-s/82084/36\",\n      \"title\": \"Core Ultra 3: Better communication on up to -22% performa...\",\n      \"description\": \"Frameworks communication on memory speeds is somewhat confusing, but it seems that they are selling: \\n\\nProcessors (X9 388H and X7 368H) that are designed for...\"\n    },\n    {\n      \"url\": \"https://frame.work/blog/192gb-framework-desktop-open-for-pre-order\",\n      \"title\": \"Framework | 192GB Framework Desktop open for pre-order\",\n      \"description\": \"Today, we opened pre-orders for the new 192GB configuration of Framework Desktop with AMD’s new Ryzen AI Max+ PRO 495 processor, enabling much larger and mor...\"\n    },\n    {\n      \"url\": \"https://community.frame.work/raw/62027\"\n    },\n    {\n      \"url\": \"https://community.frame.work/raw/12067\"\n    },\n    {\n      \"url\": \"https://community.frame.work/raw/16148\"\n    },\n    {\n      \"url\": \"https://community.frame.work/raw/59607\"\n    },\n    {\n      \"url\": \"https://guides.frame.work/Guide/Audio+Board+Replacement+on+Framework+Laptop+12/424\",\n      \"title\": \"Audio Board Replacement on Framework Laptop 12 - Framewor...\",\n      \"description\": \"Follow this guide to remove and replace the Audio Board in your Framework Laptop 12. The Audio Board contains the headphone jack and speaker connectors. If y...\"\n    },\n    {\n      \"url\": \"https://knowledgebase.frame.work/fedora-audio-troubleshooting-guide-BJAe1Kr0o\",\n      \"title\": \"Fedora Audio Troubleshooting Guide\",\n      \"description\": \"When addressing audio issues audio issues usually come down to one of the following Power something off and on restart a system service and reinstall the app\"\n    },\n    {\n      \"url\": \"https://community.frame.work/raw/4271\"\n    },\n    {\n      \"url\": \"https://knowledgebase.frame.work/ubuntu-audio-issues-Bkw2Wlf2o\",\n      \"title\": \"Ubuntu Audio Troubleshooting Guide\",\n      \"description\": \"When addressing audio issues audio issues usually come down to one of the following Power something off and on restart a system service and reinstall the app\"\n    },\n    {\n      \"url\": \"https://knowledgebase.frame.work/linux-on-framework-tools-and-scripts-rymax1J\n… (7,163 bytes total)",
+      "result": {
+        "links": [
+          {
+            "url": "https://community.frame.work/raw/68686"
+          },
+          {
+            "description": "Frameworks communication on memory speeds is somewhat confusing, but it seems that they are selling: \n\nProcessors (X9 38…",
+            "title": "Core Ultra 3: Better communication on up to -22% performa...",
+            "url": "https://community.frame.work/t/core-ultra-3-better-communication-on-up-to-22-performance-penalty-due-to-slow-ram-7467mt-s/82084/36"
+          },
+          {
+            "description": "Today, we opened pre-orders for the new 192GB configuration of Framework Desktop with AMD’s new Ryzen AI Max+ PRO 495 pr…",
+            "title": "Framework | 192GB Framework Desktop open for pre-order",
+            "url": "https://frame.work/blog/192gb-framework-desktop-open-for-pre-order"
+          },
+          {
+            "url": "https://community.frame.work/raw/62027"
+          },
+          {
+            "url": "https://community.frame.work/raw/12067"
+          },
+          {
+            "url": "https://community.frame.work/raw/16148"
+          },
+          {
+            "url": "https://community.frame.work/raw/59607"
+          },
+          {
+            "description": "Follow this guide to remove and replace the Audio Board in your Framework Laptop 12. The Audio Board contains the headph…",
+            "title": "Audio Board Replacement on Framework Laptop 12 - Framewor...",
+            "url": "https://guides.frame.work/Guide/Audio+Board+Replacement+on+Framework+Laptop+12/424"
+          },
+          {
+            "description": "When addressing audio issues audio issues usually come down to one of the following Power something off and on restart a…",
+            "title": "Fedora Audio Troubleshooting Guide",
+            "url": "https://knowledgebase.frame.work/fedora-audio-troubleshooting-guide-BJAe1Kr0o"
+          },
+          {
+            "url": "https://community.frame.work/raw/4271"
+          },
+          {
+            "description": "When addressing audio issues audio issues usually come down to one of the following Power something off and on restart a…",
+            "title": "Ubuntu Audio Troubleshooting Guide",
+            "url": "https://knowledgebase.frame.work/ubuntu-audio-issues-Bkw2Wlf2o"
+          },
+          {
+            "description": "Framework Script Summaries and Links     Framework Log Helper Combinedsh   This script collects and organizes system log…",
+            "title": "Linux on Framework Laptops Tools and Scripts",
+            "url": "https://knowledgebase.frame.work/linux-on-framework-tools-and-scripts-rymax1Jdyg"
+          }
+        ],
+        "totalLinks": 25
+      },
+      "stats": {
+        "urls": 25,
+        "withTitles": 19
+      },
+      "ttfbMs": 5629
+    },
+    {
+      "durationMs": 6245,
+      "httpCalls": 1,
+      "id": "tavily",
+      "label": "Tavily",
+      "ok": true,
+      "optionsNote": "limit: 25, maxDepth: 1",
+      "rawBytes": 171,
+      "rawPreview": "{\n  \"base_url\": \"https://frame.work\",\n  \"results\": [],\n  \"response_time\": 6.12,\n  \"usage\": {\n    \"credits\": 0\n  },\n  \"request_id\": \"59098d79-52c3-47a1-ab16-06c0c6ad109e\"\n}",
+      "result": {
+        "links": [],
+        "totalLinks": 0
+      },
+      "stats": {
+        "urls": 0,
+        "withTitles": 0
+      },
+      "ttfbMs": 6245,
+      "usage": {
+        "credits": 0,
+        "units": {
+          "responseTimeSeconds": 6.12
+        }
+      }
+    }
+  ],
+  "recordedAt": "2026-12-05T10:40:00.497Z",
+  "requestSummary": "https://frame.work (limit: 25)",
+  "sdkVersion": "0.13.0",
+  "summary": "Every URL on a site",
+  "unrecordedProviders": []
+}

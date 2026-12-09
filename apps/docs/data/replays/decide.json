@@ -1,0 +1,85 @@
+{
+  "capability": "decide",
+  "codeSnippet": "const { answers, citations } = await web.decide(\n  context,\n  { supportsUsb4, repairability, portFlexibility }\n);",
+  "defaultSpeed": 1,
+  "label": "decide",
+  "providers": [
+    {
+      "durationMs": 508,
+      "httpCalls": 1,
+      "id": "parallel",
+      "label": "Parallel",
+      "ok": true,
+      "optionsNote": "live-web grounded",
+      "rawBytes": 17283,
+      "rawPreview": "{\n  \"mode\": \"fast\",\n  \"answers\": {\n    \"portFlexibility\": {\n      \"type\": \"score\",\n      \"score\": 1.9872688995727728,\n      \"legend\": {\n        \"0\": \"Fixed minimal ports\",\n        \"1\": \"Standard fixed port mix\",\n        \"2\": \"User-swappable modular ports\"\n      },\n      \"probabilities\": {\n        \"0\": 0.0005599687392730596,\n        \"1\": 0.011611162948681234,\n        \"2\": 0.9878288683120457\n      },\n      \"confidence\": 0.9878288683120457\n    },\n    \"repairability\": {\n      \"type\": \"choice\",\n      \"choice\": \"Modular and user-repairable\",\n      \"probabilities\": {\n        \"Partially upgradeable\": 0.00428383052223183,\n        \"Modular and user-repairable\": 0.9938998823389513,\n        \"Sealed and non-repairable\": 0.0018162871388168985\n      },\n      \"confidence\": 0.9938998823389513\n    },\n    \"supportsUsb4\": {\n      \"type\": \"noul\",\n      \"noul\": 0.7687464825922824\n    }\n  },\n  \"usage\": {\n    \"input_tokens\": 4240,\n    \"output_tokens\": 0\n  },\n  \"citations\": [\n    {\n      \"url\": \"https://frame.work/laptop13\",\n      \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n      \"excerpts\": [\n        \"It’s yours.\\nUpdated for 2025 with AMD's latest Ryzen™ AI 300 Series processors, with up to 12 CPU cores.\\nConfigure now Configure now\\nOverview\\nUpgrades\\nSpecs\\nLinux\\nDownloads and guides\\nConfigure now\\n\\nFramework Laptop 13 is a thin, light, and fast 13.5” notebook that is simple to customize, upgrade, and repair, so it stays yours for longer.\\n\\nA top-down studio shot of an upside down Framework Laptop 13 showing expansion cards installation.\\n\\nCustomize\\n\\nExpansion Cards, keyboard languages, Bezel colors. It’s yours to choose.\\nA top-down studio shot of a Framework Laptop 13 showing mainboard upgrade.\\n\\nUpgrade\\n\\nUpgrade your processor generation-over-generation, and add more memory and storage whenever you need.\\nA top-down studio shot of a Framework Laptop 13 showing display installation.\\n\\nRepair\\n\\n...\\n\\nYou can upgrade your RAM whenever you need to unlock higher performance. Our latest generation supports up to a massive 96GB of high-speed DDR5.\\n\\nExpansion Cards\\n\\nExternal adapters are a thing of the past. The Framework Expansion Card system lets you choose exactly the ports you want and where you want them.\\n\\nExpansion Cards\\n\\nExternal adapters are a thing of the past. The Framework Expansion Card system lets you choose exa\n… (17,283 bytes total)",
+      "result": {
+        "answers": {
+          "portFlexibility": {
+            "choice": "5",
+            "confidence": 0.9878288683120457,
+            "probabilities": {
+              "1": 0.0005599687392730596,
+              "3": 0.011611162948681234,
+              "5": 0.9878288683120457
+            }
+          },
+          "repairability": {
+            "choice": "Modular and user-repairable",
+            "confidence": 0.9938998823389513,
+            "probabilities": {
+              "Partially upgradeable": 0.00428383052223183,
+              "Modular and user-repairable": 0.9938998823389513,
+              "Sealed and non-repairable": 0.0018162871388168985
+            }
+          },
+          "supportsUsb4": {
+            "probability": 0.7687464825922824
+          }
+        },
+        "citations": [
+          {
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13"
+          },
+          {
+            "title": "Framework Laptop 13 Pro review: Easy to build, frustrating to buy | PCWorld",
+            "url": "https://www.pcworld.com/article/3199054"
+          },
+          {
+            "title": "Framework | Framework Computer | Modular Laptops & PCs You Can Repair",
+            "url": "https://frame.work/"
+          },
+          {
+            "title": "Framework | Framework for Business",
+            "url": "https://frame.work/framework-for-business"
+          },
+          {
+            "title": "Framework | About Framework",
+            "url": "https://frame.work/about"
+          },
+          {
+            "title": "Framework | Introducing the Framework Laptop",
+            "url": "https://frame.work/blog/introducing-the-framework-laptop"
+          }
+        ]
+      },
+      "stats": {
+        "citations": 10,
+        "questions": 3,
+        "webGrounded": true
+      },
+      "ttfbMs": 507,
+      "usage": {
+        "units": {
+          "input_tokens": 4240
+        }
+      }
+    }
+  ],
+  "recordedAt": "2026-12-05T10:40:04.733Z",
+  "requestSummary": "3 closed questions (yes/no, choice, 1–5 rubric)",
+  "sdkVersion": "0.13.0",
+  "summary": "Closed questions, answered with probabilities",
+  "unrecordedProviders": ["Perplexity"]
+}

@@ -1,11 +1,11 @@
 ---
 name: fieldwork
-description: "Search the web, read and extract pages, map and crawl sites, answer and research questions, and parse documents through Fieldwork's one API over Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, Browserbase, Kernel, LlamaParse and Reducto, by remote MCP, stdio MCP or the TypeScript SDK. Use for live-web lookups, crawls, structured extraction, PDFs and batch enrichment scripts."
+description: "Search the web, read and extract pages, map and crawl sites, answer and research questions, and parse documents through Fieldwork's one API over Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto, by remote MCP, stdio MCP or the TypeScript SDK. Use for live-web lookups, crawls, structured extraction, PDFs and batch enrichment scripts."
 ---
 
 # Fieldwork
 
-One set of tools over eleven web providers. Each tool runs on exactly one provider. Nothing falls back: a provider that lacks a capability or option is never called for it, and an error never switches provider.
+One set of tools over twelve web providers. Each tool runs on exactly one provider. Nothing falls back: a provider that lacks a capability or option is never called for it, and an error never switches provider.
 
 ## Rules
 
@@ -45,7 +45,7 @@ The MCP tools appear under the `fieldwork` server, such as `fieldwork:search_web
 Climb only as far as the job needs.
 
 1. **`search_web`** when there is no URL yet. Shared filters: `limit`, `includeDomains`, `excludeDomains`, `publishedAfter`, `publishedBefore` (`YYYY-MM-DD`), `recency`, `country`, `language`. Passage budgets (where the provider supports them): `maxTokens` and `maxTokensPerResult` (Brave with `content: true`, Perplexity), `maxCharsPerResult` (Exa, Parallel), `maxCharsTotal` (Parallel), and `chunksPerSource` (Tavily). With `content: true` (Exa, Firecrawl, Tavily, Brave) each result carries its page text; use it and do not read those URLs again.
-2. **`search_by_image`** when you have an image's URL and need the pages it appears on (SerpApi, Google Lens). `match: "exact"` for the same image, `"visual"` for similar ones; `query` refines the search but cannot go with `"exact"`. Each match's `sourceUrl` is the page. Exact matches may name only the page, with no `url` for the image; a warning in `meta.warnings` means some links are Google redirects, so repeat with the SDK's `noCache: true`.
+2. **`search_by_image`** when you have an image's URL and need the pages it appears on (SerpApi Google Lens, or DataForSEO asynchronous Google Search by Image with `resume`). On SerpApi, `match: "exact"` finds the same image and `"visual"` finds similar ones; `query` refines the search but cannot go with `"exact"`. Each match's `sourceUrl` is the page. Exact matches may name only the page, with no `url` for the image; a warning in `meta.warnings` means some links are Google redirects, so repeat with the SDK's `noCache: true`.
 3. **`read_page`** for one known URL, **`read_pages`** for a list. URLs that fail come back in `failed` without failing the call; a 404 throws `NotFound`. Read the whole page and search it yourself; `query` returns passages that answer it as `excerpts`, and `maxCharsPerResult` / `maxContentChars` (Exa, Parallel), `maxCharsTotal` (Parallel), or `chunksPerSource` (Tavily, with `query`) cap passage and Markdown length at the provider. `maxAge: 0` forces a fresh fetch; a larger `maxAge` accepts a cached copy.
 4. **`map_site`, then `read_pages`** for a page on a large site: list the URLs, pick the few that matter, read those. Map does not read pages.
 5. **`crawl_site`** only for the text of many pages in one section. Start at the section's URL and set a small `limit`. The tool takes only `url`, `limit` and `resume`; to scope by path, use the SDK with Firecrawl's `includePaths`, `excludePaths` (regular expressions on the path) and `maxDiscoveryDepth`. Map plus `read_pages` is often cheaper.
@@ -61,22 +61,22 @@ Climb only as far as the job needs.
 
 | Job | Gateway default | Choose instead |
 | --- | --- | --- |
-| Search | Exa | Brave for lexical/keyword queries, search operators and token-budgeted chunks (`content: true`); Parallel for objective-driven semantic excerpts; Perplexity for hybrid token-budgeted snippets; SerpApi for Google/Bing SERPs and verticals through the SDK's `engine` |
-| Images | Brave | SerpApi |
-| Image source (where an image appears) | SerpApi (Google Lens) | The SDK's `engine`: `google_reverse_image`, `bing_reverse_image`, `yandex_images` |
+| Search | Exa | Brave for lexical/keyword queries, search operators and token-budgeted chunks (`content: true`); Parallel for objective-driven semantic excerpts; Perplexity for hybrid token-budgeted snippets; SerpApi or DataForSEO for Google/Bing SERPs and AI Overviews |
+| Images | Brave | SerpApi, DataForSEO |
+| Image source (where an image appears) | SerpApi (Google Lens) | DataForSEO (async Google Search by Image with `resume`), or SerpApi's `engine`: `google_reverse_image`, `bing_reverse_image`, `yandex_images` |
 | Read | Firecrawl | Exa for clean full text and PDFs at a URL; Browserbase with `country` to fetch through a proxy; Kernel when the content loads with JavaScript |
 | Extract | Firecrawl | Parallel when each field needs its citation (`fields`) |
-| Answer | Exa | Parallel to restrict cited domains; Perplexity |
+| Answer | Exa | Parallel to restrict cited domains; Perplexity; DataForSEO for scraped ChatGPT/Gemini answers |
 | Research | Exa | Parallel when each field needs its source |
 | Map, crawl | Firecrawl | Tavily |
 | Parse | Firecrawl (Markdown, `pages` per page) | Reducto when word and table-cell positions matter; LlamaParse also places words and lines and can leave out hidden text |
 | Entities, decisions | Parallel | Perplexity for pure-context `decide` (`citations` is empty; Parallel's `decide` searches the live web) |
-| Usage | Firecrawl | Tavily, SerpApi, Browserbase |
+| Usage | Firecrawl | Tavily, SerpApi, DataForSEO, Browserbase |
 
 ## Cost
 
 - Crawls, `read_pages` and PDFs bill per page. Research and crawl jobs cost the most; browsers bill for as long as they are open. Set `limit`, crawl a section rather than a site, and take the cheaper tool when it does the job.
-- Run `check_usage` (Firecrawl, Tavily, SerpApi, Browserbase) before a large crawl or batch. Results carry `meta.usage` when the provider reports cost; a Kernel read reports the browser time it billed as `units.uptime_ms`, or a warning in `meta.warnings` when Kernel does not report it within 15 seconds or the browser could not be deleted.
+- Run `check_usage` (Firecrawl, Tavily, SerpApi, DataForSEO, Browserbase) before a large crawl or batch. Results carry `meta.usage` when the provider reports cost; a Kernel read reports the browser time it billed as `units.uptime_ms`, or a warning in `meta.warnings` when Kernel does not report it within 15 seconds or the browser could not be deleted.
 - To get a file's bytes (a PDF to hash, an image to store) in the SDK, use `web.download(url)` with `firecrawl()` or `kernel()` (50 MiB) or `browserbase()` (5 MB). It returns `{ url, bytes, contentType }` and throws `NotAFile` for an HTML page and `TooLarge` over the limit. No MCP tool returns file bytes.
 - For long PDFs through Firecrawl in the SDK, cap pages with `parsers: [{ type: "pdf", maxPages: 20 }]`.
 - An error with a `jobId` is never `retryable`; `RateLimited` comes with `retryAfter` seconds. The SDK already repeats a 429, 5xx or dropped connection twice before throwing.

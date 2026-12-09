@@ -1,0 +1,682 @@
+---
+import type { CompareCapabilityView } from "../../lib/compare-data";
+import CompareRaw from "./compare-raw.astro";
+
+interface Props {
+  view: CompareCapabilityView;
+}
+
+const { view } = Astro.props;
+
+const firstSearchRow = view.searchRows?.[0];
+const firstSearchItem = firstSearchRow?.items[0];
+---
+
+<section aria-label={`${view.label} normalized and raw output`} class="home-wrap pt-4 pb-12">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <h2 class="type-title m-0 text-ink">What came back</h2>
+
+      {view.capability === "search" && (
+        <div class="hidden items-center gap-2 lg:flex" data-normalized-legend>
+          <span aria-hidden="true" class="inline-block size-3 rounded-[2px] bg-contour" />
+          <span class="type-small text-graphite">Same host as the selected result</span>
+        </div>
+      )}
+
+      {view.capability === "read" && (
+        <span class="type-small text-graphite" data-normalized-legend>Height shows length (log scale)</span>
+      )}
+
+      {view.capability === "extract" && (
+        <div class="flex items-center gap-2" data-normalized-legend>
+          <span aria-hidden="true" class="inline-block size-3.5 rounded-[3px] bg-contour" />
+          <span class="type-small text-graphite">Cited field</span>
+        </div>
+      )}
+    </div>
+
+    <div
+      aria-label="Output view"
+      class="inline-flex items-center gap-0.5 rounded-[9px] border border-rule bg-wash p-[3px]"
+      role="group"
+    >
+      <button
+        aria-pressed="true"
+        class="compare-seg type-small inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 text-graphite"
+        data-view-mode="normalized"
+        type="button"
+      >Normalized</button>
+      <button
+        aria-pressed="false"
+        class="compare-seg type-small inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 text-graphite"
+        data-view-mode="raw"
+        type="button"
+      >Raw</button>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    {/* NORMALIZED PANE */}
+    <div data-pane-normalized>
+      {/* 1. SEARCH */}
+      {view.capability === "search" && view.searchRows !== undefined && (
+        <div>
+          {/* Desktop full-width 5-column host matrix + horizontal inspection bar below so zero hostnames truncate */}
+          <div class="hidden flex-col gap-6 lg:flex">
+            <div class="overflow-clip rounded-[8px] border border-rule bg-paper">
+              <div class="flex h-11 items-center gap-2 border-b border-ink bg-wash px-5">
+                <div class="type-small w-[120px] shrink-0 font-medium text-graphite">Provider</div>
+                {[1, 2, 3, 4, 5].map((rank) => (
+                  <div class="type-small flex-1 px-2.5 font-medium text-graphite tabular-nums">{rank}</div>
+                ))}
+              </div>
+              <div class="divide-y divide-rule">
+                {view.searchRows.map((row, rowIdx) => (
+                  <div
+                    class="compare-reveal flex h-[52px] items-center gap-2 px-5 transition-opacity"
+                    data-arrived="true"
+                    data-reveal-provider={row.id}
+                  >
+                    <div class="type-small w-[120px] shrink-0 font-medium text-ink">{row.label}</div>
+                    {row.items.slice(0, 5).map((item, idx) => {
+                      const isFirst = rowIdx === 0 && idx === 0;
+                      const scoreText =
+                        item.score === undefined ? "" : `Score ${item.score.toFixed(2)}`;
+                      const dateText =
+                        item.publishedAt === undefined
+                          ? "No date returned"
+                          : `Published ${item.publishedAt.slice(0, 10)}`;
+                      return (
+                        <button
+                          aria-pressed={isFirst ? "true" : "false"}
+                          class="compare-host-pill type-small h-9 min-w-0 flex-1 cursor-pointer truncate rounded-[4px] bg-transparent px-2.5 text-left text-ink transition-colors hover:bg-wash"
+                          data-avg={row.avgLabel}
+                          data-date={dateText}
+                          data-host={item.host}
+                          data-provider-id={row.id}
+                          data-provider-label={row.label}
+                          data-rank-label={`Result ${idx + 1} of ${row.items.length}`}
+                          data-score={scoreText}
+                          data-search-cell
+                          data-snippet={item.snippet ?? ""}
+                          data-title={item.title ?? item.url}
+                          data-url={item.url}
+                          title={`${item.host} — ${item.title ?? item.url}`}
+                          type="button"
+                        >{item.host}</button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {firstSearchRow !== undefined && firstSearchItem !== undefined && (
+              <aside class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 border-y border-rule py-6">
+                <div class="flex min-w-0 flex-col gap-2">
+                  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span class="type-small font-medium text-map-blue" data-detail-provider>
+                      {firstSearchRow.label}
+                    </span>
+                    <span class="type-small text-graphite tabular-nums" data-detail-rank>
+                      Result 1 of {firstSearchRow.items.length}
+                    </span>
+                    <span class="type-small text-graphite tabular-nums" data-detail-score>
+                      {firstSearchItem.score === undefined ? "" : `Score ${firstSearchItem.score.toFixed(2)}`}
+                    </span>
+                  </div>
+                  <h3 class="type-body m-0 font-medium text-ink" data-detail-title>
+                    {firstSearchItem.title ?? firstSearchItem.url}
+                  </h3>
+                  <a
+                    class="type-small block truncate font-mono text-map-blue underline-offset-4 hover:underline"
+                    data-detail-url
+                    href={firstSearchItem.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >{firstSearchItem.url.replace(/^https?:\/\//u, "")}</a>
+                  <div class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                    <span class="type-small text-graphite tabular-nums" data-detail-date>
+                      {firstSearchItem.publishedAt === undefined
+                        ? "No date returned"
+                        : `Published ${firstSearchItem.publishedAt.slice(0, 10)}`}
+                    </span>
+                    <span class="type-small text-graphite tabular-nums" data-detail-avg>
+                      {firstSearchRow.avgLabel}
+                    </span>
+                  </div>
+                </div>
+                <p class="type-body m-0 max-w-[65ch] text-graphite" data-detail-snippet>
+                  {firstSearchItem.snippet ?? "No snippet returned (titles and URLs only)."}
+                </p>
+              </aside>
+            )}
+          </div>
+
+          {/* Phone / tablet: wrapped provider chip strip + stacked results */}
+          <div class="flex flex-col gap-4 lg:hidden">
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Choose provider results">
+              {view.searchRows.map((row) => (
+                <button
+                  aria-pressed={row.id === view.defaultSelectedId ? "true" : "false"}
+                  class="compare-chip type-small inline-flex h-11 shrink-0 cursor-pointer items-center rounded-[6px] border border-rule bg-paper px-3.5 text-graphite"
+                  data-provider-chip={row.id}
+                  type="button"
+                >{row.label}</button>
+              ))}
+            </div>
+            {view.searchRows.map((row) => (
+              <div
+                class="divide-y divide-rule overflow-clip rounded-[8px] border border-rule bg-paper"
+                data-provider-panel={row.id}
+                hidden={row.id !== view.defaultSelectedId}
+              >
+                {row.items.map((item, itemIdx) => (
+                  <article
+                    class="flex flex-col gap-1.5 p-4"
+                    data-extra-result={itemIdx >= 2 ? "true" : undefined}
+                    hidden={itemIdx >= 2}
+                  >
+                    <span class="type-small text-map-blue">{item.host}</span>
+                    <a
+                      class="type-body font-medium text-ink underline-offset-4 hover:underline"
+                      href={item.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >{item.title ?? item.url}</a>
+                    {item.snippet !== undefined && item.snippet !== "" && (
+                      <p class="type-small m-0 text-graphite">{item.snippet}</p>
+                    )}
+                  </article>
+                ))}
+                {row.items.length > 2 && (
+                  <button
+                    class="type-small flex min-h-11 w-full cursor-pointer items-center justify-center bg-wash px-4 font-medium text-map-blue hover:underline"
+                    data-show-more-results
+                    type="button"
+                  >Show {row.items.length - 2} more results</button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 2. READ */}
+      {view.capability === "read" && view.readSilhouettes !== undefined && (
+        <div class="flex flex-col gap-6">
+          <div class="grid grid-cols-2 divide-y divide-rule overflow-clip rounded-[8px] border border-rule bg-paper sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+            {view.readSilhouettes.map((item) => {
+              const active = item.id === view.defaultSelectedId;
+              return (
+                <button
+                  aria-pressed={active ? "true" : "false"}
+                  class="compare-read-card compare-reveal flex cursor-pointer flex-col gap-4 p-5 text-left transition-colors hover:bg-wash"
+                  data-arrived="true"
+                  data-read-card={item.id}
+                  data-reveal-provider={item.id}
+                  type="button"
+                >
+                  <span class="flex w-full items-baseline justify-between gap-2">
+                    <span class="compare-read-name type-body font-medium text-ink">{item.label}</span>
+                    <span class="type-small text-graphite tabular-nums">{item.durationLabel}</span>
+                  </span>
+                  <span class="flex h-[120px] w-full items-end border-b border-rule">
+                    <span
+                      class="compare-read-body block w-6 rounded-t-[2px] bg-ink transition-colors"
+                      style={`height: ${item.heightPct}%;`}
+                    />
+                  </span>
+                  <span class="flex flex-col gap-0.5 tabular-nums">
+                    <span class="compare-read-words type-small font-medium text-ink">
+                      {item.words.toLocaleString("en-US")} words
+                    </span>
+                    <span class="type-small text-graphite">
+                      {item.headings} headings{item.images > 0 ? `, ${item.images} ${item.images === 1 ? "image" : "images"}` : ""}
+                    </span>
+                    <span class="type-small text-graphite">
+                      {item.statusCode === undefined ? "No status code" : `HTTP ${item.statusCode}`}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {view.readSilhouettes.map((item) => (
+            <div
+              class="overflow-clip rounded-[8px] border border-rule bg-paper"
+              data-read-preview={item.id}
+              hidden={item.id !== view.defaultSelectedId}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule bg-wash px-5 py-3">
+                <span class="type-small font-mono font-medium text-ink">{item.id}.markdown</span>
+                <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <span>{item.words.toLocaleString("en-US")} words</span>
+                  <span>{item.chars.toLocaleString("en-US")} chars</span>
+                  <span>{item.headings} headings</span>
+                  {item.statusCode !== undefined && <span>HTTP {item.statusCode}</span>}
+                </div>
+              </div>
+              <pre class="type-small m-0 max-h-[340px] overflow-auto p-5 font-mono whitespace-pre-wrap text-ink">{item.markdown}</pre>
+              {item.markdown.length < item.chars && (
+                <div class="type-small border-t border-rule bg-wash px-5 py-2.5 text-graphite tabular-nums">
+                  Showing first {item.markdown.length.toLocaleString("en-US")} of {item.chars.toLocaleString("en-US")} characters
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 3. EXTRACT */}
+      {view.capability === "extract" &&
+        view.extractRows !== undefined &&
+        view.extractProviders !== undefined && (
+          <div class="overflow-x-auto rounded-[8px] border border-rule bg-paper">
+            <table class="w-full min-w-[760px] border-collapse text-left">
+              <thead>
+                <tr class="border-b border-ink bg-wash">
+                  <th class="type-small w-[180px] px-5 py-3 font-medium text-graphite" scope="col">Field</th>
+                  {view.extractProviders.map((p) => (
+                    <th
+                      class="compare-extract-col type-small px-5 py-3 font-medium text-ink tabular-nums"
+                      data-extract-col={p.id}
+                      data-selected={String(p.id === view.defaultSelectedId)}
+                      scope="col"
+                    >
+                      <span class="inline-flex items-baseline gap-2.5">
+                        <span>{p.label}</span>
+                        <span class="text-graphite">{p.durationLabel}</span>
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-rule">
+                {view.extractRows.map((row) => (
+                  <tr>
+                    <th class="type-small align-top px-5 py-4 font-mono text-ink" scope="row">{row.field}</th>
+                    {row.cells.map((cell) => (
+                      <td
+                        class:list={[
+                          "compare-reveal align-top px-5 py-4 transition-opacity",
+                          cell.citation !== undefined && "bg-selected-wash",
+                        ]}
+                        data-arrived="true"
+                        data-reveal-provider={cell.providerId}
+                      >
+                        {cell.value === null ? (
+                          <span class="type-small text-graphite">Not returned</span>
+                        ) : cell.citation !== undefined ? (
+                          <div>
+                            <p class="type-small m-0 text-ink">{cell.value}</p>
+                            {cell.citation.citations.length > 0 && (
+                              <details class="mt-2.5 border-t border-contour pt-2" open={row.field === view.extractFirstCitedField}>
+                                <summary class="type-small flex min-h-11 cursor-pointer items-center justify-between gap-2 font-medium text-map-blue">
+                                  <span>
+                                    {cell.citation.confidence !== undefined
+                                      ? `${cell.citation.confidence.charAt(0).toUpperCase()}${cell.citation.confidence.slice(1)} confidence, `
+                                      : ""}
+                                    {cell.citation.citations.length} {cell.citation.citations.length === 1 ? "citation" : "citations"}
+                                  </span>
+                                  <span class="type-small font-mono text-graphite">{cell.citation.citations[0]?.host}</span>
+                                </summary>
+                                <div class="mt-1.5 flex flex-col gap-1.5">
+                                  {cell.citation.citations[0]?.excerpt !== undefined && (
+                                    <p class="type-small m-0 text-graphite">
+                                      &ldquo;{cell.citation.citations[0].excerpt}&rdquo;
+                                    </p>
+                                  )}
+                                  {cell.citation.reasoning !== undefined && (
+                                    <p class="type-small m-0 text-graphite">{cell.citation.reasoning}</p>
+                                  )}
+                                </div>
+                              </details>
+                            )}
+                          </div>
+                        ) : cell.literalNotSpecified ? (
+                          <span class="type-small text-graphite">&ldquo;{cell.value}&rdquo;</span>
+                        ) : (
+                          <span class="type-small text-ink">{cell.value}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+      {/* 4. ANSWER */}
+      {view.capability === "answer" && view.answerCards !== undefined && (
+        <div class="divide-y divide-rule overflow-clip rounded-[8px] border border-rule bg-paper">
+          {view.answerCards.map((card) => (
+            <article
+              class="compare-reveal flex flex-col gap-3 p-5 transition-opacity sm:p-6"
+              data-arrived="true"
+              data-reveal-provider={card.id}
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="flex flex-wrap items-baseline gap-3">
+                  <h3 class="type-body m-0 font-medium text-ink">{card.label}</h3>
+                  {card.optionsNote !== undefined && (
+                    <span class="type-small font-mono text-graphite">{card.optionsNote}</span>
+                  )}
+                </div>
+                <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <span>{card.words} words</span>
+                  <span>{card.citationsCount} citations</span>
+                  {card.hasContinuation && <span>follow-up id</span>}
+                  {card.costLabel !== "—" && <span>{card.costLabel}</span>}
+                  <span class="font-medium text-ink">{card.durationLabel}</span>
+                </div>
+              </div>
+              <p class="type-body m-0 max-w-4xl text-ink">{card.answer}</p>
+              {card.citations.length > 0 && (
+                <div class="flex flex-wrap gap-2 pt-1">
+                  {card.citations.map((c) => (
+                    <a
+                      class="type-small inline-flex min-h-11 items-center rounded-[6px] border border-rule bg-wash px-3 font-mono text-map-blue underline-offset-4 hover:underline"
+                      href={c.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      title={c.title ?? c.url}
+                    >{c.host}</a>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 5. RESEARCH */}
+      {view.capability === "research" && view.researchReports !== undefined && (
+        <div class="divide-y divide-rule overflow-clip rounded-[8px] border border-rule bg-paper">
+          {view.researchReports.map((report) => (
+            <article
+              class="compare-reveal flex flex-col gap-3 p-5 transition-opacity sm:p-6"
+              data-arrived="true"
+              data-reveal-provider={report.id}
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="flex flex-wrap items-baseline gap-3">
+                  <h3 class="type-body m-0 font-medium text-ink">{report.label}</h3>
+                  {report.optionsNote !== undefined && (
+                    <span class="type-small font-mono text-graphite">{report.optionsNote}</span>
+                  )}
+                </div>
+                <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <span>{report.words.toLocaleString("en-US")} words{report.isJson ? " (JSON)" : ""}</span>
+                  <span>{report.sourcesCount} sources</span>
+                  <span>{report.pollsCount} polls</span>
+                  {report.costLabel !== "—" && <span>{report.costLabel}</span>}
+                  <span class="font-medium text-ink">{report.durationLabel}</span>
+                </div>
+              </div>
+              <pre class="type-small m-0 max-h-[260px] overflow-auto rounded-[6px] bg-wash p-4 font-mono whitespace-pre-wrap text-ink">{report.output}</pre>
+              {report.isJson && report.sourcesCount === 0 && (
+                <p class="type-small m-0 text-graphite">
+                  {report.label} returned structured JSON; normalized report.sources is empty.
+                </p>
+              )}
+              {report.sources.length > 0 && (
+                <div class="flex flex-wrap gap-2">
+                  {report.sources.map((s) => (
+                    <a
+                      class="type-small inline-flex min-h-11 items-center rounded-[6px] border border-rule bg-paper px-3 font-mono text-map-blue underline-offset-4 hover:underline"
+                      href={s.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      title={s.title ?? s.url}
+                    >{s.host}</a>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 6. IMAGES */}
+      {view.capability === "images" && view.imageProviders !== undefined && (
+        <div class="flex flex-col gap-5">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Choose image provider">
+            {view.imageProviders.map((prov) => (
+              <button
+                aria-pressed={prov.id === view.defaultSelectedId ? "true" : "false"}
+                class="compare-chip type-small inline-flex h-11 cursor-pointer items-center gap-2 rounded-[6px] border border-rule bg-paper px-3.5 text-graphite"
+                data-provider-chip={prov.id}
+                type="button"
+              >
+                <span>{prov.label}</span>
+                <span class="tabular-nums">{prov.durationLabel}</span>
+              </button>
+            ))}
+          </div>
+
+          {view.imageProviders.map((prov) => (
+            <div
+              class="compare-reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              data-arrived="true"
+              data-provider-panel={prov.id}
+              data-reveal-provider={prov.id}
+              hidden={prov.id !== view.defaultSelectedId}
+            >
+              {prov.items.map((img) => (
+                <article class="flex flex-col overflow-clip rounded-[8px] border border-rule bg-paper">
+                  <div class="relative aspect-[16/10] w-full overflow-hidden bg-wash">
+                    <img
+                      alt={img.title ?? img.description ?? "Returned image"}
+                      class="size-full object-cover"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                      src={img.displayUrl}
+                    />
+                  </div>
+                  <div class="flex flex-1 flex-col justify-between gap-2 p-4">
+                    <p class="type-small m-0 font-medium text-ink">
+                      {img.title ?? img.description ?? "Untitled image"}
+                    </p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      {img.sourceUrl !== undefined ? (
+                        <a
+                          class="type-small truncate font-mono text-map-blue underline-offset-4 hover:underline"
+                          href={img.sourceUrl}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >{img.sourceHost}</a>
+                      ) : (
+                        <span class="type-small text-graphite">No source page</span>
+                      )}
+                      <span class="type-small text-graphite tabular-nums">
+                        {img.width !== undefined && img.height !== undefined
+                          ? `${img.width} × ${img.height}`
+                          : "No size"}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 7. MAP */}
+      {view.capability === "map" && view.mapProviders !== undefined && (
+        <div class="grid gap-6 lg:grid-cols-2">
+          {view.mapProviders.map((prov) => (
+              <div
+                class="compare-reveal overflow-clip rounded-[8px] border border-rule bg-paper transition-opacity"
+                data-arrived="true"
+                data-reveal-provider={prov.id}
+              >
+                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule bg-wash px-5 py-3.5">
+                  <div class="flex items-baseline gap-2.5">
+                    <span class="type-body font-medium text-ink">{prov.label}</span>
+                    {prov.optionsNote !== undefined && (
+                      <span class="type-small font-mono text-graphite">{prov.optionsNote}</span>
+                    )}
+                  </div>
+                  <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                    <span>{prov.urlsCount} URLs</span>
+                    {prov.withTitles > 0 && <span>{prov.withTitles} titled</span>}
+                    <span class="font-medium text-ink">{prov.durationLabel}</span>
+                  </div>
+                </div>
+              {prov.links.length === 0 ? (
+                <div class="p-6">
+                  <p class="type-body m-0 font-medium text-ink">0 URLs returned</p>
+                  <p class="type-small mt-1 mb-0 text-graphite">
+                    The call succeeded ({prov.costLabel}) with an empty links array.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <ul class="m-0 divide-y divide-rule list-none p-0">
+                    {prov.links.map((link) => (
+                      <li class="flex flex-col gap-0.5 px-5 py-3">
+                        {link.title !== undefined && (
+                          <span class="type-small font-medium text-ink">{link.title}</span>
+                        )}
+                        <a
+                          class="type-small truncate font-mono text-map-blue underline-offset-4 hover:underline"
+                          href={link.url}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >{link.url}</a>
+                      </li>
+                    ))}
+                  </ul>
+                  {prov.urlsCount > prov.links.length && (
+                    <div class="type-small border-t border-rule bg-wash px-5 py-2.5 text-graphite tabular-nums">
+                      Showing first {prov.links.length} of {prov.urlsCount} URLs
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 8. PARSE */}
+      {view.capability === "parse" && view.parseProviders !== undefined && (
+        <div class="grid gap-6 lg:grid-cols-3">
+          {view.parseProviders.map((prov) => {
+            const firstBlock = prov.blocksSample[0];
+            return (
+              <div
+                class="compare-reveal flex flex-col overflow-clip rounded-[8px] border border-rule bg-paper transition-opacity"
+                data-arrived="true"
+                data-reveal-provider={prov.id}
+              >
+                <div class="flex items-baseline justify-between border-b border-rule bg-wash px-5 py-3.5">
+                  <span class="type-body font-medium text-ink">{prov.label}</span>
+                  <div class="type-small flex items-baseline gap-3 text-graphite tabular-nums">
+                    <span>{prov.costLabel}</span>
+                    <span class="font-medium text-ink">{prov.durationLabel}</span>
+                  </div>
+                </div>
+                <div class="flex flex-1 flex-col gap-4 p-5">
+                  <dl class="m-0 grid grid-cols-2 gap-3 tabular-nums">
+                    <div>
+                      <dt class="type-small text-graphite">Blocks</dt>
+                      <dd class="type-body m-0 font-medium text-ink">{prov.blocks}</dd>
+                    </div>
+                    <div>
+                      <dt class="type-small text-graphite">Word boxes</dt>
+                      <dd class="type-body m-0 font-medium text-ink">{prov.wordBoxes}</dd>
+                    </div>
+                    <div>
+                      <dt class="type-small text-graphite">Line boxes</dt>
+                      <dd class="type-body m-0 font-medium text-ink">{prov.lineBoxes}</dd>
+                    </div>
+                    <div>
+                      <dt class="type-small text-graphite">Polls</dt>
+                      <dd class="type-body m-0 font-medium text-ink">{prov.pollsCount}</dd>
+                    </div>
+                  </dl>
+                  <div class="border-t border-rule pt-3">
+                    <span class="type-small text-graphite">Markdown</span>
+                    <pre class="type-small mt-1 mb-0 overflow-x-auto rounded-[6px] bg-wash p-3 font-mono whitespace-pre-wrap break-words text-ink">{prov.markdown}</pre>
+                  </div>
+                  {firstBlock?.box !== undefined && (
+                    <div class="border-t border-rule pt-3">
+                      <span class="type-small text-graphite">First block ({firstBlock.type})</span>
+                      <pre class="type-small mt-1 mb-0 rounded-[6px] bg-wash p-3 font-mono text-ink tabular-nums">{`left: ${firstBlock.box.left.toFixed(3)}, top: ${firstBlock.box.top.toFixed(3)}\nwidth: ${firstBlock.box.width.toFixed(3)}, height: ${firstBlock.box.height.toFixed(3)}`}</pre>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 9. DECIDE */}
+      {view.capability === "decide" && view.decideProviders !== undefined && (
+        <div class="flex flex-col gap-5">
+          {view.decideProviders.map((prov) => (
+            <div
+              class="compare-reveal overflow-clip rounded-[8px] border border-rule bg-paper transition-opacity"
+              data-arrived="true"
+              data-reveal-provider={prov.id}
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule bg-wash px-5 py-3.5">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="type-body font-medium text-ink">{prov.label}</span>
+                  {prov.optionsNote !== undefined && (
+                    <span class="type-small text-graphite">{prov.optionsNote}</span>
+                  )}
+                </div>
+                <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <span>{prov.citationsCount} web citations</span>
+                  <span>{prov.costLabel}</span>
+                  <span class="font-medium text-ink">{prov.durationLabel}</span>
+                </div>
+              </div>
+              <div class="grid gap-4 p-5 md:grid-cols-3">
+                {prov.questions.map((q) => (
+                  <div class="flex flex-col gap-2 rounded-[6px] bg-wash p-4">
+                    <span class="type-small font-mono text-graphite">{q.key}</span>
+                    <div class="flex items-baseline justify-between gap-2 tabular-nums">
+                      <span class="type-body font-medium text-ink">{q.label}</span>
+                      <span class="type-small text-graphite">{q.pctLabel}</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-[3px] bg-rule">
+                      <div
+                        class="h-full rounded-[3px] bg-map-blue"
+                        style={`width: ${(q.probability * 100).toFixed(1)}%;`}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {prov.citations.length > 0 && (
+                <div class="flex flex-wrap gap-2 border-t border-rule px-5 py-4">
+                  {prov.citations.map((c) => (
+                    <a
+                      class="type-small inline-flex min-h-11 items-center rounded-[6px] border border-rule bg-paper px-3 font-mono text-map-blue underline-offset-4 hover:underline"
+                      href={c.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      title={c.title ?? c.url}
+                    >{c.host}</a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    {/* RAW PANE */}
+    <CompareRaw view={view} />
+  </div>
+</section>

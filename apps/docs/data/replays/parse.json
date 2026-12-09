@@ -1,0 +1,171 @@
+{
+  "capability": "parse",
+  "codeSnippet": "const doc = await web.parse(file);",
+  "defaultSpeed": 1,
+  "label": "parse",
+  "providers": [
+    {
+      "durationMs": 2303,
+      "httpCalls": 1,
+      "id": "firecrawl",
+      "label": "Firecrawl",
+      "ok": true,
+      "optionsNote": "blocks: true",
+      "rawBytes": 1168,
+      "rawPreview": "{\n  \"success\": true,\n  \"data\": {\n    \"markdown\": \"Fieldwork test document\",\n    \"metadata\": {\n      \"scrapeId\": \"01a245ca-12cd-779e-9b2c-94e2a523ae19\",\n      \"sourceURL\": \"test-document.pdf\",\n      \"url\": \"https://parse.firecrawl.dev/uploads/test-document.pdf\",\n      \"statusCode\": 200,\n      \"numPages\": 1,\n      \"contentType\": \"application/pdf\",\n      \"proxyUsed\": \"basic\",\n      \"totalPages\": 1,\n      \"creditsUsed\": 1,\n      \"concurrencyLimited\": false\n    },\n    \"blocks\": [\n      {\n        \"pageNumber\": 1,\n        \"width\": 1700,\n        \"height\": 2200,\n        \"status\": \"ok\",\n        \"items\": [\n          {\n            \"id\": \"p1.b0\",\n            \"type\": \"page_header\",\n            \"label\": \"text\",\n            \"bbox\": [\n              0.1206,\n              0.0682,\n              0.5424,\n              0.0923\n            ],\n            \"content\": \"Fieldwork test document\",\n            \"markdownSpan\": [\n              0,\n              23\n            ],\n            \"readingOrder\": 0,\n            \"source\": \"native_text\",\n            \"confidence\": {\n              \"layout\": 0.6338,\n              \"ocr\": null\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "result": {
+        "blocksSample": [
+          {
+            "box": {
+              "height": 0.024099999999999996,
+              "left": 0.1206,
+              "top": 0.0682,
+              "width": 0.4218
+            },
+            "page": 1,
+            "text": "Fieldwork test document",
+            "type": "page_header",
+            "wordCount": 0
+          }
+        ],
+        "markdown": "Fieldwork test document",
+        "pageCount": 1
+      },
+      "stats": {
+        "blocks": 1,
+        "lineBoxes": 0,
+        "pages": 1,
+        "tableCells": 0,
+        "wordBoxes": 0,
+        "words": 3
+      },
+      "ttfbMs": 2302,
+      "usage": {
+        "credits": 1
+      }
+    },
+    {
+      "durationMs": 3201,
+      "httpCalls": 5,
+      "id": "reducto",
+      "label": "Reducto",
+      "ok": true,
+      "optionsNote": "wordBoxes: true",
+      "polls": [
+        {
+          "atMs": 1131,
+          "statusCode": 200
+        },
+        {
+          "atMs": 1304,
+          "statusCode": 200
+        },
+        {
+          "atMs": 1983,
+          "statusCode": 200
+        },
+        {
+          "atMs": 3200,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 5174,
+      "rawPreview": "{\n  \"status\": \"Completed\",\n  \"result\": {\n    \"response_type\": \"parse\",\n    \"job_id\": \"1d05388a-fc35-4665-99cc-6c8e15178022\",\n    \"duration\": 0.6432483196258545,\n    \"pdf_url\": \"https://prod-storage20241010144745140900000001.s3.amazonaws.com/org/0cef0586-5272-48ed-83f1-147ab9b16593/6aec7567-b3dd-426d-9c0d-8ed20fdd41c4.pdf?[signed-params-redacted]\",\n    \"studio_link\": \"https://studio.reducto.ai/job/1d05388a-fc35-4665-99cc-6c8e15178022\",\n    \"usage\": {\n      \"num_pages\": 1,\n      \"credits\": null,\n      \"credit_breakdown\": null,\n      \"page_billing_breakdown\": null,\n      \"non_empty_cell_count\": null,\n      \"usage_breakdown\": {\n        \"parse_model\": \"R-1\",\n        \"tier\": \"Default\",\n        \"parse_pages\": 1,\n        \"parse_native_pages\"\n… (5,174 bytes total)",
+      "result": {
+        "blocksSample": [
+          {
+            "box": {
+              "height": 0.02199999999999999,
+              "left": 0.119,
+              "top": 0.069,
+              "width": 0.42500000000000004
+            },
+            "page": 1,
+            "text": "Fieldwork test document",
+            "type": "Title",
+            "wordCount": 3
+          }
+        ],
+        "markdown": "# Fieldwork test document",
+        "pageCount": 1
+      },
+      "stats": {
+        "blocks": 1,
+        "lineBoxes": 0,
+        "pages": 1,
+        "tableCells": 0,
+        "wordBoxes": 3,
+        "words": 4
+      },
+      "ttfbMs": 659,
+      "usage": {
+        "units": {
+          "pages": 1
+        }
+      }
+    },
+    {
+      "durationMs": 3725,
+      "httpCalls": 5,
+      "id": "llamaparse",
+      "label": "LlamaParse",
+      "ok": true,
+      "optionsNote": "tier: \"cost_effective\", wordBoxes: true",
+      "polls": [
+        {
+          "atMs": 1605,
+          "statusCode": 200
+        },
+        {
+          "atMs": 2234,
+          "statusCode": 200
+        },
+        {
+          "atMs": 3415,
+          "statusCode": 200
+        },
+        {
+          "atMs": 3724,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 5438,
+      "rawPreview": "{\n  \"groundedItems\": [\n    {\n      \"page_number\": 1,\n      \"page_width\": 612,\n      \"page_height\": 792,\n      \"success\": true,\n      \"items\": [\n        {\n          \"type\": \"heading\",\n          \"md\": \"# Fieldwork test document\",\n          \"value\": \"Fieldwork test document\",\n          \"level\": 1,\n          \"bbox\": [\n            {\n              \"start_index\": 0,\n              \"end_index\": 24,\n              \"x\": 72.22,\n              \"y\": 48.31,\n              \"w\": 260.1,\n              \"h\": 24.03,\n              \"confidence\": 0.844,\n              \"label\": \"text\"\n            }\n          ],\n          \"grounding\": {\n            \"source\": \"md\",\n            \"lines\": [\n              {\n                \"span\": [\n                  2,\n                  25\n                ],\n                \"bbox\": {\n                  \"x\": 74.06,\n                  \"y\": 54.77,\n                  \"w\": 257.52,\n                  \"h\": 17.57\n                },\n                \"words\": [\n                  {\n                    \"span\": [\n                      2,\n                      11\n                    ],\n                    \"bbox\": {\n                      \"x\": 74.06,\n                      \"y\": 54.77,\n                      \"w\": 100.63,\n                      \"h\": 17.57\n                    }\n                  },\n                  {\n                    \"span\": [\n                      12,\n                      16\n                    ],\n                    \"bbox\": {\n                      \"x\": 181.68,\n                      \"y\": 55.94,\n                      \"w\": 37.85,\n                      \"h\": 16.39\n                    }\n                  },\n                  {\n                    \"span\": [\n                      17,\n                      25\n                    ],\n                    \"bbox\": {\n                      \"x\": 227.54,\n                      \"y\": 54.77,\n                      \"w\": 104.04,\n                      \"h\": 17.57\n                    }\n                  }\n                ]\n              }\n            ]\n          }\n        }\n      ],\n      \"extraction_words\": []\n    }\n  ],\n  \"job\": {\n    \"job\": {\n      \"user_metadata\": null,\n      \"id\": \"pjb-cb7yh55ohyhtsfr55abwcbrl37r7\",\n      \"created_at\": \"2026-12-05T10:40:01.681013Z\",\n      \"updated_at\": \"2026-12-05T10:40:02.997295Z\",\n      \"project_id\": \"343e88d7-a955-4cfc-9b37-a2ddc366e7c6\",\n      \"status\": \"COMPLETED\",\n      \"error_message\": null,\n… (5,438 bytes total)",
+      "result": {
+        "blocksSample": [
+          {
+            "box": {
+              "height": 0.030340909090909092,
+              "left": 0.11800653594771242,
+              "top": 0.06099747474747475,
+              "width": 0.42500000000000004
+            },
+            "page": 1,
+            "text": "# Fieldwork test document",
+            "type": "heading",
+            "wordCount": 3
+          }
+        ],
+        "markdown": "# Fieldwork test document",
+        "pageCount": 1
+      },
+      "stats": {
+        "blocks": 1,
+        "lineBoxes": 1,
+        "pages": 1,
+        "tableCells": 0,
+        "wordBoxes": 3,
+        "words": 4
+      },
+      "ttfbMs": 1292,
+      "usage": {
+        "credits": 3
+      }
+    }
+  ],
+  "recordedAt": "2026-12-05T10:40:04.224Z",
+  "requestSummary": "test-document.pdf (Markdown + layout boxes)",
+  "sdkVersion": "0.13.0",
+  "summary": "A PDF or document as Markdown",
+  "unrecordedProviders": []
+}

@@ -13,32 +13,29 @@ interface Props {
   fault?: string;
 }
 
-const { caption, class: className, code, fault, file, tone = "dark" } = Astro.props;
+const { caption, class: className, code, fault, file, tone = "light" } = Astro.props;
 const dark = tone === "dark";
 ---
 
 <figure
   class:list={[
-    "m-0 min-w-0 overflow-clip rounded-[12px]",
-    dark ? "bg-ink" : "hero-panel border border-rule bg-paper",
+    "m-0 min-w-0 overflow-clip rounded-[8px]",
+    dark ? "bg-ink" : "border border-rule bg-paper",
     className,
   ]}
-  data-reveal={fault === undefined ? undefined : ""}
 >
   <figcaption
     class:list={[
-      "flex h-[52px] items-center justify-between border-b px-5",
+      "flex h-[48px] items-center justify-between border-b px-5",
       dark ? "border-[#2A2D32]" : "border-rule bg-wash",
     ]}
   >
-    <span class:list={["type-small", dark ? "text-[#A9ADB3]" : "text-graphite"]}>{caption}</span>
-    <span class:list={["type-small font-mono", dark ? "text-[#9298A1]" : "text-graphite"]}>{file}</span>
+    <span class:list={["type-small font-mono", dark ? "text-[#E9EAE6]" : "text-ink"]}>{file}</span>
+    {caption !== undefined && (
+      <span class:list={["type-small", dark ? "text-[#A9ADB3]" : "text-graphite"]}>{caption}</span>
+    )}
   </figcaption>
-  <div class="px-6 pt-6 pb-7">
+  <div class="px-6 pt-5 pb-6">
     <Code code={code} fault={fault} tone={tone} />
   </div>
 </figure>
-
-<script>
-  import "../../lib/reveal";
-</script>

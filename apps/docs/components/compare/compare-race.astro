@@ -1,0 +1,300 @@
+---
+import { RECORDED_META } from '../../lib/compare-data';
+import type { CompareCapabilityView } from '../../lib/compare-data';
+
+interface Props {
+  view: CompareCapabilityView;
+}
+
+const { view } = Astro.props;
+const speeds = [
+  { label: "Real time", value: 1 },
+  { label: "2×", value: 2 },
+  { label: "5×", value: 5 },
+] as const;
+
+const initialStatus =
+  view.errorCount > 0
+    ? `${view.okCount} succeeded, ${view.errorCount} ${view.errorCount === 1 ? "error" : "errors"}`
+    : `${view.okCount} of ${view.okCount} succeeded`;
+---
+
+<section aria-label={`${view.label} timing comparison`} class="home-wrap pt-6 pb-6">
+  <div class="overflow-clip rounded-[8px] border border-rule bg-paper">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-rule bg-wash px-4 py-3.5 sm:px-6 sm:py-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          aria-pressed="false"
+          class="type-small press inline-flex h-11 cursor-pointer items-center gap-2 rounded-[6px] bg-ink px-4 font-medium text-paper"
+          data-replay-toggle
+          type="button"
+        >
+          <svg aria-hidden="true" data-icon-play height="14" viewBox="0 0 14 14" width="14">
+            <path d="M3 2.5L11 7L3 11.5V2.5Z" fill="currentColor" />
+          </svg>
+          <svg aria-hidden="true" data-icon-pause height="14" style="display: none;" viewBox="0 0 14 14" width="14">
+            <rect fill="currentColor" height="9" width="3" x="3" y="2.5" />
+            <rect fill="currentColor" height="9" width="3" x="8" y="2.5" />
+          </svg>
+          <span data-replay-label>Replay</span>
+        </button>
+
+        <div
+          aria-label="Replay speed"
+          class="inline-flex items-center gap-0.5 rounded-[8px] border border-rule bg-paper p-[3px]"
+          role="group"
+        >
+          {speeds.map((s) => (
+            <button
+              aria-pressed={s.value === view.defaultSpeed ? "true" : "false"}
+              class="compare-seg type-small inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[6px] px-3 text-graphite tabular-nums disabled:cursor-not-allowed disabled:opacity-40"
+              data-speed={s.value}
+              type="button"
+            >{s.label}</button>
+          ))}
+        </div>
+
+        <button
+          class="type-small press inline-flex h-11 cursor-pointer items-center rounded-[6px] border border-rule bg-paper px-3.5 font-medium text-ink"
+          data-replay-jump
+          hidden
+          type="button"
+        >Jump to end</button>
+      </div>
+
+      <div class="flex items-baseline gap-4">
+        <span class="type-small text-graphite tabular-nums" data-replay-status>{initialStatus}</span>
+        <span class="type-heading compare-clock text-ink tabular-nums" data-active="false" data-replay-clock>{view.slowestLabel}</span>
+      </div>
+    </div>
+
+    {/* Desktop column headers with exact percentage-aligned axis ticks */}
+    <div class="hidden h-11 items-center border-b border-ink bg-paper px-6 lg:flex">
+      <div class="type-small w-[216px] shrink-0 pr-3 font-medium text-graphite">Provider</div>
+      <div class="relative mr-5 h-[22px] flex-1">
+        {view.axisTicks.map((tick) => (
+          <span
+            class:list={[
+              "type-small absolute top-0 whitespace-nowrap text-graphite tabular-nums",
+              tick.align === "center" && "-translate-x-1/2",
+              tick.align === "right" && "-translate-x-full",
+            ]}
+            style={`left: ${tick.percent}%;`}
+          >{tick.label}</span>
+        ))}
+      </div>
+      <div class="type-small w-[240px] shrink-0 font-medium text-graphite">Output</div>
+      <div class="type-small w-[100px] shrink-0 text-right font-medium text-graphite">Cost</div>
+      <div class="type-small w-[84px] shrink-0 text-right font-medium text-graphite">Time</div>
+    </div>
+
+    <div class="divide-y divide-rule">
+      {view.lanes.map((lane) => {
+        const selected = lane.ok && lane.id === view.defaultSelectedId;
+        const barFill = !lane.ok
+          ? "var(--color-error)"
+          : lane.empty
+            ? "var(--color-rule-strong)"
+            : "var(--color-ink)";
+        const trackFill = !lane.ok
+          ? "var(--color-error-rule)"
+          : "var(--color-wash)";
+        const rowClass = [
+          "compare-lane flex w-full flex-col gap-2 px-4 py-3.5 text-left transition-colors lg:min-h-[56px] lg:flex-row lg:items-center lg:gap-0 lg:px-6 lg:py-3",
+          lane.ok && "cursor-pointer",
+          !lane.ok && "bg-error-wash",
+          lane.ok && lane.empty && "bg-wash",
+        ];
+        const inner = (
+          <>
+            <span class="flex items-baseline justify-between lg:w-[216px] lg:shrink-0 lg:flex-col lg:justify-center lg:pr-3">
+              <span class:list={[
+                "compare-lane-name type-body font-medium",
+                !lane.ok ? "text-error-ink" : lane.empty ? "text-graphite" : "text-ink",
+              ]}>{lane.label}</span>
+              {lane.optionsNote !== undefined && (
+                <span class:list={[
+                  "type-small hidden lg:block",
+                  lane.optionsIsCode === true && "font-mono",
+                  !lane.ok ? "text-error-ink" : "text-graphite",
+                ]}>{lane.optionsNote}</span>
+              )}
+              <span
+                class:list={[
+                  "compare-lane-time type-small font-medium tabular-nums lg:hidden",
+                  !lane.ok ? "text-error" : lane.empty ? "text-graphite" : "text-ink",
+                ]}
+              >{lane.durationLabel}</span>
+            </span>
+
+            <span class="relative flex h-5 flex-1 items-center lg:mr-5">
+              {lane.pollsCount > 0 ? (
+                <svg
+                  aria-hidden="true"
+                  class="block h-[18px] w-full"
+                  preserveAspectRatio="none"
+                  viewBox="0 0 1000 18"
+                >
+                  <rect
+                    class="compare-track-bg"
+                    fill={trackFill}
+                    height="8"
+                    rx="2"
+                    width="1000"
+                    x="0"
+                    y="5"
+                  />
+                  <rect
+                    class="compare-bar-svg"
+                    data-bar
+                    fill={barFill}
+                    height="8"
+                    rx="2"
+                    width={(lane.barPct / 100) * 1000}
+                    x="0"
+                    y="5"
+                  />
+                  {lane.pollPcts.map((pct) => (
+                    <line
+                      data-poll-pct={pct}
+                      stroke="var(--color-paper)"
+                      stroke-width="1.5"
+                      x1={(pct / 100) * 1000}
+                      x2={(pct / 100) * 1000}
+                      y1="3"
+                      y2="15"
+                    />
+                  ))}
+                </svg>
+              ) : (
+                <span class:list={[
+                  "compare-track relative block h-2 w-full overflow-hidden rounded-[2px]",
+                  !lane.ok ? "bg-error-rule" : "bg-wash",
+                ]}>
+                  <span
+                    class:list={[
+                      "compare-bar block h-full rounded-[2px]",
+                      !lane.ok ? "bg-error" : lane.empty ? "bg-rule-strong" : "bg-ink",
+                    ]}
+                    data-bar
+                    style={`width: ${lane.barPct}%;`}
+                  />
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-map-blue opacity-0"
+                data-playhead
+                style="left: 0%;"
+              />
+            </span>
+
+            <span class="flex items-baseline justify-between gap-2 lg:hidden">
+              <span class:list={[
+                "type-small tabular-nums",
+                !lane.ok ? "font-mono text-error" : "text-graphite",
+              ]}>{lane.outputLabel}</span>
+              <span class="type-small text-graphite tabular-nums">{lane.costLabel}</span>
+            </span>
+
+            <span
+              class:list={[
+                "type-small hidden w-[240px] shrink-0 tabular-nums lg:block",
+                !lane.ok ? "font-mono text-error" : lane.empty ? "text-graphite" : "text-ink",
+              ]}
+              data-lane-output
+            >{lane.outputLabel}</span>
+            <span
+              class:list={[
+                "type-small hidden w-[100px] shrink-0 text-right tabular-nums lg:block",
+                !lane.ok ? "text-error-ink" : "text-graphite",
+              ]}
+              data-lane-cost
+            >{lane.costLabel}</span>
+            <span
+              class:list={[
+                "compare-lane-time type-small hidden w-[84px] shrink-0 text-right font-medium tabular-nums lg:block",
+                !lane.ok ? "text-error" : lane.empty ? "text-graphite" : "text-ink",
+              ]}
+              data-lane-time
+            >{lane.durationLabel}</span>
+          </>
+        );
+        return lane.ok ? (
+          <button
+            aria-pressed={selected ? "true" : "false"}
+            class:list={rowClass}
+            data-cost-label={lane.costLabel}
+            data-duration-label={lane.durationLabel}
+            data-duration-ms={lane.durationMs}
+            data-empty={String(lane.empty)}
+            data-lane
+            data-ok="true"
+            data-output-label={lane.outputLabel}
+            data-provider-id={lane.id}
+            data-selected={String(selected)}
+            data-state="done"
+            type="button"
+          >{inner}</button>
+        ) : (
+          <div
+            class:list={rowClass}
+            data-cost-label={lane.costLabel}
+            data-duration-label={lane.durationLabel}
+            data-duration-ms={lane.durationMs}
+            data-empty="false"
+            data-lane
+            data-ok="false"
+            data-output-label={lane.outputLabel}
+            data-provider-id={lane.id}
+            data-selected="false"
+            data-state="error"
+          >{inner}</div>
+        );
+      })}
+    </div>
+  </div>
+
+  {/* Honest error details if any recorded provider failed with a runtime/provider error */}
+  {view.errorLanes.length > 0 && (
+    <div class="mt-3 flex flex-col gap-2">
+      {view.errorLanes.map((err) => (
+        <div class="type-small flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[6px] border border-error-rule bg-error-wash px-4 py-3 text-error-ink">
+          <span class="font-medium">{err.label}</span>
+          <span class="font-mono">
+            {err.errorCode}{err.errorStatus !== undefined ? ` (${err.errorStatus})` : ""}
+          </span>
+          {err.errorMessage !== undefined && (
+            <span>{err.errorMessage.slice(0, 180)}{err.errorMessage.length > 180 ? "…" : ""}</span>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+
+  {/* Quiet footer notes: not offered, not recorded, cost note, and poll tick key */}
+  <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+    <div class="flex flex-col gap-0.5">
+      {view.footerLines.map((line) => (
+        <p class="type-small m-0 text-graphite">{line}</p>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-1 sm:justify-end">
+      <span class="type-small text-graphite tabular-nums">Recorded {RECORDED_META.dateLabel}</span>
+      {view.hasUnreportedCost && (
+        <span class="type-small text-graphite">— cost not reported</span>
+      )}
+      {view.hasPolls && (
+        <div class="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            class="inline-flex h-2.5 w-6 items-center justify-center rounded-[2px] bg-ink"
+          >
+            <span class="h-full w-[2px] bg-paper" />
+          </span>
+          <span class="type-small text-graphite">Poll tick</span>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

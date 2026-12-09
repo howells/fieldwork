@@ -5,6 +5,7 @@ import { CAPABILITIES, fieldwork } from "@howells/fieldwork-sdk";
 import type { Capability } from "@howells/fieldwork-sdk";
 import { brave } from "@howells/fieldwork-sdk/brave";
 import { browserbase } from "@howells/fieldwork-sdk/browserbase";
+import { dataforseo } from "@howells/fieldwork-sdk/dataforseo";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { kernel } from "@howells/fieldwork-sdk/kernel";
@@ -26,6 +27,7 @@ const adapters = [
   { adapter: perplexity({ apiKey }), label: "Perplexity" },
   { adapter: brave({ apiKey }), label: "Brave" },
   { adapter: serpapi({ apiKey }), label: "SerpApi" },
+  { adapter: dataforseo({ apiKey }), label: "DataForSEO" },
   { adapter: browserbase({ apiKey }), label: "Browserbase" },
   { adapter: kernel({ apiKey }), label: "Kernel" },
   { adapter: llamaparse({ apiKey }), label: "LlamaParse" },
@@ -47,7 +49,7 @@ const SUMMARIES: Record<Capability, string> = {
   answer: "A cited answer, in one call",
   browser: "A remote browser for Playwright",
   crawl: "Many pages from one starting URL",
-  decide: "Closed questions, answered with probabilities",
+  decide: "Closed questions, with probabilities",
   discover: "Entities that meet every condition",
   download: "A file's bytes, fetched by the provider",
   extract: "Named values from a page, by schema",

@@ -96,6 +96,17 @@ usage.raw;         // SerpApi's own response`,
     label: "SerpApi",
   },
   {
+    code: `${imports("dataforseo")}
+const { results } = await web.search("Framework Laptop 13 specs");
+const matches = await web.reverseImage("https://frame.work/laptop13.jpg");
+const reply = await web.answer("Does the Framework Laptop 13 support USB4?");
+
+matches.results;   // the pages the image appears on
+reply.citations;   // the sources the answer cites
+reply.raw;         // DataForSEO's own response`,
+    label: "DataForSEO",
+  },
+  {
     code: `${imports("browserbase")}
 const { results } = await web.search("Framework Laptop 13 specs");
 const page = await web.read(results[0].url);
@@ -183,15 +194,15 @@ const { output, sources } =
 export const TOOLS_SURFACE_SAMPLE = `
 const tools = toolsFor(web);
 tools.map((t) => t.name);
-// search_web, read_page, extract_values,
-// answer_question, … only what web's provider serves`;
+// search_web, read_page, extract_values…
+// only what web's provider offers`;
 
 export const MCP_SURFACE_SAMPLE = `$ npx -y @howells/fieldwork-mcp \\
-    --search exa,brave \\
-    --read firecrawl \\
-    --research exa`;
+  --search exa,brave \\
+  --read firecrawl \\
+  --research exa`;
 
 export const HTTP_SURFACE_SAMPLE = `$ curl $FIELDWORK_URL/api/v1/tools/search_web \\
-    -H "authorization: Bearer $FIELDWORK_AGENT_KEY" \\
-    -H "content-type: application/json" \\
-    -d '{"query":"USB4 laptops"}'`;
+  -H "authorization: Bearer $FIELDWORK_AGENT_KEY" \\
+  -H "content-type: application/json" \\
+  -d '{"query":"USB4 laptops"}'`;

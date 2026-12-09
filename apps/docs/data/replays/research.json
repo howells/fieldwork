@@ -1,0 +1,923 @@
+{
+  "capability": "research",
+  "codeSnippet": "const report = await web.research(\n  \"Compare the Framework Laptop 13 (AMD Ryzen AI 300) and ThinkPad X1 Carbon Gen 13 on port selection, repairability, and battery replacement cost.\"\n);",
+  "defaultSpeed": 5,
+  "label": "research",
+  "providers": [
+    {
+      "durationMs": 18024,
+      "httpCalls": 12,
+      "id": "exa",
+      "label": "Exa",
+      "ok": true,
+      "optionsNote": "effort: \"minimal\"",
+      "polls": [
+        {
+          "atMs": 783,
+          "statusCode": 200
+        },
+        {
+          "atMs": 2482,
+          "statusCode": 200
+        },
+        {
+          "atMs": 4174,
+          "statusCode": 200
+        },
+        {
+          "atMs": 5874,
+          "statusCode": 200
+        },
+        {
+          "atMs": 7687,
+          "statusCode": 200
+        },
+        {
+          "atMs": 9414,
+          "statusCode": 200
+        },
+        {
+          "atMs": 11124,
+          "statusCode": 200
+        },
+        {
+          "atMs": 12815,
+          "statusCode": 200
+        },
+        {
+          "atMs": 14535,
+          "statusCode": 200
+        },
+        {
+          "atMs": 16315,
+          "statusCode": 200
+        },
+        {
+          "atMs": 18023,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 6458,
+      "rawPreview": "{\n  \"id\": \"agent_run_ed84b4d886674081bcf509d7e8e5115a\",\n  \"object\": \"agent_run\",\n  \"status\": \"completed\",\n  \"stopReason\": \"schema_satisfied\",\n  \"createdAt\": \"2026-12-05T10:40:21.795Z\",\n  \"completedAt\": \"2026-12-05T10:40:37.296Z\",\n  \"request\": {\n    \"query\": \"Compare the Framework Laptop 13 (AMD Ryzen AI 300) and ThinkPad X1 Carbon Gen 13 on port selection, repairability, and battery replacement cost.\",\n    \"effort\": \"minimal\"\n  },\n  \"error\": null,\n  \"output\": {\n    \"text\": \"## Framework Laptop 13 (Ryzen AI 300) vs ThinkPad X1 Carbon Gen 13\\n\\n| Area | Framework Laptop 13 (AMD Ryzen AI 300) | ThinkPad X1 Carbon Gen 13 |\\n|---|---|---|\\n| **Port selection** | **Four user-selectable Expansion Card slots**, plus a 3.5-mm headset jack. Cards include USB-C, USB-A, HDMI, DisplayPort, Ethernet, SD/microSD and extra storage. The rear two slots support USB4; the front two use USB 3.2. The arrangement can be changed later without replacing the laptop. [Framework specifications](https://frame.work/laptop13?tab=specs) [The Verge review](https://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300) | **Fixed, conventional ports:** two USB-A 5-Gbps ports, two Thunderbolt 4/USB4 40-Gbps USB-C ports, HDMI 2.1 and a 3.5-mm headset jack; WWAN configurations may add nano-SIM. [Lenovo PSREF](https://psref.lenovo.com/Product/ThinkPad/ThinkPad_X1_Carbon_Gen_13_Aura_Edition?tab=model) |\\n| **Repairability** | **Clearly better.** RAM and M.2 storage are socketed, and Framework sells replacement/upgrade parts including the battery, display, keyboard/input cover, mainboard and port cards. The battery and most components are screwed or connector-based rather than glued. One limitation: the USB-C receptacles for the expansion cards are soldered to the mainboard. [Framework product page](https://frame.work/laptop13?slug=laptop13-amd-ai300) [Tom’s Hardware](https://www.tomshardware.com/laptops/ultrabooks-ultraportables/framework-laptop-13-amd-ryzen-ai-300-series-review) | **Serviceable but less upgradeable.** The battery is a replaceable optional-service CRU and the SSD is replaceable, but RAM is soldered; the Wi-Fi module is soldered, and Lenovo classifies many other assemblies as non-self-service or technician service parts. Battery replacement requires removing the bottom cover and six captive screws. [Lenovo Hardware Maintenance Manual](https://download.len\n… (6,458 bytes total)",
+      "result": {
+        "output": "## Framework Laptop 13 (Ryzen AI 300) vs ThinkPad X1 Carbon Gen 13\n\n| Area | Framework Laptop 13 (AMD Ryzen AI 300) | ThinkPad X1 Carbon Gen 13 |\n|---|---|---|\n| **Port selection** | **Four user-selectable Expansion Card slots**, plus a 3.5-mm headset jack. Cards include USB-C, USB-A, HDMI, DisplayPort, Ethernet, SD/microSD and extra storage. The rear two slots support USB4; the front two use USB 3.2. The arrangement can be changed later without replacing the laptop. [Framework specifications](https://frame.work/laptop13?tab=specs) [The Verge review](https://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300) | **Fixed, conventional ports:** two USB-A 5-Gbps ports, two Thunderbolt 4/USB4 40-Gbps USB-C ports, HDMI 2.1 and a 3.5-mm headset jack; WWAN configurations may add nano-SIM. [Lenovo PSREF](https://psref.lenovo.com/Product/ThinkPad/ThinkPad_X1_Carbon_Gen_13_Aura_Edition?tab=model) |\n| **Repairability** | **Clearly better.** RAM and M.2 storage are socketed, and Framework sells replacement/upgrade parts including the battery, display, keyboard/input cover, mainboard and port cards. The battery and most components are screwed or connector-based rather than glued. One limitation: the USB-C receptacles for the expansion cards are soldered to the mainboard. [Framework product page](https://frame.work/laptop13?slug=laptop13-amd-ai300) [Tom’s Hardware](https://www.tomshardware.com/laptops/ultrabooks-ultraportables/framework-laptop-13-amd-ryzen-ai-300-series-review) | **Serviceable but less upgradeable.** The battery is a replaceable optional-service CRU and the SSD is replaceable, but RAM is soldered; the Wi-Fi module is soldered, and Lenovo classifies many other assemblies as non-self-service or technician service parts. Battery replacement requires removing the bottom cover and six captive screws. [Lenovo Hardware Maintenance Manual](https://download.lenovo.com/pccbbs/mobiles_pdf/x1_carbon_gen13_x1_2in1_gen10_hmm_en.pdf) [Notebookcheck](https://www.notebookcheck.com/Lenovo-ThinkPad-X1-Carbon-Gen-13-Aura-Edition-Laptop-Test-Das-X1-Carbon-ist-endlich-back.932285.0.html) |\n| **Battery replacement cost** | **About $69 for the part** before tax/shipping, based on the reported Framework Marketplace price for the 61-Wh replacement battery. [Computer Critique](https://www.computercritique.com/framework-laptop-13-review/) | **Roughly $71–$130 for the part**, depending on seller and whether it is sold as genuine/OEM: one parts seller lists the Lenovo 57-Wh battery at a $71.06 sale price, while another lists a new genuine unit at $129.99. Labor, tax and shipping are extra. [Impact Computers](https://impactcomputers.com/batteries/lenovo-battery-117v-57wh-5b11m90097) [NotebookParts](https://notebookparts.com/products/new-genuine-battery-for-lenovo-thinkpad-x1-carbon-13th-gen-11-7v-57wh-3-cell-5b11m90097) |\n\n### Bottom line\n\n- **Choose the Framework** if port flexibility, long-term upgrades and easy DIY repair are priorities. Its battery is slightly larger (61 Wh versus 57 Wh), and its replacement ecosystem is substantially more transparent.\n- **Choose the ThinkPad** if you prefer a lighter, traditional business laptop with bu…",
+        "retrievedCount": 0,
+        "sources": [
+          {
+            "title": "Framework Laptop 13 specifications",
+            "url": "https://frame.work/laptop13?tab=specs"
+          },
+          {
+            "title": "Framework Laptop 13 AMD Ryzen AI 300 product page",
+            "url": "https://frame.work/laptop13?slug=laptop13-amd-ai300"
+          },
+          {
+            "title": "The Verge: Framework Laptop 13 review",
+            "url": "https://www.theverge.com/reviews/650608/framework-laptop-13-review-2025-amd-ryzen-ai-300"
+          },
+          {
+            "title": "Tom's Hardware: Framework Laptop 13 review",
+            "url": "https://www.tomshardware.com/laptops/ultrabooks-ultraportables/framework-laptop-13-amd-ryzen-ai-300-series-review"
+          },
+          {
+            "title": "Lenovo PSREF: ThinkPad X1 Carbon Gen 13",
+            "url": "https://psref.lenovo.com/Product/ThinkPad/ThinkPad_X1_Carbon_Gen_13_Aura_Edition?tab=model"
+          },
+          {
+            "title": "Lenovo Hardware Maintenance Manual",
+            "url": "https://download.lenovo.com/pccbbs/mobiles_pdf/x1_carbon_gen13_x1_2in1_gen10_hmm_en.pdf"
+          },
+          {
+            "title": "Notebookcheck: ThinkPad X1 Carbon Gen 13 review",
+            "url": "https://www.notebookcheck.com/Lenovo-ThinkPad-X1-Carbon-Gen-13-Aura-Edition-Laptop-Test-Das-X1-Carbon-ist-endlich-back.932285.0.html"
+          },
+          {
+            "title": "Computer Critique: Framework Laptop 13 review",
+            "url": "https://www.computercritique.com/framework-laptop-13-review/"
+          }
+        ],
+        "status": "completed"
+      },
+      "stats": {
+        "retrieved": 0,
+        "sources": 10,
+        "status": "completed",
+        "words": 405
+      },
+      "ttfbMs": 599,
+      "usage": {
+        "costUsd": 0.012,
+        "units": {
+          "agentComputeUnits": 0,
+          "emails": 0,
+          "phoneNumbers": 0,
+          "searches": 3
+        }
+      }
+    },
+    {
+      "durationMs": 37975,
+      "httpCalls": 25,
+      "id": "tavily",
+      "label": "Tavily",
+      "ok": true,
+      "optionsNote": "model: \"mini\"",
+      "polls": [
+        {
+          "atMs": 321,
+          "statusCode": 200
+        },
+        {
+          "atMs": 1920,
+          "statusCode": 200
+        },
+        {
+          "atMs": 3521,
+          "statusCode": 200
+        },
+        {
+          "atMs": 5267,
+          "statusCode": 200
+        },
+        {
+          "atMs": 6866,
+          "statusCode": 200
+        },
+        {
+          "atMs": 8616,
+          "statusCode": 200
+        },
+        {
+          "atMs": 10217,
+          "statusCode": 200
+        },
+        {
+          "atMs": 11963,
+          "statusCode": 200
+        },
+        {
+          "atMs": 13573,
+          "statusCode": 200
+        },
+        {
+          "atMs": 15175,
+          "statusCode": 200
+        },
+        {
+          "atMs": 16786,
+          "statusCode": 200
+        },
+        {
+          "atMs": 18383,
+          "statusCode": 200
+        },
+        {
+          "atMs": 19987,
+          "statusCode": 200
+        },
+        {
+          "atMs": 21586,
+          "statusCode": 200
+        },
+        {
+          "atMs": 23201,
+          "statusCode": 200
+        },
+        {
+          "atMs": 24959,
+          "statusCode": 200
+        },
+        {
+          "atMs": 26560,
+          "statusCode": 200
+        },
+        {
+          "atMs": 28310,
+          "statusCode": 200
+        },
+        {
+          "atMs": 29907,
+          "statusCode": 200
+        },
+        {
+          "atMs": 31509,
+          "statusCode": 200
+        },
+        {
+          "atMs": 33106,
+          "statusCode": 200
+        },
+        {
+          "atMs": 34707,
+          "statusCode": 200
+        },
+        {
+          "atMs": 36310,
+          "statusCode": 200
+        },
+        {
+          "atMs": 37975,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 4071,
+      "rawPreview": "{\n  \"content\": \"The Framework Laptop 13 wins on port flexibility and battery replacement cost; the ThinkPad X1 Carbon Gen 13 has the more clearly documented repairability case and a fixed but practical port set.\\n\\nFramework gives you four user-selectable Expansion Cards plus a 3.5mm jack, with card options including USB-C, USB-A, HDMI, DisplayPort, Ethernet, 250GB/1TB storage, microSD, and SD [1]. Its rear two slots support USB4 with DisplayPort and USB-PD, while the front two are USB 3.2 with DisplayPort and USB-PD; all four support display output [1][5]. The ThinkPad is fixed: two USB-C (Thunderbolt 4/USB4 40Gbps, USB PD 3.0, DisplayPort 2.1), two USB-A 5Gbps (one always-on), HDMI 2.1 up to 4K/60Hz, a 3.5mm combo jack, and an optional nano-SIM slot [2]. A review confirms the two USB-C, two USB-A, HDMI, and headphone layout [6]. So Framework lets you choose Ethernet or SD cards, while the ThinkPad supplies two USB-A and HDMI without adapters.\\n\\nOn repairability, the ThinkPad has the stronger evidence: LaptopInventory lists a repair manual and 23 replacement parts, including battery, keyboard, fan, hinges, motherboard, RAM/memory, SSD, and Wi-Fi card [4]. Framework’s evidence shows user-selectable Expansion Cards and a battery sold as a replacement part [1][3], but the findings do not include a Framework repair manual, parts catalog, or repairability score. ThinkPad repairability is therefore better documented; Framework’s modularity is clear at the port and battery level but not comprehensively evidenced here.\\n\\nBattery replacement cost favors Framework. Its 61Wh battery is $69 new, with refurbished 61Wh at $49 and refurbished 55Wh at $35 [3]. The ThinkPad X1 Carbon Gen 13 battery is listed at $138.88, discounted from $194.88, by LaptopInventory [4]. These are part prices; the findings do not give installation labor costs or an official Lenovo battery price.\\n\\nSources:\\n[1] https://frame.work/laptop13?tab=specs\\n[2] https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_X1_Carbon_Gen_13/ThinkPad_X1_Carbon_Gen_13_Spec.pdf\\n[3] https://frame.work/products/battery?v=FRANGWAT01\\n[4] https://www.laptopinventory.com/Laptop_Model.php/Lenovo/ThinkPad%20X1/X1%20Carbon%20Gen%2013\\n[5] https://framewiki.net/products/framework-laptop-13/ai-300-series\\n[6] https://www.thurrott.com/hardware/315975/lenovo-thinkpad-x1-carbon-gen-13-aura-edition-review\",\n  \"sources\"\n… (4,071 bytes total)",
+      "result": {
+        "output": "The Framework Laptop 13 wins on port flexibility and battery replacement cost; the ThinkPad X1 Carbon Gen 13 has the more clearly documented repairability case and a fixed but practical port set.\n\nFramework gives you four user-selectable Expansion Cards plus a 3.5mm jack, with card options including USB-C, USB-A, HDMI, DisplayPort, Ethernet, 250GB/1TB storage, microSD, and SD [1]. Its rear two slots support USB4 with DisplayPort and USB-PD, while the front two are USB 3.2 with DisplayPort and USB-PD; all four support display output [1][5]. The ThinkPad is fixed: two USB-C (Thunderbolt 4/USB4 40Gbps, USB PD 3.0, DisplayPort 2.1), two USB-A 5Gbps (one always-on), HDMI 2.1 up to 4K/60Hz, a 3.5mm combo jack, and an optional nano-SIM slot [2]. A review confirms the two USB-C, two USB-A, HDMI, and headphone layout [6]. So Framework lets you choose Ethernet or SD cards, while the ThinkPad supplies two USB-A and HDMI without adapters.\n\nOn repairability, the ThinkPad has the stronger evidence: LaptopInventory lists a repair manual and 23 replacement parts, including battery, keyboard, fan, hinges, motherboard, RAM/memory, SSD, and Wi-Fi card [4]. Framework’s evidence shows user-selectable Expansion Cards and a battery sold as a replacement part [1][3], but the findings do not include a Framework repair manual, parts catalog, or repairability score. ThinkPad repairability is therefore better documented; Framework’s modularity is clear at the port and battery level but not comprehensively evidenced here.\n\nBattery replacement cost favors Framework. Its 61Wh battery is $69 new, with refurbished 61Wh at $49 and refurbished 55Wh at $35 [3]. The ThinkPad X1 Carbon Gen 13 battery is listed at $138.88, discounted from $194.88, by LaptopInventory [4]. These are part prices; the findings do not give installation labor costs or an official Lenovo battery price.\n\nSources:\n[1] https://frame.work/laptop13?tab=specs\n[2] https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_X1_Carbon_Gen_13/ThinkPad_X1_Carbon_Gen_13_Spec.pdf\n[3] https://frame.work/products/battery?v=FRANGWAT01\n[4] https://www.laptopinventory.com/Laptop_Model.php/Lenovo/ThinkPad%20X1/X1%20Carbon%20Gen%2013\n[5] https://framewiki.net/products/framework-laptop-13/ai-300-series\n[6] https://www.thurrott.com/hardware/315975/lenovo-thinkpad-x1-carbon-gen-13-aura-edition-review",
+        "retrievedCount": 0,
+        "sources": [
+          {
+            "title": "Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?tab=specs"
+          },
+          {
+            "title": "Framework Laptop 13 (AMD Ryzen AI 300 Series) | Framewiki",
+            "url": "https://framewiki.net/products/framework-laptop-13/ai-300-series"
+          },
+          {
+            "title": "Lenovo ThinkPad X1 Carbon Gen 13 PSREF - OVERVIEW",
+            "url": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_X1_Carbon_Gen_13/ThinkPad_X1_Carbon_Gen_13_Spec.pdf"
+          },
+          {
+            "title": "Lenovo ThinkPad X1 Carbon Gen 13 Aura Edition Review - Thurrott.com",
+            "url": "https://www.thurrott.com/hardware/315975/lenovo-thinkpad-x1-carbon-gen-13-aura-edition-review"
+          },
+          {
+            "title": "battery - Framework",
+            "url": "https://frame.work/products/battery?v=FRANGWAT01"
+          },
+          {
+            "title": "Lenovo ThinkPad X1 X1 Carbon Gen 13 Replacement Laptop Parts",
+            "url": "https://www.laptopinventory.com/Laptop_Model.php/Lenovo/ThinkPad%20X1/X1%20Carbon%20Gen%2013"
+          }
+        ],
+        "status": "completed"
+      },
+      "stats": {
+        "retrieved": 0,
+        "sources": 6,
+        "status": "completed",
+        "words": 301
+      },
+      "ttfbMs": 204,
+      "usage": {
+        "credits": 32,
+        "units": {
+          "responseTimeSeconds": 36.43
+        }
+      }
+    },
+    {
+      "durationMs": 60875,
+      "httpCalls": 37,
+      "id": "firecrawl",
+      "label": "Firecrawl",
+      "ok": true,
+      "optionsNote": "maxCredits: 60",
+      "polls": [
+        {
+          "atMs": 854,
+          "statusCode": 200
+        },
+        {
+          "atMs": 2535,
+          "statusCode": 200
+        },
+        {
+          "atMs": 4225,
+          "statusCode": 200
+        },
+        {
+          "atMs": 5925,
+          "statusCode": 200
+        },
+        {
+          "atMs": 7634,
+          "statusCode": 200
+        },
+        {
+          "atMs": 9331,
+          "statusCode": 200
+        },
+        {
+          "atMs": 11041,
+          "statusCode": 200
+        },
+        {
+          "atMs": 12726,
+          "statusCode": 200
+        },
+        {
+          "atMs": 14437,
+          "statusCode": 200
+        },
+        {
+          "atMs": 16188,
+          "statusCode": 200
+        },
+        {
+          "atMs": 17890,
+          "statusCode": 200
+        },
+        {
+          "atMs": 19588,
+          "statusCode": 200
+        },
+        {
+          "atMs": 21283,
+          "statusCode": 200
+        },
+        {
+          "atMs": 22990,
+          "statusCode": 200
+        },
+        {
+          "atMs": 24686,
+          "statusCode": 200
+        },
+        {
+          "atMs": 26391,
+          "statusCode": 200
+        },
+        {
+          "atMs": 28108,
+          "statusCode": 200
+        },
+        {
+          "atMs": 29818,
+          "statusCode": 200
+        },
+        {
+          "atMs": 31541,
+          "statusCode": 200
+        },
+        {
+          "atMs": 33249,
+          "statusCode": 200
+        },
+        {
+          "atMs": 34973,
+          "statusCode": 200
+        },
+        {
+          "atMs": 36707,
+          "statusCode": 200
+        },
+        {
+          "atMs": 38437,
+          "statusCode": 200
+        },
+        {
+          "atMs": 40200,
+          "statusCode": 200
+        },
+        {
+          "atMs": 41948,
+          "statusCode": 200
+        },
+        {
+          "atMs": 43683,
+          "statusCode": 200
+        },
+        {
+          "atMs": 45417,
+          "statusCode": 200
+        },
+        {
+          "atMs": 47140,
+          "statusCode": 200
+        },
+        {
+          "atMs": 48899,
+          "statusCode": 200
+        },
+        {
+          "atMs": 50644,
+          "statusCode": 200
+        },
+        {
+          "atMs": 52393,
+          "statusCode": 200
+        },
+        {
+          "atMs": 54089,
+          "statusCode": 200
+        },
+        {
+          "atMs": 55809,
+          "statusCode": 200
+        },
+        {
+          "atMs": 57501,
+          "statusCode": 200
+        },
+        {
+          "atMs": 59200,
+          "statusCode": 200
+        },
+        {
+          "atMs": 60874,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 6851,
+      "rawPreview": "{\n  \"success\": true,\n  \"status\": \"completed\",\n  \"data\": {\n    \"comparison_basis\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series, 2025) versus Lenovo ThinkPad X1 Carbon Gen 13 (21NS/21NT/21NX/21NY). Battery prices are observed US online prices and exclude tax/shipping; Lenovo prices below are third-party replacement listings, not a Lenovo MSRP.\",\n    \"comparison_basis_citation\": \"https://frame.work/laptop13?tab=specs\",\n    \"items\": [\n      {\n        \"name\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series)\",\n        \"ports\": {\n          \"summary\": \"Four user-configurable Expansion Card slots. The system supports USB-C, USB-A, HDMI, DisplayPort, Ethernet, MicroSD and SD cards through the Expansion Card system, plus a built-in 3.5 mm headphone/microphone combo jack.\",\n          \"details\": [\n            \"The four slots are not all functionally identical: Framework says ports 1–4 are shared on a first-come, first-served basis for power negotiation, so card placement can affect behavior and standby power.\",\n            \"The rear two slots support USB4 with DisplayPort output and USB-PD input; the front two support USB 3.2 with DisplayPort output and USB-PD input.\"\n          ]\n        },\n        \"ports_citation\": \"https://knowledgebase.frame.work/expansion-card-functionality-on-framework-laptop-13-amd-ryzen-ai-300-series-Hy5SfMRs1l\",\n        \"repairability\": {\n          \"summary\": \"Very high modularity: Framework states every part is replaceable with the one tool included in the box, and replacement parts are sold through the Framework Marketplace.\",\n          \"battery_repair_process\": \"The official battery guide uses the included Framework Screwdriver: remove five bottom-cover fasteners, disconnect the battery, remove three battery fasteners, lift the battery out, and reverse the process.\",\n          \"practical_assessment\": \"The clearest winner for repairability and upgradeability in this comparison: RAM, storage, mainboard and ports are designed around replacement or upgrade rather than being fixed to one configuration.\"\n        },\n        \"repairability_citation\": \"https://frame.work/laptop13?tab=specs\",\n        \"battery_replacement\": {\n          \"capacity_context\": \"61 Wh current option; Framework says both 55 Wh and 61 Wh batteries are designed to be replaceable and retain up to 80% capacity after 1,000 cycles.\",\n          \"replacement_cost_usd\": {\n            \"n\n… (6,851 bytes total)",
+      "result": {
+        "output": "{\n  \"comparison_basis\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series, 2025) versus Lenovo ThinkPad X1 Carbon Gen 13 (21NS/21NT/21NX/21NY). Battery prices are observed US online prices and exclude tax/shipping; Lenovo prices below are third-party replacement listings, not a Lenovo MSRP.\",\n  \"comparison_basis_citation\": \"https://frame.work/laptop13?tab=specs\",\n  \"items\": [\n    {\n      \"name\": \"Framework Laptop 13 (AMD Ryzen AI 300 Series)\",\n      \"ports\": {\n        \"summary\": \"Four user-configurable Expansion Card slots. The system supports USB-C, USB-A, HDMI, DisplayPort, Ethernet, MicroSD and SD cards through the Expansion Card system, plus a built-in 3.5 mm headphone/microphone combo jack.\",\n        \"details\": [\n          \"The four slots are not all functionally identical: Framework says ports 1–4 are shared on a first-come, first-served basis for power negotiation, so card placement can affect behavior and standby power.\",\n          \"The rear two slots support USB4 with DisplayPort output and USB-PD input; the front two support USB 3.2 with DisplayPort output and USB-PD input.\"\n        ]\n      },\n      \"ports_citation\": \"https://knowledgebase.frame.work/expansion-card-functionality-on-framework-laptop-13-amd-ryzen-ai-300-series-Hy5SfMRs1l\",\n      \"repairability\": {\n        \"summary\": \"Very high modularity: Framework states every part is replaceable with the one tool included in the box, and replacement parts are sold through the Framework Marketplace.\",\n        \"battery_repair_process\": \"The official battery guide uses the included Framework Screwdriver: remove five bottom-cover fasteners, disconnect the battery, remove three battery fasteners, lift the battery out, and reverse the process.\",\n        \"practical_assessment\": \"The clearest winner for repairability and upgradeability in this comparison: RAM, storage, mainboard and ports are designed around replacement or upgrade rather than being fixed to one configuration.\"\n      },\n      \"repairability_citation\": \"https://frame.work/laptop13?tab=specs\",\n      \"battery_replacement\": {\n        \"capacity_context\": \"61 Wh current option; Framework says both 55 Wh and 61 Wh batteries are designed to be replaceable and retain up to 80% capacity after 1,000 cycles.\",\n        \"replacement_cost_usd\": {\n          \"new_61Wh\": 69,\n          \"refurbished_55Wh\": 35,\n          \"refurbished_61Wh\": 49\n        },\n        \"cost_summary\": \"US Framework Marketplace listing observed at $69 for a new 61 Wh battery, or $35–$49 for refurbished 55/61 Wh batteries.\"\n      },\n      \"battery_replacement_citation\": \"https://frame.work/products/battery?v=FRANGWAT01\"\n    },\n    {\n      \"name\": \"Lenovo ThinkPad X1 Carbon Gen 13\",\n      \"ports\": {\n        \"summary\": \"Two USB-A ports (USB 5Gbps, one Always On), two USB-C/Thunderbolt 4 ports (USB4 40Gbps with USB Power Delivery and DisplayPort 2.1), one HDMI 2.1 port supporting up to 4K/60Hz, and one 3.5 mm headphone/microphone combo jack.\",\n        \"optional_port\": \"A Nano-SIM slot is available on WWAN-support models.\",\n        \"practical_assessment\": \"More ports are built in, so it is more convenient out of the box; unlike the Framework, the selection and physical placement…",
+        "retrievedCount": 0,
+        "sources": [],
+        "status": "completed"
+      },
+      "stats": {
+        "retrieved": 0,
+        "sources": 0,
+        "status": "completed",
+        "words": 669
+      },
+      "ttfbMs": 501
+    },
+    {
+      "durationMs": 169538,
+      "httpCalls": 106,
+      "id": "parallel",
+      "label": "Parallel",
+      "ok": true,
+      "optionsNote": "processor: \"lite\"",
+      "polls": [
+        {
+          "atMs": 449,
+          "statusCode": 200
+        },
+        {
+          "atMs": 2078,
+          "statusCode": 200
+        },
+        {
+          "atMs": 3713,
+          "statusCode": 200
+        },
+        {
+          "atMs": 5353,
+          "statusCode": 200
+        },
+        {
+          "atMs": 6999,
+          "statusCode": 200
+        },
+        {
+          "atMs": 8633,
+          "statusCode": 200
+        },
+        {
+          "atMs": 10272,
+          "statusCode": 200
+        },
+        {
+          "atMs": 11907,
+          "statusCode": 200
+        },
+        {
+          "atMs": 13575,
+          "statusCode": 200
+        },
+        {
+          "atMs": 15213,
+          "statusCode": 200
+        },
+        {
+          "atMs": 16853,
+          "statusCode": 200
+        },
+        {
+          "atMs": 18485,
+          "statusCode": 200
+        },
+        {
+          "atMs": 20117,
+          "statusCode": 200
+        },
+        {
+          "atMs": 21739,
+          "statusCode": 200
+        },
+        {
+          "atMs": 23388,
+          "statusCode": 200
+        },
+        {
+          "atMs": 25018,
+          "statusCode": 200
+        },
+        {
+          "atMs": 26664,
+          "statusCode": 200
+        },
+        {
+          "atMs": 28301,
+          "statusCode": 200
+        },
+        {
+          "atMs": 29938,
+          "statusCode": 200
+        },
+        {
+          "atMs": 31571,
+          "statusCode": 200
+        },
+        {
+          "atMs": 33208,
+          "statusCode": 200
+        },
+        {
+          "atMs": 34841,
+          "statusCode": 200
+        },
+        {
+          "atMs": 36482,
+          "statusCode": 200
+        },
+        {
+          "atMs": 38119,
+          "statusCode": 200
+        },
+        {
+          "atMs": 39760,
+          "statusCode": 200
+        },
+        {
+          "atMs": 41402,
+          "statusCode": 200
+        },
+        {
+          "atMs": 43036,
+          "statusCode": 200
+        },
+        {
+          "atMs": 44668,
+          "statusCode": 200
+        },
+        {
+          "atMs": 46316,
+          "statusCode": 200
+        },
+        {
+          "atMs": 47961,
+          "statusCode": 200
+        },
+        {
+          "atMs": 49609,
+          "statusCode": 200
+        },
+        {
+          "atMs": 51373,
+          "statusCode": 200
+        },
+        {
+          "atMs": 53009,
+          "statusCode": 200
+        },
+        {
+          "atMs": 54641,
+          "statusCode": 200
+        },
+        {
+          "atMs": 56277,
+          "statusCode": 200
+        },
+        {
+          "atMs": 57917,
+          "statusCode": 200
+        },
+        {
+          "atMs": 59840,
+          "statusCode": 200
+        },
+        {
+          "atMs": 61470,
+          "statusCode": 200
+        },
+        {
+          "atMs": 63107,
+          "statusCode": 200
+        },
+        {
+          "atMs": 64735,
+          "statusCode": 200
+        },
+        {
+          "atMs": 66377,
+          "statusCode": 200
+        },
+        {
+          "atMs": 68004,
+          "statusCode": 200
+        },
+        {
+          "atMs": 69644,
+          "statusCode": 200
+        },
+        {
+          "atMs": 71274,
+          "statusCode": 200
+        },
+        {
+          "atMs": 72906,
+          "statusCode": 200
+        },
+        {
+          "atMs": 74540,
+          "statusCode": 200
+        },
+        {
+          "atMs": 76181,
+          "statusCode": 200
+        },
+        {
+          "atMs": 77815,
+          "statusCode": 200
+        },
+        {
+          "atMs": 79439,
+          "statusCode": 200
+        },
+        {
+          "atMs": 81076,
+          "statusCode": 200
+        },
+        {
+          "atMs": 82709,
+          "statusCode": 200
+        },
+        {
+          "atMs": 84346,
+          "statusCode": 200
+        },
+        {
+          "atMs": 85980,
+          "statusCode": 200
+        },
+        {
+          "atMs": 87619,
+          "statusCode": 200
+        },
+        {
+          "atMs": 89245,
+          "statusCode": 200
+        },
+        {
+          "atMs": 90887,
+          "statusCode": 200
+        },
+        {
+          "atMs": 92520,
+          "statusCode": 200
+        },
+        {
+          "atMs": 94160,
+          "statusCode": 200
+        },
+        {
+          "atMs": 95801,
+          "statusCode": 200
+        },
+        {
+          "atMs": 97431,
+          "statusCode": 200
+        },
+        {
+          "atMs": 99057,
+          "statusCode": 200
+        },
+        {
+          "atMs": 100687,
+          "statusCode": 200
+        },
+        {
+          "atMs": 102337,
+          "statusCode": 200
+        },
+        {
+          "atMs": 103971,
+          "statusCode": 200
+        },
+        {
+          "atMs": 105618,
+          "statusCode": 200
+        },
+        {
+          "atMs": 107255,
+          "statusCode": 200
+        },
+        {
+          "atMs": 108904,
+          "statusCode": 200
+        },
+        {
+          "atMs": 110535,
+          "statusCode": 200
+        },
+        {
+          "atMs": 112205,
+          "statusCode": 200
+        },
+        {
+          "atMs": 113835,
+          "statusCode": 200
+        },
+        {
+          "atMs": 115473,
+          "statusCode": 200
+        },
+        {
+          "atMs": 117108,
+          "statusCode": 200
+        },
+        {
+          "atMs": 118745,
+          "statusCode": 200
+        },
+        {
+          "atMs": 120394,
+          "statusCode": 200
+        },
+        {
+          "atMs": 122031,
+          "statusCode": 200
+        },
+        {
+          "atMs": 123666,
+          "statusCode": 200
+        },
+        {
+          "atMs": 125299,
+          "statusCode": 200
+        },
+        {
+          "atMs": 126926,
+          "statusCode": 200
+        },
+        {
+          "atMs": 128558,
+          "statusCode": 200
+        },
+        {
+          "atMs": 130193,
+          "statusCode": 200
+        },
+        {
+          "atMs": 131830,
+          "statusCode": 200
+        },
+        {
+          "atMs": 133467,
+          "statusCode": 200
+        },
+        {
+          "atMs": 135102,
+          "statusCode": 200
+        },
+        {
+          "atMs": 136740,
+          "statusCode": 200
+        },
+        {
+          "atMs": 138374,
+          "statusCode": 200
+        },
+        {
+          "atMs": 140007,
+          "statusCode": 200
+        },
+        {
+          "atMs": 141644,
+          "statusCode": 200
+        },
+        {
+          "atMs": 143275,
+          "statusCode": 200
+        },
+        {
+          "atMs": 144901,
+          "statusCode": 200
+        },
+        {
+          "atMs": 146530,
+          "statusCode": 200
+        },
+        {
+          "atMs": 148170,
+          "statusCode": 200
+        },
+        {
+          "atMs": 149801,
+          "statusCode": 200
+        },
+        {
+          "atMs": 151436,
+          "statusCode": 200
+        },
+        {
+          "atMs": 153072,
+          "statusCode": 200
+        },
+        {
+          "atMs": 154707,
+          "statusCode": 200
+        },
+        {
+          "atMs": 156340,
+          "statusCode": 200
+        },
+        {
+          "atMs": 157981,
+          "statusCode": 200
+        },
+        {
+          "atMs": 159619,
+          "statusCode": 200
+        },
+        {
+          "atMs": 161254,
+          "statusCode": 200
+        },
+        {
+          "atMs": 162883,
+          "statusCode": 200
+        },
+        {
+          "atMs": 164522,
+          "statusCode": 200
+        },
+        {
+          "atMs": 166156,
+          "statusCode": 200
+        },
+        {
+          "atMs": 167776,
+          "statusCode": 200
+        },
+        {
+          "atMs": 169404,
+          "statusCode": 200
+        },
+        {
+          "atMs": 169536,
+          "statusCode": 200
+        }
+      ],
+      "rawBytes": 13467,
+      "rawPreview": "{\n  \"run\": {\n    \"run_id\": \"trun_7ad69c53e37a4aff8d6fbc63b4b1f632\",\n    \"interaction_id\": \"trun_7ad69c53e37a4aff8d6fbc63b4b1f632\",\n    \"status\": \"completed\",\n    \"is_active\": false,\n    \"processor\": \"lite\",\n    \"metadata\": {},\n    \"created_at\": \"2026-12-05T10:40:21.408729Z\",\n    \"modified_at\": \"2026-12-05T10:43:10.312604Z\"\n  },\n  \"output\": {\n    \"basis\": [\n      {\n        \"field\": \"answer\",\n        \"citations\": [\n          {\n            \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n            \"url\": \"https://frame.work/laptop13\",\n            \"excerpts\": [\n              \"The Framework Expansion Card system lets you choose exactly the ports you want and where you want them. Expansion Cards External adapters are a thing of the past.\",\n              \"The Framework Expansion Card system lets you choose exactly the ports you want and where you want them.\"\n            ]\n          },\n          {\n            \"title\": \"Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen\",\n            \"url\": \"http://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series\",\n            \"excerpts\": [\n              \"We’ve additionally brought connectivity up to Wi-Fi 7 using AMD’s RZ717 module. Finally, on the four Expansion Card slots, the rear two support USB4 and both of the front two now handle USB 3.2 plus DisplayPort, enabling up to four simultaneous display outputs.\",\n              \"We’ve additionally brought connectivity up to Wi-Fi 7 using AMD’s RZ717 module.\"\n            ]\n          },\n          {\n            \"title\": \"Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series\",\n            \"url\": \"https://frame.work/laptop13?slug=laptop-diy-13-gen-amd&tab=specs\",\n            \"excerpts\": [\n              \"Interfaces Supports USB4 with DisplayPort output and USB-PD power input on the rear two slots Supports USB 3.2 with DisplayPort output and USB-PD power input on the front two slots Battery 61Wh\",\n              \"Interfaces\"\n            ]\n          },\n          {\n            \"title\": \"OVERVIEW\",\n            \"url\": \"https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_X1_Carbon_Gen_13/ThinkPad_X1_Carbon_Gen_13_Spec.pdf\",\n            \"excerpts\": [\n              \"**Ports** [1]\",\n              \"**Standard Ports**\",\n              \"1x USB-A (USB 5Gbps / USB 3.2 Gen 1) •\",\n… (13,467 bytes total)",
+      "result": {
+        "output": "## Framework Laptop 13 (AMD Ryzen AI 300) vs. ThinkPad X1 Carbon Gen 13\n\n### Port selection\n- **Framework Laptop 13:** More configurable. It has four swappable Expansion Card slots; on the Ryzen AI 300 model, the two rear slots support USB4, while the two front slots support USB 3.2. Both sets support DisplayPort output and USB Power Delivery. You choose which cards occupy the slots, so you can tailor the selection rather than being limited to a fixed built-in arrangement. [1] [2] [3]\n- **ThinkPad X1 Carbon Gen 13:** A fixed standard selection: two USB-A 5Gbps ports (one Always On), two Thunderbolt 4/USB4 40Gbps USB-C ports with power delivery and DisplayPort, HDMI 2.1, and a 3.5mm headset jack. [4] [4] [4] [4]\n\n**Takeaway:** Framework wins on choice and rearrangement; ThinkPad gives you a conventional built-in mix without needing to select expansion cards.\n\n### Repairability\n- **Framework:** The manufacturer describes the laptop as easy to repair and points to replacement parts in its Marketplace. Its battery guide walks through disconnecting the battery and removing it after undoing three screws, illustrating a user-serviceable design. [5] [7] [7] [7]\n- **ThinkPad:** Lenovo identifies the X1 Carbon Gen 13 built-in battery as a Customer Replaceable Unit and provides a model-specific self-repair guide. That confirms battery replacement is supported as a customer repair; the cited material does not establish the same broader modularity as Framework. [6] [6] [6]\n\n**Takeaway:** Framework has the stronger documented repair-and-upgrade ecosystem. The ThinkPad battery is replaceable by the customer too, but the evidence here supports that specific repair rather than a claim of equivalent whole-system modularity.\n\n### Battery replacement cost\n- **Framework:** Framework’s Marketplace lists the 61Wh Laptop 13 battery at **US$69**. It also lists refurbished options: 55Wh for **US$35** and 61Wh for **US$49**; the displayed estimate excludes taxes and duties. [8] [8] [8] [8]\n- **ThinkPad:** The 57Wh battery is listed by a US retailer as a genuine replacement, part **5B11M90098**, for **US$129.99**; that listing identifies compatibility with X1 Carbon Gen 13 types 21NS/21NT. [4] [9] [9] [9] [9]\n\n**Cost takeaway:** The listed Framework part is substantially cheaper. These are parts prices, not installation quotes: Framework’s figure is first-party, whereas the ThinkPad figure is a retailer listing and may not apply to every Gen 13 machine or regional part number. Confirm the exact ThinkPad type and battery part number before ordering; no labor charge is included in either figure.\n\n## References\n\n1. *Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series*. https://frame.work/laptop13\n2. *Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen*. http://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series\n3. *Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series*. https://frame.work/laptop13?slug=laptop-diy-13-gen-amd&tab=specs\n4. *OVERVIEW*. https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_X1_Carbon_Gen_13/ThinkPad_X1_Carbon_Gen_13_Spec.pdf\n5. *Framework | Order a Framewo…",
+        "retrievedCount": 0,
+        "sources": [
+          {
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13"
+          },
+          {
+            "title": "Framework | Introducing the Framework Laptop 13 powered by AMD Ryzen",
+            "url": "http://frame.work/blog/introducing-the-framework-laptop-13-powered-by-amd-ryzen-ai-300-series"
+          },
+          {
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?slug=laptop-diy-13-gen-amd&tab=specs"
+          },
+          {
+            "title": "OVERVIEW",
+            "url": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_X1_Carbon_Gen_13/ThinkPad_X1_Carbon_Gen_13_Spec.pdf"
+          },
+          {
+            "title": "Framework | Order a Framework Laptop 13 with AMD Ryzen™ AI 300 Series",
+            "url": "https://frame.work/laptop13?tab=specs"
+          },
+          {
+            "title": "Lenovo Replaceable Battery Self Repair  - Lenovo Support IE",
+            "url": "https://support.lenovo.com/ie/en/solutions/ht515872"
+          },
+          {
+            "title": "Battery Replacement Guide - Framework Guides",
+            "url": "https://guides.frame.work/Guide/Battery+Replacement+Guide/85?lang=en"
+          },
+          {
+            "title": "Framework | battery",
+            "url": "https://frame.work/products/battery?v=FRANBBAT01"
+          }
+        ],
+        "status": "completed"
+      },
+      "stats": {
+        "retrieved": 0,
+        "sources": 9,
+        "status": "completed",
+        "words": 504
+      },
+      "ttfbMs": 278
+    }
+  ],
+  "recordedAt": "2026-12-05T10:43:10.854Z",
+  "requestSummary": "Compare the Framework Laptop 13 (AMD Ryzen AI 300) and ThinkPad X1 Carbon Gen 13 on port selection, repairability, and battery replacement cost.",
+  "sdkVersion": "0.13.0",
+  "summary": "A long research job you can resume",
+  "unrecordedProviders": ["Perplexity"]
+}

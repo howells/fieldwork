@@ -1,0 +1,175 @@
+---
+import { HOME_TEASER } from "../../lib/compare-data";
+import Code from "./code.astro";
+
+const swapSample = (factory: string) =>
+  `const web = fieldwork({
+  adapter: ${factory}(), // swap one line
+});
+
+const { results } = await web.search(
+  ${JSON.stringify(HOME_TEASER.query)},
+  { limit: 5 }
+);`;
+---
+
+<section class="border-t border-rule" data-replay-teaser>
+  <div class="home-wrap py-16 md:py-[120px]">
+    <h2 class="type-heading m-0 md:max-w-[600px]">Same search, different trade&#8209;offs.</h2>
+
+    <div class="mt-8 grid overflow-clip rounded-[8px] border border-rule bg-paper md:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div class="flex min-w-0 flex-col">
+        <div class="flex h-[56px] items-center justify-between gap-3 border-b border-rule bg-wash px-5 md:px-6">
+          <span class="type-small font-mono text-ink">swap.ts</span>
+        </div>
+        <div class="px-5 pt-5 pb-6 md:px-7 md:pt-6 md:pb-7">
+          {HOME_TEASER.rows.map((row, index) => (
+            <div data-teaser-code={row.id} hidden={index !== 0}>
+              <Code code={swapSample(row.factory)} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex min-w-0 flex-col border-t border-rule lg:border-t-0 lg:border-l">
+        <div class="flex h-[56px] items-center justify-between gap-3 border-b border-rule bg-wash px-5 md:px-6">
+          <span class="type-small text-graphite">Time to five results</span>
+          <button
+            class="type-small press inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] bg-ink px-3.5 font-medium text-paper hover:bg-[#23262b] md:h-9"
+            data-teaser-replay
+            type="button"
+          >
+            <svg aria-hidden="true" height="12" viewBox="0 0 14 14" width="12">
+              <path d="M3 2.5L11 7L3 11.5V2.5Z" fill="currentColor" />
+            </svg>
+            <span>Replay</span>
+          </button>
+        </div>
+
+        <div class="flex flex-1 flex-col divide-y divide-rule">
+          {HOME_TEASER.rows.map((row, index) => (
+            <button
+              aria-pressed={index === 0 ? "true" : "false"}
+              class="teaser-row grid flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-6 gap-y-2.5 px-5 py-5 text-left transition-colors sm:grid-cols-[7rem_minmax(0,1fr)_4.5rem] md:px-8 md:py-6"
+              data-duration-ms={row.durationMs}
+              data-teaser-row={row.id}
+              type="button"
+            >
+              <span class="teaser-name type-body col-start-1 row-start-1 font-medium text-ink">{row.label}</span>
+              <span class="teaser-track col-span-2 row-start-2 block h-2 w-full overflow-hidden rounded-[2px] bg-wash sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                <span
+                  class="teaser-bar block h-full rounded-[2px] bg-ink"
+                  data-teaser-bar
+                  data-target-pct={row.barPct}
+                  style={`width: ${row.barPct}%;`}
+                />
+              </span>
+              <span class="teaser-time type-small col-start-2 row-start-1 text-right font-medium text-ink tabular-nums sm:col-start-3">{row.durationLabel}</span>
+              <span class="col-span-2 row-start-3 flex justify-between gap-4 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+                <span class="type-small text-graphite tabular-nums">{row.outputLabel}</span>
+                <span class="type-small text-graphite tabular-nums">{row.costLabel}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { bindAll } from "../../lib/bind";
+  import { reducedMotion } from "../../lib/reveal";
+
+  bindAll("[data-replay-teaser]", (root) => {
+    const rows = [...root.querySelectorAll<HTMLButtonElement>("[data-teaser-row]")];
+    const codePanels = [...root.querySelectorAll<HTMLElement>("[data-teaser-code]")];
+    const replayBtn = root.querySelector<HTMLButtonElement>("[data-teaser-replay]");
+    let frame = 0;
+
+    const select = (id: string) => {
+      for (const row of rows) {
+        row.setAttribute("aria-pressed", String(row.dataset.teaserRow === id));
+      }
+      for (const panel of codePanels) {
+        panel.hidden = panel.dataset.teaserCode !== id;
+      }
+    };
+
+    for (const row of rows) {
+      row.addEventListener("click", () => {
+        const id = row.dataset.teaserRow ?? "";
+        if (id !== "") {
+          select(id);
+        }
+      });
+    }
+
+    replayBtn?.addEventListener("click", () => {
+      cancelAnimationFrame(frame);
+      const bars = rows.map((row) => {
+        const bar = row.querySelector<HTMLElement>("[data-teaser-bar]");
+        const rawDuration = row.dataset.durationMs;
+        const rawTarget = bar?.dataset.targetPct;
+        if (bar === null || rawDuration === undefined || rawTarget === undefined) {
+          throw new Error("replay teaser row is missing bar, duration or target width");
+        }
+        return {
+          bar,
+          durationMs: Number(rawDuration),
+          targetPct: Number(rawTarget),
+        };
+      });
+      if (reducedMotion()) {
+        for (const item of bars) {
+          if (item.bar !== null) {
+            item.bar.style.width = `${item.targetPct}%`;
+          }
+        }
+        return;
+      }
+      const maxDuration = Math.max(1, ...bars.map((b) => b.durationMs));
+      const began = performance.now();
+      const step = (now: number) => {
+        const elapsed = now - began;
+        for (const item of bars) {
+          if (item.bar === null) {
+            continue;
+          }
+          const progress = Math.min(1, elapsed / item.durationMs);
+          item.bar.style.width = `${item.targetPct * progress}%`;
+        }
+        if (elapsed < maxDuration) {
+          frame = requestAnimationFrame(step);
+        }
+      };
+      frame = requestAnimationFrame(step);
+    });
+  });
+</script>
+
+<style>
+  @media (hover: hover) and (pointer: fine) {
+    .teaser-row[aria-pressed="false"]:hover {
+      background: var(--color-wash);
+    }
+  }
+
+  .teaser-row[aria-pressed="true"] {
+    background: var(--color-selected-wash);
+  }
+
+  .teaser-row[aria-pressed="true"] .teaser-name,
+  .teaser-row[aria-pressed="true"] .teaser-time {
+    color: var(--color-map-blue);
+  }
+
+  .teaser-row[aria-pressed="true"] .teaser-bar {
+    background: var(--color-map-blue);
+  }
+
+  .teaser-row[aria-pressed="true"] .teaser-track {
+    background: var(--color-paper);
+  }
+
+</style>

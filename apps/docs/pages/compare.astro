@@ -1,0 +1,313 @@
+---
+import PageLayout from "blume/components/layout/PageLayout.astro";
+import data from "blume:data";
+
+import CompareRace from "../components/compare/compare-race.astro";
+import CompareResults from "../components/compare/compare-results.astro";
+import Code from "../components/home/code.astro";
+import Contours from "../components/home/contours.astro";
+import SiteFooter from "../components/site-footer.astro";
+import { COMPARE_VIEWS } from "../lib/compare-data";
+
+const { config } = data;
+if (COMPARE_VIEWS.length === 0) {
+  throw new Error("compare page requires at least one replay fixture");
+}
+
+const fullSnippet = (
+  capability: string,
+  providerId: string,
+  snippet: string
+) =>
+  `import { fieldwork } from "@howells/fieldwork-sdk";
+import { ${providerId} } from "@howells/fieldwork-sdk/${providerId}";
+
+const web = fieldwork({ adapter: ${providerId}() });
+${snippet}
+// Swap ${providerId}() for any provider that offers ${capability}.`;
+const capLabel = (label: string) =>
+  label.length === 0 ? label : `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
+---
+
+<PageLayout
+  analytics={config.analytics}
+  appleIcon={config.appleIcon}
+  banner={config.banner}
+  favicon={config.favicon}
+  fontCssVars={data.fontCssVars}
+  lastModified="2026-12-05"
+  logo={config.logo}
+  navigation={data.navigation}
+  ogEnabled={config.og.enabled}
+  page={{
+    description:
+      "Replay the same recorded request across every Fieldwork provider and compare speed, cost, citations, and raw payloads.",
+    route: "/compare",
+    title: "Compare providers · Fieldwork",
+  }}
+  searchEnabled={config.search.enabled}
+  site={{ description: config.description, title: config.title }}
+  siteUrl={config.site}
+  themeMode={config.theme.mode}
+  ui={data.ui}
+>
+  <div class="compare-page text-ink" data-compare-app>
+    <header class="relative overflow-clip">
+      <Contours class="top-[-170px] left-[58%] hidden md:block" />
+      <div class="home-wrap relative pt-8 pb-6 md:pt-12 md:pb-8">
+        <div class="max-w-3xl">
+          <h1 class="type-heading m-0 text-ink">One call, every provider.</h1>
+          <p class="type-lead mt-3 mb-0 text-graphite">
+            Replay the same recorded request across every provider that offers it.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    {/* Capability strip */}
+    <div class="border-y border-rule bg-wash">
+      <div class="home-wrap flex items-center justify-between gap-4 py-1.5">
+        <div class="compare-scroll-fade relative min-w-0 flex-1 md:after:hidden">
+          <div
+            aria-label="Capabilities"
+            class="compare-no-scrollbar flex items-center gap-1 overflow-x-auto pr-14 md:overflow-visible md:pr-0"
+            role="tablist"
+          >
+            {COMPARE_VIEWS.map((view, idx) => (
+              <button
+                aria-controls={`cap-panel-${view.capability}`}
+                aria-selected={idx === 0 ? "true" : "false"}
+                class="compare-cap-tab type-small inline-flex h-11 shrink-0 cursor-pointer items-center rounded-[6px] px-3 text-graphite transition-colors hover:text-ink"
+                data-cap-tab={view.capability}
+                id={`cap-tab-${view.capability}`}
+                role="tab"
+                tabindex={idx === 0 ? 0 : -1}
+                type="button"
+              >{capLabel(view.label)}</button>
+            ))}
+          </div>
+        </div>
+        <a
+          class="type-small hidden min-h-11 shrink-0 items-center font-medium text-map-blue underline-offset-4 hover:underline md:inline-flex"
+          href="/tools"
+        >Provider guide</a>
+      </div>
+    </div>
+
+    {COMPARE_VIEWS.map((view, idx) => (
+      <div
+        aria-labelledby={`cap-tab-${view.capability}`}
+        data-cap-panel={view.capability}
+        data-default-speed={view.defaultSpeed}
+        data-max-ms={view.axis.maxMs}
+        data-slowest-ms={view.slowestMs}
+        data-unit={view.axis.unit}
+        hidden={idx !== 0}
+        id={`cap-panel-${view.capability}`}
+        role="tabpanel"
+      >
+        {/* Inline SDK call summary bar */}
+        <div class="border-b border-rule bg-paper">
+          <div class="home-wrap flex flex-col gap-2 py-3 md:flex-row md:items-baseline md:justify-between md:gap-6">
+            <div class="min-w-0 flex-1">
+              <p class="type-small m-0 font-mono wrap-anywhere text-ink md:overflow-x-auto md:whitespace-nowrap">
+                {view.inlineCall}
+              </p>
+            </div>
+            <p class="type-small m-0 shrink-0 text-graphite tabular-nums">
+              {view.supportedCount} providers offer {view.label}
+            </p>
+          </div>
+        </div>
+
+        <CompareRace view={view} />
+        <CompareResults view={view} />
+
+        {/* The call */}
+        <section aria-label={`${view.label} SDK example`} class="border-t border-rule bg-wash">
+          <div class="home-wrap py-12 md:py-16">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="type-title m-0 text-ink">The call</h2>
+              <a
+                class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline"
+                href={view.docsHref}
+              >Read the docs</a>
+            </div>
+            <div class="mt-5 overflow-clip rounded-[8px] border border-rule bg-paper">
+              <div class="flex h-11 items-center justify-between border-b border-rule bg-wash px-5">
+                <span class="type-small font-mono text-ink">{view.capability}.ts</span>
+                <span class="type-small text-graphite">{view.exampleProvider.label}</span>
+              </div>
+              <div class="p-5 sm:p-6">
+                <Code code={fullSnippet(view.capability, view.exampleProvider.id, view.codeSnippet)} />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    ))}
+  </div>
+
+  <SiteFooter slot="footer" />
+</PageLayout>
+
+<script>
+  import { initCompareApp } from "../lib/compare-client";
+
+  initCompareApp();
+</script>
+
+<style is:global>
+  .compare-page :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--color-map-blue);
+    outline-offset: 2px;
+  }
+
+  .compare-cap-tab[aria-selected="true"] {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .compare-seg[aria-pressed="true"] {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 0 0 1px var(--color-rule);
+  }
+
+  .compare-chip[aria-pressed="true"] {
+    border-color: var(--color-map-blue);
+    background: var(--color-selected-wash);
+    color: var(--color-map-blue);
+  }
+
+  .compare-clock[data-active="true"] {
+    color: var(--color-map-blue);
+  }
+
+  .compare-lane[data-selected="true"][data-ok="true"] {
+    background: var(--color-selected-wash);
+  }
+
+  .compare-lane[data-selected="true"][data-ok="true"] .compare-lane-name,
+  .compare-lane[data-selected="true"][data-ok="true"] .compare-lane-time {
+    color: var(--color-map-blue);
+  }
+
+  .compare-lane[data-selected="true"][data-ok="true"] .compare-track {
+    background: var(--color-paper);
+  }
+
+  .compare-lane[data-selected="true"][data-ok="true"] .compare-bar {
+    background: var(--color-map-blue);
+  }
+
+  .compare-lane[data-selected="true"][data-ok="true"] .compare-bar-svg {
+    fill: var(--color-map-blue);
+  }
+
+  .compare-lane[data-selected="true"][data-ok="true"] .compare-track-bg {
+    fill: var(--color-paper);
+  }
+
+  .compare-extract-col[data-selected="true"] {
+    color: var(--color-map-blue);
+  }
+
+  .compare-lane[data-state="waiting"] .compare-bar {
+    background: var(--color-contour);
+  }
+
+  .compare-lane[data-state="waiting"] .compare-bar-svg {
+    fill: var(--color-contour);
+  }
+
+  .compare-lane[data-state="waiting"] .compare-lane-name,
+  .compare-lane[data-state="waiting"] .compare-lane-time {
+    color: var(--color-graphite);
+  }
+
+  .compare-host-pill[data-same-host-active="true"] {
+    background: var(--color-contour);
+    color: var(--color-ink);
+  }
+
+  .compare-host-pill[aria-pressed="true"] {
+    background: var(--color-map-blue);
+    color: var(--color-paper);
+  }
+
+  .compare-read-card[aria-pressed="true"] {
+    background: var(--color-selected-wash);
+  }
+
+  .compare-read-card[aria-pressed="true"] .compare-read-name,
+  .compare-read-card[aria-pressed="true"] .compare-read-words {
+    color: var(--color-map-blue);
+  }
+
+  .compare-read-card[aria-pressed="true"] .compare-read-body {
+    background: var(--color-map-blue);
+  }
+
+  .compare-reveal[data-arrived="false"] {
+    opacity: 0.22;
+  }
+
+  .compare-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .compare-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .compare-scroll-fade::after {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 56px;
+    background: linear-gradient(90deg, transparent 0%, var(--color-wash) 75%, var(--color-wash) 100%);
+    content: "";
+  }
+
+  .compare-scroll-fade-paper::after,
+  [data-pane-normalized] .compare-scroll-fade::after {
+    background: linear-gradient(90deg, transparent 0%, var(--color-paper) 75%, var(--color-paper) 100%);
+  }
+
+  .raw-pre {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .raw-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-radius: 4px;
+    padding: 2px 8px;
+    color: var(--color-graphite);
+  }
+
+  .raw-line-mapped {
+    background: var(--color-selected-wash);
+    color: var(--color-ink);
+  }
+
+  .raw-text {
+    min-width: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .raw-badge {
+    flex-shrink: 0;
+    color: var(--color-map-blue);
+  }
+</style>

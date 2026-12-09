@@ -10,18 +10,18 @@ import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
       <caption class="sr-only">Which capabilities each provider offers</caption>
       <thead>
         <tr class="border-b border-ink">
-          <th class="type-small pb-4 text-graphite" scope="col">Method</th>
-          <th class="pb-4" scope="col"><span class="sr-only">What it does</span></th>
+          <th class="type-small pr-4 pb-4 text-graphite" scope="col">Method</th>
+          <th class="pr-4 pb-4" scope="col"><span class="sr-only">What it does</span></th>
           {PROVIDERS.map((provider) => (
-            <th class="type-small w-[84px] px-1.5 pb-4 text-center whitespace-nowrap font-medium text-ink" scope="col">{provider.label}</th>
+            <th class="type-small px-1.5 pb-4 text-center whitespace-nowrap font-medium text-ink" scope="col">{provider.label}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {CAPABILITY_ROWS.map((row) => (
           <tr class="border-b border-rule">
-            <th class="type-small h-[52px] w-[116px] font-mono text-ink" scope="row">{row.name}</th>
-            <td class="type-small text-graphite">{row.summary}</td>
+            <th class="type-small h-[52px] pr-4 whitespace-nowrap font-mono text-ink" scope="row">{row.name}</th>
+            <td class="type-small pr-4 text-graphite">{row.summary}</td>
             {PROVIDERS.map((provider) => (
               <td class="text-center">
                 {provider.supports[row.name] ? (
@@ -36,10 +36,10 @@ import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
       </tbody>
     </table>
 
-    <dl class="mt-8 lg:hidden">
+    <dl class="mt-8 border-t border-ink lg:hidden">
       {CAPABILITY_ROWS.map((row) => (
-        <div class="flex flex-col gap-1 border-b border-rule py-3.5">
-          <dt class="type-small font-mono text-ink">{row.name}</dt>
+        <div class="flex flex-col gap-1 border-b border-rule py-3">
+          <dt class="type-small font-mono font-medium text-ink">{row.name}</dt>
           <dd class="type-small m-0 text-graphite">
             {row.providers.length === PROVIDERS.length ? "Every provider" : row.providers.join(", ")}
           </dd>
@@ -47,8 +47,8 @@ import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
       ))}
     </dl>
 
-    <div class="mt-8 flex justify-end">
-      <a class="type-small inline-flex min-h-11 items-center gap-2 text-map-blue underline-offset-4 hover:underline" href="/tools">Which provider for which task <span aria-hidden="true">→</span></a>
+    <div class="mt-6 flex justify-start md:justify-end">
+      <a class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline" href="/tools">Which provider for which task</a>
     </div>
   </div>
 </section>
