@@ -9,6 +9,7 @@
 // exception is leaving out SVGs, which the spec asks for and which costs
 // the corpus nothing.
 
+import { greatest } from "../util.js";
 import type { ImageCandidate } from "./collect.js";
 
 /** The sources that name an image for sharing the page. */
@@ -64,8 +65,8 @@ const shownArea = (candidates: ImageCandidate[], content: ImageCandidate[]) => {
   if (boxes.length === 0) {
     return UNSHOWN_BOX;
   }
-  const best = Math.max(
-    ...boxes.map(
+  const best = greatest(
+    boxes.map(
       (layout) =>
         (layout.width * layout.height) /
         (1 + Math.max(0, layout.top + layout.height - FOLD) / DEPTH)

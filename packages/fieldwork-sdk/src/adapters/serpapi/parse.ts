@@ -146,9 +146,10 @@ export const mapsUrl = (item: PlaceBlock): string | undefined => {
   const id = item.place_id;
   const { title } = item;
   // Google's documented Maps URL for a place id; the result has no page of its own.
+  // A lone surrogate cannot be percent-encoded, so it becomes U+FFFD first.
   return id === undefined || title === undefined
     ? undefined
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title)}&query_place_id=${encodeURIComponent(id)}`;
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title.toWellFormed())}&query_place_id=${encodeURIComponent(id.toWellFormed())}`;
 };
 
 export const placeResults = (body: SearchBody): SearchResult[] => {

@@ -151,7 +151,10 @@ export const readResponse = (body: AgentBody) => {
     if (entry.type === "message") {
       for (const part of entry.content) {
         parts.push(part.text ?? "");
-        cited.push(...annotated(part.annotations));
+        // A loop, not a spread: annotations can outnumber the argument limit.
+        for (const citation of annotated(part.annotations)) {
+          cited.push(citation);
+        }
       }
     }
     let found = entry.contents;

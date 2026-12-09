@@ -262,7 +262,23 @@ export const checkOutput = async <
       "a schema that is not a Standard Schema leaves output unchecked"
     );
   }
-  const result = await schema["~standard"].validate(value);
+  let result: Awaited<ReturnType<(typeof schema)["~standard"]["validate"]>>;
+  try {
+    result = await schema["~standard"].validate(value);
+  } catch (error) {
+    // The schema threw rather than reporting issues, as Zod does when a large
+    // output's issues overflow the stack.
+    throw new FieldworkError(
+      "ProviderError",
+      `${context.provider} returned output the schema could not check: ${error instanceof Error ? error.message : String(error)}`,
+      {
+        cause: error,
+        jobId: context.jobId,
+        provider: context.provider,
+        retryable: false,
+      }
+    );
+  }
   if (result.issues !== undefined) {
     throw new FieldworkError(
       "ProviderError",

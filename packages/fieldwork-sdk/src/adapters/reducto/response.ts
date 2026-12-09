@@ -14,7 +14,7 @@ import {
   withOriginal,
 } from "../../parse.js";
 import type { Box, DocumentBlock, TableCell, WordBox } from "../../types.js";
-import { compact } from "../../util.js";
+import { compact, least } from "../../util.js";
 
 /** A box in fractions of the page, from its top-left corner. `page` counts the pages parsed; `original_page` the file's. */
 const FractionBox = looseObject({
@@ -102,8 +102,8 @@ const boxOf = (box: FractionBoxBlock): Box | undefined => {
 const cellOf = (
   cell: BlockBlock["extra"]["cell_citations"][number]
 ): TableCell[] => {
-  const row = Math.min(...cell.row_idx);
-  const column = Math.min(...cell.col_idx);
+  const row = least(cell.row_idx);
+  const column = least(cell.col_idx);
   if (!Number.isFinite(row) || !Number.isFinite(column)) {
     return [];
   }

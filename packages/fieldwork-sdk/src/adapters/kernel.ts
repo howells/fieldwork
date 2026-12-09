@@ -327,7 +327,21 @@ const readPage = async (
     async (session) => await render(raw, session, url, call)
   );
   const { html, page, response } = value;
-  const markdown = format === "markdown" ? markdownOf(html) : undefined;
+  const billedMeta = sessionMeta(id, billed);
+  let markdown: string | undefined;
+  try {
+    markdown = format === "markdown" ? markdownOf(html) : undefined;
+  } catch (error) {
+    // Turndown recurses through the tree, so a deeply nested page overflows the stack.
+    if (!(error instanceof RangeError)) {
+      throw error;
+    }
+    throw new FieldworkError(
+      "ProviderError",
+      `kernel rendered ${url} but its HTML is nested too deeply to convert to Markdown; read it with format: "raw"`,
+      { cause: error, meta: billedMeta, provider }
+    );
+  }
   return presentPage(
     provider,
     compact({

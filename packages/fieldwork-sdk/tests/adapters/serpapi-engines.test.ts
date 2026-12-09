@@ -270,6 +270,21 @@ describe("serpapi adapter: other engines", () => {
     ]);
   });
 
+  it("links a place whose title or id has a lone surrogate, with U+FFFD in its place", async () => {
+    const { web } = client({
+      body: {
+        local_results: [
+          { place_id: "ChIJ\uD800", position: 1, title: "Oak \uDC00" },
+        ],
+        search_metadata: metadata,
+      },
+    });
+    const response = await web.search("oak", { engine: "google_maps" });
+    expect(response.results.map((item) => item.url)).toStrictEqual([
+      "https://www.google.com/maps/search/?api=1&query=Oak%20%EF%BF%BD&query_place_id=ChIJ%EF%BF%BD",
+    ]);
+  });
+
   it("reads a single place_results object when the query names one place", async () => {
     const { web } = client({
       body: {

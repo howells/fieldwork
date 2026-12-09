@@ -59,13 +59,21 @@ const imageKey = (url: string) =>
 /** Candidates in groups: one per element, merged where two elements name the same image. */
 const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   const parent = new Map<number, number>();
+  // A loop, not recursion: a page can chain more images than the stack holds.
   const find = (element: number): number => {
-    const up = parent.get(element) ?? element;
-    if (up === element) {
-      return element;
+    let root = element;
+    for (
+      let up = parent.get(root);
+      up !== undefined && up !== root;
+      up = parent.get(root)
+    ) {
+      root = up;
     }
-    const root = find(up);
-    parent.set(element, root);
+    for (let at = element; at !== root;) {
+      const next = parent.get(at) ?? root;
+      parent.set(at, root);
+      at = next;
+    }
     return root;
   };
   const byUrl = new Map<string, number>();

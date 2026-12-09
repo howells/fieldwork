@@ -3,6 +3,7 @@
 
 import * as z from "zod/mini";
 
+import { jsonValue } from "../../json.js";
 import {
   anything,
   arrayOf,
@@ -24,16 +25,28 @@ import {
 import type { ProductImage } from "../../types.js";
 import { compact } from "../../util.js";
 
+/** A warning entry as text: a string, number, boolean or null as it reads, an object or array as its JSON. */
+const NoteText = z.union([
+  z.pipe(
+    z.union([z.string(), z.number(), z.boolean(), z.null()]),
+    z.transform(String)
+  ),
+  z.pipe(
+    jsonValue,
+    z.transform((value) => JSON.stringify(value))
+  ),
+]);
+
 /**
  * Warnings as text: a string is one warning (an empty one too); an array gives
- * every entry as a string, whatever it is; anything else gives none.
+ * every entry as text, whatever it is; anything else gives none.
  */
 const Notes = z.union([
   z.pipe(
     z.string(),
     z.transform((note) => [note])
   ),
-  arrayOf(z.pipe(z.unknown(), z.transform(String))),
+  arrayOf(NoteText),
 ]);
 
 /** A warning, as its text when it is a non-empty string and as the list of warnings it amounts to. */

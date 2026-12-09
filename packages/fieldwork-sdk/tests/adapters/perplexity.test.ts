@@ -231,6 +231,31 @@ describe("perplexity answer", () => {
     expect(answer.output).toMatchObject({ sku: "X1" });
   });
 
+  it("reads more annotations than one call can take as arguments", async () => {
+    const annotation = {
+      end_index: 1,
+      start_index: 0,
+      title: "A",
+      type: "url_citation",
+      url: "https://a.test",
+    };
+    const { web } = client({
+      body: {
+        ...reply,
+        output: [
+          message(
+            "Many.",
+            Array.from({ length: 140_000 }, () => annotation)
+          ),
+        ],
+      },
+    });
+    const answer = await web.answer("Many?");
+    expect(answer.citations).toStrictEqual([
+      { title: "A", url: "https://a.test" },
+    ]);
+  });
+
   it("returns the cited sources, not everything retrieved, with cost and tokens", async () => {
     const { web } = client({ body: reply });
     const answer = await web.answer("Is porcelain denser than ceramic?");

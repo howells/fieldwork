@@ -222,10 +222,22 @@ const readImages = async (
 ): Promise<Read> => {
   const page = await web.read(url, { format: "raw", ...call });
   const document = createDocument(htmlOf(provider, url, page));
-  const images = rankImages(collectImages(document, page.url));
-  const blocked =
-    images.length === 0 ? blockedBy(document, page.url) : undefined;
-  return { images, page, ...(blocked !== undefined && { blocked }) };
+  try {
+    const images = rankImages(collectImages(document, page.url));
+    const blocked =
+      images.length === 0 ? blockedBy(document, page.url) : undefined;
+    return { images, page, ...(blocked !== undefined && { blocked }) };
+  } catch (error) {
+    // domino recurses through the tree for `textContent`, so a deeply nested page overflows the stack.
+    if (!(error instanceof RangeError)) {
+      throw error;
+    }
+    throw new FieldworkError(
+      "ProviderError",
+      `${provider} read ${url} but its HTML is nested too deeply to look through for images`,
+      { cause: error, provider, ...(page.meta && { meta: page.meta }) }
+    );
+  }
 };
 
 /** Providers whose `act` runs the render script: a Playwright script given `page`. */

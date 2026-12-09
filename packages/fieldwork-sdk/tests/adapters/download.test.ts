@@ -221,6 +221,27 @@ describe("browserbase download", () => {
     });
   });
 
+  it("refuses a redirect whose Location is not a URL", async () => {
+    const { calls, web } = browserbaseWith({
+      body: {
+        content: "",
+        contentType: "text/html",
+        encoding: "utf-8",
+        headers: { Location: "http://[::1" },
+        statusCode: 302,
+      },
+    });
+    await expect(
+      web.download("https://example.com/start")
+    ).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("not a URL"),
+      name: "FieldworkError",
+      status: 302,
+    });
+    expect(calls).toHaveLength(1);
+  });
+
   it("stops after ten redirects", async () => {
     const loop = {
       body: {

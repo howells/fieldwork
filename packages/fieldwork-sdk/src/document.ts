@@ -5,7 +5,7 @@ import * as z from "zod/mini";
 
 import { FieldworkError, invalidRequest } from "./errors.js";
 import type { Box, DocumentInput, DocumentUrl } from "./types.js";
-import { refuseTogether } from "./util.js";
+import { greatest, least, refuseTogether } from "./util.js";
 
 /** Content types of the document files parsers commonly take, by extension. */
 export const MEDIA_TYPES = new Map<string, string>(
@@ -79,10 +79,10 @@ export const enclosing = (boxes: readonly Box[]): Box | undefined => {
   if (boxes.length <= 1) {
     return boxes[0];
   }
-  const left = Math.min(...boxes.map((box) => box.left));
-  const top = Math.min(...boxes.map((box) => box.top));
-  const right = Math.max(...boxes.map((box) => box.left + box.width));
-  const bottom = Math.max(...boxes.map((box) => box.top + box.height));
+  const left = least(boxes.map((box) => box.left));
+  const top = least(boxes.map((box) => box.top));
+  const right = greatest(boxes.map((box) => box.left + box.width));
+  const bottom = greatest(boxes.map((box) => box.top + box.height));
   return { height: bottom - top, left, top, width: right - left };
 };
 

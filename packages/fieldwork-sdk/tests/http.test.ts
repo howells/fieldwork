@@ -110,6 +110,23 @@ describe("redirects", () => {
     expect(calls[1]).toMatchObject({ body: undefined, method: "GET" });
   });
 
+  it("refuses a redirect whose Location is not a URL", async () => {
+    const { calls, fetch } = fakeFetch({
+      headers: { location: "http://[::1" },
+      status: 302,
+    });
+    const web = fieldwork({
+      adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
+    });
+    await expect(web.search("tiles")).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("not a URL"),
+      name: "FieldworkError",
+      status: 302,
+    });
+    expect(calls).toHaveLength(1);
+  });
+
   it("stops after five redirects", async () => {
     const loop = { headers: { location: "/search" }, status: 302 };
     const { calls, fetch } = fakeFetch(loop, loop, loop, loop, loop, loop);
@@ -146,7 +163,7 @@ describe(sleep, () => {
 });
 
 describe(segment, () => {
-  it.each(["", ".", ".."])("refuses %j, which is no id", (id) => {
+  it.each(["", ".", "..", "run\uD800"])("refuses %j, which is no id", (id) => {
     expect(() => segment(id)).toThrow(
       expect.objectContaining({ code: "InvalidRequest" })
     );

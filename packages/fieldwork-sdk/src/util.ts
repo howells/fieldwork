@@ -13,6 +13,27 @@ import type { Citation, CallOptions, Meta, Page } from "./types.js";
  * only what was set. Shallow: nested objects are not touched. Every key left
  * keeps the type T gives it, and a dropped key reads as undefined, as before.
  */
+/**
+ * The smallest of `values`, Infinity for none, as `Math.min` gives. A loop, not
+ * a spread, so a provider's list of any length cannot exceed the argument limit.
+ */
+export const least = (values: Iterable<number>): number => {
+  let smallest = Number.POSITIVE_INFINITY;
+  for (const value of values) {
+    smallest = Math.min(smallest, value);
+  }
+  return smallest;
+};
+
+/** The largest of `values`, -Infinity for none, as `Math.max` gives; see `least`. */
+export const greatest = (values: Iterable<number>): number => {
+  let largest = Number.NEGATIVE_INFINITY;
+  for (const value of values) {
+    largest = Math.max(largest, value);
+  }
+  return largest;
+};
+
 export const compact = <T extends object>(value: T): T => {
   const result = { ...value };
   for (const [key, item] of Object.entries(result)) {
@@ -139,7 +160,10 @@ export const citationsOf = (sources: readonly SourceBlock[]): Citation[] =>
     .map((source) => citationOf(source))
     .filter((item): item is Citation => item !== undefined);
 
-/** The job id a start call returned, or a ProviderError carrying the value as it arrived. */
+/**
+ * The job id a start call returned, or a ProviderError carrying the value as it
+ * arrived when there is none or it has a lone surrogate, which cannot go in a URL.
+ */
 export const requireJobId = (
   provider: string,
   id: Original<string | undefined>
@@ -148,6 +172,13 @@ export const requireJobId = (
     throw new FieldworkError(
       "ProviderError",
       `${provider} did not return a job id`,
+      { cause: id.original, provider }
+    );
+  }
+  if (!id.value.isWellFormed()) {
+    throw new FieldworkError(
+      "ProviderError",
+      `${provider} returned a job id that cannot be sent back: ${JSON.stringify(id.value)}`,
       { cause: id.original, provider }
     );
   }

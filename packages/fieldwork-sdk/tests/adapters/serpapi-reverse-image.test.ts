@@ -469,8 +469,11 @@ describe("serpapi reverseImage: errors and setup", () => {
 });
 
 describe("reverseImage on the other providers", () => {
-  it("is offered by SerpApi alone", () => {
-    expect(providersWith("reverseImage")).toStrictEqual(["serpapi"]);
+  it("is offered by DataForSEO and SerpApi", () => {
+    expect(providersWith("reverseImage")).toStrictEqual([
+      "dataforseo",
+      "serpapi",
+    ]);
   });
 
   it.each(

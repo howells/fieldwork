@@ -212,8 +212,13 @@ const tableOf = (item: ItemBlock, size: PageSize) => {
             text,
           })
         );
-        lines.push(...inCell.lines);
-        words.push(...inCell.words);
+        // A loop, not a spread: a cell's words can outnumber the argument limit.
+        for (const line of inCell.lines) {
+          lines.push(line);
+        }
+        for (const word of inCell.words) {
+          words.push(word);
+        }
       }
     }
   }

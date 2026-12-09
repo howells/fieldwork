@@ -119,7 +119,15 @@ const hop = async (
         { cause: response, provider, status }
       );
     }
-    return await hop(download, new URL(location, current).href, seen);
+    const target = URL.parse(location, current);
+    if (target === null) {
+      throw new FieldworkError(
+        "ProviderError",
+        `browserbase could not download ${url}: ${current} redirected to ${JSON.stringify(location)}, which is not a URL`,
+        { cause: response, provider, status }
+      );
+    }
+    return await hop(download, target.href, seen);
   }
   return presentFile(
     provider,

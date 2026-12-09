@@ -158,6 +158,23 @@ describe(checkOutput, () => {
     ).resolves.toStrictEqual({ n: 7 });
   });
 
+  it("throws ProviderError, with the job id, when the schema throws instead of reporting issues", async () => {
+    // Zod overflows the stack collecting this many issues.
+    const output = { a: Array.from({ length: 140_000 }, (_, index) => index) };
+    await expect(
+      checkOutput(z.record(z.string(), z.array(z.string())), output, {
+        jobId: "job_1",
+        provider: "p",
+      })
+    ).rejects.toMatchObject({
+      code: "ProviderError",
+      jobId: "job_1",
+      message: expect.stringContaining("could not check"),
+      name: "FieldworkError",
+      retryable: false,
+    });
+  });
+
   it("lists the first issues with their paths and the job id", async () => {
     const error = await rejection(
       checkOutput(

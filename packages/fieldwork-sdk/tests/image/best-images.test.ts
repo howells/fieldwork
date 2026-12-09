@@ -183,6 +183,25 @@ describe("best images on a page", () => {
     });
   });
 
+  it("throws a FieldworkError, with the read's usage, for a page nested too deeply to look through", async () => {
+    const url = "https://shop.test/deep";
+    const depth = 20_000;
+    const { web } = kernelReading(
+      url,
+      `<html><body><h1>${"<span>".repeat(depth)}x${"</span>".repeat(depth)}</h1></body></html>`
+    );
+
+    await expect(
+      bestImages(web, url, { render: "never" })
+    ).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining("nested too deeply"),
+      meta: { usage: { units: { uptime_ms: 4200 } } },
+      name: "FieldworkError",
+      provider: "kernel",
+    });
+  });
+
   it("throws rather than returning no images when the page is empty", async () => {
     const url = "https://shop.test/empty";
     const { web } = kernelReading(url, "  ");

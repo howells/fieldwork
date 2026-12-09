@@ -266,7 +266,14 @@ const followRedirects = async (
     if (!REDIRECTS.has(response.status) || location === null) {
       return response;
     }
-    const target = new URL(location, hop.url);
+    const target = URL.parse(location, hop.url);
+    if (target === null) {
+      throw new FieldworkError(
+        "ProviderError",
+        `${provider} redirected the request to ${JSON.stringify(location)}, which is not a URL`,
+        { provider, status: response.status }
+      );
+    }
     if (target.origin !== first.url.origin) {
       throw new FieldworkError(
         "ProviderError",
@@ -488,10 +495,11 @@ export const createRawClient = (config: ClientConfig): RawClient => {
  * endpoint.
  *
  * Throws `InvalidRequest` for an empty id, "." or "..", which survive encoding
- * and which the URL parser would resolve to another path.
+ * and which the URL parser would resolve to another path, and for one with a
+ * lone surrogate, which cannot be encoded.
  */
 export const segment = (id: string): string => {
-  if (id === "" || id === "." || id === "..") {
+  if (id === "" || id === "." || id === ".." || !id.isWellFormed()) {
     throw new FieldworkError(
       "InvalidRequest",
       `${JSON.stringify(id)} is not an id: pass the id the provider returned`

@@ -106,6 +106,23 @@ describe("kernel adapter", () => {
       );
       expect(markdown).toBe("Body");
     });
+
+    it("refuses a page nested too deeply to convert, with the session's billed time", async () => {
+      const depth = 6000;
+      const html = `<body>${"<div>".repeat(depth)}x${"</div>".repeat(depth)}</body>`;
+      const { web } = client(
+        created,
+        executed({ html, status: 200 }),
+        deleted,
+        billed
+      );
+      await expect(web.read(URL_READ)).rejects.toMatchObject({
+        code: "ProviderError",
+        message: expect.stringContaining('format: "raw"'),
+        meta: { requestId: "s1", usage: { units: { uptime_ms: 4200 } } },
+        name: "FieldworkError",
+      });
+    });
   });
 
   it("has exactly the capabilities Kernel offers", () => {
@@ -306,6 +323,18 @@ describe("kernel adapter", () => {
       );
       await web.read(URL_READ);
       expect(nth(signals, 2)).toBeInstanceOf(AbortSignal);
+    });
+
+    it("refuses a session id with a lone surrogate, which cannot go in a URL", async () => {
+      const { web, calls } = client({
+        body: { cdp_ws_url: "wss://x", session_id: "s\uD800" },
+      });
+      await expect(web.read(URL_READ)).rejects.toMatchObject({
+        code: "ProviderError",
+        message: expect.stringContaining("cannot be sent back"),
+        name: "FieldworkError",
+      });
+      expect(calls).toHaveLength(1);
     });
 
     it("deletes nothing when Kernel returns no session id", async () => {

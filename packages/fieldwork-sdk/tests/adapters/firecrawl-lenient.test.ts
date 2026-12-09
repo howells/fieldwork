@@ -13,6 +13,8 @@ const setup = (...replies: Parameters<typeof fakeFetch>) => {
 
 describe("firecrawl adapter with a response of the wrong shape", () => {
   it("omits a search field of the wrong type and keeps the call working", async () => {
+    // An own `toString` of null makes String() throw, so the entry must be read another way.
+    const warning: unknown[] = ["slow", 7, { a: 1 }, { toString: null }, null];
     const body = {
       creditsUsed: "two",
       data: {
@@ -25,7 +27,7 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
         ],
       },
       id: 5,
-      warning: ["slow", 7, { a: 1 }],
+      warning,
     };
     const response = await setup({ body }).search("oak");
     expect(response.results).toStrictEqual([
@@ -37,7 +39,7 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
     expect(response.images).toBeUndefined();
     expect(response.meta).toStrictEqual({
       requestId: "5",
-      warnings: ["slow", "7", "[object Object]"],
+      warnings: ["slow", "7", '{"a":1}', '{"toString":null}', "null"],
     });
     expect(response.raw).toStrictEqual(body);
   });

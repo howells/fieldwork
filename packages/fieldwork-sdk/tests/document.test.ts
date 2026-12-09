@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { documentPart } from "../src/document.js";
+import { documentPart, enclosing } from "../src/document.js";
 
 const bytes = [37, 80, 68, 70];
 
@@ -39,5 +39,21 @@ describe(documentPart, () => {
     expect(parts[0]?.[0]).not.toBe(data);
     expect(part.type).toBe("application/octet-stream");
     expect([...new Uint8Array(await part.arrayBuffer())]).toStrictEqual(bytes);
+  });
+});
+
+describe(enclosing, () => {
+  it("encloses more boxes than one call can take as arguments", () => {
+    const boxes = Array.from({ length: 200_000 }, (_, index) => ({
+      height: 0.1,
+      left: index / 400_000,
+      top: 0.2,
+      width: 0.1,
+    }));
+    const box = enclosing(boxes);
+    expect(box?.left).toBe(0);
+    expect(box?.top).toBe(0.2);
+    expect(box?.width).toBeCloseTo(0.6, 5);
+    expect(box?.height).toBeCloseTo(0.1, 5);
   });
 });
