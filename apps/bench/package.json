@@ -1,0 +1,28 @@
+{
+  "name": "@howells/fieldwork-bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/generate-pdfs.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "howells-check .",
+    "lint:fix": "howells-fix .",
+    "test": "vitest run",
+    "bench:dry": "node src/run.ts --dry-run",
+    "bench:run": "node src/run.ts",
+    "bench:score": "node src/score-cli.ts"
+  },
+  "dependencies": {
+    "@howells/fieldwork-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@howells/lint": "catalog:",
+    "@howells/typescript-config": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

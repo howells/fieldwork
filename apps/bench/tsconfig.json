@@ -1,0 +1,10 @@
+{
+  "extends": "@howells/typescript-config/bundler-no-dom-app",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"],
+    "ignoreDeprecations": "6.0"
+  },
+  "include": ["src", "tests", "*.ts"]
+}
