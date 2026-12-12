@@ -280,7 +280,7 @@ const initialStatus =
       <p class="type-small m-0 text-graphite">{line}</p>
     ))}
     <p class="type-small m-0 text-graphite tabular-nums">
-      Recorded {RECORDED_META.dateLabel}.{view.hasUnreportedCost && " A dash means the provider reports no cost."}
+      Recorded {RECORDED_META.dateLabel}.{view.hasUnreportedCost && " A dash means the provider didn’t report a cost."}
     </p>
     {view.hasPolls && (
       <p class="type-small m-0 flex items-center gap-2 text-graphite">

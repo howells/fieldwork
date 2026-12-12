@@ -1,0 +1,81 @@
+---
+import { attempted, dollars, label, passed, resultFor, seconds } from "../../lib/benchmark";
+import type { BenchmarkCase, Task } from "../../lib/benchmark";
+import Chevron from "../chevron.astro";
+
+interface Props { item:BenchmarkCase; task:Task }
+const {item,task}=Astro.props;
+const runs=item.results.filter(attempted);
+const search=task.id==="search";
+const origin=task.id==="read" ? new URL(item.input).origin : "";
+---
+<article data-case={item.id} hidden class="home-wrap pb-16">
+  <a href={`?task=${task.id}#${item.id}`} data-return={item.id} class="type-small my-5 inline-flex min-h-11 items-center font-medium text-map-blue">← Back to {task.title} cases</a>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="type-heading m-0 max-w-[900px]">{item.title}</h1>
+    <span class="type-lead tabular-nums">{item.excluded?"Excluded":runs.filter(passed).length+" of "+runs.length+" providers passed"}</span>
+  </div>
+  {item.excluded && <p class="type-body mt-5">The link opened a different film. All six responses are excluded from the scores.</p>}
+  <div class="mt-8 grid gap-5 md:grid-cols-2">
+    <section class="rounded-[8px] border border-rule">
+      <h2 class="type-small m-0 border-b border-rule px-5 py-3 font-medium">Request</h2>
+      <div class="type-small p-5">
+        <code class="font-mono">{origin && <>{origin}<wbr /></>}{item.input.slice(origin.length)}</code>
+        {task.id==="pdf" && <p class="mt-3 mb-0 text-graphite">Firecrawl returned blocks and pages. LlamaParse and Reducto were asked for word boxes.</p>}
+        {item.options && <code class="mt-2 block font-mono">{item.options}</code>}
+        {search && <p class="mt-3 mb-0 text-graphite">We checked up to five results in order. SerpApi used its default count and DataForSEO used a depth of ten.</p>}
+      </div>
+    </section>
+    <section class="rounded-[8px] border border-rule">
+      <h2 class="type-small m-0 border-b border-rule px-5 py-3 font-medium">Checks</h2>
+      <ul class="type-small m-0 list-none space-y-1 p-5">{item.checks.map(check=><li>{check}</li>)}</ul>
+    </section>
+  </div>
+  <h2 class="type-title mt-12 mb-4">What came back</h2>
+  <div class="border-t border-ink">
+    {task.scores.map(({name})=>{
+      const row=resultFor(item,name);
+      const state=row.status==="unsupported"?"Not offered":row.status==="missing-key"?"Not run":item.excluded?"Excluded":row.status==="error"?row.error:row.status==="blocked"?"Blocked":row.passed?"Passed":row.checks.length===1?"Failed":row.checks.filter(Boolean).length+"/"+row.checks.length+" checks";
+      const summary=<>
+        <span class="font-medium">{label(name)}</span>
+        <span class="preview text-graphite">
+          {search?row.hits.map(hit=><span title={hit.host} class:list={[item.host && (hit.host===item.host||hit.host.endsWith("."+item.host)) && "bg-contour text-ink"]}>{hit.host}</span>):row.ms!==null && !row.error && <span>{row.words.toLocaleString("en-US")} words</span>}
+        </span>
+        <span class:list={["state",!row.passed && attempted(row) && !item.excluded && "text-error"]}>{state}</span>
+        <span class="duration">{row.ms!==null && seconds(row.ms)}</span>
+      </>;
+      return attempted(row)?<details class="border-b border-rule">
+        <summary class="type-small result cursor-pointer tabular-nums">{summary}<Chevron /></summary>
+        <div class="type-small output px-4 py-5 md:px-6">
+          <p class="mb-4 text-graphite">{row.usd===null?"No dollar cost reported":dollars(row.usd)+" reported"}{row.error && !item.excluded && ". The call failed and counts as a failed case."}</p>
+          {!item.excluded && !row.error && <ul class="mb-5 list-none space-y-1 p-0">{row.checks.map((ok,i)=><li class:list={[!ok && "text-error"]}>{ok?"✓":"×"} {item.checks[i]}{i>=item.checks.length-item.boxCount && " · "+row.boxes[i-item.checks.length+item.boxCount]+"% observed"}</li>)}</ul>}
+          {row.hits.length>0 && <ol class="m-0 space-y-4 pl-5">{row.hits.map(hit=><li><strong class="font-medium">{hit.title}</strong><span class="ml-2 text-graphite">{hit.host}</span><p class="mt-1 mb-0 max-w-[80ch] text-graphite">{hit.snippet}</p></li>)}</ol>}
+          {row.excerpt && <blockquote class="type-body m-0 max-w-[76ch]">{row.excerpt}</blockquote>}
+          {row.rawPreview && <details class="mt-5">
+            <summary class="cursor-pointer py-3 font-medium">Selected response fields · {(row.rawBytes/1000).toFixed(1)} kB full response</summary>
+            <pre class="m-0 whitespace-pre-wrap font-mono">{row.rawPreview}</pre>
+          </details>}
+          {!row.error && !row.excerpt && !row.hits.length && <p>No content returned.</p>}
+        </div>
+      </details>:<div class="type-small result border-b border-rule text-graphite">{summary}</div>
+    })}
+  </div>
+  <p class="type-small mt-5 text-graphite">Open a provider to inspect the checks and saved excerpts. Long results are shortened.</p>
+</article>
+<style>
+  article {overflow-wrap:anywhere}
+  .result {display:grid;grid-template-columns:1fr auto auto 16px;align-items:center;gap:8px;padding:16px 0;list-style:none}
+  .result::-webkit-details-marker {display:none}
+  .preview {display:none}
+  .duration {text-align:right}
+  details[open] > summary,summary:hover {background:var(--color-selected-wash)}
+  details[open] :global(.disclosure-chevron){transform:rotate(180deg)}
+  .output {background:var(--color-wash)}
+  @media(min-width:1024px){
+    .result {grid-template-columns:120px minmax(0,1fr) 120px 70px 16px;padding-inline:16px}
+    .preview {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+    .preview span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px;border-radius:4px}
+    .preview span:only-child {grid-column:1/-1}
+    .state {text-align:right}
+  }
+</style>

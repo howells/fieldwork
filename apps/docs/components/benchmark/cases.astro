@@ -1,0 +1,63 @@
+---
+import { attempted, label, passed, resultFor } from "../../lib/benchmark";
+import type { Task } from "../../lib/benchmark";
+
+interface Props { task:Task; filtered?:boolean }
+const {task,filtered=false}=Astro.props;
+const scores=filtered?task.filterScores:task.scores;
+const items=task.items.filter(item=>item.filtered===filtered);
+const count=(item:typeof items[number])=>item.results.filter(passed).length;
+const order = items.toSorted((a,b)=>Number(a.excluded)-Number(b.excluded)||count(a)-count(b));
+---
+<section class="mt-14 md:mt-20" aria-label={filtered?"Filtered queries":"Cases"}>
+  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="type-title m-0">{filtered?"Filtered queries":"Cases"}</h2>
+    <span class="type-small text-graphite">{filtered?"Only supported filters count towards each provider’s total.":"A case passes when every check passes."}</span>
+  </div>
+  {filtered && <div class="type-small mb-5 flex flex-wrap gap-x-5 gap-y-2 text-graphite">
+    {scores.map(row=><span>{label(row.name)} <strong class="font-medium text-ink">{row.total?row.complete+"/"+row.total:"Not offered"}</strong></span>)}
+  </div>}
+  <div class="case-list" style={{"--columns":scores.length}}>
+    <div class="case-row type-small text-graphite" aria-hidden="true">
+      <span>{task.id==="search"?"Query":task.id==="read"?"Page":"File"}</span>
+      {scores.map(row=><span>{label(row.name)}</span>)}
+    </div>
+    {order.map(item=>(
+      <a href={`?task=${task.id}&case=${item.id}`} id={item.id} data-case-link={item.id} class="case-row type-small">
+        <span class="case-title">
+          <span class="font-medium">{item.title}</span>
+          <span class="block text-graphite">{item.excluded?"Excluded for every provider":item.options || (task.id==="search"?item.checks.join(" · "):task.id==="read"?new URL(item.input).hostname:item.input)}</span>
+        </span>
+        <span class="summary">{item.excluded?"Excluded":count(item)+" of "+item.results.filter(attempted).length+" passed"}</span>
+        {scores.map(({name})=>{
+          const row=resultFor(item,name);
+          const state=item.excluded?"Excluded":row.status==="unsupported"?"Not offered":row.status==="missing-key"?"Not run":row.status==="error"?"Error":row.status==="blocked"?"Blocked":row.passed?"✓":"× "+row.checks.filter(Boolean).length+"/"+row.checks.length;
+          return <span class:list={["outcome",item.excluded || !attempted(row)?"text-graphite":!row.passed && "text-error"]}><span class="sr-only">{label(name)} </span>{state}</span>
+        })}
+      </a>
+    ))}
+  </div>
+  {items.length>4 && <button type="button" class="type-small more min-h-11 cursor-pointer font-medium text-map-blue" aria-expanded="false" data-more data-total={items.length}>Show all {items.length} cases</button>}
+</section>
+<style>
+  .case-list {border-top:1px solid var(--color-ink)}
+  .case-row {display:flex;gap:16px;align-items:center;padding:14px 0;justify-content:space-between;border-bottom:1px solid var(--color-rule);color:inherit}
+  .case-title {min-width:0;overflow-wrap:anywhere}
+  .summary {flex:none;color:var(--color-graphite)}
+  .case-row:first-child,.outcome {display:none}
+  a.case-row:hover,a.case-row:focus-visible {background:var(--color-selected-wash)}
+  a.case-row:is(:hover,:focus-visible) .font-medium {color:var(--color-map-blue)}
+  @media(max-width:1199px){
+    .case-list:has(+ [aria-expanded="false"]) a:nth-of-type(n+5){display:none}
+    .more {display:block;margin:8px auto}
+  }
+  @media(min-width:1200px){
+    .case-list {border:1px solid var(--color-rule);border-radius:8px;overflow:clip}
+    .case-row,.case-row:first-child {display:grid;grid-template-columns:minmax(260px,1fr) repeat(var(--columns),minmax(0,1fr));gap:4px;text-align:center;padding:14px 16px}
+    .case-row:first-child {border-bottom-color:var(--color-ink);color:var(--color-graphite);padding-block:11px}
+    .case-row:last-child {border-bottom:0}
+    .case-row > :first-child {text-align:left}
+    .outcome {display:block}
+    .summary,.more {display:none}
+  }
+</style>

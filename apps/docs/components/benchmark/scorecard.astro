@@ -1,0 +1,68 @@
+---
+import { dollars, label, seconds } from "../../lib/benchmark";
+import type { Task } from "../../lib/benchmark";
+
+interface Props { task: Task }
+const {task}=Astro.props;
+const pdf=task.id==="pdf";
+---
+<section aria-label={task.heading}>
+  <div class="scorecard">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 bg-wash px-4 py-5 md:px-6">
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 class="type-body m-0 font-medium">{task.heading}</h2>
+        <span class="type-small text-graphite">{task.shared.length} {pdf?"files":"cases"}, {task.checks} checks, {task.scores.length} providers</span>
+      </div>
+      <span class="type-small text-graphite">{task.note}</span>
+    </div>
+    <div class="score labels type-small text-graphite" aria-hidden="true">
+      <span>Provider</span><span>{pdf?"Files":"Cases"} passed</span><span>{pdf?"Content":"Checks"}</span>
+      <span>{pdf?"Layout boxes":"Errors"}</span><span>Median time</span><span>Cost</span>
+    </div>
+    {task.scores.map(row=>(
+      <div class="score type-small tabular-nums">
+        <span class="name type-body font-medium">{label(row.name)}</span>
+        <div class="passes">
+          <div class="track" aria-hidden="true"><div style={{width: (100*row.complete/row.total)+"%"}}></div></div>
+          <span>{row.complete}/{row.total}<span class="lg:sr-only"> passed</span></span>
+        </div>
+        <span class="checks">{row.checks-row.boxes}/{row.count-row.boxCount}<span class="lg:sr-only"> {pdf?"content checks":"checks"}</span></span>
+        <span class:list={["issues",!pdf && !row.errors && !row.blocks && "hidden lg:block",(row.errors || row.blocks) && "text-error"]}>
+          {pdf ? <>{row.boxes}/{row.boxCount}<span class="lg:sr-only"> boxes</span></> :
+          <>{row.errors}<span class="lg:sr-only"> {row.errors===1?"error":"errors"}</span>{row.blocks>0 && <span> + {row.blocks} blocked</span>}</>}
+        </span>
+        <span class="time">{seconds(row.median)}<span class="lg:sr-only"> median</span></span>
+        <span class="cost" data-empty={row.cost===null ? "" : undefined}>{dollars(row.cost)}{row.reported>0 && row.reported<row.total && <span> on {row.reported} of {row.total} calls</span>}</span>
+      </div>
+    ))}
+  </div>
+  <div class="type-small mt-4 flex flex-wrap justify-between gap-x-6 gap-y-1 text-graphite">
+    <span>A dash means the provider didn’t report a dollar cost. Times include failed calls.</span>
+    <a class="text-map-blue" href="#method">How we scored and counted costs</a>
+  </div>
+</section>
+<style>
+  .scorecard {border:1px solid var(--color-rule);border-radius:8px;overflow:clip}
+  .score {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:5px 8px;padding:14px 16px;border-top:1px solid var(--color-rule)}
+  .labels {display:none}
+  .passes {display:contents}
+  .passes span,.issues,.cost {text-align:right}
+  .track {grid-row:2;grid-column:1/-1;height:5px;border-radius:2px;background:var(--color-wash)}
+  .track div {height:100%;border-radius:inherit;background:var(--color-ink)}
+  .checks,.time {color:var(--color-graphite)}
+  .time {grid-column:1}
+  .cost {grid-column:2}
+  @media(max-width:1023px){.issues.hidden + .time{grid-column:2;text-align:right}.issues.hidden ~ .cost{grid-column:1/-1;text-align:right}.issues.hidden ~ .cost[data-empty]{display:none}}
+  @media(min-width:1024px) {
+    .score {grid-template-columns:1.25fr 3fr 1fr 1.2fr 1.1fr 1.75fr;gap:16px;padding:0 24px;min-height:56px;text-align:right}
+    .labels {display:grid;min-height:44px;border-bottom:1px solid var(--color-ink)}
+    .labels + .score {border-top:0}
+    .score > :nth-child(-n+2) {text-align:left}
+    .passes {display:flex;align-items:center;gap:16px}
+    .track {flex:1;height:8px}
+    .passes span {min-width:44px}
+    .checks,.time {color:inherit}
+    .time,.cost {grid-column:auto}
+  }
+  @media(max-width:380px){.score{padding-inline:10px}.passes span,.cost{overflow-wrap:anywhere}}
+</style>

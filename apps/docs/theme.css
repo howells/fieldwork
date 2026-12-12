@@ -104,21 +104,26 @@ html {
  */
 @utility type-display {
   font-family: var(--blume-font-display);
-  font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
+  font-size: 2rem;
   font-weight: 300;
   hyphens: manual;
   letter-spacing: -0.025em;
-  line-height: 1.05;
+  line-height: 2.25rem;
   text-wrap: balance;
+
+  @variant md {
+    font-size: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
+    line-height: 1.05;
+  }
 }
 
 @utility type-heading {
   font-family: var(--blume-font-display);
-  font-size: 2.25rem;
+  font-size: 2rem;
   font-weight: 300;
   hyphens: manual;
   letter-spacing: -0.02em;
-  line-height: 2.5rem;
+  line-height: 2.25rem;
   text-wrap: balance;
 
   @variant md {
@@ -129,18 +134,22 @@ html {
 
 @utility type-title {
   font-family: var(--blume-font-body);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.75rem;
+
+  @variant md {
+    font-size: 1.375rem;
+  }
 }
 
 @utility type-lead {
   font-family: var(--blume-font-body);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.75rem;
+  line-height: 1.5rem;
 
   @variant md {
     font-size: 1.25rem;
@@ -162,6 +171,14 @@ html {
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.375rem;
+}
+
+@media (width < 48rem) {
+  h2:is(.type-display, .type-heading),
+  .compare-clock {
+    font-size: 1.625rem;
+    line-height: 1.875rem;
+  }
 }
 
 /* Blume sets every heading in the display face. Headings take their role
@@ -956,22 +973,52 @@ pre,
   min-width: 44px;
 }
 
-/* Phones: keep Docs and Compare reachable below 480px without colliding with
-   the wordmark, and show Provider guide from 480px up. Leave out Docs when
-   the docs menu drawer is present. */
+/* Leave room for the wordmark and the docs drawer before showing the full nav. */
+@media (width < 64rem) {
+  [data-blume-header]
+    :is(a.bg-accent, a[href="/reference"], a[href^="https://github.com/"]) {
+    display: none;
+  }
+}
+
 @media (width < 40rem) {
   [data-blume-header] a[href="/"] {
     flex-shrink: 0;
   }
 
-  [data-blume-header] :is(a[href="/docs"], a[href="/compare"]) {
+  [data-blume-header] :is(a[href="/docs"], a[href="/compare"]),
+  body:has(.benchmark) [data-blume-header] a[href="/benchmark"] {
     display: inline-flex;
     padding-inline: 0.5rem;
     white-space: nowrap;
   }
 
-  [data-blume-header] a.bg-accent,
-  [data-blume-header]:has([data-blume-nav-toggle]) a[href="/docs"] {
+  [data-blume-header]:has([data-blume-nav-toggle]) a[href="/docs"],
+  body:has(.benchmark) [data-blume-header] a[href="/compare"] {
+    display: none;
+  }
+}
+
+@media (width < 23.5rem) {
+  body:has(.benchmark) [data-blume-header] a[href="/docs"] {
+    display: none;
+  }
+}
+
+@media (width < 22.25rem) {
+  [data-blume-header] a[href="/compare"] {
+    display: none;
+  }
+}
+
+@media (width < 22.5rem) {
+  [data-install-command] {
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  [data-install-command] > span:first-child {
     display: none;
   }
 }
@@ -1002,6 +1049,7 @@ pre,
 
 [data-blume-header] a[aria-current="page"],
 body:has(.compare-page) [data-blume-header] a[href="/compare"],
+body:has(.benchmark) [data-blume-header] a[href="/benchmark"],
 body:has(.tool-guide) [data-blume-header] a[href="/tools"],
 body:has([data-blume-nav-tree] a[aria-current="page"][href^="/docs"])
   [data-blume-header]

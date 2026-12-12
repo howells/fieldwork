@@ -20,6 +20,7 @@ export interface GuideTask {
   id: string;
   title: string;
   group: TaskGroup;
+  /** List the primary method first. It leads the row and its Compare replay. */
   capabilities: string[];
   providers: string[];
   choices: GuideChoice[];
@@ -132,7 +133,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     why: "Exa suits short comparisons. Parallel's Task quotes its source for each field.",
   },
   {
-    capabilities: ["read", "parse"],
+    capabilities: ["parse", "read"],
     choices: [
       { mode: "read", name: "Exa" },
       { mode: "parse", name: "Firecrawl" },

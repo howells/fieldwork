@@ -104,6 +104,7 @@ export default defineConfig({
     actions: [
       { href: "/docs", label: "Docs" },
       { href: "/compare", label: "Compare" },
+      { href: "/benchmark", label: "Benchmark" },
       { href: "/tools", label: "Provider guide" },
       { href: "/reference", label: "API reference" },
       { href: "https://github.com/howells/fieldwork", label: "GitHub" },

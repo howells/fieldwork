@@ -501,30 +501,6 @@ const bindSearchDetail = (
   }
 };
 
-const nextTabIndex = (
-  key: string,
-  index: number,
-  length: number
-): number | undefined => {
-  switch (key) {
-    case "ArrowLeft": {
-      return (index - 1 + length) % length;
-    }
-    case "ArrowRight": {
-      return (index + 1) % length;
-    }
-    case "End": {
-      return length - 1;
-    }
-    case "Home": {
-      return 0;
-    }
-    default: {
-      return undefined;
-    }
-  }
-};
-
 const bindCapabilityPanel = (panel: HTMLElement): ReplayController => {
   const lanes = [...panel.querySelectorAll<HTMLElement>("[data-lane]")];
   const controller = bindReplayControls(panel, lanes);
@@ -633,7 +609,12 @@ export const initCompareApp = (): void => {
         activate(tab.dataset.capTab ?? "", true);
       });
       tab.addEventListener("keydown", (event) => {
-        const nextIdx = nextTabIndex(event.key, index, tabs.length);
+        const nextIdx = new Map([
+          ["ArrowLeft", (index - 1 + tabs.length) % tabs.length],
+          ["ArrowRight", (index + 1) % tabs.length],
+          ["End", tabs.length - 1],
+          ["Home", 0],
+        ]).get(event.key);
         if (nextIdx === undefined) {
           return;
         }
@@ -654,6 +635,12 @@ export const initCompareApp = (): void => {
       panels.some((panel) => panel.dataset.capPanel === requested)
     ) {
       activate(requested, false);
+      const selected = tabs.find((tab) => tab.dataset.capTab === requested);
+      const strip = selected?.parentElement;
+      if (selected && strip) {
+        strip.scrollLeft =
+          selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
+      }
     }
   });
 };

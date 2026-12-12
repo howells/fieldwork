@@ -41,7 +41,7 @@ const capLabel = (label: string) =>
   ogEnabled={config.og.enabled}
   page={{
     description:
-      "Replay the same recorded request across every Fieldwork provider and compare speed, cost, citations, and raw payloads.",
+      "Compare recorded provider responses to the same request, including timings, reported costs, citations and raw results.",
     route: "/compare",
     title: "Compare providers · Fieldwork",
   }}
@@ -55,9 +55,10 @@ const capLabel = (label: string) =>
     <header class="relative overflow-clip">
       <Contours class="top-[-170px] left-[58%] hidden md:block" />
       <div class="home-wrap relative pt-10 pb-10 md:pt-16 md:pb-14">
-        <h1 class="type-heading m-0 max-w-3xl text-ink">One call, every provider.</h1>
+        <h1 class="type-heading m-0 max-w-3xl text-ink">Compare providers</h1>
         <p class="type-lead mt-4 mb-0 max-w-[60ch] text-graphite">
-          Replay the same recorded request across every provider that offers it.
+          Replay one request to see what each provider returned and how long it took.
+          <a href="/benchmark" class="text-map-blue underline-offset-4 hover:underline">See all 46 benchmark cases</a>
         </p>
       </div>
     </header>
