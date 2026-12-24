@@ -12,7 +12,7 @@ No plans or task reports in the repo.
 ```sh
 pnpm install
 pnpm build && pnpm typecheck && pnpm lint && pnpm test
-pnpm test:live                                            # real provider calls; ask first
+pnpm test:live                                            # real provider calls; ask before a full run
 ```
 
 Every provider key, and the OpenRouter key, lives in the git-ignored `.env.local` at the repo root, which `pnpm test:live` loads. Production uses the same keys, set on the Vercel project. A provider with no key is skipped.
@@ -38,7 +38,7 @@ Always:
 
 Ask Daniel first:
 
-- Running `pnpm test:live`, or any call to a real provider. A full live run is capped at $5.
+- Running all of `pnpm test:live`, which is capped at $5.
 - Adding a provider or a capability.
 - Changing a published name: a package, export path, tool name or error code.
 
