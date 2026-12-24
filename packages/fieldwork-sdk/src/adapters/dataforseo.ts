@@ -26,6 +26,7 @@ import type {
 import {
   boundedDepth,
   checkDeviceOs,
+  checkPoisonedResults,
   googleSearchParam,
   languageField,
   locationFields,
@@ -221,6 +222,7 @@ const searching = (
     const spec = SEARCH_SPECS[engine];
     onlyAllowed(engine, o, spec.allowed);
     checkDeviceOs(o);
+    checkPoisonedResults(o);
     const { body, response, task, warnings } = await liveCall(
       raw,
       spec.path,

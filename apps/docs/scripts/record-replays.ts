@@ -568,7 +568,7 @@ const recordDecide = async () =>
           await fieldwork({ adapter: perplexity({ fetch: f }) }).decide(
             DECIDE_CONTEXT,
             DECIDE_QUESTIONS,
-            { model: "pplx-decider-flash-v1.2" }
+            { model: "pplx-decider-flash-v1.3" }
           ),
         id: "perplexity",
         optionsNote: "pure context, no web search",

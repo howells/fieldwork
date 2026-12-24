@@ -30,7 +30,7 @@ describe("firecrawl search", () => {
       location: "London,England,United Kingdom",
       recency: "week",
       safe: true,
-      sources: ["web", "news"],
+      sources: ["web", "news", "papers"],
     });
     expect(calls[0]).toMatchObject({
       headers: { authorization: "Bearer k" },
@@ -46,12 +46,12 @@ describe("firecrawl search", () => {
       query: "glazed tile",
       safe: true,
       scrapeOptions: { formats: ["markdown"] },
-      sources: [{ type: "web" }, { type: "news" }],
+      sources: [{ type: "web" }, { type: "news" }, { type: "papers" }],
       tbs: "qdr:w",
     });
   });
 
-  it("returns web, news and research results with meta", async () => {
+  it("returns web, news and paper results with meta", async () => {
     const { web } = client({
       body: {
         creditsUsed: 2,

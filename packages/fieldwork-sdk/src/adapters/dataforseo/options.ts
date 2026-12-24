@@ -77,7 +77,7 @@ export interface DataForSeoGoogleOptions extends DataForSeoSerpBase {
   publishedBefore?: string;
   /** Load Google's asynchronous AI Overview when present (`load_async_ai_overview`). When returned, its Markdown is also placed in `answer`. */
   loadAsyncAiOverview?: boolean;
-  /** Restore organic results Google has poisoned (`resolve_poisoned_results`). DataForSEO does this unless told not to, and charges one more SERP page for it. */
+  /** Restore organic results Google has poisoned (`resolve_poisoned_results`). DataForSEO does this unless told not to, and charges one more SERP page for it. `true` is not allowed with a `searchParam` that asks for Google's Web results (`udm=web` or `udm=14`). */
   resolvePoisonedResults?: boolean;
 }
 
@@ -311,6 +311,21 @@ export const boundedDepth = (
     );
   }
   return value;
+};
+
+/** Google's Web results, which DataForSEO cannot restore. */
+const WEB_RESULTS: ReadonlySet<string | null> = new Set(["14", "web"]);
+
+export const checkPoisonedResults = (
+  o: Pick<DataForSeoSearchFields, "resolvePoisonedResults" | "searchParam">
+): void => {
+  const udm = new URLSearchParams(o.searchParam).get("udm");
+  if (o.resolvePoisonedResults === true && WEB_RESULTS.has(udm)) {
+    throw invalidRequest(
+      provider,
+      `does not accept resolvePoisonedResults with udm=${udm} in searchParam`
+    );
+  }
 };
 
 /** Encodes `recency` or `publishedAfter`/`publishedBefore` into Google's `search_param`. */

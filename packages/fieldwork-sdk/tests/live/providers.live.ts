@@ -353,7 +353,7 @@ describe.skipIf(!has("PERPLEXITY_API_KEY"))("perplexity, live", () => {
           type: "yesno",
         },
       },
-      { model: "pplx-decider-flash-v1.2" }
+      { model: "pplx-decider-flash-v1.3" }
     );
     expect(decisions.answers.domain).toBeDefined();
   });

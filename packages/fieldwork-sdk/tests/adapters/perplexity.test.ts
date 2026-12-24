@@ -364,10 +364,10 @@ describe("perplexity decide", () => {
   it("sends the chosen decider model and a text context as state", async () => {
     const { web, calls } = client({ body: reply });
     await web.decide("The battery died.", questions, {
-      model: "pplx-decider-flash-v1.2",
+      model: "pplx-decider-flash-v1.3",
     });
     expect(nth(calls, 0).body).toMatchObject({
-      model: "pplx-decider-flash-v1.2",
+      model: "pplx-decider-flash-v1.3",
       state: "The battery died.",
     });
   });

@@ -565,6 +565,17 @@ describe("kernel adapter", () => {
   });
 
   describe("browser", () => {
+    it.each([
+      [{}, {}],
+      [{ stealth: false }, { challenge_handling: { enabled: false } }],
+    ])("asks for no proxy with %o", async (options, body) => {
+      const { web, calls } = client({
+        body: { cdp_ws_url: "wss://cdp.test/s2", session_id: "s2" },
+      });
+      await web.browser.open(options);
+      expect(nth(calls, 0).body).toStrictEqual(body);
+    });
+
     it("opens a session with Kernel's option names", async () => {
       const { web, calls } = client({
         body: {

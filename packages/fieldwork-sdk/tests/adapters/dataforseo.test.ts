@@ -303,6 +303,28 @@ describe("dataforseo adapter: auth & search", () => {
     ).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
   });
+
+  it("refuses resolvePoisonedResults where DataForSEO has none", async () => {
+    const { web, calls } = client();
+    await expect(
+      // @ts-expect-error resolvePoisonedResults is not an option of the bing engine
+      web.search("tile", { engine: "bing", resolvePoisonedResults: true })
+    ).rejects.toMatchObject({ code: "InvalidRequest" });
+    await expect(
+      web.search("tile", {
+        engine: "google_news",
+        // @ts-expect-error resolvePoisonedResults is not an option of the google_news engine
+        resolvePoisonedResults: true,
+      })
+    ).rejects.toMatchObject({ code: "InvalidRequest" });
+    await expect(
+      web.search("tile", {
+        resolvePoisonedResults: true,
+        searchParam: "&udm=14",
+      })
+    ).rejects.toMatchObject({ code: "InvalidRequest" });
+    expect(calls).toHaveLength(0);
+  });
 });
 
 describe("dataforseo adapter: images", () => {
