@@ -77,6 +77,8 @@ export interface DataForSeoGoogleOptions extends DataForSeoSerpBase {
   publishedBefore?: string;
   /** Load Google's asynchronous AI Overview when present (`load_async_ai_overview`). When returned, its Markdown is also placed in `answer`. */
   loadAsyncAiOverview?: boolean;
+  /** Restore organic results Google has poisoned (`resolve_poisoned_results`). DataForSEO does this unless told not to, and charges one more SERP page for it. */
+  resolvePoisonedResults?: boolean;
 }
 
 /** Google News: `POST /v3/serp/google/news/live/advanced`. */
@@ -187,6 +189,7 @@ export interface DataForSeoSearchFields extends DataForSeoLocationOptions {
   publishedAfter?: string;
   publishedBefore?: string;
   recency?: Recency;
+  resolvePoisonedResults?: boolean;
   searchParam?: string;
 }
 

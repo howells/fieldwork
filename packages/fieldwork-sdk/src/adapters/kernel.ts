@@ -527,7 +527,6 @@ export const kernel = (config: KernelConfig = {}) => {
           body: compact({
             headless: o.headless,
             region: o.region,
-            stealth: o.stealth,
             timeout_seconds: o.idleTimeout,
             viewport: o.viewport,
             ...sessionBody(o),

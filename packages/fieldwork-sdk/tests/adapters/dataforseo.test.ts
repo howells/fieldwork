@@ -55,6 +55,7 @@ describe("dataforseo adapter: auth & search", () => {
       loadAsyncAiOverview: true,
       os: "ios",
       recency: "week",
+      resolvePoisonedResults: false,
     });
 
     const call = nth(calls, 0);
@@ -74,6 +75,7 @@ describe("dataforseo adapter: auth & search", () => {
         load_async_ai_overview: true,
         location_code: 2826,
         os: "ios",
+        resolve_poisoned_results: false,
         search_param: "&tbs=qdr:w",
       },
     ]);

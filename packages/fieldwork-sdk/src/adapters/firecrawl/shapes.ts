@@ -251,7 +251,7 @@ const WebItem = looseObject({
   url: optionalString,
 });
 
-/** A research search result. It carries ids, not a URL. */
+/** A research paper in a search's results. It carries ids, not a URL. */
 const Paper = looseObject({
   abstract: optionalString,
   paperId: optionalString,
@@ -275,7 +275,7 @@ export const SearchResponse = looseObject({
   data: looseObject({
     images: optionalArrayOf(ImageItem),
     news: arrayOf(WebItem),
-    research: arrayOf(Paper),
+    papers: arrayOf(Paper),
     web: arrayOf(WebItem),
   }),
   id: optionalScalar,

@@ -178,8 +178,8 @@ export interface FirecrawlReadManyOptions extends FirecrawlReadOptions {
 export interface FirecrawlSearchOptions extends CallOptions {
   /** Results per source; Firecrawl allows up to 100. */
   limit?: number;
-  /** Which result lists to ask for. `images` fills `images` on the response. */
-  sources?: ("web" | "news" | "images")[];
+  /** Which result lists to ask for. `images` fills `images` on the response. `papers` searches Firecrawl's index of research papers and is free. */
+  sources?: ("web" | "news" | "images" | "papers")[];
   /** "gov" cannot be combined with another category. */
   categories?: ("developer" | "gov" | "research" | "pdf")[];
   /** Hosts only; Firecrawl does not filter by path. Not with `excludeDomains`. */

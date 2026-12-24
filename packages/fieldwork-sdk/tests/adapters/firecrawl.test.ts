@@ -65,7 +65,7 @@ describe("firecrawl search", () => {
               url: "https://n.test/story",
             },
           ],
-          research: [
+          papers: [
             {
               abstract: "An abstract",
               paperId: "p1",

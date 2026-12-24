@@ -105,6 +105,7 @@ const SEARCH_SPECS: Record<
       "publishedAfter",
       "publishedBefore",
       "recency",
+      "resolvePoisonedResults",
       "searchParam",
     ],
     path: "/v3/serp/google/organic/live/advanced",
@@ -232,6 +233,8 @@ const searching = (
         load_async_ai_overview:
           engine === "google" ? o.loadAsyncAiOverview : undefined,
         os: o.os,
+        resolve_poisoned_results:
+          engine === "google" ? o.resolvePoisonedResults : undefined,
         search_param: spec.supportsTbs ? googleSearchParam(o) : o.searchParam,
       },
       call

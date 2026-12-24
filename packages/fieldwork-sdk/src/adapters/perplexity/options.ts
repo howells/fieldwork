@@ -148,8 +148,9 @@ export interface PerplexityResearchOptions<T = unknown>
 
 /** Perplexity's decider models. The type is open so newer names are accepted. */
 export type PerplexityDeciderModel =
+  | "pplx-decider-v1.3"
+  | "pplx-decider-flash-v1.3"
   | "pplx-decider-v1.2"
-  | "pplx-decider-flash-v1.2"
   | "pplx-decider-latest"
   | "pplx-decider-flash-latest"
   // oxlint-disable-next-line typescript/ban-types -- an open string keeps autocomplete for the known names

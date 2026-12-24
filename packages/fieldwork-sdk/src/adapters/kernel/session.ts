@@ -26,18 +26,25 @@ const BILLED_TIME_WAIT = 15_000;
 export const sessionBody = (o: {
   profile?: KernelProfile & { saveChanges?: boolean };
   proxy?: KernelProxy;
-}) => ({
-  profile: o.profile
-    ? compact({
-        id: o.profile.id,
-        name: o.profile.name,
-        save_changes: o.profile.saveChanges,
-      })
-    : undefined,
-  proxy: o.proxy
-    ? compact({ id: o.proxy.id, mode: o.proxy.mode, name: o.proxy.name })
-    : undefined,
-});
+  stealth?: boolean;
+}) => {
+  // Kernel's own stealth proxy, which is what `stealth` alone has always meant.
+  const defaultProxy = o.stealth === true ? { mode: "auto" } : undefined;
+  return {
+    challenge_handling:
+      o.stealth === undefined ? undefined : { enabled: o.stealth },
+    profile: o.profile
+      ? compact({
+          id: o.profile.id,
+          name: o.profile.name,
+          save_changes: o.profile.saveChanges,
+        })
+      : undefined,
+    proxy: o.proxy
+      ? compact({ id: o.proxy.id, mode: o.proxy.mode, name: o.proxy.name })
+      : defaultProxy,
+  };
+};
 
 /** Why a session still bills, for a warning or an error. */
 const leakText = (id: string, failure: FieldworkError) =>
@@ -172,9 +179,12 @@ export const inSession = async <T>(
     ...call,
     body: compact({
       headless: true,
-      stealth: o.stealth,
       timeout_seconds: READ_IDLE_SECONDS,
-      ...sessionBody({ profile: o.profile, proxy: o.proxy }),
+      ...sessionBody({
+        profile: o.profile,
+        proxy: o.proxy,
+        stealth: o.stealth,
+      }),
     }),
   });
   const id = requireJobId(

@@ -142,9 +142,10 @@ describe("kernel adapter", () => {
       expect(create.url.href).toBe("https://api.onkernel.com/browsers");
       expect(create.headers.authorization).toBe("Bearer kernel-key");
       expect(create.body).toStrictEqual({
+        challenge_handling: { enabled: true },
         headless: true,
         profile: { name: "brand" },
-        stealth: true,
+        proxy: { mode: "auto" },
         timeout_seconds: 60,
       });
     });
@@ -470,8 +471,9 @@ describe("kernel adapter", () => {
       const { web, calls } = client(created, { body: reply }, deleted, billed);
       const result = await web.act(SCRIPT, { stealth: true });
       expect(nth(calls, 0).body).toStrictEqual({
+        challenge_handling: { enabled: true },
         headless: true,
-        stealth: true,
+        proxy: { mode: "auto" },
         timeout_seconds: 60,
       });
       expect({
@@ -579,9 +581,9 @@ describe("kernel adapter", () => {
         viewport: { height: 800, width: 1280 },
       });
       expect(nth(calls, 0).body).toStrictEqual({
+        challenge_handling: { enabled: true },
         profile: { id: "p1", save_changes: true },
         proxy: { mode: "direct" },
-        stealth: true,
         timeout_seconds: 300,
         viewport: { height: 800, width: 1280 },
       });

@@ -211,7 +211,7 @@ const searchItem = (result: WebItemBlock, kind: string): SearchResult =>
   });
 
 /**
- * A research result. Papers carry ids rather than URLs: a `web:` id holds the
+ * A paper. Papers carry ids rather than URLs: a `web:` id holds the
  * URL itself, and an `arxiv`, `pmid`, `pmcid` or `doi` id resolves through
  * `PAPER_URLS`. Any other id is used as it is.
  */
@@ -257,7 +257,7 @@ const searchMeta = (body: SearchBody) =>
     warnings: [...body.warning, ...body.warnings],
   });
 
-/** The results of a search, web then news then research; the caller adds `raw`. Images are kept apart in `images`. */
+/** The results of a search, web then news then papers; the caller adds `raw`. Images are kept apart in `images`. */
 export const searchResult = (body: SearchBody): Omit<SearchResponse, "raw"> => {
   const { data } = body;
   return compact({
@@ -266,7 +266,7 @@ export const searchResult = (body: SearchBody): Omit<SearchResponse, "raw"> => {
     results: [
       ...data.web.map((item) => searchItem(item, "web")),
       ...data.news.map((item) => searchItem(item, "news")),
-      ...data.research.map((item) => paperItem(item)),
+      ...data.papers.map((item) => paperItem(item)),
     ],
   });
 };

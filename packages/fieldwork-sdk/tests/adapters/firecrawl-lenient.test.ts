@@ -20,7 +20,7 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
       data: {
         images: "none",
         news: [{ title: 4, url: "https://n.test" }],
-        research: [{ paperId: "web:https://p.test", score: "high" }],
+        papers: [{ paperId: "web:https://p.test", score: "high" }],
         web: [
           { description: ["x"], title: "Oak", url: "https://a.test" },
           "not an object",
