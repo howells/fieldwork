@@ -36,6 +36,9 @@ const QUERY = "TileBar Portmore Aqua 3x8 glazed ceramic tile";
 // A Wikimedia Commons photo, published on many pages.
 const REVERSE_IMAGE =
   "https://upload.wikimedia.org/wikipedia/commons/2/21/Danny_DeVito_by_Gage_Skidmore.jpg";
+// A product photo, small enough for every provider that offers download.
+const FILE_IMAGE =
+  "https://www.tilebar.com/media/catalog/product/g/b/gb-tlpambsnbg12x24.jpg";
 const QUESTION = "What is the title of the page at https://example.com?";
 // Exa refuses example.com as a webhook host. The monitor has no schedule and
 // is deleted at once, so nothing is delivered here.
@@ -518,7 +521,8 @@ describe.skipIf(!has("DATAFORSEO_API_KEY"))("dataforseo, live", () => {
     expect(results[0]?.url).toMatch(URL_PATTERN);
   });
   it("finds where an image appears", async () => {
-    const { results } = await web().reverseImage(REVERSE_IMAGE, {
+    // A product photo: Google answers a portrait with no results here.
+    const { results } = await web().reverseImage(FILE_IMAGE, {
       interval: 3000,
       priority: 2,
     });
@@ -545,12 +549,9 @@ describe.skipIf(!has("REDUCTO_API_KEY"))("reducto, live", () => {
   });
 });
 
-// A public PDF and a product image on tilebar.com, fetched through each
-// provider that offers download. The PDF is 2 MB, inside Browserbase's 5 MB.
+// A public PDF, fetched through each provider that offers download. It is 2 MB, inside Browserbase's 5 MB.
 const FILE_PDF =
   "https://www.tilebar.com/media/wysiwyg/Certificates/EPD/EPD-Treveso-V3.pdf";
-const FILE_IMAGE =
-  "https://www.tilebar.com/media/catalog/product/g/b/gb-tlpambsnbg12x24.jpg";
 /** The first bytes of every PDF: "%PDF-". */
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d];
 /** The first bytes of every JPEG. */
