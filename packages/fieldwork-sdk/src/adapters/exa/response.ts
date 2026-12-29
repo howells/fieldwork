@@ -17,6 +17,7 @@ import {
   optionalStringOrNumber,
   optionalStructure,
   Source,
+  sourceShape,
   warningEntry,
   withOriginal,
 } from "../../parse.js";
@@ -75,7 +76,7 @@ export const AnswerResponse = looseObject({
     both(optionalString, optionalStructure),
     z.transform(({ first, second }) => ({ structure: second, text: first }))
   ),
-  citations: arrayOf(Source),
+  citations: arrayOf(looseObject({ ...sourceShape, text: optionalString })),
 });
 
 /** A string, or any other value kept as it arrived. */

@@ -72,11 +72,11 @@ Options are typed per provider. An option means the same thing under the same na
 | `schema`, `prompt` | A JSON Schema or a Standard Schema such as Zod for structured output, and extraction instructions in plain words. |
 | `query` | On `read`: return the passages that answer it as `excerpts`. On `reverseImage`: text to refine the search with. |
 | `match` | On `reverseImage`: `"exact"` for pages showing the same image, `"visual"` for similar ones. |
-| `content` | On `search`: include each result's page text. |
+| `content` | On `search`: include each result's page text. On `answer`: include each citation's page text (Exa). |
 | `maxTokens`, `maxTokensPerResult` | On `search`: total and per-result token caps for returned passages (Brave with `content: true`, Perplexity). |
 | `maxCharsPerResult` | On `search`, `read` and `readMany`: per-result character cap for returned excerpts or highlights (Exa, Parallel). |
 | `maxCharsTotal` | On `search`, `read` and `readMany`: total character cap across returned excerpts (Parallel). |
-| `maxContentChars` | On `read` and `readMany`: per-page character cap for full page `markdown` (Exa, Parallel). |
+| `maxContentChars` | On `read` and `readMany`: per-page character cap for full page `markdown` (Exa, Parallel). On `search`: the same cap for each result's `content` (Exa). |
 | `continueFrom` | On `answer` and `research`: the `continuationId` of an earlier result, to ask a follow-up. |
 | `maxBytes` | On `download`: the largest file accepted, in bytes. Defaults to, and may not exceed, the provider's ceiling. |
 | `resume`, `interval` | On jobs: collect an earlier job by its id, and the milliseconds between status checks (unset: 500, doubling to 2000). |

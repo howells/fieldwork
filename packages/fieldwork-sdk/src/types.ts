@@ -84,6 +84,8 @@ export interface Citation {
   title?: string;
   /** Passages the provider quoted from the source, when it returned any. */
   excerpts?: string[];
+  /** The source's page text, when the call asked for it. */
+  content?: string;
 }
 
 /** The sources a provider gave for one field of a structured result. */

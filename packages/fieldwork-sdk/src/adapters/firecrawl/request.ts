@@ -53,6 +53,19 @@ const RECENCY = {
 
 const DATE = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/u;
 
+/** The shortest and longest limits `/scrape` takes, in milliseconds. */
+const SCRAPE_MS = { max: 300_000, min: 1000 };
+
+/**
+ * Firecrawl's own limit on a scrape: the caller's `timeout`, within what
+ * Firecrawl accepts. Without it Firecrawl gives up after 60 seconds, however
+ * long the caller will wait, and works on after a caller that waits less.
+ */
+export const scrapeTimeout = (timeout: number | undefined) =>
+  timeout === undefined
+    ? undefined
+    : Math.round(Math.min(Math.max(timeout, SCRAPE_MS.min), SCRAPE_MS.max));
+
 /** The page-fetching fields every scrape takes. `maxAge` goes out in milliseconds, and the rest as they are. */
 export const pageBody = (o: FirecrawlPageSettings) =>
   compact({

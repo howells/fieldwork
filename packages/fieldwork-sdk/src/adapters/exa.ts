@@ -12,7 +12,7 @@ import { checkOutput, jsonSchemaOf } from "../schema.js";
 import type { CallOptions, FailedUrl } from "../types.js";
 import {
   callSettings,
-  citationsOf,
+  citationOf,
   compact,
   parseJson,
   uniqueCitations,
@@ -134,6 +134,7 @@ const searching = (
             : jsonSchemaOf(o.schema, "draft-07"),
         query: question,
         systemPrompt: o.systemPrompt,
+        text: o.content === true ? true : undefined,
         userLocation:
           o.country === undefined || o.country === ""
             ? undefined
@@ -151,7 +152,19 @@ const searching = (
     }
     return compact({
       answer,
-      citations: uniqueCitations(citationsOf(body.citations)),
+      citations: uniqueCitations(
+        body.citations.flatMap((source) => {
+          const citation = citationOf(source);
+          return citation === undefined
+            ? []
+            : [
+                compact({
+                  ...citation,
+                  content: o.content === true ? source.text : undefined,
+                }),
+              ];
+        })
+      ),
       meta: responseMeta(body),
       output:
         structure === undefined

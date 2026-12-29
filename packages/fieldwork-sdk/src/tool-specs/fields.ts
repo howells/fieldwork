@@ -289,7 +289,7 @@ export const maxContentChars = (providers: readonly ProviderName[]): Field => ({
   name: "maxContentChars",
   providers,
   schema: whole(
-    "Cap on the characters of full page text returned as markdown for each page.",
+    "Cap on the characters of full page text returned for each page.",
     1
   ),
 });

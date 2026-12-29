@@ -90,9 +90,28 @@ const summaryOption = (
 
 // --- search --------------------------------------------------------------
 
+/** Refuses a cap that is not a positive whole number, or that caps something switched off. */
+const checkSearchLimits = (o: ExaSearchOptions) => {
+  positiveWhole(provider, "maxCharsPerResult", o.maxCharsPerResult);
+  positiveWhole(provider, "maxContentChars", o.maxContentChars);
+  positiveWhole(provider, "linkLimit", o.linkLimit);
+  if (o.highlights === false && o.maxCharsPerResult !== undefined) {
+    throw invalidRequest(
+      provider,
+      "maxCharsPerResult cannot be used with highlights: false"
+    );
+  }
+  if (o.content === false && o.maxContentChars !== undefined) {
+    throw invalidRequest(
+      provider,
+      "maxContentChars cannot be used with content: false"
+    );
+  }
+};
+
 /** Refuses option combinations Exa does not accept, before the request is sent. */
 export const checkSearch = (o: ExaSearchOptions) => {
-  positiveWhole(provider, "maxCharsPerResult", o.maxCharsPerResult);
+  checkSearchLimits(o);
   if (o.type === "lite") {
     const unsupported = (
       [
@@ -101,6 +120,7 @@ export const checkSearch = (o: ExaSearchOptions) => {
         "systemPrompt",
         "summary",
         "maxAge",
+        "linkLimit",
       ] as const
     ).filter((name) => o[name] !== undefined);
     if (unsupported.length > 0) {
@@ -130,12 +150,6 @@ export const checkSearch = (o: ExaSearchOptions) => {
       'category "people" does not accept excludeDomains'
     );
   }
-  if (o.highlights === false && o.maxCharsPerResult !== undefined) {
-    throw invalidRequest(
-      provider,
-      "maxCharsPerResult cannot be used with highlights: false"
-    );
-  }
 };
 
 /** Exa's `highlights` option: `true`, or the query and length limit that steer the passages. */
@@ -159,14 +173,19 @@ const highlightsOption = (
  * false. Undefined when nothing is asked for.
  */
 export const searchContents = (o: ExaSearchOptions) => {
+  const wholeText = o.content === true ? true : undefined;
   const contents = compact({
+    extras: o.linkLimit === undefined ? undefined : { links: o.linkLimit },
     highlights:
       o.highlights === false
         ? undefined
         : highlightsOption(o.highlights, o.maxCharsPerResult),
     maxAgeHours: hours(o.maxAge),
     summary: summaryOption(o.summary),
-    text: o.content === true ? true : undefined,
+    text:
+      o.maxContentChars === undefined
+        ? wholeText
+        : { maxCharacters: o.maxContentChars },
   });
   return Object.keys(contents).length > 0 ? contents : undefined;
 };

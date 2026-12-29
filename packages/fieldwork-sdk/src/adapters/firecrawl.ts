@@ -25,6 +25,7 @@ import {
   imagesBody,
   mapBody,
   pageBody,
+  scrapeTimeout,
   parseForm,
   REPORT_GRACE_MS,
   readFormats,
@@ -90,7 +91,12 @@ const scrape = async (
 ) => {
   const response = await raw.request("POST", "/scrape", {
     ...call,
-    body: { formats, url, ...pageBody(settings) },
+    body: compact({
+      formats,
+      timeout: scrapeTimeout(call.timeout),
+      url,
+      ...pageBody(settings),
+    }),
   });
   const body = z.parse(ScrapeResponse, response);
   return { body, data: body.data, response };

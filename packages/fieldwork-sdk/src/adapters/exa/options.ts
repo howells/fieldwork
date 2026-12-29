@@ -64,8 +64,8 @@ export interface ExaSearchOptions extends CallOptions {
    * `deep-reasoning` are legacy: Exa still accepts them and names `lite` (for
    * the first two) and `deep` as their replacements. `lite` accepts only
    * `limit`, `category`, `includeDomains`, `excludeDomains`, `publishedAfter`,
-   * `publishedBefore`, `country`, `moderation`, `content`, `highlights` and
-   * `maxCharsPerResult`.
+   * `publishedBefore`, `country`, `moderation`, `content`, `maxContentChars`,
+   * `highlights` and `maxCharsPerResult`.
    */
   type?:
     | "auto"
@@ -100,6 +100,16 @@ export interface ExaSearchOptions extends CallOptions {
   moderation?: boolean;
   /** Include each result's page text. */
   content?: boolean;
+  /**
+   * Cap on the characters of page text returned as `content` for each result.
+   * Asks for the text by itself; refused with `content: false`.
+   */
+  maxContentChars?: number;
+  /**
+   * Links to return per result, 1 to 1,000, kept in `raw` as `extras.links`
+   * (the normalized result has no links field). Not available on `lite`.
+   */
+  linkLimit?: number;
   /**
    * Passages from each page, returned as `snippet`. On by default; pass
    * `false` to skip them, or options to steer them. Exa bills highlights per
@@ -178,6 +188,8 @@ export interface ExaAnswerOptions<T = unknown> extends CallOptions {
    */
   schema?: OutputSchema<T>;
   systemPrompt?: string;
+  /** Include each citation's full page text, as its `content`. */
+  content?: boolean;
   /** Two-letter country code that localizes the search. */
   country?: string;
   model?: "exa" | "exa-pro" | "exa-research" | "exa-fast";

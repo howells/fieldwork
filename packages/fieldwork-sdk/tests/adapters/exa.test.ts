@@ -111,6 +111,19 @@ describe("exa search", () => {
     expect(nth(plain.calls, 0).body).toStrictEqual({ query: "tile" });
   });
 
+  it("caps page text and asks for links", async () => {
+    const { web, calls } = client({ body: { results: [] } });
+    await web.search("tile", {
+      highlights: false,
+      linkLimit: 100,
+      maxContentChars: 4000,
+    });
+    expect(nth(calls, 0).body).toStrictEqual({
+      contents: { extras: { links: 100 }, text: { maxCharacters: 4000 } },
+      query: "tile",
+    });
+  });
+
   it("accepts a legacy type Exa still serves", async () => {
     const { web, calls } = client({ body: { results: [] } });
     await web.search("tile", { type: "fast" });
@@ -218,6 +231,9 @@ describe("exa search", () => {
       { highlights: false, maxCharsPerResult: 500 },
       /maxCharsPerResult/u
     );
+    await refused({ linkLimit: 10, type: "lite" }, /lite.*linkLimit/u);
+    await refused({ content: false, maxContentChars: 500 }, /maxContentChars/u);
+    await refused({ maxContentChars: 0 }, /maxContentChars/u);
     await refused({ maxCharsPerResult: 0 }, /maxCharsPerResult/u);
     await refused({ maxCharsPerResult: 1.5 }, /maxCharsPerResult/u);
     expect(calls).toHaveLength(0);
@@ -488,6 +504,23 @@ describe("exa answer", () => {
       meta: { requestId: "req_5", usage: { costUsd: 0.005 } },
     });
     expect(result.output).toBeUndefined();
+  });
+
+  it("returns each citation's page text when asked", async () => {
+    const { web, calls } = client({
+      body: {
+        answer: "Portmore is ceramic.",
+        citations: [{ text: "the page", title: "Portmore", url }],
+      },
+    });
+    const result = await web.answer("What is Portmore?", { content: true });
+    expect(nth(calls, 0).body).toStrictEqual({
+      query: "What is Portmore?",
+      text: true,
+    });
+    expect(result.citations).toStrictEqual([
+      { content: "the page", title: "Portmore", url },
+    ]);
   });
 
   it("returns a structured answer as output", async () => {

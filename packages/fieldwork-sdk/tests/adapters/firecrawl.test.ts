@@ -18,6 +18,34 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
   };
 };
 
+/** The body a read sends for a page, given the caller's timeout. */
+const scrapeBody = async (timeout?: number) => {
+  const { web, calls } = client({
+    body: { data: { markdown: "# Portmore" }, success: true },
+  });
+  await web.read(url, { timeout });
+  return nth(calls, 0).body;
+};
+
+describe("firecrawl scrape limit", () => {
+  it("tells Firecrawl how long the caller will wait, within its limits", async () => {
+    await expect(scrapeBody(120_000)).resolves.toMatchObject({
+      timeout: 120_000,
+    });
+    await expect(scrapeBody(500)).resolves.toMatchObject({ timeout: 1000 });
+    await expect(scrapeBody(900_000)).resolves.toMatchObject({
+      timeout: 300_000,
+    });
+  });
+
+  it("leaves Firecrawl's own limit in place without one", async () => {
+    await expect(scrapeBody()).resolves.toStrictEqual({
+      formats: ["markdown"],
+      url,
+    });
+  });
+});
+
 describe("firecrawl search", () => {
   it("sends the documented search body", async () => {
     const { web, calls } = client({ body: { data: {}, success: true } });
