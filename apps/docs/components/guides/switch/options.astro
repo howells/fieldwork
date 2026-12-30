@@ -11,21 +11,29 @@ const shared = [
   "content",
   "maxAge",
 ];
+
 const tavily = [
   ["language", "Ranks that language higher"],
   ["recency", "Past day, week, month, year"],
   ["topic", "General, news or finance"],
   ["searchDepth", "Advanced costs two credits"],
 ];
+
 const exa = [
   ["category", "Companies, people, news"],
   ["type", "Auto, lite or deep"],
   ["highlights", "Passages from each page"],
   ["additionalQueries", "Extra wordings, on deep types"],
 ];
+
 const columns = [
   { key: "tavily", name: "Tavily", only: true, options: tavily },
-  { key: "both", name: "Both", only: false, options: shared.map((name) => [name]) },
+  {
+    key: "both",
+    name: "Both",
+    only: false,
+    options: shared.map((name) => [name]),
+  },
   { key: "exa", name: "Exa", only: true, options: exa },
 ];
 ---
@@ -34,14 +42,28 @@ const columns = [
   <div class="board">
     <div class="tree">
       <picture>
-        <source media="(min-width: 64rem)" srcset="/guides/switch-options.svg" width="1440" height="752" />
-        <img src="/guides/switch-options-phone.svg" alt="" width="390" height="832" />
+        <source
+          media="(min-width: 64rem)"
+          srcset="/guides/switch-options.svg"
+          width="1440"
+          height="752"
+        />
+        <img
+          src="/guides/switch-options-phone.svg"
+          alt=""
+          width="390"
+          height="832"
+        />
       </picture>
-      <p class="one type-diagram font-medium" aria-hidden="true">Only one has</p>
+      <p class="one type-diagram font-medium" aria-hidden="true">
+        Only one has
+      </p>
       {columns.map(({ key, name, only, options }) => (
         <div class:list={["column", key]}>
           <h2 class="type-legend">
-            {only && <span class="wide">Only </span>}{name}{!only && <span class="narrow"> have</span>}
+            {only && <span class="wide">Only </span>}
+            {name}
+            {!only && <span class="narrow"> have</span>}
           </h2>
           <ul>
             {options.map(([option, note], index) => (
@@ -57,14 +79,22 @@ const columns = [
   </div>
   <figcaption class="guide-wash">
     <div class="home-wrap type-note">
-      <p>Each leaf is a search option. Blue ones have the same name in both. The white ones are a selection.</p>
-      <a class="font-medium" href="/reference">Read the API reference</a>
+      <p>
+        Each leaf is a search option. Blue ones have the same name in both. The
+        white ones are a selection.
+      </p>
+      <a class="font-medium" href="/reference">
+        Read the API reference
+      </a>
     </div>
   </figcaption>
 </figure>
 
 <style>
-  .board { max-width: 1440px; margin-inline: auto; }
+  .board {
+    max-width: 1440px;
+    margin-inline: auto;
+  }
   /* Positions are the drawing's own units: 390 by 872 on a phone, 1440 by 752 wide. */
   .tree {
     container-type: inline-size;
@@ -73,7 +103,9 @@ const columns = [
     margin-inline: auto;
     aspect-ratio: 390 / 872;
   }
-  .tree > * { --u: calc(100cqw / 390); }
+  .tree > * {
+    --u: calc(100cqw / 390);
+  }
   img {
     display: block;
     position: absolute;
@@ -82,15 +114,26 @@ const columns = [
     width: 100%;
     height: auto;
   }
-  ul { list-style: none; padding: 0; }
-  h2, li, .one { position: absolute; }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  h2,
+  li,
+  .one {
+    position: absolute;
+  }
   h2 {
     --diagram-size: calc(28 * var(--u));
     top: 0;
     white-space: nowrap;
   }
-  .tavily h2 { left: calc(20 * var(--u)); }
-  .exa h2 { right: calc(20 * var(--u)); }
+  .tavily h2 {
+    left: calc(20 * var(--u));
+  }
+  .exa h2 {
+    right: calc(20 * var(--u));
+  }
   .both h2 {
     --diagram-size: calc(15 * var(--u));
     left: 0;
@@ -98,7 +141,10 @@ const columns = [
     text-align: center;
     color: var(--color-map-blue);
   }
-  code, .one { --diagram-size: calc(14 * var(--u)); }
+  code,
+  .one {
+    --diagram-size: calc(14 * var(--u));
+  }
   .one {
     top: calc(422 * var(--u));
     left: 0;
@@ -121,7 +167,10 @@ const columns = [
     right: calc(122 * var(--u));
     text-align: right;
   }
-  .note { display: none; color: var(--color-graphite); }
+  .note {
+    display: none;
+    color: var(--color-graphite);
+  }
   figcaption .home-wrap {
     display: flex;
     flex-wrap: wrap;
@@ -129,27 +178,57 @@ const columns = [
     gap: 8px 32px;
     padding-block: 20px;
   }
-  figcaption p { color: var(--color-graphite); }
+  figcaption p {
+    color: var(--color-graphite);
+  }
   @media (width >= 64rem) {
     .tree {
       max-width: none;
       aspect-ratio: 1440 / 752;
     }
-    .tree > * { --u: calc(100cqw / 1440); }
-    img { top: 0; }
-    .narrow, .one { display: none; }
-    .note { display: block; }
-    h2, .both h2 { --diagram-size: calc(36 * var(--u)); top: calc(32 * var(--u)); }
-    .tavily h2 { left: calc(96 * var(--u)); }
-    .exa h2 { left: calc(1134 * var(--u)); right: auto; }
-    code { --diagram-size: max(11px, calc(15 * var(--u))); }
-    .both li { top: calc((121 + var(--row) * 70) * var(--u)); }
-    .tavily li, .exa li {
+    .tree > * {
+      --u: calc(100cqw / 1440);
+    }
+    img {
+      top: 0;
+    }
+    .narrow,
+    .one {
+      display: none;
+    }
+    .note {
+      display: block;
+    }
+    h2,
+    .both h2 {
+      --diagram-size: calc(36 * var(--u));
+      top: calc(32 * var(--u));
+    }
+    .tavily h2 {
+      left: calc(96 * var(--u));
+    }
+    .exa h2 {
+      left: calc(1134 * var(--u));
+      right: auto;
+    }
+    code {
+      --diagram-size: max(11px, calc(15 * var(--u)));
+    }
+    .both li {
+      top: calc((121 + var(--row) * 70) * var(--u));
+    }
+    .tavily li,
+    .exa li {
       top: calc((144 + var(--row) * 140) * var(--u));
       width: calc(230 * var(--u));
       text-align: left;
     }
-    .tavily li { left: calc(96 * var(--u)); }
-    .exa li { left: calc(1134 * var(--u)); right: auto; }
+    .tavily li {
+      left: calc(96 * var(--u));
+    }
+    .exa li {
+      left: calc(1134 * var(--u));
+      right: auto;
+    }
   }
 </style>

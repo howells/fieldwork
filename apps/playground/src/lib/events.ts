@@ -9,9 +9,11 @@ export const UsageSchema = z.object({
   credits: z.number().optional(),
   units: z.record(z.string(), z.number()).optional(),
 });
+
 export type Usage = z.infer<typeof UsageSchema>;
 
 const JsonSchema = z.json();
+
 export type Json = z.infer<typeof JsonSchema>;
 
 export const RunEventSchema = z.discriminatedUnion("type", [
@@ -53,6 +55,7 @@ export const RunEventSchema = z.discriminatedUnion("type", [
   z.object({ ms: z.number(), reason: z.string(), type: z.literal("done") }),
   z.object({ message: z.string(), type: z.literal("error") }),
 ]);
+
 export type RunEvent = z.infer<typeof RunEventSchema>;
 
 /** The six things the compare view checks each read for. */
@@ -64,6 +67,7 @@ export const FACTS = [
   "images",
   "reviews",
 ] as const;
+
 export type Fact = (typeof FACTS)[number];
 
 export const ReadOutcomeSchema = z.object({
@@ -78,6 +82,7 @@ export const ReadOutcomeSchema = z.object({
   usage: UsageSchema.optional(),
   words: z.number(),
 });
+
 export type ReadOutcome = z.infer<typeof ReadOutcomeSchema>;
 
 /** Each fact as one read gave it: the value as written, or null when it isn't there. */
@@ -88,12 +93,14 @@ export const FactValuesSchema = z.object({
   size: z.string().nullable(),
   stock: z.string().nullable(),
 });
+
 export type FactValues = z.infer<typeof FactValuesSchema>;
 
 export const CheckedReadSchema = z.object({
   facts: FactValuesSchema,
   provider: z.string(),
 });
+
 export type CheckedRead = z.infer<typeof CheckedReadSchema>;
 
 export const CompareEventSchema = z.discriminatedUnion("type", [
@@ -113,4 +120,5 @@ export const CompareEventSchema = z.discriminatedUnion("type", [
   z.object({ ms: z.number(), type: z.literal("done") }),
   z.object({ message: z.string(), type: z.literal("error") }),
 ]);
+
 export type CompareEvent = z.infer<typeof CompareEventSchema>;

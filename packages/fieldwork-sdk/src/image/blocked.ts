@@ -19,16 +19,21 @@ export const blockedBy = (
 ): string | undefined => {
   const text = (selector: string) =>
     (document.querySelector(selector)?.textContent ?? "").trim();
+
   const title = text("title");
   const heading = text("h1");
+
   const has = (selectors: string) =>
     document.querySelectorAll(selectors).length > 0;
+
   let host = "";
+
   try {
     host = new URL(url).hostname;
   } catch {
     // An unparseable URL names no consent host.
   }
+
   const checks: [boolean, string][] = [
     [
       /^just a moment|^attention required!? \| cloudflare/iu.test(title) ||
@@ -58,5 +63,6 @@ export const blockedBy = (
       "a consent wall",
     ],
   ];
+
   return checks.find(([matched]) => matched)?.[1];
 };

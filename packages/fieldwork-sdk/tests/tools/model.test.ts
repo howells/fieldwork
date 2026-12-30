@@ -12,6 +12,7 @@ describe("structured cuts", () => {
       },
       100
     );
+
     expect(page.truncated).toStrictEqual([
       { length: 600, path: "results[0].text", shown: 100 },
       { length: 700, path: "results[1].text", shown: 0 },
@@ -35,6 +36,7 @@ describe("structured cuts", () => {
       },
       800
     );
+
     expect(page.excerpts).toStrictEqual(["e".repeat(700)]);
     expect(page.markdown).toBe(
       `${"m".repeat(100)}\n\n[cut: 100 of 1000 characters shown]`
@@ -62,6 +64,7 @@ describe("structured cuts", () => {
       },
       1400
     );
+
     expect(batch.pages).toStrictEqual([
       {
         excerpts: ["a".repeat(600)],
@@ -98,6 +101,7 @@ describe("structured cuts", () => {
       },
       2000
     );
+
     expect(search.answer).toBe("x".repeat(600));
     expect(search.results).toStrictEqual([
       {

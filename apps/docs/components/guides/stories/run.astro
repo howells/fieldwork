@@ -19,13 +19,28 @@ const { title, file, code, keyName, keyOwner } = Astro.props;
       <ol class="type-prose text-graphite">
         <li>
           <p>Install the SDK.</p>
-          <Sample code="npm i @howells/fieldwork-sdk" action="Copy command" dark />
+          <Sample
+            code="npm i @howells/fieldwork-sdk"
+            action="Copy command"
+            dark
+          />
         </li>
-        <li><p>Set <code class="font-mono text-ink">{keyName}</code> to your {keyOwner} key.</p></li>
-        <li><p><slot /></p></li>
+        <li>
+          <p>
+            Set <code class="text-ink font-mono">{keyName}</code> to your{" "}
+            {keyOwner} key.
+          </p>
+        </li>
+        <li>
+          <p>
+            <slot />
+          </p>
+        </li>
       </ol>
     </div>
-    <div class="code"><Sample code={code} label={file} /></div>
+    <div class="code">
+      <Sample code={code} label={file} />
+    </div>
   </div>
 </section>
 

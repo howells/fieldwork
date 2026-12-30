@@ -30,11 +30,13 @@ const lastOutput = <T>(
       call.output !== undefined
     ) {
       const parsed = schema.safeParse(call.output);
+
       if (parsed.success) {
         return { call, output: parsed.data };
       }
     }
   }
+
   return undefined;
 };
 
@@ -46,6 +48,7 @@ const TargetSchema = z.object({
 /** The page a call was about: its `url`, or the first of its `urls`. */
 export const targetOf = (call: CallState): string | undefined => {
   const parsed = TargetSchema.safeParse(call.input);
+
   return parsed.success
     ? (parsed.data.url ?? parsed.data.urls?.[0])
     : undefined;
@@ -71,7 +74,9 @@ export const monitorsOf = (
     if (call.tool !== "create_monitor" || call.status !== "done") {
       return [];
     }
+
     const parsed = MonitorOutputSchema.safeParse(call.output);
+
     return parsed.success ? [{ call, output: parsed.data }] : [];
   });
 
@@ -79,6 +84,7 @@ export const monitorsOf = (
 export const optionName = (variants: readonly Variant[]): string => {
   const [firstVariant] = variants;
   const [first] = Object.keys(firstVariant?.values ?? {});
+
   return first === undefined
     ? "Variant"
     : first.charAt(0).toUpperCase() + first.slice(1);
@@ -86,9 +92,11 @@ export const optionName = (variants: readonly Variant[]): string => {
 
 export const variantName = (variant: Variant, index: number): string => {
   const values = Object.values(variant.values ?? {});
+
   if (values.length > 0) {
     return values.join(", ");
   }
+
   return variant.title ?? variant.sku ?? `Variant ${index + 1}`;
 };
 
@@ -96,9 +104,11 @@ export const deliveryOf = (variant: Variant): string => {
   if (variant.availability !== undefined && variant.availability !== "") {
     return variant.availability;
   }
+
   if (variant.inStock === undefined) {
     return "";
   }
+
   return variant.inStock ? "In stock" : "Out of stock";
 };
 
@@ -115,16 +125,22 @@ export const valueText = (value: Json): string => {
   if (value === null || value === "") {
     return NOT_FOUND;
   }
+
   const scalar = ScalarSchema.safeParse(value);
+
   if (scalar.success) {
     return String(scalar.data);
   }
+
   const list = ScalarListSchema.safeParse(value);
+
   if (list.success) {
     return list.data.join(", ");
   }
+
   // A list of small records, such as a price per fabric group: one line each.
   const records = RecordListSchema.safeParse(value);
+
   return records.success
     ? records.data.map((record) => Object.values(record).join(" · ")).join("\n")
     : JSON.stringify(value);
@@ -141,21 +157,27 @@ export const fieldsOf = (
   calls: readonly CallState[]
 ): { call: CallState; fields: Field[] } | undefined => {
   const found = lastOutput(calls, "extract_values", ExtractOutputSchema);
+
   if (found === undefined) {
     return undefined;
   }
+
   const record = RecordSchema.safeParse(found.output.data);
+
   if (!record.success) {
     return undefined;
   }
+
   const cited = new Map(
     (found.output.fields ?? []).map((field) => [field.field, field.citations])
   );
+
   const fields = Object.entries(record.data).map(([name, value]) => ({
     citations: cited.get(name) ?? [],
     name,
     value: valueText(value),
   }));
+
   return { call: found.call, fields };
 };
 
@@ -166,5 +188,6 @@ export const fieldLabel = (name: string): string => {
     .replaceAll(/(?<before>[a-z0-9])(?<after>[A-Z])/gu, "$<before> $<after>")
     .toLowerCase()
     .trim();
+
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 };

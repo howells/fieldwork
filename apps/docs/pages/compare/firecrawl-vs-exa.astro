@@ -12,6 +12,7 @@ import { caseById } from "../../lib/benchmark";
 
 const study = caseById("s-nav-05");
 const providers: ["firecrawl", "exa"] = ["firecrawl", "exa"];
+
 const code = `import { fieldwork } from "@howells/fieldwork-sdk";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
@@ -35,23 +36,52 @@ for (const { results } of [a, b]) {
 
 <GuideLayout name="firecrawl-exa">
   <Chart />
-  <Band title="Firecrawl passed all 15 searches." firstNote="Exa passed 14. When we searched for Voyager 1, NASA came fourth in its results." secondTitle="Exa passed all 19 page reads.">
-    Firecrawl passed 17. Its bread recipe lacked the word salt. Open Library returned a human verification page.
+  <Band
+    title="Firecrawl passed all 15 searches."
+    firstNote="Exa passed 14. When we searched for Voyager 1, NASA came fourth in its results."
+    secondTitle="Exa passed all 19 page reads."
+  >
+    Firecrawl passed 17. Its bread recipe lacked the word salt. Open Library
+    returned a human verification page.
   </Band>
   <section class="home-wrap guide-space">
-    <Intro title={study.input} label="We searched both for">All five Firecrawl results were NASA pages. Exa listed three other sites first, then NASA. To pass, nasa.gov had to be in the top three.</Intro>
-    <Results {study} {providers} timeline>The blue line marks the top three results. Blue dots mark NASA pages.</Results>
+    <Intro title={study.input} label="We searched both for">All five Firecrawl
+      results were NASA pages. Exa listed three other sites first, then NASA. To
+      pass, nasa.gov had to be in the top three.</Intro>
+    <Results {study} {providers} timeline>The blue line marks the top three
+      results. Blue dots mark NASA pages.</Results>
   </section>
   <Bread other="exa" />
-  <Scores providers={providers} title="Firecrawl passed one more search. Exa passed two more page reads.">
-    One search and two pages separate them, so try your own. The search test looks at the first five results and doesn’t judge how good they are. Median times include failed reads. We left out the filtered searches, and one film page because we had the wrong URL.
+  <Scores
+    providers={providers}
+    title="Firecrawl passed one more search. Exa passed two more page reads."
+  >
+    One search and two pages separate them, so try your own. The search test
+    looks at the first five results and doesn’t judge how good they are. Median
+    times include failed reads. We left out the filtered searches, and one film
+    page because we had the wrong URL.
   </Scores>
   <Try title="Search both for Voyager 1" file="voyager.ts" code={code}>
-    Set both API keys. Each run uses one search on each account and prints where NASA first appears. Results may change.
+    Set both API keys. Each run uses one search on each account and prints where
+    NASA first appears. Results may change.
   </Try>
-  <Next links={[
-      { title: "Compare PDF parsers", href: "/guides/compare-pdf-parsers", note: "Six PDFs read by Firecrawl, LlamaParse and Reducto" },
-      { title: "Switch search providers", href: "/guides/switch-search-providers", note: "What to change in your code when you move" },
-      { title: "Firecrawl vs Tavily", href: "/compare/firecrawl-vs-tavily", note: "The same 34 tests, with Tavily" },
-  ]} />
+  <Next
+    links={[
+      {
+        title: "Compare PDF parsers",
+        href: "/guides/compare-pdf-parsers",
+        note: "Six PDFs read by Firecrawl, LlamaParse and Reducto",
+      },
+      {
+        title: "Switch search providers",
+        href: "/guides/switch-search-providers",
+        note: "What to change in your code when you move",
+      },
+      {
+        title: "Firecrawl vs Tavily",
+        href: "/compare/firecrawl-vs-tavily",
+        note: "The same 34 tests, with Tavily",
+      },
+    ]}
+  />
 </GuideLayout>

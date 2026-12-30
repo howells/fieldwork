@@ -53,18 +53,23 @@ const build = (
   const operations: Operations = {};
   const providers: Partial<Record<Capability, string>> = {};
   const instances = new Map<string, Adapter<string, Operations, unknown>>();
+
   for (const [name, adapter] of Object.entries(routes)) {
     const capability = CAPABILITIES.find((known) => known === name);
+
     if (capability === undefined) {
       throw new FieldworkError(
         "InvalidRequest",
         `${name} is not a capability; routes take ${CAPABILITIES.join(", ")}`
       );
     }
+
     if (adapter === undefined) {
       continue;
     }
+
     const operation = adapter.operations[capability];
+
     if (operation === undefined) {
       throw new FieldworkError(
         "Unsupported",
@@ -74,9 +79,11 @@ const build = (
         }
       );
     }
+
     operations[capability] = operation;
     providers[capability] = adapter.name;
     const earlier = instances.get(adapter.name);
+
     if (earlier !== undefined && earlier !== adapter) {
       throw new FieldworkError(
         "InvalidRequest",
@@ -84,8 +91,10 @@ const build = (
         { provider: adapter.name }
       );
     }
+
     instances.set(adapter.name, adapter);
   }
+
   return {
     operations,
     providers,
@@ -125,6 +134,7 @@ export const router = <const R extends Routes>(
   routes: R & ValidRoutes<R>
 ): Adapter<"router", RouterOperations<R>, RouterRaw<R>> => {
   const { operations, providers, raw } = build(routes);
+
   if (
     !isRouterOperations<R, Operations>(operations, routes) ||
     !isRouterRaw<R, typeof raw>(raw, routes)
@@ -133,6 +143,7 @@ export const router = <const R extends Routes>(
       "router built operations or raw clients its routes do not name"
     );
   }
+
   return defineAdapter({ name: "router", operations, providers, raw });
 };
 

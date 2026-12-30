@@ -48,9 +48,11 @@ const need = <T extends Element>(
   type: abstract new () => T
 ): T => {
   const element = root.querySelector(selector);
+
   if (!(element instanceof type)) {
     throw new TypeError(`the router bay is missing ${selector}`);
   }
+
   return element;
 };
 
@@ -88,6 +90,7 @@ const bayOf = (root: HTMLElement): Bay => {
   const providers = buttons(root, "provider");
   const data = dataOf(capabilities, providers);
   const routes = new Map(data.initial);
+
   return {
     bay: need(root, ".bay", HTMLElement),
     capabilities,
@@ -118,18 +121,22 @@ const offers = ({ data }: Bay, capability: string | null) =>
 /** Routes kept in the SDK's capability order, so the code reads the way the list does. */
 const ordered = ({ data }: Bay, routes: Map<string, string>) => {
   const next = new Map<string, string>();
+
   for (const capability of data.capabilities) {
     const name = routes.get(capability);
+
     if (name !== undefined) {
       next.set(capability, name);
     }
   }
+
   return next;
 };
 
 const portOf = (state: Bay, button: HTMLButtonElement) => {
   const port = need(button, "[data-port]", HTMLElement).getBoundingClientRect();
   const box = state.bay.getBoundingClientRect();
+
   return {
     x: port.left + port.width / 2 - box.left,
     y: port.top + port.height / 2 - box.top,
@@ -139,9 +146,11 @@ const portOf = (state: Bay, button: HTMLButtonElement) => {
 const wire = (state: Bay, capability: string, name: string) => {
   const from = state.capabilities.get(capability);
   const to = state.providers.get(name);
+
   if (from === undefined || to === undefined) {
     throw new Error(`the router bay cannot draw ${capability} to ${name}`);
   }
+
   const a = portOf(state, from);
   const b = portOf(state, to);
   const bend = (b.x - a.x) * 0.5;
@@ -152,11 +161,13 @@ const wire = (state: Bay, capability: string, name: string) => {
   );
   path.dataset.wire = capability;
   const spotlight = state.chosen ?? state.previewed;
+
   if (spotlight !== null) {
     const hot = capability === spotlight || name === spotlight;
     path.toggleAttribute("data-hot", hot);
     path.toggleAttribute("data-dim", !hot);
   }
+
   return path;
 };
 
@@ -174,7 +185,9 @@ const drawWires = (state: Bay) => {
   const paths = [...state.routes].map(([capability, name]) =>
     wire(state, capability, name)
   );
+
   state.wires.replaceChildren(...paths);
+
   if (!reducedMotion()) {
     for (const path of paths) {
       if (state.fresh.has(path.dataset.wire ?? "")) {
@@ -182,6 +195,7 @@ const drawWires = (state: Bay) => {
       }
     }
   }
+
   state.fresh.clear();
 };
 
@@ -191,6 +205,7 @@ const renderCapabilities = (state: Bay) => {
     state.chosen === null && state.providers.has(state.previewed ?? "")
       ? state.previewed
       : null;
+
   for (const [capability, button] of state.capabilities) {
     const target = state.routes.get(capability);
     button.toggleAttribute("data-routed", target !== undefined);
@@ -208,12 +223,15 @@ const renderCapabilities = (state: Bay) => {
 
 const providerLabel = (state: Bay, name: string, offering: boolean) => {
   const { chosen } = state;
+
   if (chosen === null) {
     return label(state, name);
   }
+
   if (!offering) {
     return `${label(state, name)} does not offer ${chosen}`;
   }
+
   return state.routes.get(chosen) === name
     ? `Remove the route from ${chosen} to ${label(state, name)}`
     : `Route ${chosen} to ${label(state, name)}`;
@@ -221,11 +239,14 @@ const providerLabel = (state: Bay, name: string, offering: boolean) => {
 
 const renderProviders = (state: Bay) => {
   const used = new Set(state.routes.values());
+
   // The chosen capability, or else one under the pointer, marks who offers it.
   const asked =
     state.chosen ??
     (state.capabilities.has(state.previewed ?? "") ? state.previewed : null);
+
   const offering = new Set(offers(state, asked));
+
   for (const [name, button] of state.providers) {
     button.toggleAttribute("data-used", used.has(name));
     button.toggleAttribute("data-can", offering.has(name));
@@ -246,15 +267,20 @@ const renderProviders = (state: Bay) => {
 
 const captionText = (state: Bay) => {
   const { chosen } = state;
+
   if (chosen === null) {
     return "Choose a capability, then a provider that offers it.";
   }
+
   const names = offers(state, chosen).map((name) => label(state, name));
+
   const who =
     names.length === 1
       ? `Only ${names[0]} offers ${chosen}.`
       : `${names.length} providers offer ${chosen}.`;
+
   const target = state.routes.get(chosen);
+
   return target === undefined
     ? `${who} Select one to route it.`
     : `${who} Routed to ${label(state, target)}. Select it again to remove.`;
@@ -266,10 +292,12 @@ const render = (state: Bay) => {
   renderProviders(state);
   state.caption.textContent = captionText(state);
   const next = routerCode(state.routes, state.focus);
+
   if (next !== state.sample) {
     renderCode(state.code, next, state.sample);
     state.sample = next;
   }
+
   const initial = new Map(state.data.initial);
   state.reset.hidden =
     state.routes.size === initial.size &&
@@ -299,34 +327,41 @@ const choose = (state: Bay, capability: string) => {
 /** Wires the chosen capability to a provider, or unwires it when it already goes there. */
 const route = (state: Bay, name: string) => {
   const { chosen } = state;
+
   if (chosen === null || !offers(state, chosen).includes(name)) {
     return;
   }
+
   const next = new Map(state.routes);
+
   if (next.get(chosen) === name) {
     next.delete(chosen);
   } else {
     next.set(chosen, name);
     state.fresh.add(chosen);
   }
+
   state.routes = ordered(state, next);
   render(state);
 };
 
 export const bindBay = (root: HTMLElement) => {
   const state = bayOf(root);
+
   for (const [capability, button] of state.capabilities) {
     button.addEventListener("click", () => {
       choose(state, capability);
     });
     preview(state, button, capability);
   }
+
   for (const [name, button] of state.providers) {
     button.addEventListener("click", () => {
       route(state, name);
     });
     preview(state, button, name);
   }
+
   state.reset.addEventListener("click", () => {
     state.routes = new Map(state.data.initial);
     state.chosen = null;

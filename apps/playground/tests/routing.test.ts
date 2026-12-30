@@ -14,6 +14,7 @@ describe(routesFor, () => {
       providers,
       keyed("exa", "firecrawl", "tavily", "brave")
     );
+
     expect(routes.search).toBe("brave");
     expect(routes.read).toBe("firecrawl");
     expect(routes.answer).toBe("exa");
@@ -25,6 +26,7 @@ describe(routesFor, () => {
       providers,
       keyed("exa", "firecrawl", "tavily", "brave")
     );
+
     expect(routes.discover).toBeUndefined();
     expect(routes.decide).toBeUndefined();
   });

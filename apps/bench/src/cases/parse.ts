@@ -12,10 +12,12 @@ interface ManifestFixture {
 
 const contains = (...texts: string[]): Assertion[] =>
   texts.map((text) => ({ text, type: "contains" }));
+
 const pair = (first: string, second: string): Assertion => ({
   texts: [first, second],
   type: "tableRowPair",
 });
+
 const order = (before: string, after: string): Assertion => ({
   after,
   before,
@@ -25,15 +27,20 @@ const order = (before: string, after: string): Assertion => ({
 const boxes = (file: string, ...keys: string[]): Assertion[] => {
   const fixtures: readonly ManifestFixture[] = manifest.fixtures;
   const fixture = fixtures.find((entry) => entry.file === file);
+
   if (fixture === undefined) {
     throw new Error(`Fixture absent from manifest: ${file}`);
   }
+
   return keys.map((key) => {
     const target = fixture.targets[key];
+
     if (target === undefined || target.box.length !== 4) {
       throw new Error(`Missing target ${file}/${key}`);
     }
+
     const [left, top, width, height] = target.box;
+
     if (
       left === undefined ||
       top === undefined ||
@@ -42,7 +49,9 @@ const boxes = (file: string, ...keys: string[]): Assertion[] => {
     ) {
       throw new Error(`Invalid target box ${file}/${key}`);
     }
+
     const box: NormalizedBox = [left, top, width, height];
+
     return {
       box,
       minimum: 0.45,

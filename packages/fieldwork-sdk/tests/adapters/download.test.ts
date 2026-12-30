@@ -20,7 +20,9 @@ const recorded = (name: string) => ({
 
 const PDF_URL =
   "http://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
+
 const FINAL_URL = PDF_URL.replace("http:", "https:");
+
 const PDF_SHA256 =
   "3df79d34abbca99308e79cb94461c1893582604d68329a41fd4bec1885e6adb4";
 
@@ -29,6 +31,7 @@ const sha256 = (bytes: Uint8Array) =>
 
 const firecrawlWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -39,6 +42,7 @@ const firecrawlWith = (...replies: Parameters<typeof fakeFetch>) => {
 
 const browserbaseWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -53,6 +57,7 @@ const billed = { body: { usage: { uptime_ms: 2100 }, usage_status: "ready" } };
 
 const kernelWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -65,6 +70,7 @@ describe("firecrawl download", () => {
   it("scrapes the file as rawBase64 with no parser and returns its bytes", async () => {
     const { calls, web } = firecrawlWith(recorded("firecrawl"));
     const file = await web.download(PDF_URL, { maxAge: 0, proxy: "basic" });
+
     expect(nth(calls, 0).body).toStrictEqual({
       formats: ["rawBase64"],
       maxAge: 0,
@@ -92,7 +98,9 @@ describe("firecrawl download", () => {
       },
       status: 500,
     };
+
     const { web } = firecrawlWith(refusal, refusal);
+
     await expect(web.download(PDF_URL)).rejects.toMatchObject({
       code: "TooLarge",
       retryable: false,
@@ -105,6 +113,7 @@ describe("firecrawl download", () => {
 
   it("refuses a file over maxBytes", async () => {
     const { web } = firecrawlWith(recorded("firecrawl"));
+
     await expect(
       web.download(PDF_URL, { maxBytes: 1000 })
     ).rejects.toMatchObject({
@@ -117,6 +126,7 @@ describe("firecrawl download", () => {
   it("refuses a web page as NotAFile, with the credit Firecrawl billed for it", async () => {
     // https://example.com/ scraped with rawBase64, recorded 2026-11-17.
     const { web } = firecrawlWith(recorded("firecrawl-html"));
+
     await expect(web.download("https://example.com/")).rejects.toMatchObject({
       code: "NotAFile",
       meta: { usage: { credits: 1 } },
@@ -133,6 +143,7 @@ describe("firecrawl download", () => {
         success: true,
       },
     });
+
     await expect(web.download(PDF_URL)).rejects.toMatchObject({
       code: "NotFound",
     });
@@ -140,6 +151,7 @@ describe("firecrawl download", () => {
 
   it("refuses maxBytes above the ceiling and non-http URLs before sending", async () => {
     const { calls, web } = firecrawlWith();
+
     await expect(
       web.download(PDF_URL, { maxBytes: 51 * 1024 * 1024 })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -151,6 +163,7 @@ describe("firecrawl download", () => {
 
   it("carries no usage on an error before the scrape", async () => {
     const { web } = firecrawlWith();
+
     await expect(
       web.download("ftp://example.com/a.pdf")
     ).rejects.not.toHaveProperty("meta.usage");
@@ -163,7 +176,9 @@ describe("browserbase download", () => {
       recorded("browserbase-301"),
       recorded("browserbase-200")
     );
+
     const file = await web.download(PDF_URL, { country: "gb" });
+
     expect(calls.map((call) => call.body)).toStrictEqual([
       {
         allowRedirects: false,
@@ -191,6 +206,7 @@ describe("browserbase download", () => {
 
   it("returns a UTF-8 text file as its bytes", async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg">é</svg>';
+
     const { web } = browserbaseWith({
       body: {
         content: svg,
@@ -201,7 +217,9 @@ describe("browserbase download", () => {
         statusCode: 200,
       },
     });
+
     const file = await web.download("https://example.com/logo.svg");
+
     expect(new TextDecoder().decode(file.bytes)).toBe(svg);
     expect(file.size).toBe(new TextEncoder().encode(svg).byteLength);
   });
@@ -216,6 +234,7 @@ describe("browserbase download", () => {
       },
       status: 502,
     });
+
     await expect(web.download(PDF_URL)).rejects.toMatchObject({
       code: "TooLarge",
     });
@@ -231,6 +250,7 @@ describe("browserbase download", () => {
         statusCode: 302,
       },
     });
+
     await expect(
       web.download("https://example.com/start")
     ).rejects.toMatchObject({
@@ -252,9 +272,11 @@ describe("browserbase download", () => {
         statusCode: 302,
       },
     };
+
     const { calls, web } = browserbaseWith(
       ...Array.from({ length: 11 }, () => loop)
     );
+
     await expect(
       web.download("https://example.com/start")
     ).rejects.toMatchObject({
@@ -272,7 +294,9 @@ describe("kernel download", () => {
       deleted,
       billed
     );
+
     const file = await web.download(PDF_URL, { maxBytes: 20_000 });
+
     expect(nth(calls, 1).body).toMatchObject({
       code: expect.stringContaining("context.request.get"),
     });
@@ -306,6 +330,7 @@ describe("kernel download", () => {
       deleted,
       billed
     );
+
     await expect(web.download(PDF_URL)).rejects.toMatchObject({
       code: "TooLarge",
       meta: { requestId: "s1", usage: { units: { uptime_ms: 2100 } } },
@@ -325,6 +350,7 @@ describe("kernel download", () => {
       deleted,
       billed
     );
+
     await expect(web.download(PDF_URL)).rejects.toMatchObject({
       code: "NotFound",
     });
@@ -334,10 +360,13 @@ describe("kernel download", () => {
 describe("download on a provider without it", () => {
   it("is refused as Unsupported", async () => {
     const web = fieldwork({ adapter: exa({ apiKey: "exa-key" }) });
+
     expect(web.supports("download")).toBe(false);
+
     // @ts-expect-error Exa has no download, so the method does not exist on this instance.
     // oxlint-disable-next-line typescript/no-unsafe-call -- calling the missing method is the point of the test
     const attempt = web.download(PDF_URL);
+
     await expect(attempt).rejects.toMatchObject({ code: "Unsupported" });
   });
 });

@@ -17,11 +17,14 @@ describe("rankImages at the scale of a large rendered page", () => {
         url: "https://shop.test/a.jpg",
       })
     );
+
     // A measured size marks the page as rendered, so the layout boxes rank it.
     const measured = new Map([
       ["https://shop.test/a.jpg", { height: 400, width: 600 }],
     ]);
+
     const images = rankImages(candidates, measured);
+
     expect(images.map((image) => image.url)).toStrictEqual([
       "https://shop.test/a.jpg",
     ]);
@@ -30,6 +33,7 @@ describe("rankImages at the scale of a large rendered page", () => {
   it("groups a chain of elements longer than the stack is deep", () => {
     // Each element names its own image and the next one's, so the groups chain.
     const length = 20_000;
+
     const candidates: ImageCandidate[] = Array.from(
       { length },
       (_, index) => length - 1 - index
@@ -47,6 +51,7 @@ describe("rankImages at the scale of a large rendered page", () => {
         url: `https://shop.test/${element + 1}.jpg`,
       },
     ]);
+
     expect(rankImages(candidates).length).toBeGreaterThan(0);
   });
 });

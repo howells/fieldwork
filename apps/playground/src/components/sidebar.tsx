@@ -53,6 +53,7 @@ const KeyRows = ({
         )
         .map((provider) => {
           const source = keySource(provider, keys);
+
           return (
             <li
               className="flex h-11 shrink-0 items-center justify-between gap-3 px-2 lg:h-7"
@@ -87,13 +88,14 @@ const KeyRows = ({
 
 const GuideRows = ({ onGuide }: { onGuide?: () => void }) => {
   const pathname = usePathname();
+
   return (
     <section className="flex flex-col gap-px">
       <h2 className="text-muted type-label px-2 pb-1">Tool guide</h2>
       {GUIDE_PAGES.map((page) => (
         <Link
           aria-current={pathname === page.href ? "page" : undefined}
-          className={`${GUIDE_ROW} hover:bg-paper/60 aria-[current=page]:bg-paper type-body transition-colors duration-150 aria-[current=page]:shadow-[0_0_0_1px_var(--color-rule)]`}
+          className={`${GUIDE_ROW} hover:bg-paper/60 aria-[current=page]:bg-paper type-body aria-[current=page]:shadow-selected transition-colors duration-150`}
           href={page.href}
           key={page.href}
           onClick={onGuide}
@@ -138,7 +140,7 @@ export const Sidebar = ({
           tasks.map((task) => (
             <button
               aria-current={task.id === activeId ? "page" : undefined}
-              className={`${ROW} hover:bg-paper/60 aria-[current=page]:bg-paper justify-between gap-2 text-left transition-colors duration-150 aria-[current=page]:shadow-[0_0_0_1px_var(--color-rule)]`}
+              className={`${ROW} hover:bg-paper/60 aria-[current=page]:bg-paper aria-[current=page]:shadow-selected justify-between gap-2 text-left transition-colors duration-150`}
               key={task.id}
               onClick={() => {
                 onOpen(task.id);

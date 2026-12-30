@@ -9,14 +9,17 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
 const make = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   const web = fieldwork({
     adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
   });
+
   return { calls, web };
 };
 
@@ -25,7 +28,9 @@ describe("tavily answer", () => {
     const { web, calls } = make({
       body: { answer: "Blue", results: [] },
     });
+
     await web.answer("What colour is Portmore Aqua?");
+
     expect(calls[0]).toMatchObject({
       body: {
         include_answer: "basic",
@@ -45,6 +50,7 @@ describe("tavily answer", () => {
       recency: "year",
       searchDepth: "advanced",
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       include_answer: "advanced",
       include_published_date: true,
@@ -64,7 +70,9 @@ describe("tavily answer", () => {
       ],
       usage: { credits: 1 },
     };
+
     const { web } = make({ body });
+
     await expect(web.answer("q")).resolves.toStrictEqual({
       answer: "Blue",
       citations: [
@@ -78,6 +86,7 @@ describe("tavily answer", () => {
 
   it("throws when Tavily returns no answer", async () => {
     const { web } = make({ body: { results: [] } });
+
     await expect(web.answer("q")).rejects.toMatchObject({
       code: "ProviderError",
     });
@@ -99,6 +108,7 @@ describe("tavily research", () => {
       { body: { request_id: "r1", status: "pending" }, status: 201 },
       { body: completed }
     );
+
     await web.research("SKU", {
       citationFormat: "apa",
       excludeDomains: ["spam.test"],
@@ -112,6 +122,7 @@ describe("tavily research", () => {
       outputLength: "long",
       schema,
     });
+
     expect(calls[0]).toMatchObject({
       method: "POST",
       url: { pathname: "/research" },
@@ -138,10 +149,12 @@ describe("tavily research", () => {
       { body: { request_id: "r1", status: "in_progress" }, status: 202 },
       { body: completed }
     );
+
     const run = await web.research("SKU", {
       interval: 1,
       schema,
     });
+
     expect(
       calls.map(
         (call) => `${call.method} ${call.url.pathname}${call.url.search}`
@@ -169,7 +182,9 @@ describe("tavily research", () => {
       { body: { request_id: "r1" }, status: 201 },
       { body: { ...completed, content: "Porcelain." } }
     );
+
     const run = await web.research("question", { interval: 1 });
+
     expect(run.output).toBe("Porcelain.");
   });
 
@@ -178,6 +193,7 @@ describe("tavily research", () => {
       { body: { request_id: "r2" }, status: 201 },
       { body: { request_id: "r2", response_time: 3, status: "failed" } }
     );
+
     await expect(
       web.research("question", { interval: 1 })
     ).rejects.toMatchObject({ code: "JobFailed", jobId: "r2" });
@@ -188,6 +204,7 @@ describe("tavily research", () => {
       { body: { request_id: "r3" }, status: 201 },
       { body: { request_id: "r3", sources: [], status: "completed" } }
     );
+
     await expect(
       web.research("question", { interval: 1 })
     ).rejects.toMatchObject({ code: "JobFailed", jobId: "r3" });
@@ -200,6 +217,7 @@ describe("tavily research", () => {
         { body: { request_id: "r5" }, status: 201 },
         { body: reply, status: 202 }
       );
+
       await expect(
         web.research("question", { interval: 1 })
       ).rejects.toMatchObject({
@@ -214,6 +232,7 @@ describe("tavily research", () => {
   it("resumes by id without creating a task", async () => {
     const { web, calls } = make({ body: completed });
     const run = await web.research("ignored", { resume: "r1" });
+
     expect(run.id).toBe("r1");
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
@@ -225,6 +244,7 @@ describe("tavily research", () => {
       { body: { request_id: "req_4" }, status: 201 },
       { body: { error: "bad gateway" }, status: 502 }
     );
+
     await expect(web.research("question")).rejects.toMatchObject({
       code: "ProviderError",
       jobId: "req_4",
@@ -235,6 +255,7 @@ describe("tavily research", () => {
 
   it("maps an unknown task to NotFound with the job id", async () => {
     const { web } = make({ body: { detail: "not found" }, status: 404 });
+
     await expect(
       web.research("question", { resume: "gone" })
     ).rejects.toMatchObject({ code: "NotFound", jobId: "gone" });
@@ -242,6 +263,7 @@ describe("tavily research", () => {
 
   it("refuses unsupported files and more than five", async () => {
     const { web, calls } = make();
+
     await expect(
       web.research("q", { files: [{ data: "x", name: "a.pdf" }] })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -282,8 +304,10 @@ describe("tavily usage", () => {
         usage: 150,
       },
     };
+
     const { web, calls } = make({ body });
     const usage = await web.usage();
+
     expect(calls[0]).toMatchObject({
       method: "GET",
       url: { pathname: "/usage" },

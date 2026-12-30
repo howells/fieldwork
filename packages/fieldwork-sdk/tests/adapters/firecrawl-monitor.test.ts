@@ -9,6 +9,7 @@ const url =
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -37,6 +38,7 @@ describe("firecrawl monitor", () => {
 
   it("creates a page monitor with a cron schedule and webhook", async () => {
     const { web, calls } = client({ body: created });
+
     const monitor = await web.monitor.create({
       name: "Price watch",
       query: "the price changes",
@@ -46,6 +48,7 @@ describe("firecrawl monitor", () => {
       urls: [url],
       webhookUrl: "https://hooks.test/fw",
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/v2/monitor");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -75,6 +78,7 @@ describe("firecrawl monitor", () => {
       schedule: { cron: "*/5 * * * *" },
       searchWindow: "24h",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       goal: "new terrazzo collections",
       name: "new terrazzo collections",
@@ -98,14 +102,17 @@ describe("firecrawl monitor", () => {
       { body: created },
       { body: created }
     );
+
     await inSequence(["hour", "day", "week", "1h"] as const, async (every) => {
       await web.monitor.create({ schedule: { every }, urls: [url] });
     });
+
     expect(calls.map((call) => call.body)).toMatchObject(
       ["0 * * * *", "0 0 * * *", "0 0 * * 0", "0 * * * *"].map((cron) => ({
         schedule: { cron },
       }))
     );
+
     const refused = { code: "InvalidRequest" };
     await inSequence(
       [
@@ -122,6 +129,7 @@ describe("firecrawl monitor", () => {
         ).rejects.toMatchObject(refused);
       }
     );
+
     await expect(
       web.monitor.create({ schedule: { every: "day" } })
     ).rejects.toMatchObject(refused);
@@ -141,9 +149,11 @@ describe("firecrawl monitor", () => {
       { body: { data: [created.data], success: true } },
       { body: { success: true } }
     );
+
     const monitor = await web.monitor.get("m1");
     const all = await web.monitor.list();
     await web.monitor.delete("m1");
+
     expect(monitor.id).toBe("m1");
     expect(all.map((item) => item.id)).toStrictEqual(["m1"]);
     expect(requests(calls)).toStrictEqual([
@@ -182,7 +192,9 @@ describe("firecrawl monitor", () => {
         success: true,
       },
     });
+
     const events = await web.monitor.events("m1", { cursor: "100" });
+
     expect(nth(calls, 0).url.pathname).toBe("/v2/monitor/m1/checks");
     expect(nth(calls, 0).url.searchParams.get("offset")).toBe("100");
     expect(events.events).toMatchObject([

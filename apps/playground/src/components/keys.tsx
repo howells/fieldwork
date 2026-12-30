@@ -23,6 +23,7 @@ interface KeyFieldProps {
 
 const KeyField = ({ label, onCancel, onSave }: KeyFieldProps) => {
   const [value, setValue] = useState("");
+
   return (
     <form
       className="flex min-w-0 grow items-center gap-2"
@@ -80,19 +81,21 @@ const KeyRow = ({
   const action = (() => {
     if (source === "browser") {
       return {
-        label: "Remove",
-        run: () => {
+        handleClick: () => {
           onSetKey(provider.id, "");
         },
+        label: "Remove",
       };
     }
+
     return {
-      label: source === "server" ? "Use your own" : "Add key",
-      run: () => {
+      handleClick: () => {
         onEdit(true);
       },
+      label: source === "server" ? "Use your own" : "Add key",
     };
   })();
+
   return (
     <div className="rounded-control hover:bg-wash flex h-8 shrink-0 items-center gap-3 px-2 transition-colors duration-150">
       <span
@@ -118,7 +121,7 @@ const KeyRow = ({
           </span>
           <button
             className="hit-area text-map-blue type-body"
-            onClick={action.run}
+            onClick={action.handleClick}
             type="button"
           >
             {action.label}
@@ -130,14 +133,20 @@ const KeyRow = ({
 };
 
 interface KeyListProps {
-  focus?: ProviderId;
+  initialFocus?: ProviderId;
   keys: Readonly<Record<string, string>>;
   onSetKey: (provider: ProviderId, value: string) => void;
   providers: readonly ProviderInfo[];
 }
 
-export const KeyList = ({ focus, keys, onSetKey, providers }: KeyListProps) => {
-  const [editing, setEditing] = useState<ProviderId | undefined>(focus);
+export const KeyList = ({
+  initialFocus,
+  keys,
+  onSetKey,
+  providers,
+}: KeyListProps) => {
+  const [editing, setEditing] = useState<ProviderId | undefined>(initialFocus);
+
   return (
     <div className="flex flex-col">
       {providers.map((provider) => (

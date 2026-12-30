@@ -49,8 +49,10 @@ import type {
 
 export const provider = "exa";
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/u;
+
 /** The search types that take `additionalQueries`. */
 const DEEP_TYPES = new Set(["deep-lite", "deep", "deep-reasoning"]);
+
 /** The most URLs `readMany` sends in one call. */
 export const MAX_READ_URLS = 100;
 
@@ -63,6 +65,7 @@ export const dateTime = (value: string | undefined, endOfDay: boolean) => {
   if (value === undefined || !DATE_ONLY.test(value)) {
     return value;
   }
+
   return endOfDay ? `${value}T23:59:59.999Z` : `${value}T00:00:00.000Z`;
 };
 
@@ -82,6 +85,7 @@ const summaryOption = (
   if (summary === undefined || summary === false) {
     return schema ? compact({ schema }) : undefined;
   }
+
   return compact({
     query: summary === true ? undefined : summary.query,
     schema,
@@ -95,12 +99,14 @@ const checkSearchLimits = (o: ExaSearchOptions) => {
   positiveWhole(provider, "maxCharsPerResult", o.maxCharsPerResult);
   positiveWhole(provider, "maxContentChars", o.maxContentChars);
   positiveWhole(provider, "linkLimit", o.linkLimit);
+
   if (o.highlights === false && o.maxCharsPerResult !== undefined) {
     throw invalidRequest(
       provider,
       "maxCharsPerResult cannot be used with highlights: false"
     );
   }
+
   if (o.content === false && o.maxContentChars !== undefined) {
     throw invalidRequest(
       provider,
@@ -112,6 +118,7 @@ const checkSearchLimits = (o: ExaSearchOptions) => {
 /** Refuses option combinations Exa does not accept, before the request is sent. */
 export const checkSearch = (o: ExaSearchOptions) => {
   checkSearchLimits(o);
+
   if (o.type === "lite") {
     const unsupported = (
       [
@@ -123,6 +130,7 @@ export const checkSearch = (o: ExaSearchOptions) => {
         "linkLimit",
       ] as const
     ).filter((name) => o[name] !== undefined);
+
     if (unsupported.length > 0) {
       throw invalidRequest(
         provider,
@@ -130,20 +138,24 @@ export const checkSearch = (o: ExaSearchOptions) => {
       );
     }
   }
+
   if (o.additionalQueries !== undefined && !DEEP_TYPES.has(o.type ?? "")) {
     throw invalidRequest(
       provider,
       'additionalQueries needs search type "deep-lite", "deep" or "deep-reasoning"'
     );
   }
+
   const dated =
     o.publishedAfter !== undefined || o.publishedBefore !== undefined;
+
   if ((o.category === "company" || o.category === "people") && dated) {
     throw invalidRequest(
       provider,
       `category "${o.category}" does not accept publishedAfter or publishedBefore`
     );
   }
+
   if (o.category === "people" && o.excludeDomains !== undefined) {
     throw invalidRequest(
       provider,
@@ -161,10 +173,12 @@ const highlightsOption = (
     highlights === true || highlights === undefined
       ? undefined
       : highlights.query;
+
   const options = compact({
     maxCharacters: maxCharsPerResult,
     query,
   });
+
   return Object.keys(options).length > 0 ? options : true;
 };
 
@@ -174,6 +188,7 @@ const highlightsOption = (
  */
 export const searchContents = (o: ExaSearchOptions) => {
   const wholeText = o.content === true ? true : undefined;
+
   const contents = compact({
     extras: o.linkLimit === undefined ? undefined : { links: o.linkLimit },
     highlights:
@@ -187,6 +202,7 @@ export const searchContents = (o: ExaSearchOptions) => {
         ? wholeText
         : { maxCharacters: o.maxContentChars },
   });
+
   return Object.keys(contents).length > 0 ? contents : undefined;
 };
 
@@ -217,9 +233,11 @@ export const generatedAnswer = (
   output: SearchBody["output"]
 ): string | undefined => {
   const { text, value } = output.content;
+
   if (text !== undefined) {
     return text === "" ? undefined : text;
   }
+
   return value === undefined || value === null
     ? undefined
     : JSON.stringify(value);
@@ -239,21 +257,26 @@ export const readBody = (o: ExaReadOptions) => {
     "maxCharsPerResult",
     o.maxCharsPerResult
   );
+
   const maxContentChars = positiveWhole(
     provider,
     "maxContentChars",
     o.maxContentChars
   );
+
   const links = o.linkLimit ?? 100;
   const images = o.imageLimit ?? 100;
+
   const extras = compact({
     imageLinks: images > 0 ? images : undefined,
     links: links > 0 ? links : undefined,
   });
+
   const highlights = compact({
     maxCharacters: maxCharsPerResult,
     query: o.query === undefined || o.query === "" ? undefined : o.query,
   });
+
   return compact({
     extras: Object.keys(extras).length > 0 ? extras : undefined,
     highlights: Object.keys(highlights).length > 0 ? highlights : undefined,
@@ -292,18 +315,22 @@ export const failureCode = (
   if (tag === "CRAWL_NOT_FOUND" || tag === "CONTENT_NOT_CACHED") {
     return "NotFound";
   }
+
   if (tag === "CRAWL_TIMEOUT") {
     return "Timeout";
   }
+
   if (httpStatus === 404 || httpStatus === 410) {
     return "NotFound";
   }
+
   return httpStatus === 408 || httpStatus === 504 ? "Timeout" : "ProviderError";
 };
 
 /** Why a URL failed, for an error message: Exa's tag, else its HTTP status, else the status text. */
 export const statusReason = (status: UrlStatusBlock): string => {
   const { httpStatusCode, tag } = status.error;
+
   return (
     tag ??
     (httpStatusCode === undefined ? undefined : `HTTP ${httpStatusCode}`) ??
@@ -349,6 +376,7 @@ const hasOutput = (run: RunBody, structured: boolean): boolean =>
 
 const runMeta = (run: RunBody) => {
   const { usage } = run;
+
   return meta({
     costUsd: run.costDollars.total,
     units: {
@@ -363,6 +391,7 @@ const runMeta = (run: RunBody) => {
 /** Refuses a budget the chosen `effort` does not take, before the run starts. */
 export const checkResearch = (o: ExaResearchOptions) => {
   const effort = o.effort ?? "auto";
+
   if (
     o.maxCostDollars !== undefined &&
     effort !== "auto" &&
@@ -373,6 +402,7 @@ export const checkResearch = (o: ExaResearchOptions) => {
       `maxCostDollars needs effort "auto" or "ultra", not "${effort}"`
     );
   }
+
   if (o.maxDurationSeconds !== undefined && effort !== "ultra") {
     throw invalidRequest(
       provider,
@@ -387,7 +417,9 @@ export const researchBody = (question: string, o: ExaResearchOptions) => {
     maxCostDollars: o.maxCostDollars,
     maxDurationSeconds: o.maxDurationSeconds,
   });
+
   const input = compact({ data: o.input?.data, exclusion: o.input?.exclusion });
+
   return compact({
     budget: Object.keys(budget).length > 0 ? budget : undefined,
     effort: o.effort,
@@ -420,10 +452,12 @@ export const runState = (id: string, entry: RunBlock): RunBlock | undefined =>
 /** The `JobFailed` error for a run that ended without output: Exa's error, else its stop reason. */
 const runFailure = (id: string, entry: RunBlock, status: string) => {
   const { error, stopReason } = entry.value;
+
   const detail =
     error.message === undefined
       ? stopReason
       : `${error.code ?? error.type ?? "error"}: ${error.message}`;
+
   return new FieldworkError(
     "JobFailed",
     `exa research run ${id} ended ${status}${detail === undefined ? "" : ` (${detail})`}`,
@@ -447,10 +481,13 @@ export const researchResult = (
   const run = entry.value;
   const { stopReason } = run;
   const status = run.status ?? "unknown";
+
   if (status !== "completed" && !hasOutput(run, structured)) {
     throw runFailure(id, entry, status);
   }
+
   const { output } = run;
+
   const fields: FieldSource[] = output.grounding.map((grounding) =>
     compact({
       citations: citationsOf(grounding.citations),
@@ -458,9 +495,11 @@ export const researchResult = (
       field: grounding.field ?? "",
     })
   );
+
   const finished =
     status === "completed" &&
     (stopReason === undefined || stopReason === "schema_satisfied");
+
   return compact({
     continuationId: status === "completed" ? id : undefined,
     fields: fields.length > 0 ? fields : undefined,
@@ -485,14 +524,17 @@ const intervalPeriod = (
 ) => {
   // An untyped caller can pass a cron schedule, which has no `every`.
   const parsed = z.safeParse(z.string(), schedule.every);
+
   if (!parsed.success) {
     throw invalidRequest(
       provider,
       "monitors run on an interval of whole hours or days; Exa has no cron"
     );
   }
+
   const every = parsed.data;
   let value = every;
+
   if (every === "hour") {
     value = "1h";
   } else if (every === "day") {
@@ -500,12 +542,14 @@ const intervalPeriod = (
   } else if (every === "week") {
     value = "7d";
   }
+
   if (!/^[1-9]\d*[hd]$/u.test(value)) {
     throw invalidRequest(
       provider,
       `monitor schedule "${every}" is not whole hours or days, at least 1h`
     );
   }
+
   return value;
 };
 
@@ -516,6 +560,7 @@ export const period = (schedule: ExaMonitorCreateOptions["schedule"]) =>
 /** A monitor from Exa's entry; `schedule` is its trigger period and `watch` its search query. */
 export const monitorInfo = (entry: MonitorBlock): MonitorInfo => {
   const found = entry.value;
+
   return compact({
     createdAt: found.createdAt,
     id: requireJobId(provider, found.id),
@@ -530,12 +575,15 @@ export const monitorInfo = (entry: MonitorBlock): MonitorInfo => {
 /** What a run found: its generated text, or the failure when it failed. Undefined otherwise. */
 const eventSummary = (run: MonitorRunBlock): string | undefined => {
   const { text } = run.output.content;
+
   if (text !== undefined) {
     return text === "" ? undefined : text;
   }
+
   if (run.status === "failed") {
     return `Run failed${run.failReason === undefined ? "" : `: ${run.failReason}`}`;
   }
+
   return undefined;
 };
 
@@ -548,13 +596,16 @@ export const monitorEvent = (
 ): MonitorEvent => {
   const run = entry.value;
   const { text, value } = run.output.content;
+
   const grounded = uniqueCitations(
     run.output.grounding.flatMap((grounding) =>
       citationsOf(grounding.citations)
     )
   );
+
   const structured =
     text === undefined && value !== undefined && value !== null;
+
   return compact({
     at: run.completedAt ?? run.createdAt,
     citations: grounded.length > 0 ? grounded : undefined,

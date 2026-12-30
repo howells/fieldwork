@@ -81,13 +81,17 @@ export const JobResponse = withOriginal(
 
 /** A job's status response: `value` is what the schema read, `original` the response as it arrived, for `raw` and error causes. */
 export type JobResponseBlock = z.output<typeof JobResponse>;
+
 /** The parse output, whether it came inline or from the stored result. */
 export type ParseOutputBlock = z.output<typeof ParseOutput>;
+
 type FractionBoxBlock = z.output<typeof FractionBox>;
+
 type BlockBlock = z.output<typeof Block>;
 
 const boxOf = (box: FractionBoxBlock): Box | undefined => {
   const { height, left, top, width } = box;
+
   if (
     left === undefined ||
     top === undefined ||
@@ -96,6 +100,7 @@ const boxOf = (box: FractionBoxBlock): Box | undefined => {
   ) {
     return undefined;
   }
+
   return { height, left, top, width };
 };
 
@@ -104,9 +109,11 @@ const cellOf = (
 ): TableCell[] => {
   const row = least(cell.row_idx);
   const column = least(cell.col_idx);
+
   if (!Number.isFinite(row) || !Number.isFinite(column)) {
     return [];
   }
+
   return [
     compact({
       box: boxOf(cell.bbox),
@@ -121,14 +128,19 @@ const cellOf = (
 
 const blockOf = (block: BlockBlock): DocumentBlock[] => {
   const page = block.bbox.original_page ?? block.bbox.page;
+
   if (page === undefined) {
     return [];
   }
+
   const words = block.extra.word_citations.flatMap((word): WordBox[] => {
     const box = boxOf(word.bbox);
+
     return box === undefined ? [] : [{ box, text: word.text ?? "" }];
   });
+
   const cells = block.extra.cell_citations.flatMap((cell) => cellOf(cell));
+
   return [
     compact({
       box: boxOf(block.bbox),

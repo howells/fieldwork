@@ -4,10 +4,13 @@ import type { BenchResult } from "./types.ts";
 
 const DIACRITICS = /\p{M}/gu;
 const WHITE_SPACE = /\s+/gu;
+
 const BOT_WALL =
   /verify (?:that )?you(?:'re| are) (?:a )?human|checking (?:your )?browser|just a moment(?:\.\.\.)?|attention required[!\s:]*cloudflare|enable javascript and cookies to continue|access denied|automated (?:access|requests)|unusual traffic|captcha|cf-chl-|perimeterx|px-captcha|robot check/iu;
+
 const HTML_TAG = /<[^>]*>/gu;
 const MARKDOWN_DECORATION = /[*_`~]/gu;
+
 const HEADING =
   /(?:^|\n)\s{0,3}#{1,6}\s+\S|(?:^|\n)[^\n]+\n[=-]{3,}(?:\n|$)|<h[1-6](?:\s[^>]*)?>/iu;
 
@@ -36,6 +39,7 @@ export const resultText = (result: BenchResult | undefined): string => {
   if (result === undefined) {
     return "";
   }
+
   if ("results" in result) {
     return searchResults(result)
       .map((item) =>
@@ -45,6 +49,7 @@ export const resultText = (result: BenchResult | undefined): string => {
       )
       .join("\n");
   }
+
   return (
     result.markdown ??
     ("html" in result ? (result.html ?? result.rawHtml ?? "") : "")
@@ -58,8 +63,10 @@ export const allNormalizedText = (result: BenchResult | undefined): string => {
   if (result === undefined) {
     return "";
   }
+
   const pages =
     "pages" in result ? (result.pages?.map((page) => page.markdown) ?? []) : [];
+
   const blocks = blocksOf(result).flatMap((block) => [
     block.text,
     ...(block.lines?.map((line) => line.text) ?? []),
@@ -69,6 +76,7 @@ export const allNormalizedText = (result: BenchResult | undefined): string => {
       ...(cell.lines?.map((line) => line.text) ?? []),
     ]) ?? []),
   ]);
+
   return [resultText(result), ...pages, ...blocks].join("\n");
 };
 
@@ -80,10 +88,12 @@ export const hasBotWall = (result: BenchResult | undefined): boolean => {
   ) {
     return true;
   }
+
   return BOT_WALL.test(resultText(result));
 };
 
 export const hasHeadings = (text: string): boolean => HEADING.test(text);
+
 export const wordCount = (text: string): number =>
   normalizeText(text.replaceAll(HTML_TAG, " ")).split(" ").filter(Boolean)
     .length;

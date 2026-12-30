@@ -9,6 +9,7 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
@@ -18,6 +19,7 @@ const started = (id: string): Reply => ({ body: { id, status: "queued" } });
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
@@ -36,6 +38,7 @@ describe("exa research", () => {
     structured: { sku: "TLPRSRNAQU3X8" },
     text: "",
   };
+
   const costs = {
     costDollars: { total: 0.62 },
     usage: { agentComputeUnits: 3, emails: 0, phoneNumbers: 0, searches: 4 },
@@ -55,6 +58,7 @@ describe("exa research", () => {
         },
       }
     );
+
     const run = await web.research("Portmore SKU", {
       continueFrom: "run_0",
       effort: "ultra",
@@ -65,6 +69,7 @@ describe("exa research", () => {
       schema,
       systemPrompt: "Be exact",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       budget: { maxCostDollars: 10, maxDurationSeconds: 600 },
       effort: "ultra",
@@ -118,7 +123,9 @@ describe("exa research", () => {
         stopReason: "schema_satisfied",
       },
     });
+
     const run = await web.research<string>("Report", { interval: 1 });
+
     expect(run.output).toBe("A report.");
   });
 
@@ -139,10 +146,12 @@ describe("exa research", () => {
           ...costs,
         },
       });
+
       const run = await web.research("Portmore SKU", {
         interval: 1,
         schema,
       });
+
       expect(run).toMatchObject({
         continuationId: "run_3",
         output: { sku: "TLPRSRNAQU3X8" },
@@ -166,7 +175,9 @@ describe("exa research", () => {
         stopReason: "error",
       },
     });
+
     const run = await web.research<string>("Report", { interval: 1 });
+
     expect(run).toMatchObject({
       output: "Half a report.",
       status: "partial",
@@ -189,6 +200,7 @@ describe("exa research", () => {
         stopReason: "error",
       },
     });
+
     await expect(
       web.research("Portmore SKU", { interval: 1, schema })
     ).rejects.toMatchObject({
@@ -205,6 +217,7 @@ describe("exa research", () => {
         stopReason: "cancelled",
       },
     });
+
     await expect(
       cancelled.web.research("Report", { interval: 1 })
     ).rejects.toMatchObject({ code: "JobFailed", jobId: "run_6" });
@@ -216,7 +229,9 @@ describe("exa research", () => {
       output: { grounding: [], structured: null, text: "" },
       status: "completed",
     };
+
     const { web } = client(started("run_9"), { body: empty });
+
     await expect(web.research("Report", { interval: 1 })).rejects.toMatchObject(
       {
         cause: empty,
@@ -231,6 +246,7 @@ describe("exa research", () => {
     "fails at once, with the job id, on a missing or undocumented status: %j",
     async (body) => {
       const { web, calls } = client(started("run_10"), { body });
+
       await expect(
         web.research("Report", { interval: 1 })
       ).rejects.toMatchObject({
@@ -252,10 +268,12 @@ describe("exa research", () => {
         stopReason: "schema_satisfied",
       },
     });
+
     const run = await web.research<{ sku: string }>("ignored", {
       interval: 1,
       resume: "run_7",
     });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual(["GET /agent/runs/run_7"]);
@@ -264,6 +282,7 @@ describe("exa research", () => {
 
   it("carries the job id when waiting times out", async () => {
     const { web } = client({ body: { id: "run_8", status: "running" } });
+
     await expect(
       web.research("Report", { interval: 50, resume: "run_8", timeout: 10 })
     ).rejects.toMatchObject({ code: "Timeout", jobId: "run_8" });
@@ -271,6 +290,7 @@ describe("exa research", () => {
 
   it("refuses a budget the effort does not take", async () => {
     const { web, calls } = client();
+
     await expect(
       web.research("Report", { effort: "low", maxCostDollars: 5 })
     ).rejects.toMatchObject({ code: "InvalidRequest" });

@@ -47,6 +47,7 @@ export const PROVIDERS = [
   "llamaparse",
   "reducto",
 ] as const;
+
 /** The name of a provider the server can serve. */
 export type Provider = (typeof PROVIDERS)[number];
 
@@ -120,9 +121,11 @@ const invalid = (message: string) =>
 
 const providerFrom = (value: string | undefined, flag: string): Provider => {
   const found = PROVIDERS.find((name) => name === value);
+
   if (found === undefined) {
     throw invalid(`${flag} needs one of ${PROVIDERS.join(", ")}`);
   }
+
   return found;
 };
 
@@ -131,6 +134,7 @@ const providersFrom = (value: string | undefined, flag: string): Provider[] => {
   if (value === undefined || value === "") {
     throw invalid(`${flag} needs one of ${PROVIDERS.join(", ")}`);
   }
+
   return value.split(",").map((part) => providerFrom(part, flag));
 };
 
@@ -143,6 +147,7 @@ const appendUnique = (
 const readFlag = (config: ServerConfig, flag: string, args: string[]) => {
   const allowed = ALLOW_FLAGS.get(flag);
   const capability = ROUTABLE.find((name) => `--${name}` === flag);
+
   if (flag === "--help" || flag === "-h") {
     config.help = true;
   } else if (flag === "--version") {
@@ -156,15 +161,19 @@ const readFlag = (config: ServerConfig, flag: string, args: string[]) => {
     );
   } else if (flag === "--browserbase-project") {
     const value = args.shift();
+
     if (value === undefined || value === "" || value.startsWith("--")) {
       throw invalid("--browserbase-project needs a project id");
     }
+
     config.browserbaseProject = value;
   } else if (flag === "--max-characters") {
     const value = Number(args.shift());
+
     if (!Number.isInteger(value) || value < 1) {
       throw invalid("--max-characters needs a whole number above 0");
     }
+
     config.maxCharacters = value;
   } else if (capability === undefined) {
     throw invalid(`Unknown option ${flag}`);
@@ -191,10 +200,13 @@ export const parseArgs = (argv: readonly string[]): ServerConfig => {
     routes: {},
     version: false,
   };
+
   const args = [...argv];
+
   while (args.length > 0) {
     readFlag(config, args.shift() ?? "", args);
   }
+
   return config;
 };
 
@@ -237,6 +249,7 @@ export interface ServerClients {
 
 /** Providers whose `read` returns raw HTML for `find_images`. */
 const HTML_READERS = new Set<Provider>(["browserbase", "kernel"]);
+
 /** Providers whose `act` runs the `find_images` Playwright render script. */
 const RENDERERS = new Set<Provider>(["kernel"]);
 
@@ -247,15 +260,19 @@ const clientsForProviders = (
   const clients = config.providers.map((name) =>
     fieldwork({ adapter: adapterFor(name, keys[name], config) })
   );
+
   const defaults: Partial<Record<Capability, Provider[]>> = {};
+
   for (const capability of CAPABILITIES) {
     const supporting = config.providers.filter(
       (_, index) => clients[index]?.supports(capability) === true
     );
+
     if (supporting.length > 0) {
       defaults[capability] = supporting;
     }
   }
+
   return { clients, defaults };
 };
 
@@ -272,19 +289,25 @@ const pairCrossProviderRenderer = (
   const crossReader = (config.routes.read ?? []).find(
     (name) => HTML_READERS.has(name) && byProvider.get(name)?.act === undefined
   );
+
   const crossRenderer = (config.routes.act ?? []).find(
     (name) => RENDERERS.has(name) && byProvider.get(name)?.read === undefined
   );
+
   if (crossReader === undefined || crossRenderer === undefined) {
     return;
   }
+
   const readerRoutes = byProvider.get(crossReader);
   const rendererRoutes = byProvider.get(crossRenderer);
+
   if (readerRoutes === undefined || rendererRoutes === undefined) {
     return;
   }
+
   readerRoutes.act = getAdapter(crossRenderer);
   delete rendererRoutes.act;
+
   if (Object.keys(rendererRoutes).length === 0) {
     byProvider.delete(crossRenderer);
   }
@@ -307,39 +330,53 @@ export const clientsFor = (
   const routed = CAPABILITIES.filter(
     (capability) => (config.routes[capability]?.length ?? 0) > 0
   );
+
   if (config.providers.length > 0 && routed.length > 0) {
     throw invalid("Use --provider or per-capability options, not both");
   }
+
   if (config.providers.length > 0) {
     return clientsForProviders(config, keys);
   }
+
   if (routed.length === 0) {
     throw invalid("Choose a provider");
   }
+
   const adapters = new Map<Provider, AnyAdapter>();
+
   const getAdapter = (name: Provider) => {
     const existing = adapters.get(name);
+
     if (existing !== undefined) {
       return existing;
     }
+
     const created = adapterFor(name, keys[name], config);
     adapters.set(name, created);
+
     return created;
   };
+
   const defaults: Partial<Record<Capability, Provider[]>> = {};
   const byProvider = new Map<Provider, Routes>();
+
   for (const capability of routed) {
     const list = config.routes[capability] ?? [];
     defaults[capability] = [...list];
+
     for (const name of list) {
       const routes = byProvider.get(name) ?? {};
       routes[capability] = getAdapter(name);
       byProvider.set(name, routes);
     }
   }
+
   pairCrossProviderRenderer(config, byProvider, getAdapter);
+
   const clients = [...byProvider.values()].map((routes) =>
     fieldwork({ adapter: runtimeRouter(routes) })
   );
+
   return { clients, defaults };
 };

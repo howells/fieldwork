@@ -18,6 +18,7 @@ interface GuideFrameProps {
 
 export const GuideFrame = ({ children, hasTask }: GuideFrameProps) => {
   const pathname = usePathname();
+
   return (
     <div className="flex min-h-0 grow basis-0 flex-col">
       <div className="border-rule flex shrink-0 flex-col border-b lg:h-11 lg:flex-row lg:items-center lg:gap-6 lg:px-4">

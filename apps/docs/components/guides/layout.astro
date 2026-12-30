@@ -12,8 +12,11 @@ interface Props {
 const { config } = data;
 const { name } = Astro.props;
 const { description, href, title } = guides[name];
+
 if (Astro.url.pathname.replace(/\/$/u, "") !== href) {
-  throw new Error(`Guide ${name} belongs at ${href}, got ${Astro.url.pathname}`);
+  throw new Error(
+    `Guide ${name} belongs at ${href}, got ${Astro.url.pathname}`
+  );
 }
 ---
 

@@ -3,18 +3,20 @@ import Contours from "./contours.astro";
 import InstallCommand from "./install-command.astro";
 ---
 
-<section class="relative overflow-clip border-t border-rule">
+<section class="border-rule relative overflow-clip border-t">
   <Contours class="top-[-140px] left-[44%] hidden md:block" seed={7} />
   <div class="home-wrap relative py-16 md:py-[152px]">
-    <h2 class="type-display m-0 max-w-[1000px] text-ink">
+    <h2 class="type-display text-ink m-0 max-w-[1000px]">
       Choose a provider today. Change it whenever you like.
     </h2>
     <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center md:mt-10">
       <InstallCommand />
       <a
-        class="type-small inline-flex h-12 items-center justify-center rounded-[6px] border border-rule bg-paper px-[18px] font-medium text-ink press hover:border-[#c9cbc6]"
+        class="type-small border-rule bg-paper text-ink press inline-flex h-12 items-center justify-center rounded-[6px] border px-[18px] font-medium hover:border-[#c9cbc6]"
         href="/docs"
-      >Read the docs</a>
+      >
+        Read the docs
+      </a>
     </div>
   </div>
 </section>

@@ -39,41 +39,61 @@ const matches = [
 
 <section class="guide-wash">
   <div class="home-wrap guide-space">
-    <h2 class="type-section">Exact finds the same picture. Visual finds ones that look like it.</h2>
+    <h2 class="type-section">
+      Exact finds the same picture. Visual finds ones that look like it.
+    </h2>
     <div class="guide-grid">
-      {
-        matches.map((item) => (
-          <article>
-            <div class="pictures">
-              <figure>
-                <div class="frame">
-                  <img src="/guides/image-chair-small.svg" alt="The chair picture you send" width="583" height="694" />
-                </div>
-                <figcaption class="type-small">Your picture</figcaption>
-              </figure>
-              <figure class={item.shape}>
-                <div class="frame">
-                  <img src={item.art} alt={item.alt} width="583" height={item.match === "exact" ? 694 : 688} />
-                </div>
-                <figcaption class="type-small font-medium">{item.caption}</figcaption>
-              </figure>
-            </div>
-            <div class="about type-body">
-              <h3 class="type-title">match: "{item.match}"</h3>
-              {item.match === "exact" ? (
-                <p>The same picture on another page, often at a different size. Use it to find where a picture has been published.</p>
-              ) : (
-                <p>
-                  A different picture that looks similar. You can narrow it with words, such as <code>query: "oak chair"</code>. The result can include the picture file.
-                </p>
-              )}
-            </div>
-            <Fields fields={item.fields} />
-          </article>
-        ))
-      }
+      {matches.map((item) => (
+        <article>
+          <div class="pictures">
+            <figure>
+              <div class="frame">
+                <img
+                  src="/guides/image-chair-small.svg"
+                  alt="The chair picture you send"
+                  width="583"
+                  height="694"
+                />
+              </div>
+              <figcaption class="type-small">Your picture</figcaption>
+            </figure>
+            <figure class={item.shape}>
+              <div class="frame">
+                <img
+                  src={item.art}
+                  alt={item.alt}
+                  width="583"
+                  height={item.match === "exact" ? 694 : 688}
+                />
+              </div>
+              <figcaption class="type-small font-medium">
+                {item.caption}
+              </figcaption>
+            </figure>
+          </div>
+          <div class="about type-body">
+            <h3 class="type-title">match: "{item.match}"</h3>
+            {item.match === "exact" ? (
+              <p>
+                The same picture on another page, often at a different size. Use
+                it to find where a picture has been published.
+              </p>
+            ) : (
+              <p>
+                A different picture that looks similar. You can narrow it with
+                words, such as <code>query: "oak chair"</code>. The result can
+                include the picture file.
+              </p>
+            )}
+          </div>
+          <Fields fields={item.fields} />
+        </article>
+      ))}
     </div>
-    <p class="note type-small">Two responses from Fieldwork’s tests, with made-up addresses. The blue frames keep the proportions in each response.</p>
+    <p class="note type-small">
+      Two responses from Fieldwork’s tests, with made-up addresses. The blue
+      frames keep the proportions in each response.
+    </p>
   </div>
 </section>
 

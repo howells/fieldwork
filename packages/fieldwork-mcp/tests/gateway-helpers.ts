@@ -13,12 +13,14 @@ export const SECOND_KEY = "test-second-agent-key-at-least-32-characters";
 export const fixture = (markdown = "Firecrawl page", links: string[] = []) => {
   const requests: { body: string; url: string }[] = [];
   const log: GatewayCall[] = [];
+
   const fakeFetch: typeof fetch = async (url, init) => {
     const target = url instanceof Request ? url.url : new URL(url).href;
     requests.push({
       body: z.parse(z.optional(z.string()), init?.body) ?? "",
       url: target,
     });
+
     if (target.includes("exa.ai")) {
       return Response.json({
         results: [
@@ -26,6 +28,7 @@ export const fixture = (markdown = "Firecrawl page", links: string[] = []) => {
         ],
       });
     }
+
     return Response.json({
       data: {
         links,
@@ -35,6 +38,7 @@ export const fixture = (markdown = "Firecrawl page", links: string[] = []) => {
       success: true,
     });
   };
+
   const clients = [
     fieldwork({
       adapter: exa({ apiKey: "test-exa-key", fetch: fakeFetch, retries: 0 }),
@@ -47,6 +51,7 @@ export const fixture = (markdown = "Firecrawl page", links: string[] = []) => {
       }),
     }),
   ];
+
   const handle = createFieldworkGateway({
     agents: [
       { apiKey: ACCESS_KEY, id: "codex" },
@@ -58,6 +63,7 @@ export const fixture = (markdown = "Firecrawl page", links: string[] = []) => {
       log.push(entry);
     },
   });
+
   return { clients, handle, log, requests };
 };
 
@@ -70,9 +76,11 @@ export const request = (
     authorization: `Bearer ${ACCESS_KEY}`,
     "content-type": "application/json",
   });
+
   for (const [name, value] of new Headers(extra)) {
     headers.set(name, value);
   }
+
   return new Request(`https://fieldwork.test${path}`, {
     body: input === undefined ? undefined : JSON.stringify(input),
     headers,

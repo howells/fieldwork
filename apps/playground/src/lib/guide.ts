@@ -33,6 +33,7 @@ export const filtersFrom = (
 ): Filters => {
   const group = TASK_GROUPS.find((item) => item.id === first(params.group));
   const provider = first(params.provider);
+
   return {
     group: group?.id ?? "all",
     provider: GUIDE_PROVIDERS.includes(provider) ? provider : "",
@@ -43,15 +44,20 @@ export const filtersFrom = (
 /** The address for a set of filters; the defaults are left out. */
 export const filtersQuery = (filters: Filters): string => {
   const params = new URLSearchParams();
+
   if (filters.query.trim() !== "") {
     params.set("q", filters.query);
   }
+
   if (filters.provider !== "") {
     params.set("provider", filters.provider);
   }
+
   if (filters.group !== "all") {
     params.set("group", filters.group);
   }
+
   const query = params.toString();
+
   return query === "" ? "" : `?${query}`;
 };

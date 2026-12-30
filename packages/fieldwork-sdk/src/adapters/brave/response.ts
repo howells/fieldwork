@@ -131,9 +131,15 @@ export const UsageTag = looseObject({
 });
 
 export type QueryBlock = z.output<typeof Query>;
+
 export type ResultItem = z.output<typeof Result>;
+
 export type ImageItemBlock = z.output<typeof ImageItem>;
+
 export type ContextItemBlock = z.output<typeof ContextItem>;
+
 export type ContextSourceBlock = z.output<typeof ContextSource>;
+
 export type ContextBlock = z.output<typeof ContextResponse>;
+
 export type CompletionBlock = z.output<typeof Completion>;

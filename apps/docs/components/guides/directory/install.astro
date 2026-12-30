@@ -2,13 +2,18 @@
 import Copy from "../copy.astro";
 
 const command = "npm i @howells/fieldwork-sdk";
+
 const links = [
   {
     href: "/docs/installation",
     label: "Installation docs",
     note: "Set up the SDK in a TypeScript project.",
   },
-  { href: "/tools", label: "Provider guide", note: "What each provider can do." },
+  {
+    href: "/tools",
+    label: "Provider guide",
+    note: "What each provider can do.",
+  },
   {
     href: "https://github.com/howells/fieldwork",
     label: "GitHub",
@@ -31,8 +36,13 @@ const links = [
 
 <section class="home-wrap install" aria-labelledby="install-title">
   <div class="lead">
-    <h2 id="install-title" class="type-legend">Install Fieldwork</h2>
-    <p class="type-body text-graphite">Fieldwork is MIT licensed. You use your own provider keys, and each provider charges your account.</p>
+    <h2 id="install-title" class="type-legend">
+      Install Fieldwork
+    </h2>
+    <p class="type-body text-graphite">
+      Fieldwork is MIT licensed. You use your own provider keys, and each
+      provider charges your account.
+    </p>
   </div>
   <div class="detail">
     <div class="command">
@@ -45,8 +55,17 @@ const links = [
     <ul>
       {links.map(({ href, label, mono, note }) => (
         <li>
-          <a class="type-body font-medium" href={href}>{label}</a>
-          <span class:list={["text-graphite", mono ? "type-note font-mono" : "type-body"]}>{note}</span>
+          <a class="type-body font-medium" href={href}>
+            {label}
+          </a>
+          <span
+            class:list={[
+              "text-graphite",
+              mono ? "type-note font-mono" : "type-body",
+            ]}
+          >
+            {note}
+          </span>
         </li>
       ))}
     </ul>

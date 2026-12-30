@@ -50,9 +50,11 @@ export const newRun = (startedAt: number): RunState => ({
 
 const appendText = (segments: Segment[], text: string): Segment[] => {
   const last = segments.at(-1);
+
   if (last?.kind === "text") {
     return [...segments.slice(0, -1), { kind: "text", text: last.text + text }];
   }
+
   return [...segments, { kind: "text", text }];
 };
 
@@ -62,6 +64,7 @@ const updateCall = (
   change: Partial<CallState>
 ): RunState => {
   const call = run.calls[id];
+
   return call === undefined
     ? run
     : { ...run, calls: { ...run.calls, [id]: { ...call, ...change } } };
@@ -72,9 +75,11 @@ export const applyEvent = (run: RunState, event: RunEvent): RunState => {
     case "start": {
       return { ...run, model: event.model, routes: event.routes };
     }
+
     case "text": {
       return { ...run, segments: appendText(run.segments, event.text) };
     }
+
     case "call": {
       const call: CallState = {
         capability: event.capability,
@@ -85,12 +90,14 @@ export const applyEvent = (run: RunState, event: RunEvent): RunState => {
         status: "running",
         tool: event.tool,
       };
+
       return {
         ...run,
         calls: { ...run.calls, [event.id]: call },
         segments: [...run.segments, { id: event.id, kind: "call" }],
       };
     }
+
     case "result": {
       return updateCall(run, event.id, {
         ms: event.ms,
@@ -99,6 +106,7 @@ export const applyEvent = (run: RunState, event: RunEvent): RunState => {
         usage: event.usage,
       });
     }
+
     case "call-error": {
       return updateCall(run, event.id, {
         error:
@@ -109,6 +117,7 @@ export const applyEvent = (run: RunState, event: RunEvent): RunState => {
         status: "failed",
       });
     }
+
     case "model": {
       return {
         ...run,
@@ -117,13 +126,16 @@ export const applyEvent = (run: RunState, event: RunEvent): RunState => {
         tokens: run.tokens + event.inputTokens + event.outputTokens,
       };
     }
+
     case "done": {
       return { ...run, ms: event.ms, reason: event.reason, status: "done" };
     }
+
     case "error": {
       return { ...run, error: event.message, status: "failed" };
     }
   }
+
   return run;
 };
 
@@ -133,13 +145,16 @@ export const callsOf = (run: RunState): CallState[] =>
     if (segment.kind !== "call") {
       return [];
     }
+
     const call = run.calls[segment.id];
+
     return call === undefined ? [] : [call];
   });
 
 /** What the agent wrote before its first tool call: its plan. */
 export const planOf = (run: RunState): string | undefined => {
   const [first] = run.segments;
+
   return first?.kind === "text" && run.segments.length > 1
     ? first.text.trim()
     : undefined;
@@ -148,6 +163,7 @@ export const planOf = (run: RunState): string | undefined => {
 /** What the agent wrote after its last tool call: its answer. */
 export const answerOf = (run: RunState): string | undefined => {
   const last = run.segments.at(-1);
+
   return last?.kind === "text" ? last.text.trim() : undefined;
 };
 
@@ -161,18 +177,22 @@ export interface Spend {
 /** Everything the run cost, in the units each side reported. */
 export const spendOf = (run: RunState): Spend => {
   const spend: Spend = { credits: 0, usd: run.modelCostUsd };
+
   for (const call of callsOf(run)) {
     spend.credits += call.usage?.credits ?? 0;
     spend.usd += call.usage?.costUsd ?? 0;
   }
+
   return spend;
 };
 
 /** Text events arrive a few characters at a time; joined, a run keeps far less. */
 export const compactEvents = (events: readonly RunEvent[]): RunEvent[] => {
   const compact: RunEvent[] = [];
+
   for (const event of events) {
     const last = compact.at(-1);
+
     if (event.type === "text" && last?.type === "text") {
       compact[compact.length - 1] = {
         text: last.text + event.text,
@@ -182,6 +202,7 @@ export const compactEvents = (events: readonly RunEvent[]): RunEvent[] => {
       compact.push(event);
     }
   }
+
   return compact;
 };
 
@@ -191,8 +212,10 @@ export const runOf = (
   startedAt: number
 ): RunState => {
   let run = newRun(startedAt);
+
   for (const event of events) {
     run = applyEvent(run, event);
   }
+
   return run;
 };

@@ -100,15 +100,19 @@ const RECENCY_REFUSERS = new Map<ProviderName, string>([
 const recencyNote = (providers: readonly ProviderName[]) => {
   const names = providers.flatMap((name) => {
     const label = RECENCY_REFUSERS.get(name);
+
     return label === undefined ? [] : [label];
   });
+
   if (names.length === 0) {
     return "";
   }
+
   const list =
     names.length === 1
       ? names.join("")
       : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
+
   return ` ${list} refuse it together with publishedAfter or publishedBefore.`;
 };
 

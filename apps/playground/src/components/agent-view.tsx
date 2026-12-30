@@ -18,6 +18,7 @@ import {
 import { count, duration, spendText as spendWords } from "@/lib/format";
 import { modelLabel } from "@/lib/models";
 import type { ProviderInfo } from "@/lib/providers";
+import { capabilityNote } from "@/lib/providers";
 import type { CallState, RunState } from "@/lib/run-state";
 import { answerOf, callsOf, planOf, runOf, spendOf } from "@/lib/run-state";
 import type { Task } from "@/lib/tasks";
@@ -32,7 +33,6 @@ import {
   PaneHeading,
   ProductCard,
   SourcesCard,
-  capabilityNote,
 } from "./side-panels";
 import { Steps } from "./steps";
 import type { Tone } from "./task-bar";
@@ -48,32 +48,38 @@ const phaseOf = (run: RunState, live: boolean): Phase => {
   if (live) {
     return "running";
   }
+
   if (run.status === "done" || run.status === "failed") {
     return run.status;
   }
+
   return "stopped";
 };
 
 const spendText = (run: RunState): string => {
   const spend = spendOf(run);
+
   return spendWords(spend.usd, spend.credits);
 };
 
 const statusText = (run: RunState, phase: Phase, elapsed: number): string => {
   const steps = callsOf(run).length;
   const stepWords = `${String(steps)} ${steps === 1 ? "step" : "steps"}`;
+
   const words: Readonly<Record<Phase, string>> = {
     done: `Done · ${stepWords} · ${duration(run.ms ?? elapsed)} · ${spendText(run)}`,
     failed: `Failed · ${stepWords} · ${spendText(run)}`,
     running: `Running · step ${String(Math.max(steps, 1))} · ${duration(elapsed)} · ${spendText(run)}`,
     stopped: `Stopped · ${stepWords} · ${spendText(run)}`,
   };
+
   return words[phase];
 };
 
 /** The line under the answer: the model, the sources and the tokens it used. */
 const metaOf = (run: RunState, answer: Answer): string => {
   const sources = answer.sources.length;
+
   return [
     run.model === undefined ? undefined : modelLabel(run.model),
     sources === 0
@@ -105,11 +111,14 @@ const SoFar = ({
   const product = productOf(calls, url)?.output;
   const results = searchResultsOf(calls).slice(0, 5);
   const latest = calls.at(-1);
+
   const note =
     latest === undefined
       ? undefined
       : capabilityNote(latest.provider, latest.capability, providers);
+
   const empty = product === undefined && results.length === 0;
+
   return (
     <section className="flex flex-col gap-3">
       <PaneHeading>So far</PaneHeading>
@@ -182,6 +191,7 @@ const Findings = ({
   const product = productOf(calls, productUrl(task));
   const fields = fieldsOf(calls);
   const stepWords = `${String(calls.length)} ${calls.length === 1 ? "step" : "steps"}`;
+
   return (
     <>
       {answer.headline === undefined && answer.paragraphs.length === 0 ? (
@@ -265,10 +275,14 @@ const DoneAside = ({
   stopped,
   task,
 }: AsideProps) => {
+  const stoppedIds = new Set(stopped);
+
   const titles = new Map(
     searchResultsOf(calls).map((result) => [result.url, result.title])
   );
+
   const code = codeFor(calls, task.url);
+
   const raw = JSON.stringify(
     calls.map((call) => ({
       input: call.input,
@@ -279,6 +293,7 @@ const DoneAside = ({
     null,
     2
   );
+
   return (
     <>
       {answer.sources.length === 0 ? null : (
@@ -298,7 +313,7 @@ const DoneAside = ({
             await onStopMonitor(call.provider, output.id);
           }}
           provider={call.provider}
-          stopped={stopped.includes(output.id)}
+          stopped={stoppedIds.has(output.id)}
           target={targetOf(call)}
         />
       ))}
@@ -350,22 +365,27 @@ export const AgentView = (props: AgentViewProps) => {
   const answer = parseAnswer(live ? "" : (answerOf(run) ?? ""));
   const column = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
+  const liveSteps = live ? calls.length : undefined;
+
   // Keep the newest step in view while the run adds them; start the answer
   // from its top. On a phone the whole page scrolls, so it starts at the top.
   useEffect(() => {
     column.current?.scrollTo({
-      behavior: live ? "smooth" : "instant",
-      top: live ? column.current.scrollHeight : 0,
+      behavior: liveSteps === undefined ? "instant" : "smooth",
+      top: liveSteps === undefined ? 0 : column.current.scrollHeight,
     });
-    if (!live) {
+
+    if (liveSteps === undefined) {
       page.current?.scrollTo({ behavior: "instant", top: 0 });
     }
-  }, [calls.length, live, task.id]);
+  }, [liveSteps]);
+
   const action = live ? (
     <BarButton onClick={props.onStop}>Stop</BarButton>
   ) : (
     <CodeToggle onToggle={setShowCode} shown={showCode} />
   );
+
   return (
     <>
       <TaskBar
@@ -381,6 +401,7 @@ export const AgentView = (props: AgentViewProps) => {
       />
       <div
         className="flex min-h-0 grow basis-0 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
+        key={task.id}
         ref={page}
       >
         <div className="border-rule max-lg:contents lg:flex lg:w-[min(760px,58%)] lg:shrink-0 lg:flex-col lg:border-r">

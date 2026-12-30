@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "turbo run build",
-    "lint": "turbo run lint",
-    "lint:fix": "turbo run lint:fix",
+    "lint": "howells-check scripts *.ts *.md *.json pnpm-workspace.yaml && turbo run lint",
+    "lint:fix": "howells-fix scripts *.ts *.md *.json pnpm-workspace.yaml && turbo run lint:fix",
     "prepare": "howells-husky",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
@@ -18,7 +18,8 @@
     "husky": "catalog:",
     "lint-staged": "catalog:",
     "turbo": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   },
   "lint-staged": {
     "*.{js,ts,json,jsonc,md}": "howells-oxfmt --write"

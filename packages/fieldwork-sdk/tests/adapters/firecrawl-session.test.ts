@@ -6,6 +6,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -32,7 +33,9 @@ describe("firecrawl act", () => {
       },
       { body: { creditsBilled: 2, success: true } }
     );
+
     const result = await web.act("console.log('4x4')", { ttl: 60 });
+
     expect(result).toMatchObject({
       exitCode: 0,
       meta: { usage: { credits: 2 } },
@@ -68,13 +71,17 @@ describe("firecrawl act", () => {
       { body: { exitCode: null, killed: true, stdout: "", success: false } },
       { body: { success: true } }
     );
+
     const failed = await web.act("x");
+
     expect(failed).toMatchObject({
       error: "ReferenceError: x is not defined",
       exitCode: 1,
       stderr: "boom",
     });
+
     const killed = await web.act("while(true){}", { timeout: 2000 });
+
     expect(killed.killed).toBe(true);
     expect(killed.error).toMatch(/did not succeed/u);
   });
@@ -85,7 +92,9 @@ describe("firecrawl act", () => {
       { body: { stdout: "", success: true } },
       { body: { success: true } }
     );
+
     await web.act("1", { language: "python", timeout: 2500 });
+
     expect(nth(calls, 1).body).toStrictEqual({
       code: "1",
       language: "python",
@@ -102,11 +111,13 @@ describe("firecrawl act", () => {
       { body: { id: "s5", success: true } },
       { body: { stdout: "a", success: true } }
     );
+
     const result = await web.act("1", {
       country: "de",
       keepSession: true,
       profile: { name: "p" },
     });
+
     expect(result.sessionId).toBe("s5");
     expect(requests(calls)).toStrictEqual([
       "POST /v2/interact",
@@ -121,6 +132,7 @@ describe("firecrawl act", () => {
   it("runs in an existing session and leaves it open", async () => {
     const { web, calls } = client({ body: { stdout: "b", success: true } });
     const result = await web.act("1", { session: "s6" });
+
     expect(requests(calls)).toStrictEqual(["POST /v2/interact/s6/execute"]);
     expect(result.sessionId).toBe("s6");
   });
@@ -131,6 +143,7 @@ describe("firecrawl act", () => {
       { body: { error: "bad gateway" }, status: 502 },
       { body: { success: true } }
     );
+
     await expect(web.act("1", { keepSession: true })).rejects.toMatchObject({
       status: 502,
     });
@@ -143,7 +156,9 @@ describe("firecrawl act", () => {
       { body: { stdout: "c", success: true } },
       { body: { error: "unavailable" }, status: 503 }
     );
+
     const result = await web.act("1");
+
     expect(result.sessionId).toBe("s8");
     expect(result.meta?.warnings).toStrictEqual([
       expect.stringContaining("could not close session s8"),
@@ -156,6 +171,7 @@ describe("firecrawl act", () => {
       { body: { error: "bad gateway" }, status: 502 },
       { body: { error: "unavailable" }, status: 503 }
     );
+
     await expect(web.act("1")).rejects.toMatchObject({
       message: expect.stringContaining("could not close session s9"),
       status: 502,
@@ -164,6 +180,7 @@ describe("firecrawl act", () => {
 
   it("refuses session settings for a session that already exists", async () => {
     const { web, calls } = client();
+
     await expect(
       web.act("1", { session: "s8", ttl: 60 })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -183,11 +200,13 @@ describe("firecrawl browser", () => {
         success: true,
       },
     });
+
     const session = await web.browser.open({
       country: "gb",
       profile: { name: "shop", saveChanges: false },
       ttl: 120,
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/v2/interact");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -207,6 +226,7 @@ describe("firecrawl browser", () => {
   it("closes a session by id", async () => {
     const { web, calls } = client({ body: { success: true } });
     await web.browser.close("b1");
+
     expect(requests(calls)).toStrictEqual(["DELETE /v2/interact/b1"]);
   });
 });

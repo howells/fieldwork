@@ -52,6 +52,7 @@ const isRetryable = (code: FieldworkErrorCode, status: number | undefined) => {
   if (code === "RateLimited" || code === "Timeout") {
     return true;
   }
+
   return status !== undefined && status >= 500;
 };
 
@@ -125,6 +126,7 @@ export const withJob = <E>(error: E, jobId: string): E | FieldworkError => {
   if (!(error instanceof FieldworkError) || error.jobId !== undefined) {
     return error;
   }
+
   return new FieldworkError(error.code, error.message, {
     cause: error.cause,
     jobId,
@@ -143,19 +145,24 @@ export const codeForStatus = (status: number): FieldworkErrorCode => {
   if (status === 401 || status === 403) {
     return "Unauthorized";
   }
+
   if (status === 404) {
     return "NotFound";
   }
+
   if (status === 408) {
     return "Timeout";
   }
+
   // Tavily uses 432, 433 and 434 for plan, pay-as-you-go and capacity limits.
   if (status === 429 || status === 432 || status === 433 || status === 434) {
     return "RateLimited";
   }
+
   if (status === 400 || status === 422) {
     return "InvalidRequest";
   }
+
   return "ProviderError";
 };
 

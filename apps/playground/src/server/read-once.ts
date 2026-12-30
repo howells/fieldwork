@@ -24,9 +24,11 @@ export const readOnce = async (
   signal?: AbortSignal
 ): Promise<ReadOutcome> => {
   const started = performance.now();
+
   try {
     const page = await read(url, { signal, timeout: READ_TIMEOUT_MS });
     const text = page.markdown ?? page.excerpts?.join("\n\n") ?? "";
+
     return {
       excerpts: page.markdown === undefined ? page.excerpts : undefined,
       // What the read holds: the images the provider listed, or those in its Markdown.
@@ -44,6 +46,7 @@ export const readOnce = async (
     };
   } catch (error) {
     const described = describeError(CaughtSchema.parse(error));
+
     return {
       error:
         described.code === undefined

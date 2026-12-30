@@ -26,6 +26,7 @@ const publishedAfter = (
 ): boolean => {
   const results = searchResults(result);
   const cutoff = Date.parse(date);
+
   return (
     results.length > 0 &&
     Number.isFinite(cutoff) &&
@@ -41,6 +42,7 @@ const readingOrder = (text: string, before: string, after: string): boolean => {
   const normalized = normalizeText(text);
   const first = normalized.indexOf(normalizeText(before));
   const second = normalized.indexOf(normalizeText(after));
+
   return first !== -1 && second !== -1 && first < second;
 };
 
@@ -51,6 +53,7 @@ type ContentAssertion = Exclude<
 
 const excludesText = (result: BenchResult, text: string): boolean => {
   const normalized = allNormalizedText(result);
+
   return normalized.trim().length > 0 && !includesText(normalized, text);
 };
 
@@ -63,48 +66,60 @@ const evaluateContent = (
 ): Omit<AssertionScore, "assertion"> => {
   const text = resultText(result);
   const results = searchResults(result);
+
   switch (assertion.type) {
     case "publishedAfter": {
       return { passed: publishedAfter(result, assertion.date) };
     }
+
     case "minResults": {
       return {
         observed: results.length,
         passed: results.length >= assertion.count,
       };
     }
+
     case "textContainsAny": {
       return {
         passed: assertion.texts.some((part) => includesText(text, part)),
       };
     }
+
     case "contains": {
       return { passed: includesText(text, assertion.text) };
     }
+
     case "notContains": {
       return { passed: excludesText(result, assertion.text) };
     }
+
     case "hiddenTextExcluded": {
       return { passed: excludesText(result, assertion.text) };
     }
+
     case "hasHeadings": {
       return { passed: hasHeadings(text) };
     }
+
     case "minWords": {
       return {
         observed: wordCount(text),
         passed: wordCount(text) >= assertion.count,
       };
     }
+
     case "noBotWall": {
       return { passed: readableWithoutBotWall(result) };
     }
+
     case "readingOrder": {
       return { passed: readingOrder(text, assertion.before, assertion.after) };
     }
+
     case "tableRowPair": {
       return { passed: tableRowPair(result, assertion.texts) };
     }
+
     case "boxIoU": {
       const observed = bestBoxIoU(
         result,
@@ -112,9 +127,11 @@ const evaluateContent = (
         assertion.box,
         assertion.text
       );
+
       return { observed, passed: observed >= assertion.minimum };
     }
   }
+
   throw new Error("Unknown content assertion");
 };
 
@@ -123,6 +140,7 @@ const evaluatePresent = (
   result: BenchResult
 ): Omit<AssertionScore, "assertion"> => {
   const results = searchResults(result);
+
   if (assertion.type === "hostInTopK") {
     return {
       passed: results
@@ -130,6 +148,7 @@ const evaluatePresent = (
         .some((entry) => matchesHost(hostname(entry.url), assertion.host)),
     };
   }
+
   if (assertion.type === "allHostsIn") {
     return {
       passed:
@@ -139,6 +158,7 @@ const evaluatePresent = (
         ),
     };
   }
+
   if (assertion.type === "noHostsIn") {
     return {
       passed:
@@ -152,6 +172,7 @@ const evaluatePresent = (
         ),
     };
   }
+
   return evaluateContent(assertion, result);
 };
 
@@ -162,5 +183,6 @@ export const evaluateAssertion = (
   if (result === undefined) {
     return { assertion, passed: false };
   }
+
   return { assertion, ...evaluatePresent(assertion, result) };
 };

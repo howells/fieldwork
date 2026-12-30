@@ -24,10 +24,13 @@ const pump = async <E>(
   carried: string
 ): Promise<void> => {
   const { done, value } = await reader.read();
+
   if (done) {
     emitLines([carried], schema, onEvent);
+
     return;
   }
+
   const lines = `${carried}${value}`.split("\n");
   const rest = lines.pop() ?? "";
   emitLines(lines, schema, onEvent);
@@ -45,6 +48,7 @@ export const readLines = async <E>(
       text === "" ? `The server answered ${response.status}` : text
     );
   }
+
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   await pump(reader, schema, onEvent, "");
 };

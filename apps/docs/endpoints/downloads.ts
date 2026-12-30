@@ -22,6 +22,7 @@ export const GET = async ({
   if (file === "results.json") {
     return Response.json(results);
   }
+
   if (
     !pdfs.includes(file) ||
     path.basename(file) !== file ||
@@ -29,6 +30,8 @@ export const GET = async ({
   ) {
     throw new Error(`Unknown PDF fixture: ${file}`);
   }
+
   const pdf = await readFile(path.resolve("../bench/fixtures/pdfs", file));
+
   return new Response(pdf, { headers: { "Content-Type": "application/pdf" } });
 };

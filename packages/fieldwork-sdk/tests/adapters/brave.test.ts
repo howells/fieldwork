@@ -6,9 +6,11 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   const web = fieldwork({
     adapter: brave({ apiKey: "k", fetch, retries: 0 }),
   });
+
   return { calls, web };
 };
 
@@ -27,13 +29,17 @@ describe("brave adapter", () => {
 
   it("needs a key from the options or BRAVE_API_KEY", () => {
     vi.stubEnv("BRAVE_API_KEY", "");
+
     expect(() => brave()).toThrow(/BRAVE_API_KEY/u);
+
     vi.stubEnv("BRAVE_API_KEY", "from-env");
+
     expect(() => brave()).not.toThrow();
   });
 
   it("offers search, images and answer, and refuses the rest", async () => {
     const { web } = setup();
+
     expect(web.capabilities).toMatchObject({
       answer: true,
       images: true,
@@ -42,10 +48,12 @@ describe("brave adapter", () => {
       search: true,
       usage: false,
     });
+
     // Untyped JavaScript can still reach for a method Brave lacks.
     const untyped: Pick<typeof web, "supports"> & {
       read?: (url: string) => Promise<object>;
     } = web;
+
     await expect(untyped.read?.("https://a.test")).rejects.toMatchObject({
       code: "Unsupported",
     });
@@ -90,6 +98,7 @@ describe("brave adapter", () => {
         safesearch: "off",
         spellcheck: false,
       });
+
       expect(nth(calls, 0).method).toBe("GET");
       expect(nth(calls, 0).url.pathname).toBe("/res/v1/images/search");
       expect(nth(calls, 0).headers["x-subscription-token"]).toBe("k");
@@ -106,6 +115,7 @@ describe("brave adapter", () => {
     it("normalizes images and reports the ones without an image URL", async () => {
       const { web } = setup({ body: imageBody });
       const response = await web.images("oak");
+
       expect(response.results).toStrictEqual([
         {
           height: 1200,
@@ -164,6 +174,7 @@ describe("brave adapter", () => {
           timezone: "Europe/London",
         },
       });
+
       expect(nth(calls, 0).method).toBe("POST");
       expect(nth(calls, 0).url.pathname).toBe("/res/v1/chat/completions");
       expect(nth(calls, 0).headers["x-subscription-token"]).toBe("k");
@@ -193,6 +204,7 @@ describe("brave adapter", () => {
     it("sends only the required fields by default", async () => {
       const { web, calls } = setup({ text: stream });
       await web.answer("Is oak hard?");
+
       expect(nth(calls, 0).body).toStrictEqual({
         enable_citations: true,
         messages: [{ content: "Is oak hard?", role: "user" }],
@@ -203,6 +215,7 @@ describe("brave adapter", () => {
     it("joins the stream, lifts out citations and reads the cost", async () => {
       const { web } = setup({ text: stream });
       const response = await web.answer("Is oak hard?");
+
       expect(response.answer).toBe("Oak is hard and durable.");
       expect(response.citations).toStrictEqual([
         {
@@ -228,8 +241,10 @@ describe("brave adapter", () => {
         ),
         "data: [DONE]",
       ].join("\n\n");
+
       const { web } = setup({ text: body });
       const response = await web.answer("q");
+
       expect(response.answer).toBe("Yes.");
       expect(response.citations).toStrictEqual([]);
       expect(response.meta).toStrictEqual({ usage: { costUsd: 0.5 } });
@@ -241,13 +256,16 @@ describe("brave adapter", () => {
           choices: [{ message: { content: "Yes.", role: "assistant" } }],
         },
       });
+
       const response = await web.answer("q");
+
       expect(response.answer).toBe("Yes.");
       expect(response.meta).toBeUndefined();
     });
 
     it("fails when the stream holds no answer text", async () => {
       const { web } = setup({ text: "data: [DONE]\n\n" });
+
       await expect(web.answer("q")).rejects.toMatchObject({
         code: "ProviderError",
         provider: "brave",
@@ -259,6 +277,7 @@ describe("brave adapter", () => {
         body: { error: { detail: "Answers plan required", status: 402 } },
         status: 402,
       });
+
       await expect(web.answer("q")).rejects.toMatchObject({
         provider: "brave",
         status: 402,

@@ -47,7 +47,9 @@ export type {
   RawLineView,
   TeaserRowView,
 } from "./compare-types";
+
 export { REPLAY_CAPABILITIES } from "./replays";
+
 export type { ReplayCapability } from "./replays";
 
 const SEARCH_SHOWN_COUNTS = searchShownCountByProvider();
@@ -69,22 +71,28 @@ const accountSkipReason = (run: ReplayProviderRun): string | undefined => {
   if (run.ok) {
     return undefined;
   }
+
   const code = run.error?.code;
   const message = run.error?.message ?? "";
+
   if (code === "Unauthorized") {
     return "our API key was rejected";
   }
+
   if (code === "InvalidRequest" && /plan does not include/iu.test(message)) {
     return "our plan does not include this endpoint";
   }
+
   return undefined;
 };
 
 const formatRecordedDate = (iso: string): string => {
   const date = new Date(iso);
+
   if (Number.isNaN(date.getTime())) {
     throw new TypeError(`Invalid replay recordedAt timestamp: ${iso}`);
   }
+
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
@@ -101,15 +109,20 @@ interface OutputSummary {
 const formatSearchOutput = (run: ReplayProviderRun): OutputSummary => {
   const total = requireNumberStat(run, "results");
   const shown = SEARCH_SHOWN_COUNTS.get(run.id);
+
   if (shown === undefined) {
     throw new Error(`Missing search result count for "${run.id}"`);
   }
+
   if (total > shown) {
     return { empty: false, label: `${shown} web, ${total} total` };
   }
+
   const avg = requireNumberStat(run, "avgSnippetChars");
+
   const suffix =
     avg > 0 ? `${avg.toLocaleString("en-US")} chars avg` : "titles and URLs";
+
   return { empty: total === 0, label: `${total} results, ${suffix}` };
 };
 
@@ -118,16 +131,20 @@ const formatReadOutput = (
   polls: number
 ): OutputSummary => {
   const words = requireNumberStat(run, "words").toLocaleString("en-US");
+
   if (polls > 0) {
     return { empty: false, label: `${words} words, ${polls} polls` };
   }
+
   if (run.stats.statusCode !== undefined) {
     return {
       empty: false,
       label: `${words} words, HTTP ${String(run.stats.statusCode)}`,
     };
   }
+
   const headings = requireNumberStat(run, "headings");
+
   return { empty: false, label: `${words} words, ${headings} headings` };
 };
 
@@ -136,18 +153,23 @@ const formatExtractOutput = (
   polls: number
 ): OutputSummary => {
   const filled = EXTRACT_FILLED_COUNTS.get(run.id);
+
   if (filled === undefined) {
     throw new Error(`Missing extract filled count for "${run.id}"`);
   }
+
   const total = requireNumberStat(run, "fieldsTotal");
   const cited = requireNumberStat(run, "citedFields");
   const parts = [`${filled} of ${total} fields`];
+
   if (cited > 0) {
     parts.push(`${cited} cited`);
   }
+
   if (polls > 0) {
     parts.push(`${polls} polls`);
   }
+
   return { empty: filled === 0, label: parts.join(", ") };
 };
 
@@ -155,9 +177,11 @@ const formatAnswerOutput = (run: ReplayProviderRun): OutputSummary => {
   const words = requireNumberStat(run, "words");
   const citations = requireNumberStat(run, "citations");
   const parts = [`${words} words`, `${citations} citations`];
+
   if (requireBoolStat(run, "hasContinuation")) {
     parts.push("follow-up");
   }
+
   return { empty: words === 0, label: parts.join(", ") };
 };
 
@@ -168,9 +192,11 @@ const formatResearchOutput = (
   const words = requireNumberStat(run, "words").toLocaleString("en-US");
   const sources = requireNumberStat(run, "sources");
   const parts = [`${words} words`, `${sources} sources`];
+
   if (polls > 0) {
     parts.push(`${polls} polls`);
   }
+
   return { empty: false, label: parts.join(", ") };
 };
 
@@ -178,15 +204,19 @@ const formatImagesOutput = (run: ReplayProviderRun): OutputSummary => {
   const count = requireNumberStat(run, "images");
   const dims = requireNumberStat(run, "withDimensions");
   const detail = dims > 0 ? `${dims} with size` : "no size";
+
   return { empty: count === 0, label: `${count} images, ${detail}` };
 };
 
 const formatMapOutput = (run: ReplayProviderRun): OutputSummary => {
   const urls = requireNumberStat(run, "urls");
+
   if (urls === 0) {
     return { empty: true, label: "0 URLs returned" };
   }
+
   const titled = requireNumberStat(run, "withTitles");
+
   return { empty: false, label: `${urls} URLs, ${titled} titled` };
 };
 
@@ -202,27 +232,33 @@ const formatParseOutput = (
   const blocks = requireNumberStat(run, "blocks");
   const wordBoxes = requireNumberStat(run, "wordBoxes");
   let wordBoxDetail = "no word boxes";
+
   if (wordBoxes > 0) {
     wordBoxDetail = `${wordBoxes} word boxes`;
   } else if (run.optionsNote === "blocks: true") {
     wordBoxDetail = "blocks only";
   }
+
   const parts = [
     `${blocks} ${blocks === 1 ? "block" : "blocks"}`,
     wordBoxDetail,
   ];
+
   if (polls > 0) {
     parts.push(`${polls} polls`);
   }
+
   return { empty: blocks === 0, label: parts.join(", ") };
 };
 
 const formatDecideOutput = (run: ReplayProviderRun): OutputSummary => {
   const count = requireNumberStat(run, "questions");
   const citations = requireNumberStat(run, "citations");
+
   const suffix = requireBoolStat(run, "webGrounded")
     ? `${citations} web citations`
     : "context only";
+
   return { empty: count === 0, label: `${count} answers, ${suffix}` };
 };
 
@@ -247,10 +283,13 @@ const formatOutput = (
 ): OutputSummary => {
   if (!run.ok) {
     const code = run.error?.code ?? "Error";
+
     const status =
       run.error?.status === undefined ? "" : ` (${run.error.status})`;
+
     return { empty: false, label: `${code}${status}` };
   }
+
   return OUTPUT_FORMATTERS[capability](run, run.polls?.length ?? 0);
 };
 
@@ -261,7 +300,9 @@ const inlineCallFor = (fixture: ReplayFixture): string => {
     .replaceAll(/\s+\)/gu, ")")
     .replaceAll(/,\s*\}/gu, " }")
     .replaceAll(/,\s*\)/gu, ")");
+
   const idx = flat.indexOf("web.");
+
   return idx === -1 ? flat : flat.slice(idx).replace(/;$/u, "");
 };
 
@@ -271,14 +312,18 @@ const buildFooterLines = (
 ): string[] => {
   const unsupported = unsupportedProvidersFor(fixture.capability);
   const lines: string[] = [];
+
   if (unsupported.length > 0) {
     lines.push(`Not offered: ${unsupported.join(", ")}`);
   }
+
   const capRow = CAPABILITY_ROWS.find((row) => row.name === fixture.capability);
   const recordedLabels = new Set(fixture.providers.map((run) => run.label));
+
   const extraUnrecorded = (capRow?.providers ?? []).filter(
     (label) => !recordedLabels.has(label)
   );
+
   const notRecorded = [
     ...new Set([
       ...fixture.unrecordedProviders,
@@ -286,9 +331,11 @@ const buildFooterLines = (
       ...extraUnrecorded,
     ]),
   ];
+
   if (notRecorded.length > 0) {
     lines.push(`Not recorded: ${notRecorded.join(", ")}`);
   }
+
   return lines;
 };
 
@@ -299,9 +346,11 @@ const tickAlignFor = (
   if (index === 0) {
     return "left";
   }
+
   if (index === length - 1) {
     return "right";
   }
+
   return "center";
 };
 
@@ -313,12 +362,14 @@ const pickDefaultSelected = (
   if (capability === "read" && okLanes.some((lane) => lane.id === "exa")) {
     return "exa";
   }
+
   if (
     capability === "extract" &&
     okLanes.some((lane) => lane.id === "parallel")
   ) {
     return "parallel";
   }
+
   return okLanes[0]?.id ?? lanes[0]?.id ?? "";
 };
 
@@ -328,9 +379,11 @@ const pickExampleProvider = (
 ): CompareCapabilityView["exampleProvider"] => {
   const match =
     okLanes.find((lane) => lane.id === defaultSelectedId) ?? okLanes[0];
+
   if (match === undefined) {
     throw new Error("No succeeding replay provider for capability");
   }
+
   return { id: match.id, label: match.label };
 };
 
@@ -343,6 +396,7 @@ const buildLane = (
   const out = formatOutput(fixture.capability, run);
   const polls = run.polls ?? [];
   const rawBytesLabel = formatBytes(run.rawBytes);
+
   const lane: RaceLaneView = {
     barPct: Math.min(100, (run.durationMs / maxMs) * 100),
     costLabel: formatCost(run),
@@ -363,23 +417,29 @@ const buildLane = (
     ),
     rawPreview: run.rawPreview ?? "",
   };
+
   if (run.error?.code !== undefined) {
     lane.errorCode = run.error.code;
   }
+
   if (run.error?.message !== undefined) {
     lane.errorMessage = run.error.message;
   }
+
   if (run.error?.status !== undefined) {
     lane.errorStatus = run.error.status;
   }
+
   if (run.optionsNote !== undefined) {
     const note =
       run.optionsNote === "renders JS in headless Chromium"
         ? "Headless Chromium"
         : run.optionsNote;
+
     lane.optionsNote = note;
     lane.optionsIsCode = /[:={}"]/u.test(note);
   }
+
   return lane;
 };
 
@@ -389,44 +449,55 @@ const attachCapabilityDetail = (
 ): void => {
   const { unit } = base.axis;
   const okRuns = fixture.providers.filter((run) => run.ok);
+
   switch (fixture.capability) {
     case "search": {
       base.searchRows = buildSearchRows(unit);
       break;
     }
+
     case "read": {
       base.readSilhouettes = buildReadSilhouettes(unit);
       break;
     }
+
     case "extract": {
       const data = buildExtractData(unit);
       base.extractRows = data.rows;
       base.extractProviders = data.providers;
+
       if (data.firstCitedField !== undefined) {
         base.extractFirstCitedField = data.firstCitedField;
       }
+
       break;
     }
+
     case "answer": {
       base.answerCards = buildAnswerCards(okRuns, unit);
       break;
     }
+
     case "research": {
       base.researchReports = buildResearchReports(okRuns, unit);
       break;
     }
+
     case "images": {
       base.imageProviders = buildImageProviders(okRuns, unit);
       break;
     }
+
     case "map": {
       base.mapProviders = buildMapProviders(okRuns, unit);
       break;
     }
+
     case "parse": {
       base.parseProviders = buildParseProviders(okRuns, unit);
       break;
     }
+
     case "decide": {
       base.decideProviders = buildDecideProviders(okRuns, unit);
       break;
@@ -437,19 +508,24 @@ const attachCapabilityDetail = (
 const buildCapabilityView = (fixture: ReplayFixture): CompareCapabilityView => {
   const skippedAccounts: SkippedAccount[] = [];
   const visibleRuns: ReplayProviderRun[] = [];
+
   for (const run of fixture.providers) {
     const skip = accountSkipReason(run);
+
     if (skip === undefined) {
       visibleRuns.push(run);
     } else {
       skippedAccounts.push({ label: run.label, reason: skip });
     }
   }
+
   const visibleFixture: ReplayFixture = {
     ...fixture,
     providers: visibleRuns,
   };
+
   const axis = axisFor(visibleFixture);
+
   const axisTicks: AxisTickView[] = axis.ticksMs.map((ms, index) => ({
     align: tickAlignFor(index, axis.ticksMs.length),
     label: formatAxisTick(
@@ -465,15 +541,18 @@ const buildCapabilityView = (fixture: ReplayFixture): CompareCapabilityView => {
   const lanes = visibleRuns.map((run) =>
     buildLane(visibleFixture, run, axis.maxMs, axis.unit)
   );
+
   const okLanes = lanes.filter((lane) => lane.ok);
   const errorLanes = lanes.filter((lane) => !lane.ok);
   const slowestMs = Math.max(...visibleRuns.map((run) => run.durationMs), 0);
   const capRow = CAPABILITY_ROWS.find((row) => row.name === fixture.capability);
+
   if (capRow === undefined) {
     throw new Error(
       `Missing capability matrix row for "${fixture.capability}"`
     );
   }
+
   const supportedCount = capRow.providers.length;
   const hasUnreportedCost = lanes.some((lane) => lane.costLabel === "—");
 
@@ -520,6 +599,7 @@ const buildCapabilityView = (fixture: ReplayFixture): CompareCapabilityView => {
   };
 
   attachCapabilityDetail(base, visibleFixture);
+
   return base;
 };
 
@@ -543,10 +623,12 @@ export const COMPARE_VIEWS: readonly CompareCapabilityView[] =
 export const RECORDED_META = (() => {
   const dates = [...new Set(COMPARE_VIEWS.map((view) => view.recordedAtLabel))];
   const versions = [...new Set(COMPARE_VIEWS.map((view) => view.sdkVersion))];
+
   const dateLabel =
     dates.length <= 1
       ? (dates[0] ?? "")
       : `${dates[0] ?? ""} – ${dates.at(-1) ?? ""}`;
+
   return {
     dateLabel,
     sdkLabel: versions.join(", "),
@@ -557,10 +639,15 @@ const TEASER_IDS = ["tavily", "parallel", "firecrawl"] as const;
 
 export const HOME_TEASER = (() => {
   const { search } = COMPARE_BY_CAPABILITY;
-  const picked = TEASER_IDS.map((id) =>
-    search.lanes.find((lane) => lane.id === id)
-  ).filter((lane): lane is RaceLaneView => lane !== undefined);
+
+  const picked = TEASER_IDS.flatMap((id) => {
+    const found = search.lanes.find((lane) => lane.id === id);
+
+    return found === undefined ? [] : [found];
+  });
+
   const maxMs = Math.max(1, ...picked.map((lane) => lane.durationMs));
+
   const rows: TeaserRowView[] = picked.map((lane) => ({
     barPct: Math.round((lane.durationMs / maxMs) * 10_000) / 100,
     costLabel: lane.costLabel,
@@ -571,6 +658,7 @@ export const HOME_TEASER = (() => {
     label: lane.label,
     outputLabel: lane.outputLabel,
   }));
+
   return {
     query: search.requestSummary,
     rows,

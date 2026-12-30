@@ -13,6 +13,7 @@ const schema = {
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -44,6 +45,7 @@ describe("perplexity search", () => {
       recency: "month",
       searchType: "fast",
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/search");
     expect(nth(calls, 0).headers.authorization).toBe("Bearer k");
@@ -67,6 +69,7 @@ describe("perplexity search", () => {
   it("sends a single query as a string and one language as a list", async () => {
     const { web, calls } = client({ body: { id: "s1", results: [] } });
     await web.search("tile", { language: "de" });
+
     expect(nth(calls, 0).body).toStrictEqual({
       query: "tile",
       search_language_filter: ["de"],
@@ -78,6 +81,7 @@ describe("perplexity search", () => {
     await web.search("tile", {
       excludeDomains: ["pinterest.com", "reddit.com"],
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       search_domain_filter: ["-pinterest.com", "-reddit.com"],
     });
@@ -100,7 +104,9 @@ describe("perplexity search", () => {
         server_time: null,
       },
     });
+
     const response = await web.search("tile");
+
     expect(response.results).toStrictEqual([
       {
         lastUpdatedAt: "2026-05-21",
@@ -117,6 +123,7 @@ describe("perplexity search", () => {
 
   it("refuses include and exclude domains together before sending", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("tile", {
         excludeDomains: ["pinterest.com"],
@@ -128,6 +135,7 @@ describe("perplexity search", () => {
 
   it("refuses more than five queries in all", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("a", { queries: ["b", "c", "d", "e", "f"] })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -136,10 +144,13 @@ describe("perplexity search", () => {
 
   it("allows more than 20 results only for people search", async () => {
     const { web, calls } = client({ body: { id: "s1", results: [] } });
+
     await expect(web.search("tile", { limit: 30 })).rejects.toMatchObject({
       code: "InvalidRequest",
     });
+
     await web.search("head of design", { limit: 30, searchType: "people" });
+
     expect(calls).toHaveLength(1);
     expect(nth(calls, 0).body).toMatchObject({
       max_results: 30,
@@ -149,6 +160,7 @@ describe("perplexity search", () => {
 
   it("refuses more than 50 results for people search", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("head of design", { limit: 51, searchType: "people" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -157,6 +169,7 @@ describe("perplexity search", () => {
 
   it("refuses a date that is not YYYY-MM-DD", async () => {
     const { web } = client();
+
     await expect(
       web.search("tile", { publishedAfter: "01/31/2026" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -200,6 +213,7 @@ describe("perplexity answer", () => {
   it("asks the Agent API synchronously at the fast effort", async () => {
     const { web, calls } = client({ body: reply });
     await web.answer("Is porcelain denser than ceramic?");
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/v1/agent");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -212,12 +226,14 @@ describe("perplexity answer", () => {
     const { web, calls } = client({
       body: { ...reply, output: [message('{"sku":"X1"}')] },
     });
+
     const answer = await web.answer("SKU?", {
       continueFrom: "resp_0",
       effort: "low@2026-10-24.0",
       instructions: "Be brief.",
       schema,
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       effort: "low@2026-10-24.0",
       input: "SKU?",
@@ -239,6 +255,7 @@ describe("perplexity answer", () => {
       type: "url_citation",
       url: "https://a.test",
     };
+
     const { web } = client({
       body: {
         ...reply,
@@ -250,7 +267,9 @@ describe("perplexity answer", () => {
         ],
       },
     });
+
     const answer = await web.answer("Many?");
+
     expect(answer.citations).toStrictEqual([
       { title: "A", url: "https://a.test" },
     ]);
@@ -259,6 +278,7 @@ describe("perplexity answer", () => {
   it("returns the cited sources, not everything retrieved, with cost and tokens", async () => {
     const { web } = client({ body: reply });
     const answer = await web.answer("Is porcelain denser than ceramic?");
+
     expect(answer.answer).toBe("Porcelain is denser.");
     expect(answer.citations).toStrictEqual([
       { title: "A", url: "https://a.test" },
@@ -277,6 +297,7 @@ describe("perplexity answer", () => {
   it("warns when the answer stopped early", async () => {
     const { web } = client({ body: { ...reply, status: "incomplete" } });
     const answer = await web.answer("q");
+
     expect(answer.meta?.warnings).toStrictEqual([
       "perplexity stopped before finishing the answer",
     ]);
@@ -291,6 +312,7 @@ describe("perplexity answer", () => {
         status: "failed",
       },
     });
+
     await expect(web.answer("q")).rejects.toMatchObject({
       code: "ProviderError",
       retryable: true,
@@ -312,6 +334,7 @@ describe("perplexity decide", () => {
       type: "score",
     },
   } satisfies Record<string, DecisionQuestion>;
+
   const reply = {
     answers: {
       defect: { noul: 0.94, type: "noul" },
@@ -336,6 +359,7 @@ describe("perplexity decide", () => {
   it("maps yesno, choice and score to noul, choice and score", async () => {
     const { web, calls } = client({ body: reply });
     await web.decide({ review: "The battery died." }, questions);
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/v1/decisions");
     expect(nth(calls, 0).headers.authorization).toBe("Bearer k");
@@ -366,6 +390,7 @@ describe("perplexity decide", () => {
     await web.decide("The battery died.", questions, {
       model: "pplx-decider-flash-v1.3",
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       model: "pplx-decider-flash-v1.3",
       state: "The battery died.",
@@ -375,6 +400,7 @@ describe("perplexity decide", () => {
   it("returns probabilities keyed by the caller's names and scores", async () => {
     const { web } = client({ body: reply });
     const decisions = await web.decide("The battery died.", questions);
+
     expect(decisions.answers).toStrictEqual({
       defect: { probability: 0.94 },
       mood: {
@@ -400,12 +426,15 @@ describe("perplexity decide", () => {
       ...reply,
       answers: { ...reply.answers, unasked: { noul: 0.5, type: "noul" } },
     };
+
     const partial = {
       ...reply,
       answers: { mood: reply.answers.mood },
     };
+
     const { web } = client({ body: extra }, { body: partial });
     const decisions = await web.decide("The battery died.", questions);
+
     expect(Object.keys(decisions.answers)).toStrictEqual([
       "defect",
       "mood",
@@ -430,7 +459,9 @@ describe("perplexity decide", () => {
         severity: reply.answers.severity,
       },
     };
+
     const { web } = client({ body });
+
     await expect(
       web.decide("The battery died.", questions)
     ).rejects.toMatchObject({
@@ -443,6 +474,7 @@ describe("perplexity decide", () => {
 
   it("refuses a context that is not text, an object or a list", async () => {
     const { web, calls } = client();
+
     await expect(web.decide(null, questions)).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -453,6 +485,7 @@ describe("perplexity decide", () => {
 describe("perplexity capabilities", () => {
   it("offers search, answer, research and decide only", () => {
     const { web } = client();
+
     expect(web.capabilities).toMatchObject({
       act: false,
       answer: true,

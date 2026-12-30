@@ -27,6 +27,7 @@ describe("gateway failures that are not the provider's", () => {
 
   it("keeps a successful result when the call log throws", async () => {
     const write = stderr();
+
     const handle = exaGateway(
       async () =>
         Response.json({
@@ -36,9 +37,11 @@ describe("gateway failures that are not the provider's", () => {
         throw new Error("log sink down");
       }
     );
+
     const response = await handle(
       request("/api/v1/tools/read_page", { url: "https://example.test/page" })
     );
+
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       result: { markdown: "Page" },
@@ -48,6 +51,7 @@ describe("gateway failures that are not the provider's", () => {
 
   it("keeps a started job's id when the call log throws", async () => {
     stderr();
+
     const handle = exaGateway(
       async (_url, init) =>
         Response.json(
@@ -57,12 +61,14 @@ describe("gateway failures that are not the provider's", () => {
         throw new Error("log sink down");
       }
     );
+
     const response = await handle(
       request("/api/v1/tools/research_question", {
         question: "Research tiles",
         timeout: 10,
       })
     );
+
     expect(response.status).toBe(504);
     await expect(response.json()).resolves.toMatchObject({
       error: { code: "Timeout", jobId: "run_hosted" },
@@ -73,9 +79,11 @@ describe("gateway failures that are not the provider's", () => {
     "reports %s, which the gateway does not serve, as NotFound",
     async (name) => {
       const { handle, requests } = fixture();
+
       const response = await handle(
         request(`/api/v1/tools/${name}`, { url: "https://example.test/page" })
       );
+
       expect(response.status).toBe(404);
       await expect(response.json()).resolves.toMatchObject({
         error: { code: "NotFound" },
@@ -87,11 +95,13 @@ describe("gateway failures that are not the provider's", () => {
   it("hides an unexpected failure's text and the agent's key", async () => {
     const write = stderr();
     const { handle } = fixture();
+
     const body = new ReadableStream({
       start: (controller) => {
         controller.error(new Error(`stream broke near ${ACCESS_KEY}`));
       },
     });
+
     const response = await handle(
       new Request("https://fieldwork.test/api/v1/tools/read_page", {
         body,
@@ -103,7 +113,9 @@ describe("gateway failures that are not the provider's", () => {
         method: "POST",
       })
     );
+
     const text = await response.text();
+
     expect(response.status).toBe(500);
     expect(text).not.toMatch(/stream broke|test-agent-access/u);
     expect(String(write.mock.calls[0]?.[0])).toMatch(
@@ -113,6 +125,7 @@ describe("gateway failures that are not the provider's", () => {
 
   it("refuses a body that does not arrive in time with 408", async () => {
     const body = new ReadableStream();
+
     await expect(
       gatewayBody(
         new Request("https://fieldwork.test/api/v1/tools/read_page", {

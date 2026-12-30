@@ -67,6 +67,7 @@ const searchCall = async (
   const response = await raw.request("GET", "/search", { ...call, query });
   const body = z.parse(SearchResponse, response);
   const failure = searchFailure(body);
+
   if (failure !== undefined) {
     throw new FieldworkError("ProviderError", failure, {
       cause: response,
@@ -74,6 +75,7 @@ const searchCall = async (
       retryable: true,
     });
   }
+
   return { body, response };
 };
 
@@ -86,6 +88,7 @@ const searching = (
     onlyAllowed("google_images", o, IMAGE_OPTIONS);
     refuseTogether(provider, o, "recency", "publishedAfter");
     refuseTogether(provider, o, "recency", "publishedBefore");
+
     const { body, response } = await searchCall(
       raw,
       call,
@@ -110,6 +113,7 @@ const searching = (
         start_date: compactDate("publishedAfter", o.publishedAfter),
       })
     );
+
     return compact({
       meta: searchMeta(body),
       raw: response,
@@ -121,12 +125,15 @@ const searching = (
     const { call, rest } = callSettings(options);
     const { engine = "google", ...chosen } = rest;
     const o: SerpApiSearchFields = chosen;
+
     // The type limits `engine`, but callers without types can pass any name.
     if (!Object.hasOwn(ENGINES, engine)) {
       throw invalidRequest(provider, `does not offer the engine "${engine}"`);
     }
+
     const spec = ENGINES[engine];
     onlyAllowed(engine, o, spec.allowed);
+
     const { body, response } = await searchCall(
       raw,
       call,
@@ -137,6 +144,7 @@ const searching = (
         no_cache: o.noCache === true ? true : undefined,
       })
     );
+
     return compact({
       answer: engine === "google" ? answerText(body) : undefined,
       meta: searchMeta(body),
@@ -152,6 +160,7 @@ const matching = (raw: RawClient): Pick<SerpApiOperations, "reverseImage"> => ({
     const { call, rest } = callSettings(options);
     const { engine = "google_lens", ...chosen } = rest;
     const o: SerpApiReverseImageFields = chosen;
+
     // The type limits `engine`, but callers without types can pass any name.
     if (!Object.hasOwn(REVERSE_ENGINES, engine)) {
       throw invalidRequest(
@@ -159,14 +168,17 @@ const matching = (raw: RawClient): Pick<SerpApiOperations, "reverseImage"> => ({
         `does not offer the reverse image engine "${engine}"`
       );
     }
+
     if (
       !URL.canParse(imageUrl) ||
       !/^https?:$/u.test(new URL(imageUrl).protocol)
     ) {
       throw invalidRequest(provider, "imageUrl must be an http or https URL");
     }
+
     const spec = REVERSE_ENGINES[engine];
     onlyAllowed(engine, o, spec.allowed);
+
     const { body, response } = await searchCall(
       raw,
       call,
@@ -177,7 +189,9 @@ const matching = (raw: RawClient): Pick<SerpApiOperations, "reverseImage"> => ({
         no_cache: o.noCache === true ? true : undefined,
       })
     );
+
     const results = spec.results(body);
+
     return compact({
       meta: reverseImageMeta(body, results),
       raw: response,
@@ -194,18 +208,23 @@ const accounting = (raw: RawClient): Pick<SerpApiOperations, "usage"> => ({
     const body = z.parse(AccountResponse, response);
     // The account response echoes the API key; the result must not carry it.
     const fields = z.safeParse(z.record(z.string(), z.unknown()), response);
+
     const safe = fields.success
       ? Object.fromEntries(
           Object.entries(fields.data).filter(([name]) => name !== "api_key")
         )
       : response;
+
     const breakdown: Record<string, number> = {};
+
     if (body.this_hour_searches !== undefined) {
       breakdown.this_hour_searches = body.this_hour_searches;
     }
+
     if (body.last_hour_searches !== undefined) {
       breakdown.last_hour_searches = body.last_hour_searches;
     }
+
     return compact({
       breakdown: Object.keys(breakdown).length > 0 ? breakdown : undefined,
       limit: body.searches_per_month,
@@ -224,13 +243,16 @@ const accounting = (raw: RawClient): Pick<SerpApiOperations, "usage"> => ({
  */
 export const serpapi = (config: SerpApiConfig = {}) => {
   const key = requireKey(provider, config.apiKey, "SERPAPI_API_KEY");
+
   // SerpApi authenticates with an `api_key` query parameter, so the key is
   // added at the fetch layer. That covers `raw` too.
   const authenticated: typeof fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input);
     url.searchParams.set("api_key", key);
+
     return await (config.fetch ?? globalThis.fetch)(url, init);
   };
+
   const raw = createRawClient({
     baseUrl: config.baseUrl ?? "https://serpapi.com",
     fetch: authenticated,

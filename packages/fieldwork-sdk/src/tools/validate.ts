@@ -26,32 +26,40 @@ const textProblem = (
   if (value === "") {
     return `${name} must not be empty`;
   }
+
   if (schema.enum !== undefined && !schema.enum.includes(value)) {
     return `${name} must be one of ${schema.enum.join(", ")}`;
   }
+
   if (schema.format === "uri" && !isWebUrl(value)) {
     return `${name} must be a full URL, including https://`;
   }
+
   if (schema.format === "date" && !DATE.test(value)) {
     return `${name} must be a date as YYYY-MM-DD`;
   }
+
   if (
     schema.pattern !== undefined &&
     !new RegExp(schema.pattern, "u").test(value)
   ) {
     return `${name} must match the pattern ${schema.pattern}`;
   }
+
   return undefined;
 };
 
 const range = (schema: FieldSchema): string => {
   const { maximum, minimum } = schema;
+
   if (minimum !== undefined && maximum !== undefined) {
     return ` from ${minimum} to ${maximum}`;
   }
+
   if (minimum !== undefined) {
     return ` of at least ${minimum}`;
   }
+
   return maximum === undefined ? "" : ` of at most ${maximum}`;
 };
 
@@ -66,6 +74,7 @@ const numberProblem = (
   const outside =
     (schema.minimum !== undefined && value < schema.minimum) ||
     (schema.maximum !== undefined && value > schema.maximum);
+
   return (schema.type === "integer" && !Number.isInteger(value)) || outside
     ? numberMessage(schema, name)
     : undefined;
@@ -80,16 +89,21 @@ const listProblem = (
   if (schema.minItems !== undefined && value.length < schema.minItems) {
     return `${name} needs at least ${schema.minItems} item${schema.minItems === 1 ? "" : "s"}`;
   }
+
   const { items } = schema;
+
   if (items === undefined) {
     return undefined;
   }
+
   for (const [index, item] of value.entries()) {
     const found = check(items, item, `${name}[${index}]`);
+
     if (found !== undefined) {
       return found;
     }
   }
+
   return undefined;
 };
 
@@ -100,31 +114,40 @@ const objectProblem = (
   check: Check
 ): string | undefined => {
   const properties = schema.properties ?? {};
+
   const missing = (schema.required ?? []).find(
     (key) => value[key] === undefined
   );
+
   if (missing !== undefined) {
     return `${name} needs ${missing}`;
   }
+
   for (const [key, item] of Object.entries(value)) {
     if (item === undefined) {
       continue;
     }
+
     const own = properties[key];
     const { additionalProperties: extra } = schema;
+
     if (own === undefined && extra === false) {
       return `${name} has ${key}, which is not allowed; the keys are ${Object.keys(properties).join(", ")}`;
     }
+
     const against =
       own ?? (extra === true || extra === false ? undefined : extra);
+
     const found =
       against === undefined
         ? undefined
         : check(against, item, `${name}.${key}`);
+
     if (found !== undefined) {
       return found;
     }
   }
+
   return undefined;
 };
 
@@ -135,29 +158,35 @@ const typeProblem = (
   check: Check
 ): string | undefined => {
   const { type } = schema;
+
   if (type === "string") {
     return isText(value)
       ? textProblem(schema, value, name)
       : `${name} must be a string`;
   }
+
   if (type === "integer" || type === "number") {
     return isNumber(value)
       ? numberProblem(schema, value, name)
       : numberMessage(schema, name);
   }
+
   if (type === "boolean") {
     return isFlag(value) ? undefined : `${name} must be true or false`;
   }
+
   if (type === "array") {
     return isList(value)
       ? listProblem(schema, value, name, check)
       : `${name} must be a list`;
   }
+
   if (type === "object") {
     return isJsonObject(value)
       ? objectProblem(schema, value, name, check)
       : `${name} must be a JSON object`;
   }
+
   return undefined;
 };
 
@@ -170,9 +199,11 @@ const typeProblem = (
 export const problem: Check = (schema, value, name) => {
   if (schema.oneOf !== undefined) {
     const problems = schema.oneOf.map((option) => problem(option, value, name));
+
     return problems.includes(undefined)
       ? undefined
       : `${name} matches none of the allowed forms: ${problems.join("; ")}`;
   }
+
   return typeProblem(schema, value, name, problem);
 };

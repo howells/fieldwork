@@ -13,18 +13,24 @@ interface Props {
 const { id, initial = 0, label, tabs } = Astro.props;
 ---
 
-<div class="tab-strip relative flex min-h-[52px] items-center border-b border-rule bg-wash px-2 py-1" role="tablist" aria-label={label}>
+<div
+  class="tab-strip border-rule bg-wash relative flex min-h-[52px] items-center border-b px-2 py-1"
+  role="tablist"
+  aria-label={label}
+>
   <span aria-hidden="true" class="tab-indicator" data-tab-indicator></span>
   {tabs.map((tab, index) => (
     <button
       aria-controls={`${id}-panel-${index}`}
       aria-selected={index === initial ? "true" : "false"}
-      class="type-small relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-[6px] px-3 text-graphite transition-colors hover:text-ink aria-selected:bg-paper aria-selected:font-medium aria-selected:text-ink aria-selected:shadow-[0_0_0_1px_var(--color-rule)] md:h-9"
+      class="type-small text-graphite hover:text-ink aria-selected:bg-paper aria-selected:text-ink relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-[6px] px-3 transition-colors aria-selected:font-medium aria-selected:shadow-[0_0_0_1px_var(--color-rule)] md:h-9"
       id={`${id}-tab-${index}`}
       role="tab"
       tabindex={index === initial ? 0 : -1}
       type="button"
-    >{tab}</button>
+    >
+      {tab}
+    </button>
   ))}
 </div>
 
@@ -34,36 +40,50 @@ const { id, initial = 0, label, tabs } = Astro.props;
   bindAll("[data-provider-tabs]", (root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const indicator = root.querySelector<HTMLElement>("[data-tab-indicator]");
+
     // The highlight slides to a clicked tab; it jumps for the keyboard and
     // on resize, where motion would only lag behind.
     const place = (animate: boolean) => {
-      const current = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+      const current = tabs.find(
+        (tab) => tab.getAttribute("aria-selected") === "true"
+      );
+
       if (indicator === null || current === undefined) {
         return;
       }
+
       indicator.style.transitionDuration = animate ? "" : "0s";
       indicator.style.width = `${current.offsetWidth}px`;
       indicator.style.height = `${current.offsetHeight}px`;
       indicator.style.transform = `translate(${current.offsetLeft}px, ${current.offsetTop}px)`;
     };
+
     const select = (next: HTMLButtonElement, animate: boolean) => {
       for (const tab of tabs) {
         const selected = tab === next;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        const panel = root.querySelector<HTMLElement>(`#${tab.getAttribute("aria-controls") ?? ""}`);
+
+        const panel = root.querySelector<HTMLElement>(
+          `#${tab.getAttribute("aria-controls") ?? ""}`
+        );
+
         if (panel) {
           panel.hidden = !selected;
         }
       }
+
       place(animate);
       root.dispatchEvent(new Event("tabchange"));
     };
+
     const tablist = root.querySelector('[role="tablist"]');
+
     if (indicator !== null && tablist !== null) {
       new ResizeObserver(() => place(false)).observe(tablist);
       root.dataset.tabsReady = "";
     }
+
     for (const [index, tab] of tabs.entries()) {
       tab.addEventListener("click", (event) => select(tab, event.detail !== 0));
       tab.addEventListener("keydown", (event) => {
@@ -73,12 +93,16 @@ const { id, initial = 0, label, tabs } = Astro.props;
           ["End", tabs.length - 1],
           ["Home", 0],
         ]);
+
         const target = targets.get(event.key);
+
         if (target === undefined) {
           return;
         }
+
         event.preventDefault();
         const next = tabs[target];
+
         if (next) {
           select(next, false);
           next.focus();

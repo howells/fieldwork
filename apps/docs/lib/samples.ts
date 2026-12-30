@@ -132,13 +132,16 @@ session.raw;       // Kernel's own response`,
 
 for (const sample of HERO_SAMPLES) {
   const provider = PROVIDERS.find((entry) => entry.label === sample.label);
+
   if (provider === undefined) {
     throw new Error(`hero sample references unknown provider ${sample.label}`);
   }
+
   for (const match of sample.code.matchAll(/\bweb\.(?<method>\w+)\b/gu)) {
     const capability = CAPABILITIES.find(
       (name) => name === match.groups?.method
     );
+
     if (capability === undefined || !provider.supports[capability]) {
       throw new Error(
         `hero sample for ${sample.label} calls unsupported web.${match.groups?.method ?? ""}`

@@ -22,32 +22,43 @@ const pad = (text: string, width: number) =>
 
 export const routerCode = (routes: Routes, focus: string): string => {
   const uses = new Map<string, number>();
+
   for (const name of routes.values()) {
     uses.set(name, (uses.get(name) ?? 0) + 1);
   }
-  const shared = [...uses]
-    .filter(([, count]) => count > 1)
-    .map(([name]) => name);
+
+  const shared = [...uses].flatMap(([name, count]) =>
+    count > 1 ? [name] : []
+  );
+
   const lines: string[] = [];
+
   if (shared.length > 0) {
     lines.push("// one instance per provider");
+
     for (const name of shared) {
       lines.push(`const ${name}Adapter = ${name}();`);
     }
+
     lines.push("");
   }
+
   lines.push("const web = fieldwork({");
+
   if (routes.size === 0) {
     lines.push("  adapter: router({}),");
   } else {
     lines.push("  adapter: router({");
+
     for (const [capability, name] of routes) {
       lines.push(
         `    ${capability}: ${shared.includes(name) ? `${name}Adapter` : `${name}()`},`
       );
     }
+
     lines.push("  }),");
   }
+
   lines.push("});", "");
   const provider = routes.get(focus);
   const supports = `web.supports("${focus}");`;
@@ -57,5 +68,6 @@ export const routerCode = (routes: Routes, focus: string): string => {
     `${pad(supports, width)}// ${provider === undefined ? "false" : "true"}`,
     `${pad(providerFor, width)}// ${provider === undefined ? "undefined" : `"${provider}"`}`
   );
+
   return lines.join("\n");
 };

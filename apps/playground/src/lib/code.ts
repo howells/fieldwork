@@ -60,7 +60,6 @@ const ListSchema = z.array(z.json());
 const plain = (text: string): Token => ({ kind: "plain", text });
 const keyword = (text: string): Token => ({ kind: "keyword", text });
 
-/** A JSON value as a JavaScript literal, on one line. */
 /**
  * A JSON value as a JavaScript literal, on one line. A string equal to
  * `alias` is written as the variable `url` instead.
@@ -69,7 +68,9 @@ export const literal = (value: Json, alias?: string): Token[] => {
   if (alias !== undefined && value === alias) {
     return [plain("url")];
   }
+
   const list = ListSchema.safeParse(value);
+
   if (list.success) {
     return [
       plain("["),
@@ -80,12 +81,16 @@ export const literal = (value: Json, alias?: string): Token[] => {
       plain("]"),
     ];
   }
+
   const record = RecordSchema.safeParse(value);
+
   if (record.success) {
     const entries = Object.entries(record.data);
+
     if (entries.length === 0) {
       return [plain("{}")];
     }
+
     return [
       plain("{ "),
       ...entries.flatMap(([key, item], index) => [
@@ -97,7 +102,9 @@ export const literal = (value: Json, alias?: string): Token[] => {
       plain(" }"),
     ];
   }
+
   const text = JSON.stringify(value);
+
   return [
     { kind: z.string().safeParse(value).success ? "string" : "plain", text },
   ];
@@ -118,37 +125,49 @@ const methodOf = (call: CallState): string =>
  * The input the SDK received. The model sends null for options it leaves
  * out, and those never reach the call, so they are dropped here too.
  */
-const sentInput = (call: CallState): Record<string, Json> => {
+const sentInput = (call: CallState): Map<string, Json> => {
   const input = RecordSchema.safeParse(call.input);
+
   return input.success
-    ? Object.fromEntries(
-        Object.entries(input.data).filter(([, value]) => value !== null)
-      )
-    : {};
+    ? new Map(Object.entries(input.data).filter(([, value]) => value !== null))
+    : new Map<string, Json>();
+};
+
+/** Keep positional arguments in SDK order and options in the order supplied. */
+const argumentsOf = (call: CallState) => {
+  const values = sentInput(call);
+  const leading: [string, Json][] = [];
+
+  for (const key of POSITIONAL.get(call.tool) ?? []) {
+    const value = values.get(key);
+
+    if (value !== undefined) {
+      leading.push([key, value]);
+      values.delete(key);
+    }
+  }
+
+  return { leading, options: [...values] };
 };
 
 const callLines = (call: CallState, name: string, alias?: string): Line[] => {
-  const values = sentInput(call);
-  const positional = POSITIONAL.get(call.tool) ?? [];
-  const leading = positional.flatMap((key) => {
-    const value = values[key];
-    return value === undefined ? [] : [literal(value, alias)];
-  });
-  const options = Object.entries(values).filter(
-    ([key]) => !positional.includes(key)
-  );
+  const { leading, options } = argumentsOf(call);
+
   const head: Token[] = [
     keyword("const"),
     plain(` ${name} = `),
     keyword("await"),
     plain(` web.${methodOf(call)}(`),
   ];
-  const args = leading.flatMap((tokens, index) => [
+
+  const args = leading.flatMap(([, value], index) => [
     ...(index > 0 ? [plain(", ")] : []),
-    ...tokens,
+    ...literal(value, alias),
   ]);
+
   const optionTokens =
     options.length === 0 ? [] : literal(Object.fromEntries(options), alias);
+
   const oneLine: Line = [
     ...head,
     ...args,
@@ -156,9 +175,11 @@ const callLines = (call: CallState, name: string, alias?: string): Line[] => {
     ...optionTokens,
     plain(");"),
   ];
+
   if (width(oneLine) <= MAX_WIDTH || options.length === 0) {
     return [oneLine];
   }
+
   return [
     [...head, ...args, plain(args.length > 0 ? ", {" : "{")],
     ...options.map(([key, value]) => [
@@ -174,6 +195,7 @@ const callLines = (call: CallState, name: string, alias?: string): Line[] => {
 const routerLines = (calls: readonly CallState[]): Line[] => {
   const routes = new Map(calls.map((call) => [call.capability, call.provider]));
   const entries = [...routes].toSorted(([a], [b]) => a.localeCompare(b));
+
   return [
     [
       keyword("const"),
@@ -192,18 +214,23 @@ export const codeFor = (calls: readonly CallState[], url?: string): Line[] => {
   if (calls.length === 0) {
     return [];
   }
+
   const used = new Map<string, number>();
+
   const body = calls.flatMap((call) => {
     const base = NAMES.get(call.capability) ?? "result";
     const seen = (used.get(base) ?? 0) + 1;
     used.set(base, seen);
+
     return callLines(call, seen === 1 ? base : `${base}${seen}`, url);
   });
+
   const usesUrl =
     url !== undefined &&
-    calls.some((call) =>
-      JSON.stringify(call.input).includes(JSON.stringify(url))
+    body.some((line) =>
+      line.some((token) => token.kind === "plain" && token.text === "url")
     );
+
   const head: Line[] = usesUrl
     ? [
         [
@@ -215,6 +242,7 @@ export const codeFor = (calls: readonly CallState[], url?: string): Line[] => {
         [],
       ]
     : [];
+
   return [...head, ...routerLines(calls), [], ...body];
 };
 
@@ -226,6 +254,7 @@ const SHORT = 28;
 
 const argument = (key: string, value: Json): string => {
   const text = JSON.stringify(value);
+
   return z.string().safeParse(value).success && text.length <= SHORT
     ? text
     : key;
@@ -236,19 +265,18 @@ const argument = (key: string, value: Json): string => {
  * `search("HAY Mags sofa", { country: "GB" })`, `readMany(urls, { query })`.
  */
 export const signature = (call: CallState): string => {
-  const values = sentInput(call);
-  const positional = POSITIONAL.get(call.tool) ?? [];
-  const leading = positional
-    .filter((key) => values[key] !== undefined)
-    .map((key) => argument(key, values[key] ?? null));
-  const options = Object.entries(values)
-    .filter(([key]) => !positional.includes(key))
-    .map(([key, value]) => {
-      const shown = argument(key, value);
-      return shown === key ? key : `${key}: ${shown}`;
-    });
-  const rest = options.length === 0 ? [] : [`{ ${options.join(", ")} }`];
-  return `${methodOf(call)}(${[...leading, ...rest].join(", ")})`;
+  const { leading, options } = argumentsOf(call);
+  const args = leading.map(([key, value]) => argument(key, value));
+
+  const named = options.map(([key, value]) => {
+    const shown = argument(key, value);
+
+    return shown === key ? key : `${key}: ${shown}`;
+  });
+
+  const rest = named.length === 0 ? [] : [`{ ${named.join(", ")} }`];
+
+  return `${methodOf(call)}(${[...args, ...rest].join(", ")})`;
 };
 
 /** The reads a compare ran, one adapter each, as code. */

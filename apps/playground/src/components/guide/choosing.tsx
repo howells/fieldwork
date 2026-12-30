@@ -1,10 +1,10 @@
 // How to choose: the rules in order.
 import { GUIDE_RULES } from "@guide/tool-guide";
 
-import { GuidePage } from "./guide-page";
+import { GuideArticle } from "./guide-article";
 
 export const Choosing = () => (
-  <GuidePage
+  <GuideArticle
     lead={<p>Choose the output, then how to reach the source.</p>}
     title="How to choose"
   >
@@ -22,5 +22,5 @@ export const Choosing = () => (
         </li>
       ))}
     </ol>
-  </GuidePage>
+  </GuideArticle>
 );

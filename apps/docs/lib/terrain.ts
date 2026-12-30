@@ -16,11 +16,13 @@ export interface Hill {
 /** Deterministic randomness, so a seed always draws the same landscape. */
 const mulberry32 = (seed: number) => {
   let state = seed >>> 0;
+
   return () => {
     state = (state + 0x6d_2b_79_f5) >>> 0;
     let t = state;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 };
@@ -32,15 +34,18 @@ const mulberry32 = (seed: number) => {
  */
 export const landscape = (seed: number): Hill[] => {
   const random = mulberry32(seed * 7919 + 17);
+
   const main: Hill = {
     height: 1.25,
     spread: 0.11 + random() * 0.03,
     x: 0.6 + (random() - 0.5) * 0.14,
     y: 0.34 + (random() - 0.5) * 0.12,
   };
+
   const others = Array.from({ length: 3 }, (_, index): Hill => {
     const angle = (index / 3) * Math.PI * 2 + random() * 1.4;
     const reach = 0.3 + random() * 0.14;
+
     return {
       height: 0.55 + random() * 0.35,
       spread: 0.06 + random() * 0.04,
@@ -48,12 +53,14 @@ export const landscape = (seed: number): Hill[] => {
       y: main.y + Math.sin(angle) * reach * 0.8,
     };
   });
+
   return [main, ...others];
 };
 
 export const lerpHills = (from: Hill[], to: Hill[], p: number): Hill[] =>
   to.map((hill, index) => {
     const start = from[index] ?? hill;
+
     return {
       height: start.height + (hill.height - start.height) * p,
       spread: start.spread + (hill.spread - start.spread) * p,
@@ -95,9 +102,11 @@ export const sampleField = ({
   const rows = Math.ceil(height / CELL) + 1;
   const values = new Float32Array(columns * rows);
   const scale = Math.max(width, height);
+
   const placed = hills.map((hill, index) => {
     // Each hill wanders on its own slow loop, a few pixels at a time.
     const phase = index * 1.7;
+
     return {
       height: hill.height,
       spread2: (hill.spread * scale) ** 2,
@@ -105,27 +114,34 @@ export const sampleField = ({
       y: hill.y * height + Math.cos(time * 0.04 + phase * 1.3) * scale * 0.014,
     };
   });
+
   const pointerSpread2 = (scale * 0.05) ** 2;
+
   for (let row = 0; row < rows; row += 1) {
     const py = row * CELL;
+
     for (let column = 0; column < columns; column += 1) {
       const px = column * CELL;
       const wx = px + Math.sin(py / 97 + time * 0.03) * 16;
       const wy = py + Math.cos(px / 113 - time * 0.025) * 14;
       let value = 0;
+
       for (const hill of placed) {
         const dx = wx - hill.x;
         const dy = wy - hill.y;
         value += hill.height / (1 + (dx * dx + dy * dy) / hill.spread2);
       }
+
       if (pointer !== null && pointer.height > 0.001) {
         const dx = px - pointer.x;
         const dy = py - pointer.y;
         value += pointer.height / (1 + (dx * dx + dy * dy) / pointerSpread2);
       }
+
       values[row * columns + column] = value;
     }
   }
+
   return { columns, rows, values };
 };
 
@@ -163,23 +179,29 @@ export const contourSegments = (
   level: number
 ): Segment[] => {
   const segments: Segment[] = [];
+
   const at = (column: number, row: number) =>
     values[row * columns + column] ?? 0;
+
   const cross = (a: number, b: number) => (level - a) / (b - a);
+
   for (let row = 0; row < rows - 1; row += 1) {
     for (let column = 0; column < columns - 1; column += 1) {
       const tl = at(column, row);
       const tr = at(column + 1, row);
       const br = at(column + 1, row + 1);
       const bl = at(column, row + 1);
+
       const code =
         (tl > level ? 8 : 0) |
         (tr > level ? 4 : 0) |
         (br > level ? 2 : 0) |
         (bl > level ? 1 : 0);
+
       const pairs = CASES[code] ?? [];
       const x = column * CELL;
       const y = row * CELL;
+
       // Where the level crosses each edge: top, right, bottom, left.
       const edges = [
         x + cross(tl, tr) * CELL,
@@ -191,6 +213,7 @@ export const contourSegments = (
         x,
         y + cross(tl, bl) * CELL,
       ];
+
       for (let index = 0; index < pairs.length; index += 2) {
         const from = (pairs[index] ?? 0) * 2;
         const to = (pairs[index + 1] ?? 0) * 2;
@@ -203,5 +226,6 @@ export const contourSegments = (
       }
     }
   }
+
   return segments;
 };

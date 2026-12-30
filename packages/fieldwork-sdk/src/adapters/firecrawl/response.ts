@@ -74,6 +74,7 @@ const languageCode = (value: string | undefined): string | undefined =>
 const excerptsOf = (data: PageDataBlock): string[] | undefined => {
   const { list, text } = data.highlights;
   const highlights = text === undefined ? some(list) : [text];
+
   return highlights ?? (data.answer === undefined ? undefined : [data.answer]);
 };
 
@@ -95,6 +96,7 @@ export const toPage = (
   topNotes: readonly string[] = []
 ): Omit<Page, "raw"> => {
   const { metadata } = data;
+
   return compact({
     author: metadata.author,
     description: metadata.description,
@@ -124,6 +126,7 @@ const price = (item: PriceBlock): Price | undefined => {
     currency: item.currency,
     formatted: item.formatted,
   });
+
   return Object.keys(result).length > 0 ? result : undefined;
 };
 
@@ -148,6 +151,7 @@ const toVariant = (variant: VariantBlock): ProductVariant => {
       item === undefined ? [] : [[key, item]]
     )
   );
+
   return compact({
     availability: variant.availability.text,
     gtin: gtin(variant),
@@ -165,11 +169,13 @@ const toVariant = (variant: VariantBlock): ProductVariant => {
 /** The variants' images without repeats, by URL. Used when the product lists none of its own. */
 const allImages = (variants: ProductVariant[]): ProductImage[] | undefined => {
   const seen = new Map<string, ProductImage>();
+
   for (const image of variants.flatMap((variant) => variant.images ?? [])) {
     if (!seen.has(image.url)) {
       seen.set(image.url, image);
     }
   }
+
   return seen.size > 0 ? [...seen.values()] : undefined;
 };
 
@@ -178,10 +184,13 @@ export const toProduct = (
   body: ScrapeBody
 ): Omit<Product, "raw"> | undefined => {
   const { product } = body.data;
+
   if (product === undefined) {
     return undefined;
   }
+
   const variants = product.variants.map((variant) => toVariant(variant));
+
   return compact({
     brand: product.brand,
     category: product.category,
@@ -219,8 +228,10 @@ const paperItem = (paper: PaperBlock): SearchResult => {
   const paperId = paper.paperId ?? "";
   const primary = paper.primaryId ?? paperId;
   const colon = primary.indexOf(":");
+
   const resolve =
     colon > 0 ? PAPER_URLS.get(primary.slice(0, colon)) : undefined;
+
   return compact({
     kind: "research",
     score: paper.score,
@@ -236,6 +247,7 @@ const paperItem = (paper: PaperBlock): SearchResult => {
 const imageItems = (found: readonly ImageItemBlock[]): ImageResult[] =>
   found.flatMap((image) => {
     const { imageUrl: url } = image;
+
     return url === undefined
       ? []
       : [
@@ -260,6 +272,7 @@ const searchMeta = (body: SearchBody) =>
 /** The results of a search, web then news then papers; the caller adds `raw`. Images are kept apart in `images`. */
 export const searchResult = (body: SearchBody): Omit<SearchResponse, "raw"> => {
   const { data } = body;
+
   return compact({
     images: data.images === undefined ? undefined : imageItems(data.images),
     meta: searchMeta(body),
@@ -294,6 +307,7 @@ const BATCH_STATES: JobStates = {
   missingIsRunning: true,
   running: ["scraping"],
 };
+
 const AGENT_STATES: JobStates = {
   done: ["completed"],
   failed: ["failed", "cancelled"],
@@ -308,10 +322,12 @@ export const batchState = (
   entry: BatchBlock
 ): BatchBlock | undefined => {
   const { status } = entry.value;
+
   const state = jobState(provider, id, BATCH_STATES, {
     original: entry.original,
     value: status,
   });
+
   if (state === "failed") {
     throw new FieldworkError(
       "JobFailed",
@@ -319,6 +335,7 @@ export const batchState = (
       { cause: entry.original, provider }
     );
   }
+
   return state === "done" ? entry : undefined;
 };
 
@@ -332,11 +349,14 @@ export const researchState = (
   entry: AgentRunBlock
 ): AgentRunBlock | undefined => {
   const status = entry.value;
+
   const state = jobState(provider, id, AGENT_STATES, {
     original: entry.original,
     value: status.status,
   });
+
   const hasPartial = status.partial !== undefined && status.partial !== null;
+
   if (state === "failed" && !(status.status === "failed" && hasPartial)) {
     throw new FieldworkError(
       "JobFailed",
@@ -344,6 +364,7 @@ export const researchState = (
       { cause: entry.original, provider }
     );
   }
+
   return state === "running" ? undefined : entry;
 };
 
@@ -361,6 +382,7 @@ export const researchResult = (
   const run = entry.value;
   const stopped = run.status === "failed";
   const status: RunStatus = stopped ? "partial" : "completed";
+
   return compact({
     continuationId: run.threadId ?? started.value.threadId,
     id,
@@ -400,13 +422,16 @@ export const actResult = (
 ): ActResult => {
   const result = entry.value;
   const stdout = result.stdout ?? "";
+
   const failure =
     result.success === false
       ? "firecrawl reported that the script did not succeed"
       : undefined;
+
   // The documented `result` repeats stdout; it is a value only when it differs.
   const repeated =
     result.result === "" || result.result === null || result.result === stdout;
+
   return compact({
     error: result.error ?? failure,
     exitCode: result.exitCode,
@@ -426,6 +451,7 @@ export const actResult = (
 /** An open browser session. Throws `ProviderError` when Firecrawl returned no id. */
 export const browserSession = (entry: SessionBlock): BrowserSession => {
   const session = entry.value;
+
   return compact({
     cdpUrl: session.cdpUrl,
     expiresAt: session.expiresAt,
@@ -439,11 +465,14 @@ export const browserSession = (entry: SessionBlock): BrowserSession => {
 const documentBlocks = (pages: readonly ParsePageBlock[]): DocumentBlock[] =>
   pages.flatMap((entry) => {
     const page = entry.pageNumber;
+
     if (page === undefined) {
       return [];
     }
+
     return entry.items.map((item) => {
       const [x0, y0, x1, y1] = item.bbox;
+
       return compact({
         box:
           item.bbox.length === 4 &&
@@ -463,6 +492,7 @@ const documentBlocks = (pages: readonly ParsePageBlock[]): DocumentBlock[] =>
 /** A parsed document; the caller adds `raw`. */
 export const parseResult = (body: ParseBody): Omit<ParsedDocument, "raw"> => {
   const { data } = body;
+
   return compact({
     blocks: data.blocks && documentBlocks(data.blocks),
     markdown: data.markdown ?? "",
@@ -481,21 +511,26 @@ const watching = (monitor: MonitorBlock["value"]): string | undefined => {
   if (monitor.goal !== undefined) {
     return monitor.goal;
   }
+
   const watched = monitor.targets.flatMap((target) => {
     if (target.type === "scrape") {
       return target.urls;
     }
+
     if (target.type === "crawl") {
       return [target.url];
     }
+
     return target.queries;
   });
+
   return watched.filter((item) => item !== undefined).join(", ") || undefined;
 };
 
 /** A monitor. `schedule` is its cron expression, else Firecrawl's text for it. */
 export const monitorInfo = (entry: MonitorBlock): MonitorInfo => {
   const monitor = entry.value;
+
   return compact({
     createdAt: monitor.createdAt,
     id: requireJobId(provider, monitor.id),
@@ -515,14 +550,18 @@ export const monitorInfo = (entry: MonitorBlock): MonitorInfo => {
 const checkEvent = (entry: CheckBlock): MonitorEvent => {
   const check = entry.value;
   const { summary } = check;
+
   const counts = (["changed", "new", "removed", "error"] as const).flatMap(
     (key) => {
       const count = summary[key];
+
       return count === undefined ? [] : [`${count} ${key}`];
     }
   );
+
   const pages = summary.totalPages;
   const of = pages === undefined ? "" : ` of ${pages} pages`;
+
   return compact({
     at:
       check.finishedAt ??

@@ -19,12 +19,14 @@ const product = (id: string, url: string): CallState => ({
 describe("the task's product", () => {
   it("keeps the requested product after a competitor is read", () => {
     const calls = [product("target", TARGET), product("competitor", OTHER)];
+
     expect(productOf(calls, TARGET)?.call.id).toBe("target");
     expect(productOf(calls, OTHER)?.call.id).toBe("competitor");
   });
 
   it("does not substitute a competitor when the requested product failed", () => {
     const failed = { ...product("target", TARGET), status: "failed" } as const;
+
     expect(
       productOf([failed, product("other", OTHER)], TARGET)
     ).toBeUndefined();
@@ -35,11 +37,13 @@ describe("the task's product", () => {
       ...product("invalid", TARGET),
       output: { variants: null },
     };
+
     const calls = [
       product("first", TARGET),
       product("latest", TARGET),
       invalid,
     ];
+
     expect(productOf(calls, TARGET)?.call.id).toBe("latest");
   });
 

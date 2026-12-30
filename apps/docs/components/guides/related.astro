@@ -4,15 +4,26 @@ interface Props {
   title?: string;
   wide?: boolean;
 }
+
 const { links, title, wide } = Astro.props;
 ---
 
-<nav data-pagefind-ignore aria-label={title ?? "Related guides"} class:list={["home-wrap guide-related", { wide: wide || !title }]}>
+<nav
+  data-pagefind-ignore
+  aria-label={title ?? "Related guides"}
+  class:list={["home-wrap guide-related", { wide: wide || !title }]}
+>
   {title && <h2 class="type-subhead">{title}</h2>}
   <ul class="type-body">
     {links.map(({ href, label, note }) => (
       <li>
-        <a href={href} download={href.endsWith(".json") || href.endsWith(".pdf")} class="font-medium">{label}</a>
+        <a
+          href={href}
+          download={href.endsWith(".json") || href.endsWith(".pdf")}
+          class="font-medium"
+        >
+          {label}
+        </a>
         {note && <span class="text-graphite">{note}</span>}
       </li>
     ))}
@@ -38,7 +49,11 @@ const { links, title, wide } = Astro.props;
     padding-block: 16px;
     border-bottom: 1px solid var(--color-rule);
   }
-  li a::after { content: ""; position: absolute; inset: 0; }
+  li a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
   @media (width >= 48rem) {
     .guide-related:not(.wide) {
       grid-template-columns: minmax(0, 400fr) minmax(0, 784fr);

@@ -17,6 +17,7 @@ interface ClientConfig {
   fetch: typeof fetch;
   retries: 0;
 }
+
 const CALL_OPTIONS = { retries: 0, timeout: 120_000 };
 const LLAMA_POLL = /^\/api\/v2\/parse\/[^/]+$/u;
 const REDUCTO_POLL = /^\/job\/[^/]+$/u;
@@ -25,6 +26,7 @@ export interface ExecutionResult {
   result: BenchResult;
   polls: number;
 }
+
 export type Executor = (entry: PlanEntry) => Promise<ExecutionResult>;
 
 const search = async (
@@ -37,6 +39,7 @@ const search = async (
     ...testCase.options,
     limit: testCase.limit,
   };
+
   switch (provider) {
     case "exa": {
       return await FACTORIES.exa(config).operations.search(
@@ -44,60 +47,70 @@ const search = async (
         options
       );
     }
+
     case "firecrawl": {
       return await FACTORIES.firecrawl(config).operations.search(
         testCase.query,
         options
       );
     }
+
     case "tavily": {
       return await FACTORIES.tavily(config).operations.search(
         testCase.query,
         options
       );
     }
+
     case "parallel": {
       return await FACTORIES.parallel(config).operations.search(
         testCase.query,
         options
       );
     }
+
     case "perplexity": {
       return await FACTORIES.perplexity(config).operations.search(
         testCase.query,
         options
       );
     }
+
     case "brave": {
       return await FACTORIES.brave(config).operations.search(
         testCase.query,
         options
       );
     }
+
     case "browserbase": {
       return await FACTORIES.browserbase(config).operations.search(
         testCase.query,
         { ...CALL_OPTIONS, limit: testCase.limit }
       );
     }
+
     case "serpapi": {
       return await FACTORIES.serpapi(config).operations.search(testCase.query, {
         ...CALL_OPTIONS,
         ...testCase.options,
       });
     }
+
     case "dataforseo": {
       return await FACTORIES.dataforseo(config).operations.search(
         testCase.query,
         { ...CALL_OPTIONS, ...testCase.options, depth: 10 }
       );
     }
+
     case "kernel":
     case "llamaparse":
     case "reducto": {
       throw new Error(`${provider} has no search capability`);
     }
   }
+
   throw new Error("Unknown search provider");
 };
 
@@ -110,30 +123,36 @@ const read = async (
     case "exa": {
       return await FACTORIES.exa(config).operations.read(url, CALL_OPTIONS);
     }
+
     case "firecrawl": {
       return await FACTORIES.firecrawl(config).operations.read(
         url,
         CALL_OPTIONS
       );
     }
+
     case "tavily": {
       return await FACTORIES.tavily(config).operations.read(url, CALL_OPTIONS);
     }
+
     case "parallel": {
       return await FACTORIES.parallel(config).operations.read(
         url,
         CALL_OPTIONS
       );
     }
+
     case "browserbase": {
       return await FACTORIES.browserbase(config).operations.read(
         url,
         CALL_OPTIONS
       );
     }
+
     case "kernel": {
       return await FACTORIES.kernel(config).operations.read(url, CALL_OPTIONS);
     }
+
     case "brave":
     case "serpapi":
     case "dataforseo":
@@ -143,6 +162,7 @@ const read = async (
       throw new Error(`${provider} has no read capability`);
     }
   }
+
   throw new Error("Unknown read provider");
 };
 
@@ -159,18 +179,21 @@ const parse = async (
         pages: true,
       });
     }
+
     case "llamaparse": {
       return await FACTORIES.llamaparse(config).operations.parse(document, {
         ...CALL_OPTIONS,
         wordBoxes: true,
       });
     }
+
     case "reducto": {
       return await FACTORIES.reducto(config).operations.parse(document, {
         ...CALL_OPTIONS,
         wordBoxes: true,
       });
     }
+
     case "exa":
     case "tavily":
     case "parallel":
@@ -183,6 +206,7 @@ const parse = async (
       throw new Error(`${provider} has no parse capability`);
     }
   }
+
   throw new Error("Unknown parse provider");
 };
 
@@ -206,14 +230,19 @@ export const createExecutor =
   ): Executor =>
   async (entry) => {
     const apiKey = keys.get(entry.provider);
+
     if (apiKey === undefined || entry.status !== "ready") {
       throw new Error("Executor requires a ready pair with a key");
     }
+
     let polls = 0;
+
     const trackedFetch: typeof fetch = async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input);
+
       const method =
         init?.method ?? (input instanceof Request ? input.method : "GET");
+
       if (
         method === "GET" &&
         ((entry.provider === "llamaparse" && LLAMA_POLL.test(url.pathname)) ||
@@ -221,21 +250,27 @@ export const createExecutor =
       ) {
         polls += 1;
       }
+
       return await transport(input, init);
     };
+
     const config: ClientConfig = { apiKey, fetch: trackedFetch, retries: 0 };
+
     try {
       const { testCase } = entry;
       let result: BenchResult;
+
       switch (testCase.suite) {
         case "search": {
           result = await search(entry.provider, config, testCase);
           break;
         }
+
         case "read": {
           result = await read(entry.provider, config, testCase.url);
           break;
         }
+
         case "parse": {
           const data = await readFile(path.join(PDF_DIRECTORY, testCase.file));
           result = await parse(entry.provider, config, {
@@ -245,6 +280,7 @@ export const createExecutor =
           break;
         }
       }
+
       return { polls, result };
     } catch (error) {
       throw new ExecutionFailureError(error, polls);

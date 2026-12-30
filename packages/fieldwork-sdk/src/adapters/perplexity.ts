@@ -77,19 +77,23 @@ const search = async (
 ): Promise<SearchResponse> => {
   const { call, rest: o } = callSettings(options);
   const queries = [query, ...(o.queries ?? [])];
+
   if (queries.length > MAX_QUERIES) {
     throw invalidRequest(
       provider,
       `search takes at most ${MAX_QUERIES} queries in one request, got ${queries.length}`
     );
   }
+
   const maxResults = o.searchType === "people" ? 50 : 20;
+
   if (o.limit !== undefined && o.limit > maxResults) {
     throw invalidRequest(
       provider,
       'search returns at most 20 results, or 50 when searchType is "people"'
     );
   }
+
   const response = await raw.request("POST", "/search", {
     ...call,
     body: compact({
@@ -103,7 +107,9 @@ const search = async (
       ...filterFields(o),
     }),
   });
+
   const body = z.parse(SearchBodySchema, response);
+
   return {
     meta: meta({ requestId: body.id }),
     raw: response,
@@ -130,6 +136,7 @@ const answer = async <T>(
   options: PerplexityAnswerOptions<T> = {}
 ): Promise<Answer<T>> => {
   const { call, rest: o } = callSettings(options);
+
   const run = z.parse(
     AgentRun,
     await raw.request("POST", "/v1/agent", {
@@ -143,11 +150,14 @@ const answer = async <T>(
       }),
     })
   );
+
   const read = readResponse(run.value);
   const { status } = run.value;
+
   if (status === "failed" || status === "cancelled" || !read.text) {
     throw responseError(run);
   }
+
   return compact({
     answer: read.text,
     citations: read.cited,
@@ -217,6 +227,7 @@ const research = async <T>(
   options: PerplexityResearchOptions<T> = {}
 ): Promise<Research<T>> => {
   const { call, rest: o } = callSettings(options);
+
   return await runJob(
     provider,
     {
@@ -225,6 +236,7 @@ const research = async <T>(
           AgentRun,
           await raw.request("GET", `/v1/agent/${segment(id)}`, request)
         );
+
         // A failed run is finished too: `finish` throws its error.
         return jobState(provider, id, RESEARCH_STATES, {
           original: found.original,
@@ -236,9 +248,11 @@ const research = async <T>(
       finish: async (run, id) => {
         const { status } = run.value;
         const read = readResponse(run.value);
+
         if (status === "failed" || !read.text) {
           throw responseError(run, id);
         }
+
         return compact({
           continuationId: id,
           id,
@@ -275,6 +289,7 @@ const decide = async (
   options: PerplexityDecideOptions = {}
 ): Promise<Decisions> => {
   const { call, rest: o } = callSettings(options);
+
   const response = await raw.request("POST", "/v1/decisions", {
     ...call,
     body: {
@@ -288,21 +303,26 @@ const decide = async (
       state: decisionState(context),
     },
   });
+
   const body = z.parse(DecisionsResponse, response);
   const answers: Record<string, DecisionAnswer> = {};
   const unanswered: string[] = [];
+
   for (const [name, question] of Object.entries(questions)) {
     // Own keys only, so a question named like an Object method is not answered by it.
     const found = Object.hasOwn(body.answers, name)
       ? body.answers[name]
       : undefined;
+
     const decided = found && decisionAnswer(found, question);
+
     if (decided === undefined) {
       unanswered.push(name);
     } else {
       answers[name] = decided;
     }
   }
+
   if (unanswered.length > 0) {
     throw new FieldworkError(
       "ProviderError",
@@ -310,7 +330,9 @@ const decide = async (
       { cause: response, provider }
     );
   }
+
   const { usage } = body;
+
   return {
     answers,
     citations: [],

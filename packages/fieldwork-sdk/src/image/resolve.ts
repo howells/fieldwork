@@ -229,10 +229,12 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
   };
 
   const protocols = new Set(["http:", "https:"]);
+
   /** Parses `value` against `base` and returns it only when it is http or https. */
   const httpUrl = (value: string, base?: string): URL | undefined => {
     try {
       const candidate = new URL(value, base);
+
       return protocols.has(candidate.protocol) ? candidate : undefined;
     } catch {
       return undefined;
@@ -243,15 +245,18 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
   const rewrite = (pattern: Pattern, input: string, origin: string): string => {
     let current = input;
     const { extract, strip, suffixes } = pattern;
+
     if (extract !== undefined && extract.pattern.test(current)) {
       const extracted = httpUrl(
         current.replace(extract.pattern, extract.replacement),
         `${origin}/`
       );
+
       if (extracted !== undefined) {
         current = extracted.href;
       }
     }
+
     if (strip !== undefined) {
       // Each parameter goes, keeping the `?` that opened the query so the next parameter still follows one.
       for (const rule of strip) {
@@ -259,10 +264,13 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
           match.startsWith("?") ? "?" : ""
         );
       }
+
       current = current.replace(/\?&+/u, "?").replace(/[?&]+(?=#|$)/u, "");
     }
+
     if (suffixes !== undefined) {
       const rewritten = httpUrl(current);
+
       if (rewritten !== undefined) {
         for (const suffix of suffixes) {
           rewritten.pathname = rewritten.pathname.replace(
@@ -270,9 +278,11 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
             "$<extension>"
           );
         }
+
         current = rewritten.href;
       }
     }
+
     return current;
   };
 
@@ -280,36 +290,45 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
   // and the optimizer refuses a URL without its `w` and `q`, so unwrap it
   // rather than strip them, then resolve the image it wraps.
   const page = httpUrl(url);
+
   if (page === undefined) {
     return { url, verified: true };
   }
+
   const wrapped = /\/_(?:next|vercel)\/image$/u.test(page.pathname)
     ? page.searchParams.get("url")?.trim()
     : undefined;
+
   const unwrapped =
     wrapped !== undefined && wrapped !== ""
       ? httpUrl(wrapped, page.origin)
       : undefined;
+
   // An optimizer URL that wraps no web image is the page's own: stripping its
   // `w` and `q` would break it.
   if (wrapped !== undefined && unwrapped === undefined) {
     return { url, verified: true };
   }
+
   const source = unwrapped === undefined ? url : unwrapped.href;
   const parsed = unwrapped ?? page;
   const host = parsed.hostname.toLowerCase();
   const href = parsed.href.toLowerCase();
+
   /** Whether a `where` token names this URL. */
   const applies = (token: string) => {
     if (token.includes("/")) {
       return href.includes(token);
     }
+
     if (token.startsWith(".")) {
       return host.endsWith(token);
     }
+
     if (token.endsWith(".")) {
       return host.startsWith(token);
     }
+
     return host === token || host.endsWith(`.${token}`);
   };
 
@@ -318,9 +337,11 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
     const current = rewrite(pattern, source, parsed.origin);
     const named = pattern.size?.exec(current)?.groups;
     const hasSize = named?.width !== undefined && named.height !== undefined;
+
     if (current === source && !hasSize) {
       return undefined;
     }
+
     return {
       url: current,
       verified: current === url,
@@ -335,10 +356,13 @@ export const resolveOriginal = (url: string): ResolvedOriginal => {
     if (pattern !== GENERIC && !pattern.where.some(applies)) {
       continue;
     }
+
     const resolved = resolveWith(pattern);
+
     if (resolved !== undefined) {
       return resolved;
     }
   }
+
   return { url: source, verified: source === url };
 };

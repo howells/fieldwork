@@ -28,6 +28,7 @@ const schemaOf = (
     jsonSchema: { input: () => schema, output: () => schema },
     validate: (value) => {
       const parsed = z.safeParse(Arguments, value);
+
       return parsed.success
         ? { value: parsed.data }
         : { issues: [{ message: "Input must be a JSON object" }] };
@@ -88,6 +89,7 @@ export const registerTool = (
           input,
           context.mcpReq.signal
         );
+
         return {
           _meta: meta,
           content: [

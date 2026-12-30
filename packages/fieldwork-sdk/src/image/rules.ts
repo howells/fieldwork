@@ -62,9 +62,11 @@ const shownArea = (candidates: ImageCandidate[], content: ImageCandidate[]) => {
   const boxes = content.flatMap(({ context }) =>
     context?.layout === undefined ? [] : [context.layout]
   );
+
   if (boxes.length === 0) {
     return UNSHOWN_BOX;
   }
+
   const best = greatest(
     boxes.map(
       (layout) =>
@@ -72,9 +74,11 @@ const shownArea = (candidates: ImageCandidate[], content: ImageCandidate[]) => {
         (1 + Math.max(0, layout.top + layout.height - FOLD) / DEPTH)
     )
   );
+
   if (best > 0) {
     return best;
   }
+
   return candidates.some((candidate) => candidate.context === undefined)
     ? UNSHOWN_BOX
     : undefined;
@@ -85,6 +89,7 @@ const areaOf = (candidates: ImageCandidate[], top: ImageCandidate) => {
   if (top.width !== undefined && top.height !== undefined) {
     return top.width * top.height;
   }
+
   return candidates.every((candidate) => SHARING.has(candidate.source))
     ? SHARING_AREA
     : UNSIZED_AREA;
@@ -95,10 +100,12 @@ const contentWeight = (content: ImageCandidate[]) => {
   const figure = content.some(
     (candidate) => candidate.context?.figure === true
   );
+
   const alt = content.some(
     (candidate) =>
       candidate.context !== undefined && candidate.context.alt !== ""
   );
+
   return (figure ? 1.5 : 1) * (alt ? 1.2 : 1);
 };
 
@@ -112,9 +119,11 @@ const sharingWeight = (candidates: ImageCandidate[], top: ImageCandidate) => {
   if (!candidates.some((candidate) => SHARING.has(candidate.source))) {
     return 1;
   }
+
   if (SITE_CARD.test(pathnameOf(top.url))) {
     return 0.01;
   }
+
   return candidates.some(
     (candidate) =>
       !SHARING.has(candidate.source) && candidate.source !== "json-ld"
@@ -139,6 +148,7 @@ export const judge = (
 ): number | undefined => {
   const dom = candidates.filter((candidate) => candidate.context !== undefined);
   const content = dom.filter((candidate) => candidate.context?.chrome !== true);
+
   if (
     (dom.length > 0 && content.length === 0) ||
     SVG_PATH.test(pathnameOf(top.url)) ||
@@ -147,15 +157,19 @@ export const judge = (
   ) {
     return undefined;
   }
+
   const area = rendered
     ? shownArea(candidates, content)
     : areaOf(candidates, top);
+
   if (area === undefined) {
     return undefined;
   }
+
   const lcp = content.some(
     (candidate) => candidate.context?.layout?.lcp === true
   );
+
   return (
     area *
     contentWeight(content) *

@@ -35,38 +35,51 @@ const providers = [
 <Hero contours="link" size="min(8.6cqw, 124px)" phoneSize="16.5cqw">
   <Fragment slot="title">SerpApi vs <br />DataForSEO</Fragment>
   <div class="halves">
-    {
-      providers.map((provider) => (
-        <div class={`provider ${provider.id}`}>
-          <div class="inset intro">
-            <h2 class="type-metric">{provider.title}</h2>
-            <p class="prose-note type-prose">{provider.text}</p>
-          </div>
-          <figure>
-            <div class="stage">
-              <picture>
-                <source media="(width < 48rem)" srcset="/guides/chart-link-rings-phone.svg" width="390" height="1140" />
-                <img src="/guides/chart-link-rings.svg" alt={provider.alt} width="1440" height="1000" />
-              </picture>
-              {provider.ranks.map((rank) => (
-                <span class={`badge rank-${rank} type-diagram font-medium`} aria-hidden="true">
-                  {rank}
-                </span>
-              ))}
-              <ul>
-                {provider.sites.map((site) => (
-                  <li class={`site ${site.id}`}>
-                    <span class="name type-legend">{site.name}</span>
-                    <span class="detail type-diagram">{site.detail}</span>
-                    {"more" in site && <span class="detail type-diagram">{site.more}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </figure>
+    {providers.map((provider) => (
+      <div class={`provider ${provider.id}`}>
+        <div class="inset intro">
+          <h2 class="type-metric">{provider.title}</h2>
+          <p class="prose-note type-prose">{provider.text}</p>
         </div>
-      ))
-    }
+        <figure>
+          <div class="stage">
+            <picture>
+              <source
+                media="(width < 48rem)"
+                srcset="/guides/chart-link-rings-phone.svg"
+                width="390"
+                height="1140"
+              />
+              <img
+                src="/guides/chart-link-rings.svg"
+                alt={provider.alt}
+                width="1440"
+                height="1000"
+              />
+            </picture>
+            {provider.ranks.map((rank) => (
+              <span
+                class={`badge rank-${rank} type-diagram font-medium`}
+                aria-hidden="true"
+              >
+                {rank}
+              </span>
+            ))}
+            <ul>
+              {provider.sites.map((site) => (
+                <li class={`site ${site.id}`}>
+                  <span class="name type-legend">{site.name}</span>
+                  <span class="detail type-diagram">{site.detail}</span>
+                  {"more" in site && (
+                    <span class="detail type-diagram">{site.more}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </figure>
+      </div>
+    ))}
   </div>
 </Hero>
 
@@ -232,7 +245,6 @@ const providers = [
     --y: 118;
   }
 
-
   @media (width >= 48rem) {
     .provider {
       grid-template-rows: subgrid;
@@ -344,6 +356,5 @@ const providers = [
       --x: 328;
       --y: 214;
     }
-
   }
 </style>

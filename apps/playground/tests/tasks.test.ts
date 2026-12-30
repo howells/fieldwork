@@ -29,16 +29,20 @@ const agent = (id: string, questions: string[]): Task => ({
 describe("Recent", () => {
   it("keeps one task for a starter run twice", () => {
     const recent = withTask([compare("old")], compare("new"));
+
     expect(recent.map((task) => task.id)).toStrictEqual(["new"]);
   });
 
   it("keeps a task that was taken further", () => {
     const added = withTask([compare("old", 2)], compare("new"));
+
     expect(added.map((task) => task.id)).toStrictEqual(["new", "old"]);
+
     const followed = withTask(
       [agent("old", ["Track it", "And in green?"])],
       agent("new", ["Track it"])
     );
+
     expect(followed.map((task) => task.id)).toStrictEqual(["new", "old"]);
   });
 
@@ -48,6 +52,7 @@ describe("Recent", () => {
       agent("sofa", ["Track it"]),
       compare("older"),
     ];
+
     expect(distinctTasks(stored).map((task) => task.id)).toStrictEqual([
       "newest",
       "sofa",

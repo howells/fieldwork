@@ -69,6 +69,7 @@ const searching = (
   async answer(question, options = {}) {
     const { call, rest } = callSettings(options);
     const { answerDepth, ...o } = rest;
+
     const response = await raw.request("POST", "/search", {
       ...call,
       body: {
@@ -76,14 +77,17 @@ const searching = (
         include_answer: answerDepth ?? "basic",
       },
     });
+
     const body = z.parse(SearchResponse, response);
     const { answer } = body;
+
     if (answer === undefined) {
       throw new FieldworkError("ProviderError", "tavily returned no answer", {
         cause: response,
         provider,
       });
     }
+
     const sources: Citation[] = searchResults(body)
       .filter((result) => result.url !== "")
       .map((result) =>
@@ -93,6 +97,7 @@ const searching = (
           url: result.url,
         })
       );
+
     return compact({
       answer,
       citations: sources,
@@ -103,6 +108,7 @@ const searching = (
 
   async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/search", {
       ...call,
       body: searchBody(query, {
@@ -115,7 +121,9 @@ const searching = (
         topic: o.topic,
       }),
     });
+
     const body = z.parse(SearchResponse, response);
+
     return compact({
       meta: responseMeta(body),
       raw: response,
@@ -125,11 +133,14 @@ const searching = (
 
   async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/search", {
       ...call,
       body: searchBody(query, o),
     });
+
     const body = z.parse(SearchResponse, response);
+
     return compact({
       answer: body.answer,
       images: imageResults(body.images),
@@ -146,9 +157,11 @@ const reading = (
 ): Pick<TavilyOperations, "crawl" | "map" | "read" | "readMany"> => ({
   async crawl(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     if (o.chunksPerSource !== undefined && o.instructions === undefined) {
       throw invalidRequest(provider, "chunksPerSource needs instructions");
     }
+
     const response = await raw.request("POST", "/crawl", {
       ...call,
       body: compact({
@@ -161,7 +174,9 @@ const reading = (
         include_images: o.includeImages,
       }),
     });
+
     const body = z.parse(PagesResponse, response);
+
     return compact({
       meta: responseMeta(body),
       pages: body.results.map((entry) =>
@@ -173,11 +188,14 @@ const reading = (
 
   async map(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/map", {
       ...call,
       body: { url, ...traversal(o) },
     });
+
     const body = z.parse(MapResponse, response);
+
     return compact({
       links: body.results.map((link) => ({ url: link })),
       meta: responseMeta(body),
@@ -187,12 +205,15 @@ const reading = (
 
   async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/extract", {
       ...call,
       body: extractBody([url], o),
     });
+
     const body = z.parse(PagesResponse, response);
     const [result] = body.results;
+
     if (result?.value.url === undefined) {
       const [failure] = failures(body.failed_results);
       const reason = failure?.error ?? "no content returned";
@@ -202,6 +223,7 @@ const reading = (
         { cause: response, provider }
       );
     }
+
     return compact({
       ...page(result, o.query !== undefined),
       meta: responseMeta(body),
@@ -211,14 +233,18 @@ const reading = (
 
   async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     if (urls.length === 0 || urls.length > 20) {
       throw invalidRequest(provider, "reads 1 to 20 URLs in one call");
     }
+
     const response = await raw.request("POST", "/extract", {
       ...call,
       body: extractBody(urls, o),
     });
+
     const body = z.parse(PagesResponse, response);
+
     return compact({
       failed: failures(body.failed_results),
       meta: responseMeta(body),
@@ -233,6 +259,7 @@ const researching = (raw: RawClient): Pick<TavilyOperations, "research"> => ({
   async research<T>(question: string, options: TavilyResearchOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     const files = researchFiles(o.files);
+
     return await runJob(
       provider,
       {
@@ -241,11 +268,14 @@ const researching = (raw: RawClient): Pick<TavilyOperations, "research"> => ({
             ...request,
             query: { include_usage: true },
           });
+
           const parsed = z.parse(ResearchRun, current);
+
           const state = jobState(provider, id, RESEARCH_STATES, {
             original: current,
             value: parsed.status,
           });
+
           if (state === "failed") {
             throw new FieldworkError(
               "JobFailed",
@@ -253,6 +283,7 @@ const researching = (raw: RawClient): Pick<TavilyOperations, "research"> => ({
               { cause: current, provider }
             );
           }
+
           return state === "done"
             ? { body: parsed, response: current }
             : undefined;
@@ -262,6 +293,7 @@ const researching = (raw: RawClient): Pick<TavilyOperations, "research"> => ({
             original: response,
             value: run.content,
           });
+
           return compact({
             id,
             meta: responseMeta(run),
@@ -311,6 +343,7 @@ const accounting = (raw: RawClient): Pick<TavilyOperations, "usage"> => ({
     const { call } = callSettings(options);
     const response = await raw.request("GET", "/usage", call);
     const { account, key } = z.parse(UsageResponse, response);
+
     const breakdown = Object.fromEntries(
       Object.entries({
         crawl: account.crawl_usage,
@@ -322,6 +355,7 @@ const accounting = (raw: RawClient): Pick<TavilyOperations, "usage"> => ({
         search: account.search_usage,
       }).filter((entry): entry is [string, number] => entry[1] !== undefined)
     );
+
     return compact({
       breakdown: Object.keys(breakdown).length > 0 ? breakdown : undefined,
       limit: account.plan_limit,

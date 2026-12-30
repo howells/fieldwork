@@ -30,20 +30,27 @@ import { isJsonObject } from "../../src/json.js";
 
 const PAGE = "https://example.com/";
 const MISSING = "https://example.com/fieldwork-live-missing-page";
+
 const PRODUCT =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
+
 const QUERY = "TileBar Portmore Aqua 3x8 glazed ceramic tile";
+
 // A Wikimedia Commons photo, published on many pages.
 const REVERSE_IMAGE =
   "https://upload.wikimedia.org/wikipedia/commons/2/21/Danny_DeVito_by_Gage_Skidmore.jpg";
+
 // A product photo, small enough for every provider that offers download.
 const FILE_IMAGE =
   "https://www.tilebar.com/media/catalog/product/g/b/gb-tlpambsnbg12x24.jpg";
+
 const QUESTION = "What is the title of the page at https://example.com?";
+
 // Exa refuses example.com as a webhook host. The monitor has no schedule and
 // is deleted at once, so nothing is delivered here.
 const HOOK = "https://httpbin.org/status/204";
 const URL_PATTERN = /^https?:\/\//u;
+
 const SCHEMA = {
   properties: {
     heading: { description: "The page's main heading", type: "string" },
@@ -61,6 +68,7 @@ const has = (name: string) => Boolean(process.env[name]);
  */
 const lazy = <T>(make: () => T): (() => T) => {
   let value: T | undefined;
+
   return () => (value ??= make());
 };
 
@@ -83,6 +91,7 @@ describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
     const { data } = await web().extract(PAGE, {
       schema: SCHEMA,
     });
+
     expect(isJsonObject(data) ? data.heading : data).toMatch(/example/iu);
   });
   it("answers with citations", async () => {
@@ -94,6 +103,7 @@ describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
       effort: "minimal",
       interval: 3000,
     });
+
     expect(["completed", "partial"]).toContain(research.status);
   });
   it("creates, reads and deletes a monitor", async () => {
@@ -101,6 +111,7 @@ describe.skipIf(!has("EXA_API_KEY"))("exa, live", () => {
       query: "TileBar new tile collections",
       webhookUrl: HOOK,
     });
+
     try {
       const found = await web().monitor.get(monitor.id);
       expect(found.id).toBe(monitor.id);
@@ -122,6 +133,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     const { results } = await web().images("glazed ceramic tile", {
       limit: 1,
     });
+
     expect(results[0]?.url).toMatch(URL_PATTERN);
   });
   it("reads, with its status code", async () => {
@@ -141,6 +153,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     const { data } = await web().extract(PAGE, {
       schema: SCHEMA,
     });
+
     expect(isJsonObject(data) ? data.heading : data).toMatch(/example/iu);
   });
   it("reads a product's variants", async () => {
@@ -151,6 +164,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     const { links } = await web().map("https://docs.firecrawl.dev", {
       limit: 5,
     });
+
     expect(links.length).toBeGreaterThan(0);
   });
   it("crawls a site", async () => {
@@ -158,6 +172,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
       interval: 2000,
       limit: 2,
     });
+
     expect(crawl.pages.length).toBeGreaterThan(0);
   });
   it("researches within a credit cap", async () => {
@@ -165,6 +180,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
       interval: 3000,
       maxCredits: 50,
     });
+
     expect(["completed", "partial"]).toContain(research.status);
   });
   it("runs a browser script", async () => {
@@ -172,10 +188,12 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
       "await page.goto('https://example.com'); console.log(await page.title());",
       { ttl: 60 }
     );
+
     expect(result.stdout).toContain("Example Domain");
   });
   it("opens and closes a browser", async () => {
     const session = await web().browser.open({ ttl: 60 });
+
     try {
       expect(session.cdpUrl ?? session.liveViewUrl).toMatch(/^wss?:|^https?:/u);
     } finally {
@@ -186,6 +204,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     const data = readFileSync(
       new URL("fixtures/test-document.pdf", import.meta.url)
     );
+
     const document = await web().parse({ data, name: "test-document.pdf" });
     expect(document.markdown).toContain("Fieldwork");
   });
@@ -194,6 +213,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
       schedule: { every: "day" },
       urls: [PAGE],
     });
+
     try {
       const found = await web().monitor.get(monitor.id);
       expect(found.id).toBe(monitor.id);
@@ -236,6 +256,7 @@ describe.skipIf(!has("TAVILY_API_KEY"))("tavily, live", () => {
       limit: 5,
       maxDepth: 1,
     });
+
     expect(links.length).toBeGreaterThan(0);
   });
   it("crawls a site", async () => {
@@ -243,6 +264,7 @@ describe.skipIf(!has("TAVILY_API_KEY"))("tavily, live", () => {
       limit: 2,
       maxDepth: 1,
     });
+
     expect(pages.length).toBeGreaterThan(0);
   });
   it("researches", async () => {
@@ -251,6 +273,7 @@ describe.skipIf(!has("TAVILY_API_KEY"))("tavily, live", () => {
       model: "mini",
       outputLength: "short",
     });
+
     expect(research.id).not.toBe("");
   });
   it("reports usage", async () => {
@@ -270,6 +293,7 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
       limit: 1,
       mode: "fast",
     });
+
     expect(results[0]?.url).toMatch(URL_PATTERN);
   });
   it("reads", async () => {
@@ -285,15 +309,18 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
       processor: "lite",
       schema: SCHEMA,
     });
+
     expect(isJsonObject(data) ? data.heading : data).toMatch(/example/iu);
   });
   it("answers, then follows up", async () => {
     const first = await web().answer(QUESTION, { effort: "low" });
     expect(first.continuationId).toBeTruthy();
+
     const next = await web().answer("And its main heading?", {
       continueFrom: first.continuationId,
       effort: "low",
     });
+
     expect(next.answer).toBeTruthy();
   });
   it("researches", async () => {
@@ -309,6 +336,7 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
       generator: "preview",
       limit: 5,
     });
+
     expect(discovery.entities.length).toBeGreaterThan(0);
   });
   it("decides closed questions", async () => {
@@ -318,6 +346,7 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
         type: "yesno",
       },
     });
+
     expect(decisions.answers.domain).toBeDefined();
   });
   it("creates, reads and deletes a monitor", async () => {
@@ -326,6 +355,7 @@ describe.skipIf(!has("PARALLEL_API_KEY"))("parallel, live", () => {
       query: "TileBar new tile collections",
       schedule: { every: "day" },
     });
+
     try {
       const found = await web().monitor.get(monitor.id);
       expect(found.id).toBe(monitor.id);
@@ -358,6 +388,7 @@ describe.skipIf(!has("PERPLEXITY_API_KEY"))("perplexity, live", () => {
       },
       { model: "pplx-decider-flash-v1.3" }
     );
+
     expect(decisions.answers.domain).toBeDefined();
   });
 });
@@ -372,6 +403,7 @@ describe.skipIf(!has("BRAVE_API_KEY"))("brave, live", () => {
     const { results } = await web().images("glazed ceramic tile", {
       limit: 1,
     });
+
     expect(results[0]?.url).toMatch(URL_PATTERN);
   });
   // Answers need a Brave plan that includes them. On a plan without them,
@@ -394,6 +426,7 @@ describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
       engine: "google_scholar",
       limit: 1,
     });
+
     expect(results[0]?.kind).toBe("scholar");
     expect(meta?.requestId).toBeTruthy();
   });
@@ -405,6 +438,7 @@ describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
     const { results, meta } = await web().reverseImage(REVERSE_IMAGE, {
       match: "visual",
     });
+
     expect(results[0]?.sourceUrl).toMatch(URL_PATTERN);
     expect(results[0]?.kind).toBe("visual");
     expect(meta?.requestId).toBeTruthy();
@@ -414,6 +448,7 @@ describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
       match: "exact",
       noCache: true,
     });
+
     expect(results[0]?.sourceUrl).toMatch(URL_PATTERN);
     expect(results[0]?.kind).toBe("exact");
   });
@@ -422,6 +457,7 @@ describe.skipIf(!has("SERPAPI_API_KEY"))("serpapi, live", () => {
       engine: "bing_reverse_image",
       limit: 10,
     });
+
     expect(results[0]?.sourceUrl).toMatch(URL_PATTERN);
   });
   it("reports usage without echoing the key", async () => {
@@ -443,6 +479,7 @@ describe.skipIf(!has("BROWSERBASE_API_KEY"))("browserbase, live", () => {
   });
   it("opens and closes a browser", async () => {
     const session = await web().browser.open({ ttl: 60 });
+
     try {
       expect(session.cdpUrl).toMatch(/^wss?:/u);
     } finally {
@@ -470,12 +507,14 @@ describe.skipIf(!has("KERNEL_API_KEY"))("kernel, live", () => {
 return await page.evaluate(() => ({ title: document.title, images: document.images.length }));`,
       { timeout: 120_000 }
     );
+
     expect(result.error).toBeUndefined();
     expect(JSON.stringify(result.result)).toMatch(/Portmore Aqua/iu);
     expect(result.meta?.usage?.units?.uptime_ms).toBeGreaterThan(0);
   }, 200_000);
   it("opens and closes a browser", async () => {
     const session = await web().browser.open({ headless: true });
+
     try {
       expect(session.cdpUrl).toMatch(/^wss?:/u);
     } finally {
@@ -497,6 +536,7 @@ describe.skipIf(!has("LLAMA_CLOUD_API_KEY"))("llamaparse, live", () => {
       tier: "cost_effective",
       wordBoxes: true,
     });
+
     expect(document.markdown).toContain("Fieldwork");
     expect(document.blocks?.some((block) => block.words !== undefined)).toBe(
       true
@@ -518,6 +558,7 @@ describe.skipIf(!has("DATAFORSEO_API_KEY"))("dataforseo, live", () => {
     const { results } = await web().images("glazed ceramic tile", {
       depth: 10,
     });
+
     expect(results[0]?.url).toMatch(URL_PATTERN);
   });
   it("finds where an image appears", async () => {
@@ -526,6 +567,7 @@ describe.skipIf(!has("DATAFORSEO_API_KEY"))("dataforseo, live", () => {
       interval: 3000,
       priority: 2,
     });
+
     expect(results[0]?.sourceUrl).toMatch(URL_PATTERN);
   }, 120_000);
   it("answers through ChatGPT web scraper", async () => {
@@ -552,8 +594,10 @@ describe.skipIf(!has("REDUCTO_API_KEY"))("reducto, live", () => {
 // A public PDF, fetched through each provider that offers download. It is 2 MB, inside Browserbase's 5 MB.
 const FILE_PDF =
   "https://www.tilebar.com/media/wysiwyg/Certificates/EPD/EPD-Treveso-V3.pdf";
+
 /** The first bytes of every PDF: "%PDF-". */
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d];
+
 /** The first bytes of every JPEG. */
 const JPEG_MAGIC = [0xff, 0xd8, 0xff];
 

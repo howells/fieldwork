@@ -19,7 +19,7 @@ const CONTROL =
   "hit-area flex h-7 shrink-0 items-center gap-1.5 rounded-control border border-rule bg-paper px-2 transition-colors duration-150 hover:border-rule-strong data-popup-open:border-rule-strong";
 
 const POPUP =
-  "origin-(--transform-origin) rounded-panel border border-rule bg-paper shadow-float outline-none transition-[opacity,scale] duration-150 ease-out-quint data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0";
+  "origin-(--transform-origin) rounded-panel border border-rule bg-paper shadow-float outline-none transition-popup duration-150 ease-out-quint data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0";
 
 const ModeSwitch = () => (
   <div className="rounded-group border-rule bg-wash hidden items-center gap-px border p-0.5 md:flex">
@@ -108,10 +108,12 @@ const KeysMenu = ({
 }: KeysMenuProps) => {
   const [open, setOpen] = useState(false);
   const shown = open || focus !== undefined;
+
   return (
     <Popover.Root
       onOpenChange={(next) => {
         setOpen(next);
+
         if (!next) {
           onFocusDone();
         }
@@ -142,7 +144,8 @@ const KeysMenu = ({
               </Popover.Description>
             </div>
             <KeyList
-              focus={focus}
+              initialFocus={focus}
+              key={focus}
               keys={keys}
               onSetKey={onSetKey}
               providers={providers}
@@ -168,6 +171,7 @@ export interface HeaderProps {
 
 const GuideLink = () => {
   const current = isGuide(usePathname());
+
   return (
     <Link
       aria-current={current ? "page" : undefined}

@@ -50,6 +50,7 @@ export const searchPrices = {
     value: "$5",
   },
   serpapi: {
+    // oxlint-disable-next-line howells/use-owner -- This links to the published price list. It makes no search request.
     href: "https://serpapi.com/pricing",
     link: "SerpApi pricing",
     name: "SerpApi",

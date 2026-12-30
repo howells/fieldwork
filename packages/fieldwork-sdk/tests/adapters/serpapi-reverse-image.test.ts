@@ -7,6 +7,7 @@ import { providersWith, webFor } from "../tools/support.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -27,6 +28,7 @@ const refusal = (imageUrl: string, options?: UntypedOptions) => {
   const web = webFor("serpapi", fetch);
   // oxlint-disable-next-line typescript/no-unsafe-call -- an untyped caller: the types would refuse this call, and the runtime must too
   const attempt = web.reverseImage(imageUrl, options);
+
   return { attempt, calls };
 };
 
@@ -40,6 +42,7 @@ describe("serpapi reverseImage: google_lens", () => {
   it("sends the image as url with no engine option, as google_lens", async () => {
     const { web, calls } = client({ body: { search_metadata: metadata } });
     await web.reverseImage(IMAGE);
+
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.pathname).toBe("/search");
     expect(params(calls)).toStrictEqual({
@@ -58,6 +61,7 @@ describe("serpapi reverseImage: google_lens", () => {
       noCache: true,
       query: "oak chair",
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       country: "gb",
@@ -88,7 +92,9 @@ describe("serpapi reverseImage: google_lens", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.reverseImage(IMAGE, { match: "exact" });
+
     expect(params(calls).type).toBe("exact_matches");
     expect(response.results).toStrictEqual([
       {
@@ -123,7 +129,9 @@ describe("serpapi reverseImage: google_lens", () => {
         ],
       },
     });
+
     const response = await web.reverseImage(IMAGE);
+
     expect(response.results).toStrictEqual([
       {
         height: 1864,
@@ -141,12 +149,14 @@ describe("serpapi reverseImage: google_lens", () => {
     const body = { search_metadata: metadata, visual_matches: [] };
     const { web } = client({ body });
     const response = await web.reverseImage(IMAGE);
+
     expect(response.raw).toStrictEqual(body);
     expect(response.results).toStrictEqual([]);
   });
 
   it("warns, and keeps the link, when a match page is a Google redirect", async () => {
     const redirect = "https://lens.google.com/url?sa=t&url=https://shop.test/x";
+
     const { web } = client({
       body: {
         exact_matches: [
@@ -156,7 +166,9 @@ describe("serpapi reverseImage: google_lens", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.reverseImage(IMAGE, { match: "exact" });
+
     expect(response.results.map((match) => match.sourceUrl)).toStrictEqual([
       redirect,
       "https://shop.test/y",
@@ -168,6 +180,7 @@ describe("serpapi reverseImage: google_lens", () => {
 
   it("counts Lens /goto links as redirects, and keeps each page's site and date", async () => {
     const goto = "https://www.google.com/goto?url=CAESdgHE&gsessionid=abc";
+
     const { web } = client({
       body: {
         exact_matches: [
@@ -186,7 +199,9 @@ describe("serpapi reverseImage: google_lens", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.reverseImage(IMAGE, { match: "exact" });
+
     expect(response.results).toStrictEqual([
       {
         kind: "exact",
@@ -213,6 +228,7 @@ describe("serpapi reverseImage: google_lens", () => {
     ["limit, which Lens has no count for", { limit: 5 }],
   ])("refuses %s before sending", async (_name, options) => {
     const { attempt, calls } = refusal(IMAGE, options);
+
     await expect(attempt).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
   });
@@ -221,6 +237,7 @@ describe("serpapi reverseImage: google_lens", () => {
     "refuses the image URL %j, which is not http or https",
     async (imageUrl) => {
       const { attempt, calls } = refusal(imageUrl);
+
       await expect(attempt).rejects.toMatchObject({ code: "InvalidRequest" });
       expect(calls).toHaveLength(0);
     }
@@ -237,6 +254,7 @@ describe("serpapi reverseImage: google_reverse_image", () => {
       noCache: true,
       query: "chair",
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       engine: "google_reverse_image",
@@ -271,9 +289,11 @@ describe("serpapi reverseImage: google_reverse_image", () => {
         ],
       },
     });
+
     const response = await web.reverseImage(IMAGE, {
       engine: "google_reverse_image",
     });
+
     expect(response.results).toStrictEqual([
       {
         description: "A story about chairs.",
@@ -298,6 +318,7 @@ describe("serpapi reverseImage: google_reverse_image", () => {
       engine: "google_reverse_image",
       ...options,
     });
+
     await expect(attempt).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
   });
@@ -311,6 +332,7 @@ describe("serpapi reverseImage: bing_reverse_image", () => {
       limit: 20,
       market: "en-GB",
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       count: "20",
@@ -342,9 +364,11 @@ describe("serpapi reverseImage: bing_reverse_image", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.reverseImage(IMAGE, {
       engine: "bing_reverse_image",
     });
+
     expect(response.results).toStrictEqual([
       {
         height: 976,
@@ -370,6 +394,7 @@ describe("serpapi reverseImage: bing_reverse_image", () => {
       engine: "bing_reverse_image",
       ...options,
     });
+
     await expect(attempt).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
   });
@@ -379,6 +404,7 @@ describe("serpapi reverseImage: yandex_images", () => {
   it("sends the image as url, on the default About tab", async () => {
     const { web, calls } = client({ body: { search_metadata: metadata } });
     await web.reverseImage(IMAGE, { engine: "yandex_images", noCache: true });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       engine: "yandex_images",
@@ -412,7 +438,9 @@ describe("serpapi reverseImage: yandex_images", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.reverseImage(IMAGE, { engine: "yandex_images" });
+
     expect(response.results).toStrictEqual([
       {
         description: "Download wallpaper",
@@ -436,6 +464,7 @@ describe("serpapi reverseImage: yandex_images", () => {
       engine: "yandex_images",
       ...options,
     });
+
     await expect(attempt).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
   });
@@ -444,6 +473,7 @@ describe("serpapi reverseImage: yandex_images", () => {
 describe("serpapi reverseImage: errors and setup", () => {
   it("refuses an engine it does not know", async () => {
     const { attempt, calls } = refusal(IMAGE, { engine: "baidu" });
+
     await expect(attempt).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
   });
@@ -455,6 +485,7 @@ describe("serpapi reverseImage: errors and setup", () => {
         search_metadata: { id: "x", status: "Error" },
       },
     });
+
     await expect(web.reverseImage(IMAGE)).rejects.toMatchObject({
       code: "ProviderError",
       retryable: true,
@@ -463,6 +494,7 @@ describe("serpapi reverseImage: errors and setup", () => {
 
   it("is a capability of SerpApi", () => {
     const { web } = client();
+
     expect(web.capabilities.reverseImage).toBe(true);
     expect(web.supports("reverseImage")).toBe(true);
   });
@@ -494,9 +526,12 @@ describe("reverseImage on the other providers", () => {
     async ({ provider }) => {
       const { calls, fetch } = fakeFetch();
       const web = webFor(provider, fetch);
+
       expect(web.capabilities.reverseImage).toBe(false);
+
       // oxlint-disable-next-line typescript/no-unsafe-call -- the method is typed away on these providers; the runtime must still refuse it
       const attempt = web.reverseImage(IMAGE);
+
       await expect(attempt).rejects.toMatchObject({
         code: "Unsupported",
         provider,

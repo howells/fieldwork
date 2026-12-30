@@ -10,6 +10,7 @@ beforeEach(() => {
     })
   );
 });
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

@@ -98,7 +98,9 @@ const scrape = async (
       ...pageBody(settings),
     }),
   });
+
   const body = z.parse(ScrapeResponse, response);
+
   return { body, data: body.data, response };
 };
 
@@ -109,6 +111,7 @@ const scraping = (
   async extract<T>(url: string, options: FirecrawlExtractOptions<T>) {
     const { call, rest: o } = callSettings(options);
     const { schema, prompt, ...page } = o;
+
     const { body, response, data } = await scrape(
       raw,
       url,
@@ -116,8 +119,10 @@ const scraping = (
       page,
       call
     );
+
     // A 404 or 410 page's text would yield invented values, so it fails as read does.
     presentPage(provider, { ...toPage(data, url), raw: response });
+
     if (data.json === undefined) {
       const why = data.warning.text;
       throw new FieldworkError(
@@ -126,6 +131,7 @@ const scraping = (
         { cause: response, provider }
       );
     }
+
     return compact({
       data: await checkOutput(schema, data.json, { provider }),
       meta: pageMeta(data, body.warning.notes),
@@ -137,6 +143,7 @@ const scraping = (
     const { call, rest: o } = callSettings(options);
     const { body, response } = await scrape(raw, url, ["product"], o, call);
     const product = toProduct(body);
+
     if (product === undefined) {
       const why = noProductReason(body);
       throw new FieldworkError(
@@ -145,11 +152,13 @@ const scraping = (
         { cause: response, provider }
       );
     }
+
     return { ...product, raw: response };
   },
 
   async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const { body, data, response } = await scrape(
       raw,
       url,
@@ -157,6 +166,7 @@ const scraping = (
       o,
       call
     );
+
     return presentPage(provider, {
       ...toPage(data, url, body.warning.notes),
       raw: response,
@@ -175,10 +185,12 @@ const requesting = (
 
   async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/search", {
       ...call,
       body: imagesBody(query, o),
     });
+
     return {
       ...imagesResult(z.parse(SearchResponse, response)),
       raw: response,
@@ -187,22 +199,26 @@ const requesting = (
 
   async map(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/map", {
       ...call,
       body: mapBody(url, o),
     });
+
     return { links: z.parse(MapResponse, response).links, raw: response };
   },
 
   async parse(document, options = {}) {
     const { call, rest: o } = callSettings(options, REPORT_GRACE_MS);
     const form = parseForm(document, o, call.timeout);
+
     const response = await raw.request("POST", "/parse", {
       ...call,
       form,
       timeout:
         call.timeout === undefined ? undefined : call.timeout + REPORT_GRACE_MS,
     });
+
     return {
       ...parseResult(z.parse(ParseResponse, response)),
       raw: response,
@@ -211,10 +227,12 @@ const requesting = (
 
   async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/search", {
       ...call,
       body: searchBody(query, o),
     });
+
     return {
       ...searchResult(z.parse(SearchResponse, response)),
       raw: response,
@@ -224,6 +242,7 @@ const requesting = (
   async usage(options = {}) {
     const { call } = callSettings(options);
     const response = await raw.request("GET", "/team/credit-usage", call);
+
     return {
       ...usageResult(z.parse(UsageResponse, response)),
       raw: response,
@@ -242,6 +261,7 @@ const researching = (
     const { call, rest: o } = callSettings(options);
     // A resumed run has no start response.
     let started = z.parse(RunStart, {});
+
     return await runJob(
       provider,
       {
@@ -255,6 +275,7 @@ const researching = (
           ),
         finish: async (run, id) => {
           const result = researchResult(id, started, run);
+
           return {
             ...result,
             output: await checkOutput(o.schema, result.output, { provider }),
@@ -268,6 +289,7 @@ const researching = (
             RunStart,
             (reply) => {
               started = reply;
+
               return reply.value.id;
             }
           ),
@@ -284,6 +306,7 @@ const researching = (
  */
 export const firecrawl = (config: FirecrawlConfig = {}) => {
   const baseUrl = config.baseUrl ?? "https://api.firecrawl.dev/v2";
+
   const raw = createRawClient({
     baseUrl,
     fetch: config.fetch,

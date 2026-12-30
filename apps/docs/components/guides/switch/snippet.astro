@@ -12,7 +12,10 @@ interface Props {
 const { fault, label, lines } = Astro.props;
 ---
 
-<pre class="code-tokens code-light type-small font-mono" aria-label={label}><code>{lines.map(({ change, text }) => {
+<pre
+  class="code-tokens code-light type-small font-mono"
+  aria-label={label}
+><code>{lines.map(({ change, text }) => {
   const parts = fault && text.includes(fault) ? text.split(fault) : [text];
   return (
     <span class:list={["line", change]}>{change && <span class="sign">{change === "added" ? "+" : "-"}</span>}<span class="source">{parts.map((part, index) => (
@@ -27,8 +30,12 @@ const { fault, label, lines } = Astro.props;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  code, .line { display: block; }
-  .added, .removed {
+  code,
+  .line {
+    display: block;
+  }
+  .added,
+  .removed {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr);
     padding: 2px 0 2px 12px;
@@ -38,6 +45,10 @@ const { fault, label, lines } = Astro.props;
     border-color: var(--color-map-blue);
     background: var(--color-selected-wash);
   }
-  .added .sign { color: var(--color-map-blue); }
-  .removed { color: var(--color-graphite); }
+  .added .sign {
+    color: var(--color-map-blue);
+  }
+  .removed {
+    color: var(--color-graphite);
+  }
 </style>

@@ -1,23 +1,36 @@
 ---
 import GuideLayout from "../../../components/guides/layout.astro";
-import Cite from "../../../components/guides/stories/cite.astro";
 import Next from "../../../components/guides/next.astro";
+import Cite from "../../../components/guides/stories/cite.astro";
 import Run from "../../../components/guides/stories/run.astro";
 import { caseById, label, resultFor } from "../../../lib/benchmark";
 
 const study = caseById("r-food-01");
 
 const words = ["flour", "water", "salt", "yeast"];
-const providers = ["browserbase", "kernel", "firecrawl", "parallel", "exa", "tavily"];
+
+const providers = [
+  "browserbase",
+  "kernel",
+  "firecrawl",
+  "parallel",
+  "exa",
+  "tavily",
+];
+
 const rows = providers.map((id) => {
   const result = resultFor(study, id);
+
   const found = words.map((word) => {
     const index = study.checks.indexOf(`Contains “${word}”`);
+
     if (index === -1) {
       throw new Error(`Missing ${word} check for r-food-01`);
     }
+
     return result.checks[index];
   });
+
   return {
     found,
     id,
@@ -26,6 +39,7 @@ const rows = providers.map((id) => {
     words: result.words,
   };
 });
+
 const longest = Math.max(...rows.map((row) => row.words));
 const count = new Intl.NumberFormat("en-GB");
 
@@ -62,6 +76,7 @@ const ingredients = [
 ];
 
 const title = "Firecrawl returned 1,559 words of a bread recipe, but no salt";
+
 const code = `import { fieldwork } from "@howells/fieldwork-sdk";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 
@@ -80,19 +95,29 @@ for (const word of ["flour", "water", "salt", "yeast"]) {
 <GuideLayout name="bread">
   <header class="home-wrap intro">
     <p class="type-note">
-      <span class="font-medium text-map-blue">Page reading benchmark</span>{" "}
+      <span class="text-map-blue font-medium">Page reading benchmark</span>{" "}
       <span class="text-graphite">Firecrawl, one read on 10 December 2026</span>
     </p>
-    <h1 class="type-guide" style="--guide-phone: 46px">Firecrawl returned 1,559 words <br />of a bread recipe, but no salt</h1>
+    <h1 class="type-guide" style="--guide-phone: 46px">
+      Firecrawl returned 1,559 words <br />
+      of a bread recipe, but no salt
+    </h1>
     <p class="type-prose">
       <span class="text-graphite">We looked for four ingredient names in</span>
-      <a class="font-medium" href={study.input}>No-Knead Crusty White Bread, King Arthur Baking</a>
+      <a class="font-medium" href={study.input}>
+        No-Knead Crusty White Bread, King Arthur Baking
+      </a>
     </p>
   </header>
 
   <figure class="board">
     <picture>
-      <source media="(min-width: 1024px)" srcset="/guides/story-bread.svg" width="1440" height="500" />
+      <source
+        media="(min-width: 1024px)"
+        srcset="/guides/story-bread.svg"
+        width="1440"
+        height="500"
+      />
       <img
         src="/guides/story-bread-phone.svg"
         alt="The recipe drawn by weight: flour, water and yeast are filled in. Salt is an empty outline."
@@ -102,10 +127,23 @@ for (const word of ["flour", "water", "salt", "yeast"]) {
     </picture>
     <ul>
       {ingredients.map((item) => (
-        <li class={item.size} data-missing={item.found ? undefined : ""} style={item.place}>
+        <li
+          class={item.size}
+          data-missing={item.found ? undefined : ""}
+          style={item.place}
+        >
           <span class="type-legend weight">{item.weight}</span>
-          <span class:list={["type-diagram name font-medium", item.found && "text-map-blue"]}>{item.word}</span>
-          <span class="type-diagram state text-graphite">{item.found ? "In the text" : "Not in the text"}</span>
+          <span
+            class:list={[
+              "type-diagram name font-medium",
+              item.found && "text-map-blue",
+            ]}
+          >
+            {item.word}
+          </span>
+          <span class="type-diagram state text-graphite">
+            {item.found ? "In the text" : "Not in the text"}
+          </span>
         </li>
       ))}
     </ul>
@@ -114,10 +152,12 @@ for (const word of ["flour", "water", "salt", "yeast"]) {
   <div class="guide-wash">
     <div class="home-wrap method type-note">
       <p class="text-graphite">
-        Firecrawl’s text contained the words in blue. The sizes show the weights we found in the four reads that passed
-        every check.
+        Firecrawl’s text contained the words in blue. The sizes show the weights
+        we found in the four reads that passed every check.
       </p>
-      <a class="font-medium" href="/benchmark#method">Read the method</a>
+      <a class="font-medium" href="/benchmark#method">
+        Read the method
+      </a>
     </div>
   </div>
 
@@ -125,71 +165,128 @@ for (const word of ["flour", "water", "salt", "yeast"]) {
     <h2 class="type-section">Exa and Parallel had the salt in fewer words</h2>
     <div class="type-prose">
       <p>
-        We gave six providers the same recipe. Firecrawl returned the words “flour”, “water” and “yeast”. The request
-        succeeded and the text easily passed our 150-word minimum. Only the check for “salt” caught the omission.
+        We gave six providers the same recipe. Firecrawl returned the words
+        “flour”, “water” and “yeast”. The request succeeded and the text easily
+        passed our 150-word minimum. Only the check for “salt” caught the
+        omission.
       </p>
       <p class="text-graphite">
-        We checked the weights separately. Exa, Browserbase, Kernel and Parallel returned all four. The saved text
-        can’t tell us why Firecrawl missed the salt. A new read may differ.
+        We checked the weights separately. Exa, Browserbase, Kernel and Parallel
+        returned all four. The saved text can’t tell us why Firecrawl missed the
+        salt. A new read may differ.
       </p>
     </div>
   </section>
 
   <div class="home-wrap evidence">
     <table class="type-note">
-      <caption class="sr-only">Words returned, ingredient names found and checks passed by each provider</caption>
+      <caption class="sr-only">
+        Words returned, ingredient names found and checks passed by each
+        provider
+      </caption>
       <thead>
         <tr class="text-graphite">
-          <th scope="col" class="provider"><span class="wide">Provider</span></th>
-          <th scope="col" class="returned">Words returned</th>
+          <th scope="col" class="provider">
+            <span class="wide">Provider</span>
+          </th>
+          <th scope="col" class="returned">
+            Words returned
+          </th>
           {words.map((word) => (
-            <th scope="col" class:list={["dot", word === "salt" && "font-medium text-ink"]}>{word}</th>
+            <th
+              scope="col"
+              class:list={["dot", word === "salt" && "text-ink font-medium"]}
+            >
+              {word}
+            </th>
           ))}
-          <th scope="col" class="passed wide">Checks passed</th>
+          <th scope="col" class="passed wide">
+            Checks passed
+          </th>
         </tr>
       </thead>
       <tbody>
         {rows.map((row) => (
           <tr data-subject={row.id === "firecrawl" ? "" : undefined}>
-            <th scope="row" class:list={["provider type-prose font-medium", row.id === "firecrawl" && "text-map-blue"]}>
+            <th
+              scope="row"
+              class:list={[
+                "provider type-prose font-medium",
+                row.id === "firecrawl" && "text-map-blue",
+              ]}
+            >
               {row.name}
             </th>
             <td class="returned">
               <span class="measure">
-                <span class="track"><span class="bar" style={`width: ${(row.words / longest) * 100}%`}></span></span>
+                <span class="track">
+                  <span
+                    class="bar"
+                    style={`width: ${(row.words / longest) * 100}%`}
+                  ></span>
+                </span>
                 <span class="tabular-nums">{count.format(row.words)}</span>
               </span>
-              <span class="phone text-graphite">{row.passed} of {study.checks.length} checks</span>
+              <span class="phone text-graphite">
+                {row.passed} of {study.checks.length} checks
+              </span>
             </td>
             {row.found.map((found) => (
               <td class="dot">
-                <span class="mark" data-found={found ? "" : undefined} aria-hidden="true"></span>
+                <span
+                  class="mark"
+                  data-found={found ? "" : undefined}
+                  aria-hidden="true"
+                ></span>
                 <span class="sr-only">{found ? "In the text" : "Missing"}</span>
               </td>
             ))}
-            <td class="passed wide type-prose">{row.passed} of {study.checks.length}</td>
+            <td class="passed wide type-prose">
+              {row.passed} of {study.checks.length}
+            </td>
           </tr>
         ))}
       </tbody>
     </table>
     <p class="type-note text-graphite">
-      A filled dot means the word was in the text. An open dot means it was missing. The other three checks cover
-      length, an unwanted placeholder and block pages.
+      A filled dot means the word was in the text. An open dot means it was
+      missing. The other three checks cover length, an unwanted placeholder and
+      block pages.
     </p>
   </div>
 
-  <Run title="Read the same page" file="bread.ts" code={code} keyName="FIRECRAWL_API_KEY" keyOwner="Firecrawl">
-    Run <code class="font-mono text-ink">node bread.ts</code> with Node 24. Firecrawl may charge for this read. To try
-    Exa, change firecrawl to exa throughout and set <code class="font-mono text-ink">EXA_API_KEY</code>.
+  <Run
+    title="Read the same page"
+    file="bread.ts"
+    code={code}
+    keyName="FIRECRAWL_API_KEY"
+    keyOwner="Firecrawl"
+  >
+    Run <code class="text-ink font-mono">node bread.ts</code> with Node 24.
+    Firecrawl may charge for this read. To try Exa, change firecrawl to exa
+    throughout and set <code class="text-ink font-mono">EXA_API_KEY</code>.
   </Run>
 
   <Cite title={title} />
 
   <Next
     links={[
-      { href: "/benchmark?case=r-food-01", title: "See this page on all six providers", note: "Every check, with times and word counts" },
-      { href: "/benchmark/results.json", title: "Download results (JSON)", note: "The full public scored run, 46 cases", download: true },
-      { href: "/compare/firecrawl-vs-exa", title: "Firecrawl vs Exa", note: "Both on 19 pages and 15 searches" },
+      {
+        href: "/benchmark?case=r-food-01",
+        title: "See this page on all six providers",
+        note: "Every check, with times and word counts",
+      },
+      {
+        href: "/benchmark/results.json",
+        title: "Download results (JSON)",
+        note: "The full public scored run, 46 cases",
+        download: true,
+      },
+      {
+        href: "/compare/firecrawl-vs-exa",
+        title: "Firecrawl vs Exa",
+        note: "Both on 19 pages and 15 searches",
+      },
     ]}
   />
 </GuideLayout>

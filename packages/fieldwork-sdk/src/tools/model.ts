@@ -33,6 +33,7 @@ const TIERS: readonly ReadonlySet<string>[] = [
   new Set(["excerpts", "snippet", "summary"]),
   new Set(["markdown", "content", "text"]),
 ];
+
 const LAST_TIER_KEYS = new Set(["html", "rawHtml"]);
 const OTHER_TIER = TIERS.length;
 const LAST_TIER = TIERS.length + 1;
@@ -41,10 +42,13 @@ const tierOf = (key: string | undefined): number => {
   if (key === undefined) {
     return OTHER_TIER;
   }
+
   const index = TIERS.findIndex((keys) => keys.has(key));
+
   if (index !== -1) {
     return index;
   }
+
   return LAST_TIER_KEYS.has(key) ? LAST_TIER : OTHER_TIER;
 };
 
@@ -69,21 +73,27 @@ const collect = (
         tier: tierOf(key),
       });
     }
+
     return;
   }
+
   if (isList(value)) {
     for (const item of value) {
       collect(item, verbatim, key, slots);
     }
+
     return;
   }
+
   if (!isJsonObject(value)) {
     return;
   }
+
   for (const [entryKey, item] of Object.entries(value)) {
     if (!verbatim && entryKey === "raw") {
       continue;
     }
+
     collect(item, verbatim || VERBATIM.has(entryKey), entryKey, slots);
   }
 };
@@ -91,6 +101,7 @@ const collect = (
 /** Allocates `budget` across `slots` in priority-tier order, preserving tree order within each tier. */
 const allocate = (slots: readonly Slot[], budget: number): void => {
   let remaining = budget;
+
   for (const slot of slots.toSorted((a, b) => a.tier - b.tier)) {
     const kept = Math.min(slot.length, remaining);
     slot.kept = kept;
@@ -115,30 +126,38 @@ const render = (
     if (value.length <= SHORT_TEXT) {
       return value;
     }
+
     const slot = state.slots[state.index];
     state.index += 1;
     const kept = slot?.kept ?? value.length;
+
     if (kept === value.length) {
       return value;
     }
+
     state.truncated.push({
       length: value.length,
       path: joinPath(path),
       shown: kept,
     });
+
     return `${value.slice(0, kept)}\n\n[cut: ${kept} of ${value.length} characters shown]`;
   }
+
   if (isList(value)) {
     return value.map(
       (item, index) => render(item, verbatim, state, [...path, index]) ?? null
     );
   }
+
   if (!isJsonObject(value)) {
     return value;
   }
+
   const entries = Object.entries(value).filter(
     ([key]) => verbatim || key !== "raw"
   );
+
   return Object.fromEntries(
     entries.map(([key, item]) => [
       key,
@@ -161,8 +180,10 @@ export const forModel = (result: JsonObject, budget: number): JsonObject => {
   const state: RenderState = { index: 0, slots, truncated: [] };
   const shaped = render(result, false, state, []);
   const output = isJsonObject(shaped) ? shaped : {};
+
   if (state.truncated.length > 0) {
     output.truncated = state.truncated;
   }
+
   return output;
 };

@@ -12,8 +12,10 @@ const formatClock = (ms: number, unit: "s" | "min"): string => {
     const totalSeconds = Math.round(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
+
     return `${minutes}:${String(seconds).padStart(2, "0")}`;
   }
+
   return `${(ms / 1000).toFixed(2)} s`;
 };
 
@@ -24,6 +26,7 @@ const formatReplayStatus = (
   finished: boolean
 ): string => {
   const parts: string[] = [];
+
   if (errDone > 0) {
     const errWord = errDone === 1 ? "error" : "errors";
     parts.push(`${okDone} succeeded`, `${errDone} ${errWord}`);
@@ -32,9 +35,11 @@ const formatReplayStatus = (
   } else {
     parts.push(`${okDone} succeeded`);
   }
+
   if (inFlight > 0) {
     parts.push(`${inFlight} running`);
   }
+
   return parts.join(", ");
 };
 
@@ -42,6 +47,7 @@ const updateBarElement = (bar: HTMLElement | null, barPct: number): void => {
   if (bar === null) {
     return;
   }
+
   if (bar.tagName.toLowerCase() === "rect") {
     bar.setAttribute("width", String((barPct / 100) * 1000));
   } else {
@@ -68,12 +74,15 @@ const applyLaneText = (
   const outEl = lane.querySelector<HTMLElement>("[data-lane-output]");
   const costEl = lane.querySelector<HTMLElement>("[data-lane-cost]");
   const timeEl = lane.querySelector<HTMLElement>("[data-lane-time]");
+
   if (done) {
     setText(outEl, lane.dataset.outputLabel ?? "");
     setText(costEl, lane.dataset.costLabel ?? "—");
     setText(timeEl, lane.dataset.durationLabel ?? "");
+
     return;
   }
+
   setText(outEl, "Running");
   setText(costEl, "");
   setText(timeEl, formatClock(clamped, unit));
@@ -93,6 +102,7 @@ const updateLaneAt = (
   const barPct = Math.min(100, (Math.min(clamped, durationMs) / maxMs) * 100);
 
   updateBarElement(lane.querySelector<HTMLElement>("[data-bar]"), barPct);
+
   if (done) {
     lane.dataset.state = ok ? "done" : "error";
   } else {
@@ -107,6 +117,7 @@ const updateLaneAt = (
   applyLaneText(lane, done, clamped, unit);
 
   const providerId = lane.dataset.providerId ?? "";
+
   for (const target of panel.querySelectorAll<HTMLElement>(
     `[data-reveal-provider="${providerId}"]`
   )) {
@@ -116,6 +127,7 @@ const updateLaneAt = (
   if (!done) {
     return "running";
   }
+
   return ok ? "ok" : "error";
 };
 
@@ -155,9 +167,11 @@ const playButtonText = (state: ReplayState, slowestMs: number): string => {
   if (state.running) {
     return "Pause";
   }
+
   if (state.elapsedMs > 0 && state.elapsedMs < slowestMs) {
     return "Resume";
   }
+
   return "Replay";
 };
 
@@ -167,17 +181,22 @@ const syncReplayControls = (
   slowestMs: number
 ): void => {
   setText(els.playLabel, playButtonText(state, slowestMs));
+
   if (els.playIcon !== null) {
     els.playIcon.style.display = state.running ? "none" : "";
   }
+
   if (els.pauseIcon !== null) {
     els.pauseIcon.style.display = state.running ? "" : "none";
   }
+
   if (els.jumpButton !== null) {
     els.jumpButton.hidden = !state.running && state.elapsedMs >= slowestMs;
   }
+
   els.playButton?.setAttribute("aria-pressed", String(state.running));
   const motionOff = reducedMotion();
+
   for (const btn of els.speedButtons) {
     btn.disabled = motionOff;
     btn.setAttribute(
@@ -217,6 +236,7 @@ const bindReplayControls = (
       els.clockEl.textContent = formatClock(clamped, unit);
       els.clockEl.dataset.active = state.running ? "true" : "false";
     }
+
     for (const head of els.playheads) {
       head.style.left = `${headPct}%`;
       head.style.opacity = state.running || !finished ? "1" : "0";
@@ -225,8 +245,10 @@ const bindReplayControls = (
     let okDone = 0;
     let errDone = 0;
     let inFlight = 0;
+
     for (const lane of lanes) {
       const outcome = updateLaneAt(panel, lane, clamped, maxMs, headPct, unit);
+
       if (outcome === "ok") {
         okDone += 1;
       } else if (outcome === "error") {
@@ -259,6 +281,7 @@ const bindReplayControls = (
     if (!state.running) {
       return;
     }
+
     const delta = Math.min(100, now - state.lastNow);
     state.lastNow = now;
     state.elapsedMs = Math.min(
@@ -266,21 +289,27 @@ const bindReplayControls = (
       state.elapsedMs + delta * state.speed
     );
     renderAt(state.elapsedMs);
+
     if (state.elapsedMs >= slowestMs) {
       stop();
+
       return;
     }
+
     state.frame = requestAnimationFrame(step);
   };
 
   const start = (fromStart: boolean) => {
     if (reducedMotion()) {
       jumpToEnd();
+
       return;
     }
+
     if (fromStart || state.elapsedMs >= slowestMs) {
       state.elapsedMs = 0;
     }
+
     state.running = true;
     state.lastNow = performance.now();
     renderAt(state.elapsedMs);
@@ -308,6 +337,7 @@ const bindReplayControls = (
 
   renderAt(slowestMs);
   updateControls();
+
   return { stop };
 };
 
@@ -315,9 +345,11 @@ const bindViewToggle = (panel: HTMLElement): void => {
   const viewButtons = [
     ...panel.querySelectorAll<HTMLButtonElement>("[data-view-mode]"),
   ];
+
   const normalizedPane = panel.querySelector<HTMLElement>(
     "[data-pane-normalized]"
   );
+
   const rawPane = panel.querySelector<HTMLElement>("[data-pane-raw]");
   const legendEl = panel.querySelector<HTMLElement>("[data-normalized-legend]");
 
@@ -325,12 +357,15 @@ const bindViewToggle = (panel: HTMLElement): void => {
     for (const btn of viewButtons) {
       btn.setAttribute("aria-pressed", String(btn.dataset.viewMode === mode));
     }
+
     if (normalizedPane !== null) {
       normalizedPane.hidden = mode !== "normalized";
     }
+
     if (rawPane !== null) {
       rawPane.hidden = mode !== "raw";
     }
+
     if (legendEl !== null) {
       legendEl.hidden = mode !== "normalized";
     }
@@ -348,14 +383,20 @@ const bindRawPicker = (panel: HTMLElement): void => {
   const rawPickers = [
     ...panel.querySelectorAll<HTMLButtonElement>("[data-raw-pick]"),
   ];
+
   if (rawPickers.length === 0) {
     return;
   }
+
   const rawCards = [...panel.querySelectorAll<HTMLElement>("[data-raw-card]")];
   const rawCountEl = panel.querySelector<HTMLElement>("[data-raw-count]");
-  const selectedRaw = rawPickers
-    .filter((btn) => btn.getAttribute("aria-pressed") === "true")
-    .map((btn) => btn.dataset.rawPick ?? "");
+
+  const selectedRaw = rawPickers.flatMap((btn) =>
+    btn.getAttribute("aria-pressed") === "true"
+      ? [btn.dataset.rawPick ?? ""]
+      : []
+  );
+
   const maxRaw = Math.min(2, rawPickers.length);
 
   const syncRaw = () => {
@@ -363,9 +404,11 @@ const bindRawPicker = (panel: HTMLElement): void => {
       const active = selectedRaw.includes(btn.dataset.rawPick ?? "");
       btn.setAttribute("aria-pressed", String(active));
     }
+
     for (const card of rawCards) {
       card.hidden = !selectedRaw.includes(card.dataset.rawCard ?? "");
     }
+
     if (rawCountEl !== null) {
       rawCountEl.textContent = `${selectedRaw.length} of ${rawPickers.length} selected`;
     }
@@ -375,17 +418,21 @@ const bindRawPicker = (panel: HTMLElement): void => {
     btn.addEventListener("click", () => {
       const id = btn.dataset.rawPick ?? "";
       const idx = selectedRaw.indexOf(id);
+
       if (idx === -1) {
         if (selectedRaw.length >= maxRaw) {
           selectedRaw.shift();
         }
+
         selectedRaw.push(id);
       } else if (selectedRaw.length > 1) {
         selectedRaw.splice(idx, 1);
       }
+
       syncRaw();
     });
   }
+
   syncRaw();
 };
 
@@ -395,15 +442,18 @@ const createProviderSelector =
     for (const lane of lanes) {
       const selected = lane.dataset.providerId === providerId;
       lane.dataset.selected = String(selected);
+
       if (lane.tagName === "BUTTON") {
         lane.setAttribute("aria-pressed", String(selected));
       }
     }
+
     for (const el of panel.querySelectorAll<HTMLElement>(
       "[data-extract-col]"
     )) {
       el.dataset.selected = String(el.dataset.extractCol === providerId);
     }
+
     for (const el of panel.querySelectorAll<HTMLElement>(
       "[data-provider-chip]"
     )) {
@@ -412,17 +462,20 @@ const createProviderSelector =
         String(el.dataset.providerChip === providerId)
       );
     }
+
     for (const el of panel.querySelectorAll<HTMLElement>(
       "[data-provider-panel]"
     )) {
       el.hidden = el.dataset.providerPanel !== providerId;
     }
+
     for (const el of panel.querySelectorAll<HTMLElement>("[data-read-card]")) {
       el.setAttribute(
         "aria-pressed",
         String(el.dataset.readCard === providerId)
       );
     }
+
     for (const el of panel.querySelectorAll<HTMLElement>(
       "[data-read-preview]"
     )) {
@@ -437,19 +490,24 @@ const bindSearchDetail = (
   const searchCells = [
     ...panel.querySelectorAll<HTMLButtonElement>("[data-search-cell]"),
   ];
+
   if (searchCells.length === 0) {
     return;
   }
+
   const detailProvider = panel.querySelector<HTMLElement>(
     "[data-detail-provider]"
   );
+
   const detailRank = panel.querySelector<HTMLElement>("[data-detail-rank]");
   const detailScore = panel.querySelector<HTMLElement>("[data-detail-score]");
   const detailTitle = panel.querySelector<HTMLElement>("[data-detail-title]");
   const detailUrl = panel.querySelector<HTMLAnchorElement>("[data-detail-url]");
+
   const detailSnippet = panel.querySelector<HTMLElement>(
     "[data-detail-snippet]"
   );
+
   const detailDate = panel.querySelector<HTMLElement>("[data-detail-date]");
   const detailAvg = panel.querySelector<HTMLElement>("[data-detail-avg]");
 
@@ -460,6 +518,7 @@ const bindSearchDetail = (
         host !== "" &&
         cell.dataset.host === host &&
         cell.getAttribute("aria-pressed") !== "true";
+
       cell.dataset.sameHostActive = String(same);
     }
   };
@@ -478,6 +537,7 @@ const bindSearchDetail = (
       for (const other of searchCells) {
         other.setAttribute("aria-pressed", String(other === cell));
       }
+
       hostState.current = cell.dataset.host;
       highlightSameHost(hostState.current);
       selectProvider(cell.dataset.providerId ?? "");
@@ -485,11 +545,13 @@ const bindSearchDetail = (
       setText(detailRank, cell.dataset.rankLabel ?? "");
       setText(detailScore, cell.dataset.score ?? "");
       setText(detailTitle, cell.dataset.title ?? "");
+
       if (detailUrl !== null) {
         const href = cell.dataset.url ?? "#";
         detailUrl.href = href;
         detailUrl.textContent = href.replace(/^https?:\/\//u, "");
       }
+
       const snippet = cell.dataset.snippet ?? "";
       setText(
         detailSnippet,
@@ -514,15 +576,20 @@ const bindCapabilityPanel = (panel: HTMLElement): ReplayController => {
     if (lane.dataset.ok !== "true") {
       continue;
     }
+
     lane.addEventListener("click", () => {
       const id = lane.dataset.providerId ?? "";
+
       if (id === "") {
         return;
       }
+
       selectProvider(id);
+
       const firstCell = panel.querySelector<HTMLButtonElement>(
         `[data-search-cell][data-provider-id="${id}"]`
       );
+
       firstCell?.click();
     });
   }
@@ -532,6 +599,7 @@ const bindCapabilityPanel = (panel: HTMLElement): ReplayController => {
   )) {
     chip.addEventListener("click", () => {
       const id = chip.dataset.providerChip ?? "";
+
       if (id !== "") {
         selectProvider(id);
       }
@@ -543,6 +611,7 @@ const bindCapabilityPanel = (panel: HTMLElement): ReplayController => {
   )) {
     card.addEventListener("click", () => {
       const id = card.dataset.readCard ?? "";
+
       if (id !== "") {
         selectProvider(id);
       }
@@ -554,14 +623,17 @@ const bindCapabilityPanel = (panel: HTMLElement): ReplayController => {
   )) {
     moreBtn.addEventListener("click", () => {
       const container = moreBtn.closest<HTMLElement>("[data-provider-panel]");
+
       if (container === null) {
         return;
       }
+
       for (const extra of container.querySelectorAll<HTMLElement>(
         "[data-extra-result]"
       )) {
         extra.hidden = false;
       }
+
       moreBtn.hidden = true;
     });
   }
@@ -574,6 +646,7 @@ export const initCompareApp = (): void => {
     const tabs = [
       ...root.querySelectorAll<HTMLButtonElement>("[data-cap-tab]"),
     ];
+
     const panels = [...root.querySelectorAll<HTMLElement>("[data-cap-panel]")];
     const controllers = new Map<string, { stop: () => void }>();
 
@@ -586,17 +659,21 @@ export const initCompareApp = (): void => {
       if (!panels.some((panel) => panel.dataset.capPanel === cap)) {
         return;
       }
+
       for (const ctrl of controllers.values()) {
         ctrl.stop();
       }
+
       for (const tab of tabs) {
         const active = tab.dataset.capTab === cap;
         tab.setAttribute("aria-selected", String(active));
         tab.tabIndex = active ? 0 : -1;
       }
+
       for (const panel of panels) {
         panel.hidden = panel.dataset.capPanel !== cap;
       }
+
       if (updateUrl) {
         const url = new URL(window.location.href);
         url.searchParams.set("cap", cap);
@@ -615,11 +692,14 @@ export const initCompareApp = (): void => {
           ["End", tabs.length - 1],
           ["Home", 0],
         ]).get(event.key);
+
         if (nextIdx === undefined) {
           return;
         }
+
         event.preventDefault();
         const next = tabs[nextIdx];
+
         if (next !== undefined) {
           activate(next.dataset.capTab ?? "", true);
           next.focus();
@@ -628,8 +708,10 @@ export const initCompareApp = (): void => {
     }
 
     const params = new URLSearchParams(window.location.search);
+
     const requested =
       params.get("cap") ?? window.location.hash.replace(/^#/u, "");
+
     if (
       requested !== "" &&
       panels.some((panel) => panel.dataset.capPanel === requested)
@@ -637,6 +719,7 @@ export const initCompareApp = (): void => {
       activate(requested, false);
       const selected = tabs.find((tab) => tab.dataset.capTab === requested);
       const strip = selected?.parentElement;
+
       if (selected && strip) {
         strip.scrollLeft =
           selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;

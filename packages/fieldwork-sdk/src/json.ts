@@ -40,6 +40,7 @@ export const jsonValue = z.json();
 /** Parses JSON text. Throws `SyntaxError` when the text is not JSON. */
 export const parseJsonText = (text: string): JsonValue => {
   const parsed: unknown = JSON.parse(text);
+
   return z.parse(jsonValue, parsed);
 };
 

@@ -48,6 +48,7 @@ export const provider = "parallel";
  */
 export const nonEmpty = <T extends object>(value: T): T | undefined => {
   const result = compact(value);
+
   return Object.keys(result).length > 0 ? result : undefined;
 };
 
@@ -57,11 +58,13 @@ export const nonEmpty = <T extends object>(value: T): T | undefined => {
  */
 export const usageUnits = (entries: UsageBlock) => {
   const units = new Map<string, number>();
+
   for (const { count, name } of entries) {
     if (name !== undefined && count !== undefined) {
       units.set(name, (units.get(name) ?? 0) + count);
     }
   }
+
   return Object.fromEntries(units);
 };
 
@@ -86,6 +89,7 @@ export const citedBy = (fields: FieldSource[]): Citation[] =>
 /** Meta for a Task result: the run id as `requestId`, and the run's warnings. */
 export const taskMeta = (result: TaskResultBlock) => {
   const { run } = result.value;
+
   return meta({ requestId: run.run_id, warnings: run.warnings });
 };
 
@@ -93,6 +97,7 @@ export const taskMeta = (result: TaskResultBlock) => {
 export const responseMessages = (body: AnswerBody) => {
   const messages = body.output.filter((item) => item.type === "message");
   const final = messages.filter((item) => item.phase === "final_answer");
+
   return final.length > 0 ? final : messages;
 };
 
@@ -106,17 +111,20 @@ export const probabilities = (
   const entries = Object.entries(chances).filter(
     (entry): entry is [string, number] => entry[1] !== undefined
   );
+
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 };
 
 /** The key with the highest probability; the first one wins a tie. */
 export const mostLikely = (chances: Record<string, number> | undefined) => {
   let best: string | undefined;
+
   for (const [key, chance] of Object.entries(chances ?? {})) {
     if (best === undefined || chance > (chances?.[best] ?? 0)) {
       best = key;
     }
   }
+
   return best;
 };
 
@@ -135,10 +143,13 @@ export const decisionAnswer = (
   if (answer.type === "refusal") {
     return { refusal: "Parallel declined to answer this question" };
   }
+
   const { confidence } = answer;
+
   if (question.type === "yesno") {
     return answer.noul === undefined ? undefined : { probability: answer.noul };
   }
+
   if (question.type === "choice") {
     return answer.choice === undefined
       ? undefined
@@ -148,18 +159,22 @@ export const decisionAnswer = (
           probabilities: probabilities(answer.probabilities),
         });
   }
+
   // Parallel numbers score levels from zero; give them back under the scale's own keys.
   const keys = Object.keys(question.scale);
   const byLevel = probabilities(answer.probabilities);
+
   if (byLevel === undefined) {
     return undefined;
   }
+
   const byKey = Object.fromEntries(
     Object.entries(byLevel).map(([level, chance]) => [
       keys[Number(level)] ?? level,
       chance,
     ])
   );
+
   return compact({
     choice: mostLikely(byKey),
     confidence,
@@ -177,23 +192,29 @@ export const FINISHED = new Set(["match_limit_met", "candidates_exhausted"]);
  */
 export const candidate = (item: CandidateBlock): Entity | undefined => {
   const status = item.match_status;
+
   if (status === "discarded") {
     return undefined;
   }
+
   const data: JsonObject = {};
+
   for (const [key, output] of Object.entries(item.output)) {
     if (output.type === "enrichment") {
       data[key] = output.value;
     }
   }
+
   const fields = basis(item.basis);
   const sources = citedBy(fields);
   let matched: boolean | undefined;
+
   if (status === "matched") {
     matched = true;
   } else if (status === "unmatched") {
     matched = false;
   }
+
   return compact({
     citations: sources.length > 0 ? sources : undefined,
     data: nonEmpty(data),
@@ -211,6 +232,7 @@ export const candidate = (item: CandidateBlock): Entity | undefined => {
  */
 export const monitorInfo = (entry: MonitorBlock): MonitorInfo => {
   const monitor = entry.value;
+
   return compact({
     createdAt: monitor.created_at,
     id: requireJobId(provider, monitor.monitor_id),
@@ -231,6 +253,7 @@ export const monitorInfo = (entry: MonitorBlock): MonitorInfo => {
 export const monitorEvent = (entry: EventsBlock): MonitorEvent => {
   const event = entry.value;
   const type = event.event_type;
+
   if (type === "completion") {
     return {
       at: event.timestamp,
@@ -238,6 +261,7 @@ export const monitorEvent = (entry: EventsBlock): MonitorEvent => {
       summary: "Run finished with no material change.",
     };
   }
+
   if (type === "error") {
     return compact({
       at: event.timestamp,
@@ -245,9 +269,11 @@ export const monitorEvent = (entry: EventsBlock): MonitorEvent => {
       summary: event.error_message,
     });
   }
+
   const output = type === "snapshot" ? event.changed_output : event.output;
   const { structure, text } = output.content;
   const sources = citedBy(basis(output.basis));
+
   return compact({
     at: event.event_date,
     citations: sources.length > 0 ? sources : undefined,
@@ -264,6 +290,7 @@ export const pageFrom = (
   extra: Partial<Page> = {}
 ): Page => {
   const result = entry.value;
+
   return compact({
     excerpts: result.excerpts.length > 0 ? result.excerpts : undefined,
     markdown: result.full_content,
@@ -281,6 +308,7 @@ export const pageFrom = (
  */
 export const extractFailure = (error: ExtractErrorBlock): string => {
   const status = error.http_status_code;
+
   return [
     error.error_type ?? "error",
     status === undefined ? undefined : `HTTP ${status}`,
@@ -312,11 +340,14 @@ export const discovery = (
   const { metrics } = run;
   const reason = run.termination_reason;
   const state = run.status ?? "unknown";
+
   const entities = entry.value.candidates
     .map((item) => candidate(item))
     .filter((item): item is Entity => item !== undefined);
+
   const stoppedEarly =
     state !== "completed" || (reason !== undefined && !FINISHED.has(reason));
+
   if (stoppedEarly && !entities.some((entity) => entity.matched === true)) {
     throw new FieldworkError(
       "JobFailed",
@@ -324,7 +355,9 @@ export const discovery = (
       { cause: entry.original, provider }
     );
   }
+
   const stopReason = reason ?? state;
+
   return compact({
     entities,
     id,

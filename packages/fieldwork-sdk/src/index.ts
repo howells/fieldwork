@@ -7,16 +7,23 @@ export {
   defineAdapter,
   type Operations,
 } from "./adapter.js";
+
 export { FieldworkError, type FieldworkErrorCode } from "./errors.js";
+
 export {
   type Fieldwork,
   fieldwork,
   type FieldworkOptions,
 } from "./fieldwork.js";
+
 export type { RawClient, RequestOptions } from "./http.js";
+
 export type { JsonObject, JsonValue } from "./json.js";
+
 export { router, runtimeRouter, type Routes } from "./router.js";
+
 export type { OutputSchema, StandardSchemaWithJSON } from "./schema.js";
+
 export {
   type AccountUsage,
   type ActResult,

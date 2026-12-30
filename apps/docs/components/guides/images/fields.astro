@@ -8,14 +8,14 @@ const { fields } = Astro.props;
 ---
 
 <dl class="type-small">
-  {
-    fields.map(([name, value]) => (
-      <div>
-        <dt>{name}</dt>
-        <dd class:list={{ missing: value === undefined }}>{value ?? "Not given"}</dd>
-      </div>
-    ))
-  }
+  {fields.map(([name, value]) => (
+    <div>
+      <dt>{name}</dt>
+      <dd class:list={{ missing: value === undefined }}>
+        {value ?? "Not given"}
+      </dd>
+    </div>
+  ))}
 </dl>
 
 <style>

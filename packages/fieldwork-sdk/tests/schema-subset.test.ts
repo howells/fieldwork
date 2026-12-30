@@ -31,6 +31,7 @@ describe("provider single-type schemas", () => {
       properties: { type: { type: "string" } },
       type: "object",
     };
+
     expect(jsonSchemaOf(schema, "draft-07", "exa")).toBe(schema);
   });
 });

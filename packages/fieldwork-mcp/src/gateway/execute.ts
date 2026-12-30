@@ -60,9 +60,11 @@ const Resumable = z.object({ properties: z.object({ resume: z.json() }) });
 
 export const redact = (message: string, secrets: readonly string[]): string => {
   let redacted = message;
+
   for (const secret of secrets) {
     redacted = redacted.replaceAll(secret, "[redacted]");
   }
+
   return redacted;
 };
 
@@ -83,6 +85,7 @@ export const safeError = (
       { retryable: false }
     );
   }
+
   return new FieldworkError(error.code, redact(error.message, secrets), {
     jobId: error.jobId,
     provider: error.provider,
@@ -94,6 +97,7 @@ export const safeError = (
 
 const Input = z.record(z.string(), z.json());
 const Provider = z.optional(z.string());
+
 const Usage = z.object({
   meta: z.optional(
     z.object({ usage: z.optional(z.record(z.string(), z.json())) })
@@ -105,20 +109,25 @@ const settings = (input: ToolInput, maxTimeout: number) => {
   const parsed = z.safeParse(Input, input);
   const values = parsed.success ? parsed.data : undefined;
   const provider = z.safeParse(Provider, values?.provider);
+
   const timeout = z.safeParse(
     z.optional(z.number().check(z.int(), z.minimum(1), z.maximum(maxTimeout))),
     values?.timeout
   );
+
   if (values === undefined || !provider.success || !timeout.success) {
     throw new FieldworkError(
       "InvalidRequest",
       `Input must be an object, provider a string, and timeout an integer from 1 to ${maxTimeout}`
     );
   }
+
   if (values.maxCharacters !== undefined) {
     checkMaxCharacters(values.maxCharacters, MAX_CHARACTERS);
   }
+
   const { provider: _provider, timeout: _timeout, ...args } = values;
+
   return { args, provider: provider.data, timeout: timeout.data ?? maxTimeout };
 };
 
@@ -145,6 +154,7 @@ export const gatewayExecutor =
     context: CallContext
   ): Promise<GatewayResult> => {
     const started = Date.now();
+
     const entry: GatewayCall = {
       agentId: context.agentId,
       durationMs: 0,
@@ -152,16 +162,20 @@ export const gatewayExecutor =
       requestId: context.requestId,
       tool: name,
     };
+
     try {
       const call = settings(input, maxTimeout);
       const tool = catalog.select(name, call.provider);
       entry.provider = tool.provider;
       const deadline = AbortSignal.timeout(call.timeout);
+
       const options: CallOptions = {
         signal: AbortSignal.any([context.signal, deadline]),
         timeout: call.timeout,
       };
+
       let result: ToolOutput;
+
       try {
         result = await tool.execute(call.args, options);
       } catch (error) {
@@ -177,28 +191,35 @@ export const gatewayExecutor =
             }
           );
         }
+
         throw error;
       }
+
       const resultText = checkedResultText(
         result,
         tool.provider,
         z.safeParse(Resumable, tool.inputSchema).success
       );
+
       entry.outcome = "success";
       // A result without readable usage is still a completed, billed call.
       const usage = z.safeParse(Usage, result);
       entry.usage = usage.success ? usage.data.meta?.usage : undefined;
+
       return { provider: tool.provider, result, resultText };
     } catch (error) {
       const detail = toolError(error);
       entry.errorCode = detail.code;
       entry.jobId = "jobId" in detail ? detail.jobId : undefined;
+
       if (!(error instanceof FieldworkError)) {
         entry.errorDetail = redact(detail.message, secrets);
       }
+
       throw safeError(error instanceof Error ? error : null, secrets);
     } finally {
       entry.durationMs = Date.now() - started;
+
       if (onCall !== undefined) {
         // A failing log sink is reported, but never replaces the call's own
         // result or error: that would lose a started job's jobId.

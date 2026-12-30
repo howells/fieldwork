@@ -15,6 +15,7 @@ const JobIds = z.object({
  */
 const jobIdOf = (result: ToolOutput): string | undefined => {
   const ids = z.safeParse(JobIds, result);
+
   return ids.success ? (ids.data.id ?? ids.data.meta?.requestId) : undefined;
 };
 
@@ -30,6 +31,7 @@ export const checkedResultText = (
 ): string => {
   const text = JSON.stringify(result);
   const encoded = `{"content":[{"text":${JSON.stringify(text)},"type":"text"}],"structuredContent":${text}}`;
+
   if (Buffer.byteLength(encoded) > MAX_ENCODED_RESULT_BYTES) {
     throw new FieldworkError(
       "InvalidRequest",
@@ -37,5 +39,6 @@ export const checkedResultText = (
       { jobId: resumable ? jobIdOf(result) : undefined, provider }
     );
   }
+
   return text;
 };

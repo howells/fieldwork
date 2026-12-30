@@ -17,6 +17,7 @@ const shop = readFileSync(
   new URL("../image/fixtures/shop.html", import.meta.url),
   "utf-8"
 );
+
 const URL_SHOP = "https://shop.test/products/linen-shirt";
 
 const findImagesOn = (provider: string) =>
@@ -36,6 +37,7 @@ describe("find_images", () => {
 
   it("is offered by a router that reads with one provider and acts with another", () => {
     const { fetch } = fakeFetch();
+
     const web = fieldwork({
       adapter: router({
         act: kernel({ apiKey: "k", fetch, retries: 0 }),
@@ -47,12 +49,14 @@ describe("find_images", () => {
         }),
       }),
     });
+
     expect(toolsFor(web).map((tool) => tool.name)).toContain("find_images");
   });
 
   it("is read-only and not destructive, and is offered without allowing act", () => {
     const { web } = kernelReading(URL_SHOP, shop);
     const tool = toolNamed(toolsFor(web), "find_images");
+
     expect(tool.annotations).toMatchObject({
       destructiveHint: false,
       readOnlyHint: true,
@@ -117,6 +121,7 @@ describe("find_images", () => {
         url: URL_SHOP,
       },
     });
+
     const tool = toolNamed(toolsFor(web), "find_images");
 
     const result = await tool.execute({ render: "always", url: URL_SHOP });
@@ -142,6 +147,7 @@ describe("find_images", () => {
         { error: "Error: the page stopped responding" },
       ],
     });
+
     const tool = toolNamed(toolsFor(web), "find_images");
 
     const result = await tool.execute({ url: URL_SHOP });
@@ -172,16 +178,20 @@ describe("find_images", () => {
 
   it("passes the call's signal to the provider", async () => {
     const { calls, fetch } = fakeFetch();
+
     // As a real fetch does, refuse a request whose signal has aborted.
     const honouring: typeof fetch = async (input, init) => {
       if (init?.signal?.aborted === true) {
         throw init.signal.reason;
       }
+
       return await fetch(input, init);
     };
+
     const web = fieldwork({
       adapter: kernel({ apiKey: "k", fetch: honouring, retries: 0 }),
     });
+
     const tool = toolNamed(toolsFor(web), "find_images");
 
     await expect(

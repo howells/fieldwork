@@ -10,30 +10,44 @@ const { view } = Astro.props;
 
 const firstSearchRow = view.searchRows?.[0];
 const firstSearchItem = firstSearchRow?.items[0];
+
 const sourceLink =
   "type-small inline-flex min-h-11 items-center text-map-blue underline-offset-4 hover:underline md:min-h-8";
 ---
 
-<section aria-label={`${view.label} normalized and raw output`} class="border-t border-rule">
+<section
+  aria-label={`${view.label} normalized and raw output`}
+  class="border-rule border-t"
+>
   <div class="home-wrap pt-12 pb-16 md:pt-16 md:pb-20">
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
       <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <h2 class="type-title m-0 text-ink">What came back</h2>
+        <h2 class="type-title text-ink m-0">What came back</h2>
 
         {view.capability === "search" && (
           <div class="hidden items-center gap-2 lg:flex" data-normalized-legend>
-            <span aria-hidden="true" class="inline-block size-3 rounded-[2px] bg-contour" />
-            <span class="type-small text-graphite">Same host as the selected result</span>
+            <span
+              aria-hidden="true"
+              class="bg-contour inline-block size-3 rounded-[2px]"
+            />
+            <span class="type-small text-graphite">
+              Same host as the selected result
+            </span>
           </div>
         )}
 
         {view.capability === "read" && (
-          <span class="type-small text-graphite" data-normalized-legend>Bar height shows length, on a log scale</span>
+          <span class="type-small text-graphite" data-normalized-legend>
+            Bar height shows length, on a log scale
+          </span>
         )}
 
         {view.capability === "extract" && (
           <div class="flex items-center gap-2" data-normalized-legend>
-            <span aria-hidden="true" class="inline-block size-3 rounded-[2px] bg-contour" />
+            <span
+              aria-hidden="true"
+              class="bg-contour inline-block size-3 rounded-[2px]"
+            />
             <span class="type-small text-graphite">Cited field</span>
           </div>
         )}
@@ -41,21 +55,25 @@ const sourceLink =
 
       <div
         aria-label="Output view"
-        class="inline-flex items-center gap-0.5 rounded-[9px] bg-wash p-[3px]"
+        class="bg-wash inline-flex items-center gap-0.5 rounded-[9px] p-[3px]"
         role="group"
       >
         <button
           aria-pressed="true"
-          class="compare-seg type-small inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 text-graphite transition-colors hover:text-ink md:h-[30px]"
+          class="compare-seg type-small text-graphite hover:text-ink inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 transition-colors md:h-[30px]"
           data-view-mode="normalized"
           type="button"
-        >Normalized</button>
+        >
+          Normalized
+        </button>
         <button
           aria-pressed="false"
-          class="compare-seg type-small inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 text-graphite transition-colors hover:text-ink md:h-[30px]"
+          class="compare-seg type-small text-graphite hover:text-ink inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 transition-colors md:h-[30px]"
           data-view-mode="raw"
           type="button"
-        >Raw</button>
+        >
+          Raw
+        </button>
       </div>
     </div>
 
@@ -65,25 +83,33 @@ const sourceLink =
         {view.capability === "search" && view.searchRows !== undefined && (
           <div>
             <div class="hidden flex-col gap-10 lg:flex">
-              <div class="-mx-3 border-t border-ink">
-                <div class="flex h-11 items-center gap-2 border-b border-rule px-3">
-                  <div class="type-small w-[120px] shrink-0 text-graphite">Provider</div>
+              <div class="border-ink -mx-3 border-t">
+                <div class="border-rule flex h-11 items-center gap-2 border-b px-3">
+                  <div class="type-small text-graphite w-[120px] shrink-0">
+                    Provider
+                  </div>
                   {[1, 2, 3, 4, 5].map((rank) => (
-                    <div class="type-small flex-1 px-2.5 text-graphite tabular-nums">{rank}</div>
+                    <div class="type-small text-graphite flex-1 px-2.5 tabular-nums">
+                      {rank}
+                    </div>
                   ))}
                 </div>
-                <div class="divide-y divide-rule border-b border-rule">
+                <div class="divide-rule border-rule divide-y border-b">
                   {view.searchRows.map((row, rowIdx) => (
                     <div
                       class="compare-reveal flex h-[52px] items-center gap-2 px-3 transition-opacity"
                       data-arrived="true"
                       data-reveal-provider={row.id}
                     >
-                      <div class="type-small w-[120px] shrink-0 font-medium text-ink">{row.label}</div>
+                      <div class="type-small text-ink w-[120px] shrink-0 font-medium">
+                        {row.label}
+                      </div>
                       {row.items.slice(0, 5).map((item, idx) => {
                         const isFirst = rowIdx === 0 && idx === 0;
                         const scoreText =
-                          item.score === undefined ? "" : `Score ${item.score.toFixed(2)}`;
+                          item.score === undefined
+                            ? ""
+                            : `Score ${item.score.toFixed(2)}`;
                         const dateText =
                           item.publishedAt === undefined
                             ? "No date returned"
@@ -91,7 +117,7 @@ const sourceLink =
                         return (
                           <button
                             aria-pressed={isFirst ? "true" : "false"}
-                            class="compare-host-pill type-small h-9 min-w-0 flex-1 cursor-pointer truncate rounded-[4px] bg-transparent px-2.5 text-left text-ink transition-colors hover:bg-wash"
+                            class="compare-host-pill type-small text-ink hover:bg-wash h-9 min-w-0 flex-1 cursor-pointer truncate rounded-[4px] bg-transparent px-2.5 text-left transition-colors"
                             data-avg={row.avgLabel}
                             data-date={dateText}
                             data-host={item.host}
@@ -105,7 +131,9 @@ const sourceLink =
                             data-url={item.url}
                             title={`${item.host}: ${item.title ?? item.url}`}
                             type="button"
-                          >{item.host}</button>
+                          >
+                            {item.host}
+                          </button>
                         );
                       })}
                     </div>
@@ -113,63 +141,101 @@ const sourceLink =
                 </div>
               </div>
 
-              {firstSearchRow !== undefined && firstSearchItem !== undefined && (
-                <aside aria-label="Selected result" class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-12">
-                  <div class="flex min-w-0 flex-col gap-2">
-                    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <span class="type-small font-medium text-map-blue" data-detail-provider>
-                        {firstSearchRow.label}
-                      </span>
-                      <span class="type-small text-graphite tabular-nums" data-detail-rank>
-                        Result 1 of {firstSearchRow.items.length}
-                      </span>
-                      <span class="type-small text-graphite tabular-nums" data-detail-score>
-                        {firstSearchItem.score === undefined ? "" : `Score ${firstSearchItem.score.toFixed(2)}`}
-                      </span>
+              {firstSearchRow !== undefined &&
+                firstSearchItem !== undefined && (
+                  <aside
+                    aria-label="Selected result"
+                    class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-12"
+                  >
+                    <div class="flex min-w-0 flex-col gap-2">
+                      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span
+                          class="type-small text-map-blue font-medium"
+                          data-detail-provider
+                        >
+                          {firstSearchRow.label}
+                        </span>
+                        <span
+                          class="type-small text-graphite tabular-nums"
+                          data-detail-rank
+                        >
+                          Result 1 of {firstSearchRow.items.length}
+                        </span>
+                        <span
+                          class="type-small text-graphite tabular-nums"
+                          data-detail-score
+                        >
+                          {firstSearchItem.score === undefined
+                            ? ""
+                            : `Score ${firstSearchItem.score.toFixed(2)}`}
+                        </span>
+                      </div>
+                      <h3
+                        class="type-body text-ink m-0 font-medium"
+                        data-detail-title
+                      >
+                        {firstSearchItem.title ?? firstSearchItem.url}
+                      </h3>
+                      <a
+                        class="type-small text-map-blue block truncate underline-offset-4 hover:underline"
+                        data-detail-url
+                        href={firstSearchItem.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {firstSearchItem.url.replace(/^https?:\/\//u, "")}
+                      </a>
+                      <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                        <span
+                          class="type-small text-graphite tabular-nums"
+                          data-detail-date
+                        >
+                          {firstSearchItem.publishedAt === undefined
+                            ? "No date returned"
+                            : `Published ${firstSearchItem.publishedAt.slice(0, 10)}`}
+                        </span>
+                        <span
+                          class="type-small text-graphite tabular-nums"
+                          data-detail-avg
+                        >
+                          {firstSearchRow.avgLabel}
+                        </span>
+                      </div>
                     </div>
-                    <h3 class="type-body m-0 font-medium text-ink" data-detail-title>
-                      {firstSearchItem.title ?? firstSearchItem.url}
-                    </h3>
-                    <a
-                      class="type-small block truncate text-map-blue underline-offset-4 hover:underline"
-                      data-detail-url
-                      href={firstSearchItem.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >{firstSearchItem.url.replace(/^https?:\/\//u, "")}</a>
-                    <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                      <span class="type-small text-graphite tabular-nums" data-detail-date>
-                        {firstSearchItem.publishedAt === undefined
-                          ? "No date returned"
-                          : `Published ${firstSearchItem.publishedAt.slice(0, 10)}`}
-                      </span>
-                      <span class="type-small text-graphite tabular-nums" data-detail-avg>
-                        {firstSearchRow.avgLabel}
-                      </span>
-                    </div>
-                  </div>
-                  <p class="type-body m-0 max-w-[65ch] text-graphite" data-detail-snippet>
-                    {firstSearchItem.snippet ?? "No snippet returned (titles and URLs only)."}
-                  </p>
-                </aside>
-              )}
+                    <p
+                      class="type-body text-graphite m-0 max-w-[65ch]"
+                      data-detail-snippet
+                    >
+                      {firstSearchItem.snippet ??
+                        "No snippet returned (titles and URLs only)."}
+                    </p>
+                  </aside>
+                )}
             </div>
 
             {/* Phone and tablet: pick a provider, read its results as a list. */}
             <div class="flex flex-col gap-5 lg:hidden">
-              <div aria-label="Choose provider results" class="flex flex-wrap gap-2" role="group">
+              <div
+                aria-label="Choose provider results"
+                class="flex flex-wrap gap-2"
+                role="group"
+              >
                 {view.searchRows.map((row) => (
                   <button
-                    aria-pressed={row.id === view.defaultSelectedId ? "true" : "false"}
-                    class="compare-chip type-small inline-flex h-11 shrink-0 cursor-pointer items-center rounded-[6px] border border-rule bg-paper px-3.5 text-graphite transition-colors hover:border-rule-strong"
+                    aria-pressed={
+                      row.id === view.defaultSelectedId ? "true" : "false"
+                    }
+                    class="compare-chip type-small border-rule bg-paper text-graphite hover:border-rule-strong inline-flex h-11 shrink-0 cursor-pointer items-center rounded-[6px] border px-3.5 transition-colors"
                     data-provider-chip={row.id}
                     type="button"
-                  >{row.label}</button>
+                  >
+                    {row.label}
+                  </button>
                 ))}
               </div>
               {view.searchRows.map((row) => (
                 <div
-                  class="divide-y divide-rule border-y border-rule"
+                  class="divide-rule border-rule divide-y border-y"
                   data-provider-panel={row.id}
                   hidden={row.id !== view.defaultSelectedId}
                 >
@@ -181,22 +247,28 @@ const sourceLink =
                     >
                       <span class="type-small text-graphite">{item.host}</span>
                       <a
-                        class="type-body font-medium text-ink underline-offset-4 hover:underline"
+                        class="type-body text-ink font-medium underline-offset-4 hover:underline"
                         href={item.url}
                         rel="noopener noreferrer"
                         target="_blank"
-                      >{item.title ?? item.url}</a>
+                      >
+                        {item.title ?? item.url}
+                      </a>
                       {item.snippet !== undefined && item.snippet !== "" && (
-                        <p class="type-small m-0 text-graphite">{item.snippet}</p>
+                        <p class="type-small text-graphite m-0">
+                          {item.snippet}
+                        </p>
                       )}
                     </article>
                   ))}
                   {row.items.length > 2 && (
                     <button
-                      class="type-small flex min-h-12 w-full cursor-pointer items-center font-medium text-map-blue hover:underline"
+                      class="type-small text-map-blue flex min-h-12 w-full cursor-pointer items-center font-medium hover:underline"
                       data-show-more-results
                       type="button"
-                    >Show {row.items.length - 2} more results</button>
+                    >
+                      Show {row.items.length - 2} more results
+                    </button>
                   )}
                 </div>
               ))}
@@ -207,37 +279,46 @@ const sourceLink =
         {/* Read: one column per provider, the bar's height showing how much came back. */}
         {view.capability === "read" && view.readSilhouettes !== undefined && (
           <div class="flex flex-col gap-10">
-            <div class="-mx-3 grid grid-cols-2 border-t border-ink sm:grid-cols-3 lg:grid-cols-6">
+            <div class="border-ink -mx-3 grid grid-cols-2 border-t sm:grid-cols-3 lg:grid-cols-6">
               {view.readSilhouettes.map((item) => {
                 const active = item.id === view.defaultSelectedId;
                 return (
                   <button
                     aria-pressed={active ? "true" : "false"}
-                    class="compare-read-card compare-reveal flex cursor-pointer flex-col gap-4 border-b border-rule px-3 pt-4 pb-5 text-left transition-colors hover:bg-wash lg:[&:not(:first-child)]:border-l"
+                    class="compare-read-card compare-reveal border-rule hover:bg-wash flex cursor-pointer flex-col gap-4 border-b px-3 pt-4 pb-5 text-left transition-colors lg:[&:not(:first-child)]:border-l"
                     data-arrived="true"
                     data-read-card={item.id}
                     data-reveal-provider={item.id}
                     type="button"
                   >
                     <span class="flex w-full items-baseline justify-between gap-2">
-                      <span class="compare-read-name type-body font-medium text-ink">{item.label}</span>
-                      <span class="type-small text-graphite tabular-nums">{item.durationLabel}</span>
+                      <span class="compare-read-name type-body text-ink font-medium">
+                        {item.label}
+                      </span>
+                      <span class="type-small text-graphite tabular-nums">
+                        {item.durationLabel}
+                      </span>
                     </span>
-                    <span class="flex h-[120px] w-full items-end border-b border-rule">
+                    <span class="border-rule flex h-[120px] w-full items-end border-b">
                       <span
-                        class="compare-read-body block w-6 rounded-t-[2px] bg-ink transition-colors"
+                        class="compare-read-body bg-ink block w-6 rounded-t-[2px] transition-colors"
                         style={`height: ${item.heightPct}%;`}
                       />
                     </span>
                     <span class="flex flex-col gap-0.5 tabular-nums">
-                      <span class="compare-read-words type-small font-medium text-ink">
+                      <span class="compare-read-words type-small text-ink font-medium">
                         {item.words.toLocaleString("en-US")} words
                       </span>
                       <span class="type-small text-graphite">
-                        {item.headings} headings{item.images > 0 ? `, ${item.images} ${item.images === 1 ? "image" : "images"}` : ""}
+                        {item.headings} headings
+                        {item.images > 0
+                          ? `, ${item.images} ${item.images === 1 ? "image" : "images"}`
+                          : ""}
                       </span>
                       <span class="type-small text-graphite">
-                        {item.statusCode === undefined ? "No status code" : `HTTP ${item.statusCode}`}
+                        {item.statusCode === undefined
+                          ? "No status code"
+                          : `HTTP ${item.statusCode}`}
                       </span>
                     </span>
                   </button>
@@ -247,20 +328,25 @@ const sourceLink =
 
             {view.readSilhouettes.map((item) => (
               <figure
-                class="m-0 overflow-clip rounded-[8px] border border-rule bg-paper"
+                class="border-rule bg-paper m-0 overflow-clip rounded-[8px] border"
                 data-read-preview={item.id}
                 hidden={item.id !== view.defaultSelectedId}
               >
-                <figcaption class="flex min-h-12 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule bg-wash px-5 py-2.5">
-                  <span class="type-small font-mono text-ink">{item.id}.md</span>
+                <figcaption class="border-rule bg-wash flex min-h-12 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b px-5 py-2.5">
+                  <span class="type-small text-ink font-mono">
+                    {item.id}.md
+                  </span>
                   <span class="type-small text-graphite tabular-nums">
                     {item.chars.toLocaleString("en-US")} characters
                   </span>
                 </figcaption>
-                <pre class="type-small m-0 max-h-[360px] overflow-auto px-5 py-5 font-mono whitespace-pre-wrap text-ink md:px-6">{item.markdown}</pre>
+                <pre class="type-small text-ink m-0 max-h-[360px] overflow-auto px-5 py-5 font-mono whitespace-pre-wrap md:px-6"
+                  >{item.markdown}</pre>
                 {item.markdown.length < item.chars && (
-                  <p class="type-small m-0 border-t border-rule px-5 py-3 text-graphite tabular-nums md:px-6">
-                    Showing the first {item.markdown.length.toLocaleString("en-US")} of {item.chars.toLocaleString("en-US")} characters
+                  <p class="type-small border-rule text-graphite m-0 border-t px-5 py-3 tabular-nums md:px-6">
+                    Showing the first{" "}
+                    {item.markdown.length.toLocaleString("en-US")} of{" "}
+                    {item.chars.toLocaleString("en-US")} characters
                   </p>
                 )}
               </figure>
@@ -272,14 +358,19 @@ const sourceLink =
         {view.capability === "extract" &&
           view.extractRows !== undefined &&
           view.extractProviders !== undefined && (
-            <div class="-mx-3 overflow-x-auto border-t border-ink">
+            <div class="border-ink -mx-3 overflow-x-auto border-t">
               <table class="w-full min-w-[760px] border-collapse text-left">
                 <thead>
-                  <tr class="border-b border-rule">
-                    <th class="type-small w-[180px] px-3 py-3 text-graphite" scope="col">Field</th>
+                  <tr class="border-rule border-b">
+                    <th
+                      class="type-small text-graphite w-[180px] px-3 py-3"
+                      scope="col"
+                    >
+                      Field
+                    </th>
                     {view.extractProviders.map((p) => (
                       <th
-                        class="compare-extract-col type-small px-3 py-3 font-medium text-ink tabular-nums"
+                        class="compare-extract-col type-small text-ink px-3 py-3 font-medium tabular-nums"
                         data-extract-col={p.id}
                         data-selected={String(p.id === view.defaultSelectedId)}
                         scope="col"
@@ -292,52 +383,80 @@ const sourceLink =
                     ))}
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-rule border-b border-rule">
+                <tbody class="divide-rule border-rule divide-y border-b">
                   {view.extractRows.map((row) => (
                     <tr>
-                      <th class="type-small align-top px-3 py-4 font-mono text-ink" scope="row">{row.field}</th>
+                      <th
+                        class="type-small text-ink px-3 py-4 align-top font-mono"
+                        scope="row"
+                      >
+                        {row.field}
+                      </th>
                       {row.cells.map((cell) => (
                         <td
                           class:list={[
-                            "compare-reveal align-top px-3 py-4 transition-opacity",
+                            "compare-reveal px-3 py-4 align-top transition-opacity",
                             cell.citation !== undefined && "bg-selected-wash",
                           ]}
                           data-arrived="true"
                           data-reveal-provider={cell.providerId}
                         >
                           {cell.value === null ? (
-                            <span class="type-small text-graphite">Not returned</span>
+                            <span class="type-small text-graphite">
+                              Not returned
+                            </span>
                           ) : cell.citation !== undefined ? (
                             <div>
-                              <p class="type-small m-0 text-ink">{cell.value}</p>
+                              <p class="type-small text-ink m-0">
+                                {cell.value}
+                              </p>
                               {cell.citation.citations.length > 0 && (
-                                <details class="mt-2.5 border-t border-contour pt-1" open={row.field === view.extractFirstCitedField}>
-                                  <summary class="type-small flex min-h-11 cursor-pointer items-center justify-between gap-2 font-medium text-map-blue">
+                                <details
+                                  class="border-contour mt-2.5 border-t pt-1"
+                                  open={
+                                    row.field === view.extractFirstCitedField
+                                  }
+                                >
+                                  <summary class="type-small text-map-blue flex min-h-11 cursor-pointer items-center justify-between gap-2 font-medium">
                                     <span>
                                       {cell.citation.confidence !== undefined
                                         ? `${cell.citation.confidence.charAt(0).toUpperCase()}${cell.citation.confidence.slice(1)} confidence, `
                                         : ""}
-                                      {cell.citation.citations.length} {cell.citation.citations.length === 1 ? "citation" : "citations"}
+                                      {cell.citation.citations.length}{" "}
+                                      {cell.citation.citations.length === 1
+                                        ? "citation"
+                                        : "citations"}
                                     </span>
-                                    <span class="type-small text-graphite">{cell.citation.citations[0]?.host}</span>
+                                    <span class="type-small text-graphite">
+                                      {cell.citation.citations[0]?.host}
+                                    </span>
                                   </summary>
                                   <div class="mt-1 flex flex-col gap-1.5">
-                                    {cell.citation.citations[0]?.excerpt !== undefined && (
-                                      <p class="type-small m-0 text-graphite">
-                                        &ldquo;{cell.citation.citations[0].excerpt}&rdquo;
+                                    {cell.citation.citations[0]?.excerpt !==
+                                      undefined && (
+                                      <p class="type-small text-graphite m-0">
+                                        &ldquo;
+                                        {cell.citation.citations[0].excerpt}
+                                        &rdquo;
                                       </p>
                                     )}
                                     {cell.citation.reasoning !== undefined && (
-                                      <p class="type-small m-0 text-graphite">{cell.citation.reasoning}</p>
+                                      <p class="type-small text-graphite m-0">
+                                        {cell.citation.reasoning}
+                                      </p>
                                     )}
                                   </div>
                                 </details>
                               )}
                             </div>
                           ) : cell.literalNotSpecified ? (
-                            <span class="type-small text-graphite">&ldquo;{cell.value}&rdquo;</span>
+                            <span class="type-small text-graphite">
+                              &ldquo;{cell.value}&rdquo;
+                            </span>
                           ) : (
-                            <span class="type-small text-ink">{cell.value}</span>
+                            <span class="type-small text-ink">
+                              {cell.value}
+                            </span>
                           )}
                         </td>
                       ))}
@@ -350,7 +469,7 @@ const sourceLink =
 
         {/* Answer: each provider's answer in full, with its sources. */}
         {view.capability === "answer" && view.answerCards !== undefined && (
-          <div class="divide-y divide-rule border-t border-b border-ink border-b-rule">
+          <div class="divide-rule border-ink border-b-rule divide-y border-t border-b">
             {view.answerCards.map((card) => (
               <article
                 class="compare-reveal flex flex-col gap-3 py-6 transition-opacity md:py-8"
@@ -359,20 +478,26 @@ const sourceLink =
               >
                 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 class="type-body m-0 font-medium text-ink">{card.label}</h3>
+                    <h3 class="type-body text-ink m-0 font-medium">
+                      {card.label}
+                    </h3>
                     {card.optionsNote !== undefined && (
-                      <span class="type-small font-mono text-graphite">{card.optionsNote}</span>
+                      <span class="type-small text-graphite font-mono">
+                        {card.optionsNote}
+                      </span>
                     )}
                   </div>
-                  <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <div class="type-small text-graphite flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
                     <span>{card.words} words</span>
                     <span>{card.citationsCount} citations</span>
                     {card.hasContinuation && <span>Follow-up id</span>}
                     {card.costLabel !== "—" && <span>{card.costLabel}</span>}
-                    <span class="font-medium text-ink">{card.durationLabel}</span>
+                    <span class="text-ink font-medium">
+                      {card.durationLabel}
+                    </span>
                   </div>
                 </div>
-                <p class="type-body m-0 max-w-[75ch] text-ink">{card.answer}</p>
+                <p class="type-body text-ink m-0 max-w-[75ch]">{card.answer}</p>
                 {card.citations.length > 0 && (
                   <div class="flex flex-wrap gap-x-5">
                     {card.citations.map((c) => (
@@ -382,7 +507,9 @@ const sourceLink =
                         rel="noopener noreferrer"
                         target="_blank"
                         title={c.title ?? c.url}
-                      >{c.host}</a>
+                      >
+                        {c.host}
+                      </a>
                     ))}
                   </div>
                 )}
@@ -392,61 +519,83 @@ const sourceLink =
         )}
 
         {/* Research: each provider's report as returned, with its sources. */}
-        {view.capability === "research" && view.researchReports !== undefined && (
-          <div class="divide-y divide-rule border-t border-b border-ink border-b-rule">
-            {view.researchReports.map((report) => (
-              <article
-                class="compare-reveal flex flex-col gap-4 py-6 transition-opacity md:py-8"
-                data-arrived="true"
-                data-reveal-provider={report.id}
-              >
-                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 class="type-body m-0 font-medium text-ink">{report.label}</h3>
-                    {report.optionsNote !== undefined && (
-                      <span class="type-small font-mono text-graphite">{report.optionsNote}</span>
-                    )}
+        {view.capability === "research" &&
+          view.researchReports !== undefined && (
+            <div class="divide-rule border-ink border-b-rule divide-y border-t border-b">
+              {view.researchReports.map((report) => (
+                <article
+                  class="compare-reveal flex flex-col gap-4 py-6 transition-opacity md:py-8"
+                  data-arrived="true"
+                  data-reveal-provider={report.id}
+                >
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 class="type-body text-ink m-0 font-medium">
+                        {report.label}
+                      </h3>
+                      {report.optionsNote !== undefined && (
+                        <span class="type-small text-graphite font-mono">
+                          {report.optionsNote}
+                        </span>
+                      )}
+                    </div>
+                    <div class="type-small text-graphite flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
+                      <span>
+                        {report.words.toLocaleString("en-US")} words
+                        {report.isJson ? " (JSON)" : ""}
+                      </span>
+                      <span>{report.sourcesCount} sources</span>
+                      <span>{report.pollsCount} polls</span>
+                      {report.costLabel !== "—" && (
+                        <span>{report.costLabel}</span>
+                      )}
+                      <span class="text-ink font-medium">
+                        {report.durationLabel}
+                      </span>
+                    </div>
                   </div>
-                  <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
-                    <span>{report.words.toLocaleString("en-US")} words{report.isJson ? " (JSON)" : ""}</span>
-                    <span>{report.sourcesCount} sources</span>
-                    <span>{report.pollsCount} polls</span>
-                    {report.costLabel !== "—" && <span>{report.costLabel}</span>}
-                    <span class="font-medium text-ink">{report.durationLabel}</span>
-                  </div>
-                </div>
-                <pre class="type-small m-0 max-h-[280px] overflow-auto rounded-[8px] bg-wash px-5 py-4 font-mono whitespace-pre-wrap text-ink">{report.output}</pre>
-                {report.isJson && report.sourcesCount === 0 && (
-                  <p class="type-small m-0 text-graphite">
-                    {report.label} returned structured JSON with no <code class="font-mono text-ink">sources</code> array.
-                  </p>
-                )}
-                {report.sources.length > 0 && (
-                  <div class="flex flex-wrap gap-x-5">
-                    {report.sources.map((s) => (
-                      <a
-                        class={sourceLink}
-                        href={s.url}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        title={s.title ?? s.url}
-                      >{s.host}</a>
-                    ))}
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
+                  <pre class="type-small bg-wash text-ink m-0 max-h-[280px] overflow-auto rounded-[8px] px-5 py-4 font-mono whitespace-pre-wrap"
+                    >{report.output}</pre>
+                  {report.isJson && report.sourcesCount === 0 && (
+                    <p class="type-small text-graphite m-0">
+                      {report.label} returned structured JSON with no{" "}
+                      <code class="text-ink font-mono">sources</code> array.
+                    </p>
+                  )}
+                  {report.sources.length > 0 && (
+                    <div class="flex flex-wrap gap-x-5">
+                      {report.sources.map((s) => (
+                        <a
+                          class={sourceLink}
+                          href={s.url}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          title={s.title ?? s.url}
+                        >
+                          {s.host}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
 
         {/* Images: pick a provider, see what it returned. */}
         {view.capability === "images" && view.imageProviders !== undefined && (
           <div class="flex flex-col gap-6">
-            <div aria-label="Choose image provider" class="flex flex-wrap gap-2" role="group">
+            <div
+              aria-label="Choose image provider"
+              class="flex flex-wrap gap-2"
+              role="group"
+            >
               {view.imageProviders.map((prov) => (
                 <button
-                  aria-pressed={prov.id === view.defaultSelectedId ? "true" : "false"}
-                  class="compare-chip type-small inline-flex h-11 cursor-pointer items-center gap-2 rounded-[6px] border border-rule bg-paper px-3.5 text-graphite transition-colors hover:border-rule-strong md:h-9"
+                  aria-pressed={
+                    prov.id === view.defaultSelectedId ? "true" : "false"
+                  }
+                  class="compare-chip type-small border-rule bg-paper text-graphite hover:border-rule-strong inline-flex h-11 cursor-pointer items-center gap-2 rounded-[6px] border px-3.5 transition-colors md:h-9"
                   data-provider-chip={prov.id}
                   type="button"
                 >
@@ -466,7 +615,7 @@ const sourceLink =
               >
                 {prov.items.map((img) => (
                   <article class="flex min-w-0 flex-col gap-3">
-                    <div class="aspect-[16/10] w-full overflow-hidden rounded-[8px] bg-wash">
+                    <div class="bg-wash aspect-[16/10] w-full overflow-hidden rounded-[8px]">
                       <img
                         alt={img.title ?? img.description ?? "Returned image"}
                         class="size-full object-cover"
@@ -477,19 +626,23 @@ const sourceLink =
                         src={img.displayUrl}
                       />
                     </div>
-                    <p class="type-small m-0 font-medium text-ink">
+                    <p class="type-small text-ink m-0 font-medium">
                       {img.title ?? img.description ?? "Untitled image"}
                     </p>
                     <div class="-mt-2 flex flex-wrap items-baseline justify-between gap-x-4">
                       {img.sourceUrl !== undefined ? (
                         <a
-                          class="type-small min-w-0 truncate text-map-blue underline-offset-4 hover:underline"
+                          class="type-small text-map-blue min-w-0 truncate underline-offset-4 hover:underline"
                           href={img.sourceUrl}
                           rel="noopener noreferrer"
                           target="_blank"
-                        >{img.sourceHost}</a>
+                        >
+                          {img.sourceHost}
+                        </a>
                       ) : (
-                        <span class="type-small text-graphite">No source page</span>
+                        <span class="type-small text-graphite">
+                          No source page
+                        </span>
                       )}
                       <span class="type-small text-graphite tabular-nums">
                         {img.width !== undefined && img.height !== undefined
@@ -509,50 +662,66 @@ const sourceLink =
           <div class="grid gap-x-12 gap-y-12 lg:grid-cols-2">
             {view.mapProviders.map((prov) => (
               <div
-                class="compare-reveal min-w-0 border-t border-ink transition-opacity"
+                class="compare-reveal border-ink min-w-0 border-t transition-opacity"
                 data-arrived="true"
                 data-reveal-provider={prov.id}
               >
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule py-3">
+                <div class="border-rule flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-3">
                   <div class="flex items-baseline gap-3">
-                    <span class="type-body font-medium text-ink">{prov.label}</span>
+                    <span class="type-body text-ink font-medium">
+                      {prov.label}
+                    </span>
                     {prov.optionsNote !== undefined && (
-                      <span class="type-small font-mono text-graphite">{prov.optionsNote}</span>
+                      <span class="type-small text-graphite font-mono">
+                        {prov.optionsNote}
+                      </span>
                     )}
                   </div>
-                  <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <div class="type-small text-graphite flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
                     <span>{prov.urlsCount} URLs</span>
-                    {prov.withTitles > 0 && <span>{prov.withTitles} titled</span>}
-                    <span class="font-medium text-ink">{prov.durationLabel}</span>
+                    {prov.withTitles > 0 && (
+                      <span>{prov.withTitles} titled</span>
+                    )}
+                    <span class="text-ink font-medium">
+                      {prov.durationLabel}
+                    </span>
                   </div>
                 </div>
                 {prov.links.length === 0 ? (
                   <div class="py-6">
-                    <p class="type-body m-0 font-medium text-ink">0 URLs returned</p>
-                    <p class="type-small mt-1 mb-0 text-graphite">
-                      The call succeeded ({prov.costLabel}) with an empty links array.
+                    <p class="type-body text-ink m-0 font-medium">
+                      0 URLs returned
+                    </p>
+                    <p class="type-small text-graphite mt-1 mb-0">
+                      The call succeeded ({prov.costLabel}) with an empty links
+                      array.
                     </p>
                   </div>
                 ) : (
                   <>
-                    <ul class="m-0 list-none divide-y divide-rule border-b border-rule p-0">
+                    <ul class="divide-rule border-rule m-0 list-none divide-y border-b p-0">
                       {prov.links.map((link) => (
                         <li class="flex min-w-0 flex-col gap-0.5 py-3">
                           {link.title !== undefined && (
-                            <span class="type-small font-medium text-ink">{link.title}</span>
+                            <span class="type-small text-ink font-medium">
+                              {link.title}
+                            </span>
                           )}
                           <a
-                            class="type-small truncate text-map-blue underline-offset-4 hover:underline"
+                            class="type-small text-map-blue truncate underline-offset-4 hover:underline"
                             href={link.url}
                             rel="noopener noreferrer"
                             target="_blank"
-                          >{link.url}</a>
+                          >
+                            {link.url}
+                          </a>
                         </li>
                       ))}
                     </ul>
                     {prov.urlsCount > prov.links.length && (
-                      <p class="type-small m-0 pt-3 text-graphite tabular-nums">
-                        Showing the first {prov.links.length} of {prov.urlsCount} URLs
+                      <p class="type-small text-graphite m-0 pt-3 tabular-nums">
+                        Showing the first {prov.links.length} of{" "}
+                        {prov.urlsCount} URLs
                       </p>
                     )}
                   </>
@@ -569,45 +738,64 @@ const sourceLink =
               const firstBlock = prov.blocksSample[0];
               return (
                 <div
-                  class="compare-reveal flex min-w-0 flex-col border-t border-ink transition-opacity"
+                  class="compare-reveal border-ink flex min-w-0 flex-col border-t transition-opacity"
                   data-arrived="true"
                   data-reveal-provider={prov.id}
                 >
-                  <div class="flex items-baseline justify-between gap-4 border-b border-rule py-3">
-                    <span class="type-body font-medium text-ink">{prov.label}</span>
-                    <div class="type-small flex items-baseline gap-4 text-graphite tabular-nums">
+                  <div class="border-rule flex items-baseline justify-between gap-4 border-b py-3">
+                    <span class="type-body text-ink font-medium">
+                      {prov.label}
+                    </span>
+                    <div class="type-small text-graphite flex items-baseline gap-4 tabular-nums">
                       <span>{prov.costLabel}</span>
-                      <span class="font-medium text-ink">{prov.durationLabel}</span>
+                      <span class="text-ink font-medium">
+                        {prov.durationLabel}
+                      </span>
                     </div>
                   </div>
-                  <dl class="m-0 grid grid-cols-4 gap-3 border-b border-rule py-4 tabular-nums">
+                  <dl class="border-rule m-0 grid grid-cols-4 gap-3 border-b py-4 tabular-nums">
                     <div>
                       <dt class="type-small text-graphite">Blocks</dt>
-                      <dd class="type-body m-0 font-medium text-ink">{prov.blocks}</dd>
+                      <dd class="type-body text-ink m-0 font-medium">
+                        {prov.blocks}
+                      </dd>
                     </div>
                     <div>
                       <dt class="type-small text-graphite">Word boxes</dt>
-                      <dd class="type-body m-0 font-medium text-ink">{prov.wordBoxes}</dd>
+                      <dd class="type-body text-ink m-0 font-medium">
+                        {prov.wordBoxes}
+                      </dd>
                     </div>
                     <div>
                       <dt class="type-small text-graphite">Line boxes</dt>
-                      <dd class="type-body m-0 font-medium text-ink">{prov.lineBoxes}</dd>
+                      <dd class="type-body text-ink m-0 font-medium">
+                        {prov.lineBoxes}
+                      </dd>
                     </div>
                     <div>
                       <dt class="type-small text-graphite">Polls</dt>
-                      <dd class="type-body m-0 font-medium text-ink">{prov.pollsCount}</dd>
+                      <dd class="type-body text-ink m-0 font-medium">
+                        {prov.pollsCount}
+                      </dd>
                     </div>
                   </dl>
                   <div class="flex flex-col gap-2 py-4">
                     <span class="type-small text-graphite">Markdown</span>
-                    <pre class="type-small m-0 overflow-x-auto rounded-[8px] bg-wash px-4 py-3 font-mono whitespace-pre-wrap wrap-anywhere text-ink">{prov.markdown}</pre>
+                    <pre class="type-small bg-wash text-ink m-0 overflow-x-auto rounded-[8px] px-4 py-3 font-mono wrap-anywhere whitespace-pre-wrap"
+                      >{prov.markdown}</pre>
                   </div>
                   {firstBlock?.box !== undefined && (
-                    <div class="flex flex-col gap-2 border-t border-rule py-4">
+                    <div class="border-rule flex flex-col gap-2 border-t py-4">
                       <span class="type-small text-graphite">
-                        First block, <code class="font-mono text-ink">{firstBlock.type}</code>
+                        First block,{" "}
+                        <code class="text-ink font-mono">
+                          {firstBlock.type}
+                        </code>
                       </span>
-                      <pre class="type-small m-0 font-mono text-ink tabular-nums">{`left: ${firstBlock.box.left.toFixed(3)}, top: ${firstBlock.box.top.toFixed(3)}\nwidth: ${firstBlock.box.width.toFixed(3)}, height: ${firstBlock.box.height.toFixed(3)}`}</pre>
+                      <pre class="type-small text-ink m-0 font-mono tabular-nums"
+                        >{
+                          `left: ${firstBlock.box.left.toFixed(3)}, top: ${firstBlock.box.top.toFixed(3)}\nwidth: ${firstBlock.box.width.toFixed(3)}, height: ${firstBlock.box.height.toFixed(3)}`
+                        }</pre>
                     </div>
                   )}
                 </div>
@@ -621,34 +809,46 @@ const sourceLink =
           <div class="flex flex-col gap-12">
             {view.decideProviders.map((prov) => (
               <div
-                class="compare-reveal border-t border-ink transition-opacity"
+                class="compare-reveal border-ink border-t transition-opacity"
                 data-arrived="true"
                 data-reveal-provider={prov.id}
               >
-                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3">
+                <div class="border-rule flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b py-3">
                   <div class="flex items-baseline gap-3">
-                    <span class="type-body font-medium text-ink">{prov.label}</span>
+                    <span class="type-body text-ink font-medium">
+                      {prov.label}
+                    </span>
                     {prov.optionsNote !== undefined && (
-                      <span class="type-small text-graphite">{prov.optionsNote}</span>
+                      <span class="type-small text-graphite">
+                        {prov.optionsNote}
+                      </span>
                     )}
                   </div>
-                  <div class="type-small flex flex-wrap gap-x-4 gap-y-0.5 text-graphite tabular-nums">
+                  <div class="type-small text-graphite flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
                     <span>{prov.citationsCount} web citations</span>
                     <span>{prov.costLabel}</span>
-                    <span class="font-medium text-ink">{prov.durationLabel}</span>
+                    <span class="text-ink font-medium">
+                      {prov.durationLabel}
+                    </span>
                   </div>
                 </div>
                 <div class="grid gap-x-10 gap-y-6 py-6 md:grid-cols-3">
                   {prov.questions.map((q) => (
                     <div class="flex flex-col gap-2">
-                      <span class="type-small font-mono text-graphite">{q.key}</span>
+                      <span class="type-small text-graphite font-mono">
+                        {q.key}
+                      </span>
                       <div class="flex items-baseline justify-between gap-2 tabular-nums">
-                        <span class="type-body font-medium text-ink">{q.label}</span>
-                        <span class="type-small text-graphite">{q.pctLabel}</span>
+                        <span class="type-body text-ink font-medium">
+                          {q.label}
+                        </span>
+                        <span class="type-small text-graphite">
+                          {q.pctLabel}
+                        </span>
                       </div>
-                      <div class="h-1.5 w-full overflow-hidden rounded-[2px] bg-wash">
+                      <div class="bg-wash h-1.5 w-full overflow-hidden rounded-[2px]">
                         <div
-                          class="h-full rounded-[2px] bg-map-blue"
+                          class="bg-map-blue h-full rounded-[2px]"
                           style={`width: ${(q.probability * 100).toFixed(1)}%;`}
                         />
                       </div>
@@ -656,7 +856,7 @@ const sourceLink =
                   ))}
                 </div>
                 {prov.citations.length > 0 && (
-                  <div class="flex flex-wrap gap-x-5 border-t border-rule pt-2">
+                  <div class="border-rule flex flex-wrap gap-x-5 border-t pt-2">
                     {prov.citations.map((c) => (
                       <a
                         class={sourceLink}
@@ -664,7 +864,9 @@ const sourceLink =
                         rel="noopener noreferrer"
                         target="_blank"
                         title={c.title ?? c.url}
-                      >{c.host}</a>
+                      >
+                        {c.host}
+                      </a>
                     ))}
                   </div>
                 )}

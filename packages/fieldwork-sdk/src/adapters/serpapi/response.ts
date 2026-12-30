@@ -218,8 +218,13 @@ export const AccountResponse = looseObject({
 });
 
 export type SearchBody = z.output<typeof SearchResponse>;
+
 export type OrganicBlock = z.output<typeof Organic>;
+
 export type StoryBlock = z.output<typeof Story>;
+
 export type ShoppingBlock = z.output<typeof ShoppingItem>;
+
 export type PlaceBlock = z.output<typeof Place>;
+
 export type AnswerBoxBlock = z.output<typeof AnswerBox>;

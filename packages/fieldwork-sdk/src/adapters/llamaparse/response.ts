@@ -119,10 +119,15 @@ export const JobResult = withOriginal(
 
 /** A parse job's result: `value` is what the schema read, `original` the response as it arrived, for `raw` and error causes. */
 export type JobResultBlock = z.output<typeof JobResult>;
+
 type ItemsPageBlock = z.output<typeof ItemsPage>;
+
 type ItemBlock = z.output<typeof Item>;
+
 type PointBoxBlock = z.output<typeof PointBox>;
+
 type LineBlock = z.output<typeof Line>;
+
 type WordBlock = z.output<typeof Word>;
 
 /** A page's size in points. */
@@ -136,6 +141,7 @@ const decoder = new TextDecoder();
 
 const fraction = (box: PointBoxBlock, size: PageSize): Box | undefined => {
   const { h, w, x, y } = box;
+
   if (
     x === undefined ||
     y === undefined ||
@@ -144,6 +150,7 @@ const fraction = (box: PointBoxBlock, size: PageSize): Box | undefined => {
   ) {
     return undefined;
   }
+
   return {
     height: h / size.height,
     left: x / size.width,
@@ -156,11 +163,7 @@ const around = (
   boxes: readonly PointBoxBlock[],
   size: PageSize
 ): Box | undefined =>
-  enclosing(
-    boxes
-      .map((box) => fraction(box, size))
-      .filter((box): box is Box => box !== undefined)
-  );
+  enclosing(boxes.flatMap((box) => fraction(box, size) ?? []));
 
 /** Each word or line that has a box and a span, with the text its span covers. */
 const placed = (
@@ -171,9 +174,11 @@ const placed = (
   spans.flatMap((each) => {
     const box = fraction(each.bbox, size);
     const [start, end] = each.span;
+
     if (box === undefined || start === undefined || end === undefined) {
       return [];
     }
+
     return [{ box, text: decoder.decode(bytes.slice(start, end)) }];
   });
 
@@ -184,6 +189,7 @@ const grounded = (
   size: PageSize
 ) => {
   const bytes = encoder.encode(text);
+
   return {
     lines: placed(lines, bytes, size),
     words: lines.flatMap((line) => placed(line.words, bytes, size)),
@@ -194,14 +200,18 @@ const tableOf = (item: ItemBlock, size: PageSize) => {
   const cells: TableCell[] = [];
   const lines: LineBox[] = [];
   const words: WordBox[] = [];
+
   for (const [row, groundedRow] of item.grounding.rows.entries()) {
     for (const [column, cell] of groundedRow.entries()) {
       const text = item.rows[row]?.[column];
+
       if (text !== undefined) {
         const inCell = grounded(cell.lines, text, size);
+
         const boxes = cell.bbox
           .map((box) => fraction(box, size))
           .filter((box): box is Box => box !== undefined);
+
         cells.push(
           compact({
             box: enclosing(boxes),
@@ -212,16 +222,19 @@ const tableOf = (item: ItemBlock, size: PageSize) => {
             text,
           })
         );
+
         // A loop, not a spread: a cell's words can outnumber the argument limit.
         for (const line of inCell.lines) {
           lines.push(line);
         }
+
         for (const word of inCell.words) {
           words.push(word);
         }
       }
     }
   }
+
   return { cells, lines, words };
 };
 
@@ -246,14 +259,18 @@ const blocksOfItem = (
       )
     );
   }
+
   const text = item.md ?? item.value ?? "";
+
   if (size === undefined) {
     return [compact({ container, page, text, type: item.type ?? "unknown" })];
   }
+
   const table = tableOf(item, size);
   const own = grounded(item.grounding.lines, text, size);
   const lines = [...own.lines, ...table.lines];
   const words = [...own.words, ...table.words];
+
   return [
     compact({
       box: around(item.bbox, size),
@@ -282,12 +299,15 @@ export const pageSizes = (
   pages: readonly ItemsPageBlock[]
 ): Map<number, PageSize> => {
   const sizes = new Map<number, PageSize>();
+
   for (const entry of pages) {
     const size = sizeOf(entry);
+
     if (entry.page_number !== undefined && size !== undefined) {
       sizes.set(entry.page_number, size);
     }
   }
+
   return sizes;
 };
 
@@ -297,9 +317,12 @@ export const documentBlocks = (
 ): DocumentBlock[] =>
   pages.flatMap((entry) => {
     const page = entry.page_number;
+
     if (page === undefined) {
       return [];
     }
+
     const size = sizeOf(entry);
+
     return entry.items.flatMap((item) => blocksOfItem(item, page, size));
   });

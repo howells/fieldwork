@@ -15,11 +15,14 @@ describe("per-call tool budgets", () => {
         success: true,
       },
     });
+
     const read = toolNamed(
       toolsFor(webFor("firecrawl", fetch), { maxCharacters: 1000 }),
       "read_page"
     );
+
     const page = await read.execute({ url: "https://a.test/p" });
+
     expect(page).not.toHaveProperty("raw");
     expect(page).toMatchObject({
       title: "Spec",
@@ -35,14 +38,17 @@ describe("per-call tool budgets", () => {
     const { calls, fetch } = fakeFetch({
       body: { data: { markdown: "x".repeat(2000) }, success: true },
     });
+
     const read = toolNamed(
       toolsFor(webFor("firecrawl", fetch), { maxCharacters: 1000 }),
       "read_page"
     );
+
     const page = await read.execute({
       maxCharacters: 2000,
       url: "https://a.test/p",
     });
+
     expect(page.markdown).toBe("x".repeat(2000));
     expect(page).not.toHaveProperty("truncated");
     expect(calls[0]?.body).not.toHaveProperty("maxCharacters");
@@ -52,6 +58,7 @@ describe("per-call tool budgets", () => {
     "refuses invalid per-call budgets: %s",
     async (maxCharacters) => {
       const { calls, fetch } = fakeFetch();
+
       await expect(
         toolNamed(toolsFor(webFor("firecrawl", fetch)), "read_page").execute({
           maxCharacters,
@@ -64,6 +71,7 @@ describe("per-call tool budgets", () => {
 
   it("advertises and enforces the configured cap in the SDK", async () => {
     const { fetch, calls } = fakeFetch();
+
     const read = toolNamed(
       toolsFor(webFor("firecrawl", fetch), {
         maxCharacters: 1000,
@@ -71,6 +79,7 @@ describe("per-call tool budgets", () => {
       }),
       "read_page"
     );
+
     expect(read.inputSchema.properties).toMatchObject({
       maxCharacters: { maximum: 2000, minimum: 1, type: "integer" },
     });

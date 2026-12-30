@@ -18,14 +18,17 @@ const closers: (() => Promise<void>)[] = [];
 const replies = (...bodies: unknown[]) => {
   const requests: string[] = [];
   const queue = [...bodies];
+
   const fetchImpl = async (
     input: Request | URL | string,
     init?: RequestInit
   ) => {
     const url = input instanceof Request ? input.url : String(input);
     requests.push(`${init?.method ?? "GET"} ${new URL(url).pathname}`);
+
     return Response.json(queue.shift() ?? {});
   };
+
   return { fetch: fetchImpl, requests };
 };
 
@@ -46,6 +49,7 @@ const connect = async (
       await server.close();
     }
   );
+
   return client;
 };
 
@@ -54,6 +58,7 @@ const firecrawlWeb = (fetchImpl: typeof fetch) =>
 
 const toolNames = async (client: Client) => {
   const { tools } = await client.listTools();
+
   return tools.map((tool) => tool.name);
 };
 
@@ -71,11 +76,14 @@ describe("the Fieldwork MCP server", () => {
     const { tools } = await client.listTools();
     const web = firecrawlWeb(replies().fetch);
     const listed = tools.map((tool) => tool.name);
+
     expect(listed).toStrictEqual(toolsFor(web).map((tool) => tool.name));
     expect(
       listed.filter((name) => ["open_browser", "create_monitor"].includes(name))
     ).toStrictEqual([]);
+
     const read = tools.find((tool) => tool.name === "read_page");
+
     expect(read?.annotations).toMatchObject({
       openWorldHint: true,
       readOnlyHint: true,
@@ -88,8 +96,10 @@ describe("the Fieldwork MCP server", () => {
     const options: FieldworkServerOptions = {
       allow: ["act", "browser", "monitor"],
     };
+
     const web = firecrawlWeb(replies().fetch);
     const client = await connect(web, options);
+
     await expect(toolNames(client)).resolves.toStrictEqual(
       toolsFor(web, options).map((tool) => tool.name)
     );
@@ -99,8 +109,10 @@ describe("the Fieldwork MCP server", () => {
     const client = await connect(firecrawlWeb(replies().fetch), {
       allow: ["act", "browser", "monitor"],
     });
+
     const { tools } = await client.listTools();
     const hints = new Map(tools.map((tool) => [tool.name, tool.annotations]));
+
     expect(hints.get("create_monitor")).toMatchObject({
       destructiveHint: false,
       idempotentHint: false,
@@ -124,11 +136,14 @@ describe("the Fieldwork MCP server", () => {
       },
       success: true,
     });
+
     const client = await connect(firecrawlWeb(fetch));
+
     const result = await client.callTool({
       arguments: { url: "https://a.test/p" },
       name: "read_page",
     });
+
     expect(result.isError).toBeFalsy();
     expect(result.structuredContent).toStrictEqual({
       markdown: "# Portmore",
@@ -143,19 +158,24 @@ describe("the Fieldwork MCP server", () => {
       { data: [{ id: "mon_1", status: "active" }] },
       {}
     );
+
     const client = await connect(firecrawlWeb(fetch), { allow: ["monitor"] });
+
     const listed = await client.callTool({
       arguments: {},
       name: "list_monitors",
     });
+
     expect(listed.isError).toBeFalsy();
     expect(listed.structuredContent).toMatchObject({
       monitors: [{ id: "mon_1", status: "active" }],
     });
+
     const deleted = await client.callTool({
       arguments: { id: "mon_1" },
       name: "delete_monitor",
     });
+
     expect(deleted.structuredContent).toStrictEqual({
       deleted: true,
       id: "mon_1",
@@ -169,12 +189,16 @@ describe("the Fieldwork MCP server", () => {
   it("reports bad input as a tool error a model can read", async () => {
     const { fetch, requests } = replies();
     const client = await connect(firecrawlWeb(fetch));
+
     const result = await client.callTool({
       arguments: { publishedAfter: "26-01-01", query: "tiles" },
       name: "search_web",
     });
+
     expect(result.isError).toBe(true);
+
     const [content] = result.content;
+
     expect(
       JSON.parse(content?.type === "text" ? content.text : "{}")
     ).toMatchObject({
@@ -190,6 +214,7 @@ describe("the Fieldwork MCP server", () => {
         { highlights: ["semantic"], title: "Exa", url: "https://e.test" },
       ],
     });
+
     const braveReplies = replies({
       grounding: {
         generic: [
@@ -198,6 +223,7 @@ describe("the Fieldwork MCP server", () => {
       },
       sources: {},
     });
+
     const client = await connect(
       [
         fieldwork({ adapter: exa({ apiKey: "k", fetch: exaReplies.fetch }) }),
@@ -210,6 +236,7 @@ describe("the Fieldwork MCP server", () => {
 
     const { tools } = await client.listTools();
     const search = tools.find((tool) => tool.name === "search_web");
+
     expect(search).toMatchObject({
       _meta: {
         "fieldwork/capability": "search",
@@ -223,6 +250,7 @@ describe("the Fieldwork MCP server", () => {
       arguments: { maxCharsPerResult: 500, query: "porcelain slip resistance" },
       name: "search_web",
     });
+
     expect(semantic).toMatchObject({
       _meta: { "fieldwork/provider": "exa" },
       structuredContent: { results: [{ url: "https://e.test" }] },
@@ -237,6 +265,7 @@ describe("the Fieldwork MCP server", () => {
       },
       name: "search_web",
     });
+
     expect(lexical).toMatchObject({
       _meta: { "fieldwork/provider": "brave" },
       structuredContent: { results: [{ url: "https://b.test" }] },
@@ -247,24 +276,30 @@ describe("the Fieldwork MCP server", () => {
 
   it("advertises multi-provider metadata when a single-provider tool has no matching default", async () => {
     const exaReplies = replies();
+
     const client = await connect(
       [fieldwork({ adapter: exa({ apiKey: "k", fetch: exaReplies.fetch }) })],
       { defaults: { read: "firecrawl" } }
     );
+
     const { tools } = await client.listTools();
     const read = tools.find((tool) => tool.name === "read_page");
+
     expect(read?._meta).toStrictEqual({
       "fieldwork/capability": "read",
       "fieldwork/providers": "exa",
     });
+
     const missing = await client.callTool({
       arguments: { url: "https://a.test" },
       name: "read_page",
     });
+
     const bad = await client.callTool({
       arguments: { provider: 123, url: "https://a.test" },
       name: "read_page",
     });
+
     expect(missing.isError).toBe(true);
     expect(bad.isError).toBe(true);
     expect(exaReplies.requests).toHaveLength(0);
@@ -345,7 +380,9 @@ describe("the command line", () => {
       ]),
       { brave: "k", browserbase: "k", firecrawl: "k" }
     );
+
     const capabilities: Capability[] = ["monitor", "browser", "search"];
+
     expect(
       capabilities.map((capability) =>
         clients
@@ -353,14 +390,18 @@ describe("the command line", () => {
           .find((name) => name !== undefined)
       )
     ).toStrictEqual(["firecrawl", "browserbase", "brave"]);
+
     const client = await connect(clients, {
       allow: parseArgs(["--allow-monitor", "--allow-browser"]).allow,
       defaults,
     });
+
     const { tools } = await client.listTools();
+
     const providers = new Map(
       tools.map((tool) => [tool.name, tool._meta?.["fieldwork/provider"]])
     );
+
     expect(Object.fromEntries(providers)).toMatchObject({
       create_monitor: "firecrawl",
       open_browser: "browserbase",
@@ -374,12 +415,15 @@ describe("the command line", () => {
       parseArgs(["--search", "exa,brave", "--read", "firecrawl"]),
       { brave: "k", exa: "k", firecrawl: "k" }
     );
+
     expect(routed.defaults).toStrictEqual({
       read: ["firecrawl"],
       search: ["exa", "brave"],
     });
+
     const client = await connect(routed.clients, { defaults: routed.defaults });
     const { tools } = await client.listTools();
+
     expect(tools.map((tool) => tool.name)).toStrictEqual([
       "search_web",
       "read_page",
@@ -396,6 +440,7 @@ describe("the command line", () => {
       parseArgs(["--provider", "exa", "--provider", "brave"]),
       { brave: "k", exa: "k" }
     );
+
     expect(multiProvider.defaults).toMatchObject({
       images: ["brave"],
       read: ["exa"],
@@ -408,6 +453,7 @@ describe("the command line", () => {
       parseArgs(["--provider", "firecrawl,kernel"]),
       { firecrawl: "k", kernel: "k" }
     );
+
     const client = await connect(clients, { defaults });
     const { tools } = await client.listTools();
     const read = tools.find((tool) => tool.name === "read_page");
@@ -426,10 +472,12 @@ describe("the command line", () => {
 
   it("builds a server for each of the twelve providers", () => {
     expect(PROVIDERS).toHaveLength(12);
+
     for (const provider of PROVIDERS) {
       const { clients } = clientsFor(parseArgs(["--provider", provider]), {
         [provider]: "k",
       });
+
       expect(clients[0]?.provider).toBe(provider);
     }
   });
@@ -455,6 +503,7 @@ describe("the command line", () => {
       "--monitor firecrawl",
       "--browser browserbase",
     ];
+
     expect(mentioned.filter((text) => !USAGE.includes(text))).toStrictEqual([]);
   });
 });

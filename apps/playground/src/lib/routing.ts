@@ -53,6 +53,7 @@ const PREFERENCE: Readonly<Partial<Record<Capability, readonly ProviderId[]>>> =
   };
 
 export type Routes = Partial<Record<Capability, ProviderId>>;
+
 export type Preferences = Partial<Record<Capability, ProviderId>>;
 
 const serves = (
@@ -76,22 +77,28 @@ export const routesFor = (
 ): Routes => {
   const byId = new Map(providers.map((provider) => [provider.id, provider]));
   const routes: Routes = {};
+
   for (const capability of AGENT_CAPABILITIES) {
     const preferred = preferences[capability];
+
     if (preferred !== undefined) {
       if (!serves(byId.get(preferred), capability, keyed)) {
         throw new Error(`${preferred} can't serve ${capability} here`);
       }
+
       routes[capability] = preferred;
       continue;
     }
+
     const pick = (PREFERENCE[capability] ?? []).find((id) =>
       serves(byId.get(id), capability, keyed)
     );
+
     if (pick !== undefined) {
       routes[capability] = pick;
     }
   }
+
   return routes;
 };
 
@@ -102,6 +109,7 @@ export const usablePreferences = (
   preferences: Preferences
 ): Preferences => {
   const byId = new Map(providers.map((provider) => [provider.id, provider]));
+
   return Object.fromEntries(
     Object.entries(preferences).filter(([capability, id]) =>
       AGENT_CAPABILITIES.some(

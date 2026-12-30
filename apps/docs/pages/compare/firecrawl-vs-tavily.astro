@@ -12,6 +12,7 @@ import { caseById } from "../../lib/benchmark";
 
 const study = caseById("s-nav-04");
 const providers: ["firecrawl", "tavily"] = ["firecrawl", "tavily"];
+
 const code = `import { fieldwork } from "@howells/fieldwork-sdk";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
@@ -37,21 +38,42 @@ for (const { markdown } of [a, b]) {
 
 <GuideLayout name="firecrawl-tavily">
   <Chart />
-  <Band title="Tavily was faster at both.">Its median search took 1.11 seconds to Firecrawl’s 3.03. Its median page read took 0.15 seconds to 0.63.</Band>
+  <Band title="Tavily was faster at both.">Its median search took 1.11 seconds
+    to Firecrawl’s 3.03. Its median page read took 0.15 seconds to 0.63.</Band>
   <section class="home-wrap guide-space">
-    <Intro title={study.input} label="We searched both for">Firecrawl put the Serious Eats recipe first. None of Tavily’s five results were on seriouseats.com.</Intro>
-    <Results {study} {providers}>Blue results are on seriouseats.com. To pass, it had to be in the top three, above the blue line.</Results>
+    <Intro title={study.input} label="We searched both for">Firecrawl put the
+      Serious Eats recipe first. None of Tavily’s five results were on
+      seriouseats.com.</Intro>
+    <Results {study} {providers}>Blue results are on seriouseats.com. To pass,
+      it had to be in the top three, above the blue line.</Results>
   </section>
   <Bread other="tavily" />
   <Scores providers={providers} title="15 searches and 19 page reads">
-    Results change, so try your own queries and pages. The search test looks at the first five results and doesn’t judge how good they are. We left out the filtered searches, and one film page because we had the wrong URL.
+    Results change, so try your own queries and pages. The search test looks at
+    the first five results and doesn’t judge how good they are. We left out the
+    filtered searches, and one film page because we had the wrong URL.
   </Scores>
   <Try title="Read the bread recipe with both" file="bread.ts" code={code}>
-    Set both API keys. Each run uses one page read on each account and prints the missing ingredients. The text may change.
+    Set both API keys. Each run uses one page read on each account and prints
+    the missing ingredients. The text may change.
   </Try>
-  <Next links={[
-      { title: "Extract structured data", href: "/guides/extract-structured-data", note: "Get ingredients or prices as typed fields" },
-      { title: "Firecrawl vs Exa", href: "/compare/firecrawl-vs-exa", note: "The same 34 tests, with Exa" },
-      { title: "Compare providers", href: "/compare", note: "Replay saved calls from 5 December 2026" },
-  ]} />
+  <Next
+    links={[
+      {
+        title: "Extract structured data",
+        href: "/guides/extract-structured-data",
+        note: "Get ingredients or prices as typed fields",
+      },
+      {
+        title: "Firecrawl vs Exa",
+        href: "/compare/firecrawl-vs-exa",
+        note: "The same 34 tests, with Exa",
+      },
+      {
+        title: "Compare providers",
+        href: "/compare",
+        note: "Replay saved calls from 5 December 2026",
+      },
+    ]}
+  />
 </GuideLayout>

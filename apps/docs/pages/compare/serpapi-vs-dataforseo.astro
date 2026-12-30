@@ -11,6 +11,7 @@ import { caseById } from "../../lib/benchmark";
 
 const study = caseById("s-nav-02");
 const providers: ["serpapi", "dataforseo"] = ["serpapi", "dataforseo"];
+
 const code = `import { fieldwork } from "@howells/fieldwork-sdk";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { dataforseo } from "@howells/fieldwork-sdk/dataforseo";
@@ -32,22 +33,57 @@ for (const { results } of [left, right]) {
 
 <GuideLayout name="serpapi-dataforseo">
   <Chart />
-  <Band>Each ring is one link, numbered by its place in the results. Blue marks letour.fr, the official site we looked for in the top three.</Band>
-  <Rankings {study} {providers}
+  <Band>Each ring is one link, numbered by its place in the results. Blue marks
+    letour.fr, the official site we looked for in the top three.</Band>
+  <Rankings
+    {study}
+    {providers}
     captions={["SerpApi, direct URLs", "DataForSEO, redirects to follow"]}
-    verdicts={["Passed. letour.fr is in the top three.", "Missed. The top three URLs only show google.com."]}>
-    Both returned titles about Tour routes and stages. We checked the domain in each URL. We didn’t follow the redirects or compare the pages.
+    verdicts={[
+      "Passed. letour.fr is in the top three.",
+      "Missed. The top three URLs only show google.com.",
+    ]}
+  >
+    Both returned titles about Tour routes and stages. We checked the domain in
+    each URL. We didn’t follow the redirects or compare the pages.
   </Rankings>
-  <Scores providers={providers} title="SerpApi passed 12 of 15 searches. DataForSEO passed six.">
-    SerpApi used its default settings and DataForSEO was set to ten results. We scored the first five from each. The searches ran at different times on a shared machine.
+  <Scores
+    providers={providers}
+    title="SerpApi passed 12 of 15 searches. DataForSEO passed six."
+  >
+    SerpApi used its default settings and DataForSEO was set to ten results. We
+    scored the first five from each. The searches ran at different times on a
+    shared machine.
   </Scores>
   <Features />
-  <Try title="Check the hostname before you use a link." file="hostnames.mts" code={code} keys>
-    If your code cites sources, allows only certain domains or removes duplicates by site, it will see google.com for every redirect.<br /><br />Set SERPAPI_API_KEY and DATAFORSEO_API_KEY first. Write the second as login:password. Each run makes two billable searches.
+  <Try
+    title="Check the hostname before you use a link."
+    file="hostnames.mts"
+    code={code}
+    keys
+  >
+    If your code cites sources, allows only certain domains or removes
+    duplicates by site, it will see google.com for every redirect.<br />
+    <br />Set SERPAPI_API_KEY and DATAFORSEO_API_KEY first. Write the second as
+    login:password. Each run makes two billable searches.
   </Try>
-  <Next links={[
-      { title: "Find where a photo appears", href: "/guides/reverse-image-search", note: "Search by image with SerpApi or DataForSEO." },
-      { title: "Call Google Lens from TypeScript", href: "/guides/google-lens-api", note: "Get exact matches for a photo through SerpApi." },
-      { title: "Compare all nine search APIs", href: "/guides/web-search-apis-for-ai-agents", note: "See what each one returned for the same 15 searches." },
-  ]} />
+  <Next
+    links={[
+      {
+        title: "Find where a photo appears",
+        href: "/guides/reverse-image-search",
+        note: "Search by image with SerpApi or DataForSEO.",
+      },
+      {
+        title: "Call Google Lens from TypeScript",
+        href: "/guides/google-lens-api",
+        note: "Get exact matches for a photo through SerpApi.",
+      },
+      {
+        title: "Compare all nine search APIs",
+        href: "/guides/web-search-apis-for-ai-agents",
+        note: "See what each one returned for the same 15 searches.",
+      },
+    ]}
+  />
 </GuideLayout>

@@ -394,8 +394,10 @@ export interface ParallelOperations {
 
 /** Parallel's smallest `fetch_policy.max_age_seconds`. */
 export const MIN_MAX_AGE_SECONDS = 600;
+
 /** The most URLs one Extract call takes. */
 export const MAX_EXTRACT_URLS = 20;
+
 /** The characters Parallel allows in a decision question's name. */
 export const QUESTION_NAME = /^[A-Za-z0-9_-]+$/u;
 
@@ -406,6 +408,7 @@ export const QUESTION_NAME = /^[A-Za-z0-9_-]+$/u;
  */
 export const sourcePolicy = (o: ParallelSources) => {
   refuseTogether(provider, o, "includeDomains", "excludeDomains");
+
   return nonEmpty({
     after_date: o.publishedAfter,
     exclude_domains: o.excludeDomains,
@@ -424,6 +427,7 @@ export const fetchPolicy = (maxAge: number | undefined) => {
       `cannot use a cached copy younger than ${MIN_MAX_AGE_SECONDS} seconds (maxAge was ${maxAge}); it has no setting that always fetches fresh`
     );
   }
+
   return maxAge === undefined
     ? undefined
     : { max_age_seconds: Math.ceil(maxAge) };
@@ -453,14 +457,17 @@ export const decisionQuestion = (
   if (question.type === "yesno") {
     return { instructions: question.question, type: "noul" };
   }
+
   if (question.type === "choice") {
     const choices = [...new Set(question.choices)];
+
     if (choices.length < 2 || choices.length > 255) {
       throw invalidRequest(
         provider,
         `decisions take 2 to 255 distinct choices; question "${name}" has ${choices.length}`
       );
     }
+
     // Parallel wants a description per option; the choice's own text is all there is.
     return {
       criteria: Object.fromEntries(choices.map((choice) => [choice, choice])),
@@ -468,20 +475,24 @@ export const decisionQuestion = (
       type: "choice",
     };
   }
+
   if (question.type === "score") {
     const levels = Object.values(question.scale);
+
     if (levels.length < 2 || levels.length > 10) {
       throw invalidRequest(
         provider,
         `decisions take a score scale of 2 to 10 levels; question "${name}" has ${levels.length}`
       );
     }
+
     return {
       criteria: levels,
       instructions: question.question,
       type: "score",
     };
   }
+
   // The checks above leave `question` as never; an untyped caller can still
   // pass another shape, so its `type` is read untyped to name it.
   const { type } = z.parse(UntypedQuestion, question);
@@ -505,21 +516,26 @@ export const frequency = (schedule: MonitorSchedule): string => {
       "monitors run at a fixed interval from 1 hour to 30 days and cannot follow a cron expression; pass { every: ... }"
     );
   }
+
   const named = Object.entries(NAMED_FREQUENCY).find(
     ([name]) => name === schedule.every
   )?.[1];
+
   if (named) {
     return named;
   }
+
   const match = /^(?<count>\d+)(?<unit>[hd])$/u.exec(schedule.every);
   const count = Number(match?.groups?.count);
   const limit = match?.groups?.unit === "h" ? 720 : 30;
+
   if (!match || count < 1 || count > limit) {
     throw invalidRequest(
       provider,
       `monitors run every 1 hour to 30 days; "${schedule.every}" is outside that`
     );
   }
+
   return schedule.every;
 };
 
@@ -533,16 +549,19 @@ export const extractBody = (urls: string[], o: ParallelReadOptions) => {
     "maxContentChars",
     o.maxContentChars
   );
+
   const maxCharsPerResult = positiveWhole(
     provider,
     "maxCharsPerResult",
     o.maxCharsPerResult
   );
+
   const maxCharsTotal = positiveWhole(
     provider,
     "maxCharsTotal",
     o.maxCharsTotal
   );
+
   return compact({
     advanced_settings: compact({
       excerpt_settings: nonEmpty({

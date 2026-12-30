@@ -3,37 +3,55 @@ import { HONEST_SAMPLE } from "../../lib/samples";
 import Panel from "./panel.astro";
 ---
 
-<section class="border-t border-rule bg-wash">
+<section class="border-rule bg-wash border-t">
   <div class="home-wrap py-16 md:py-[120px]">
-    <h2 class="type-heading max-w-[640px]">A call the provider can’t serve doesn’t compile.</h2>
+    <h2 class="type-heading max-w-[640px]">
+      A call the provider can’t serve doesn’t compile.
+    </h2>
     <div class="mt-10 flex flex-col-reverse gap-12 md:mt-16 lg:flex-row lg:items-start lg:gap-16">
-      <ul class="m-0 list-none border-t border-ink p-0 lg:w-[480px] lg:shrink-0">
-        <li class="border-b border-rule pt-5 pb-[22px]">
-          <h3 class="type-body m-0 font-medium text-ink">No fallbacks</h3>
-          <p class="type-small m-0 mt-1.5 text-graphite">
-            A call runs on the provider you chose, or it fails. Nothing switches providers automatically.
+      <ul class="border-ink m-0 list-none border-t p-0 lg:w-[480px] lg:shrink-0">
+        <li class="border-rule border-b pt-5 pb-[22px]">
+          <h3 class="type-body text-ink m-0 font-medium">No fallbacks</h3>
+          <p class="type-small text-graphite m-0 mt-1.5">
+            A call runs on the provider you chose, or it fails. Nothing switches
+            providers automatically.
           </p>
         </li>
-        <li class="border-b border-rule pt-5 pb-[22px]">
-          <h3 class="type-body m-0 font-medium text-ink">Checked by TypeScript</h3>
-          <p class="type-small m-0 mt-1.5 text-graphite">
-            An unsupported method is a type error. In plain JavaScript it throws before any request is sent.
+        <li class="border-rule border-b pt-5 pb-[22px]">
+          <h3 class="type-body text-ink m-0 font-medium">
+            Checked by TypeScript
+          </h3>
+          <p class="type-small text-graphite m-0 mt-1.5">
+            An unsupported method is a type error. In plain JavaScript it throws
+            before any request is sent.
           </p>
         </li>
-        <li class="border-b border-rule pt-5 pb-[22px]">
-          <h3 class="type-body m-0 font-medium text-ink">Original response kept</h3>
-          <p class="type-small m-0 mt-1.5 text-graphite">
-            Every result is normalized, and the original response is on it as <code class="font-mono text-ink">raw</code>.
+        <li class="border-rule border-b pt-5 pb-[22px]">
+          <h3 class="type-body text-ink m-0 font-medium">
+            Original response kept
+          </h3>
+          <p class="type-small text-graphite m-0 mt-1.5">
+            Every result is normalized, and the original response is on it as{" "}
+            <code class="text-ink font-mono">raw</code>.
           </p>
         </li>
-        <li class="border-b border-rule pt-5 pb-[22px]">
-          <h3 class="type-body m-0 font-medium text-ink">One error type</h3>
-          <p class="type-small m-0 mt-1.5 text-graphite">
-            Every failure is a <code class="font-mono text-ink">FieldworkError</code> with an error code, a <code class="font-mono text-ink">retryable</code> flag, and the job’s id.
+        <li class="border-rule border-b pt-5 pb-[22px]">
+          <h3 class="type-body text-ink m-0 font-medium">One error type</h3>
+          <p class="type-small text-graphite m-0 mt-1.5">
+            Every failure is a{" "}
+            <code class="text-ink font-mono">FieldworkError</code> with an error
+            code, a <code class="text-ink font-mono">retryable</code> flag, and
+            the job’s id.
           </p>
         </li>
       </ul>
-      <Panel caption="Tavily" class="lg:flex-1" code={HONEST_SAMPLE} fault="act" file="types.ts" />
+      <Panel
+        caption="Tavily"
+        class="lg:flex-1"
+        code={HONEST_SAMPLE}
+        fault="act"
+        file="types.ts"
+      />
     </div>
   </div>
 </section>

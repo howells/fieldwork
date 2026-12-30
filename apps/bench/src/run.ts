@@ -14,14 +14,18 @@ import { scoreRecords } from "./scorer.ts";
 export const runCli = async (args: string[]): Promise<void> => {
   const options = parseArguments(args);
   const previous = await loadResume(options.resume);
+
   if (options.dryRun) {
     process.stdout.write(renderPlan(createPlan(options, previous)));
+
     return;
   }
+
   const keys = await loadKeys();
   const plan = createPlan(options, previous, new Set(keys.keys()));
   const estimate = estimatePlan(plan);
   assertBudget(estimate, options.budgetUsd, options.allowOverCap);
+
   const out = path.resolve(
     options.out ??
       options.resume ??
@@ -31,6 +35,7 @@ export const runCli = async (args: string[]): Promise<void> => {
         `${new Date().toISOString().replaceAll(":", "-")}.jsonl`
       )
   );
+
   const secrets = [...keys.values()];
   await prepareCapture(
     plan,
@@ -41,6 +46,7 @@ export const runCli = async (args: string[]): Promise<void> => {
     options.resume,
     secrets
   );
+
   const records = await executePlan(
     plan,
     createExecutor(keys),
@@ -48,16 +54,19 @@ export const runCli = async (args: string[]): Promise<void> => {
     previous,
     secrets
   );
+
   const summary = scoreRecords(records);
   const markdown = renderMarkdown(summary);
   // The detailed case records are already in the JSONL, with any echoed key
   // redacted. The summary file contains aggregates and assertion outcomes only.
   const { cases, ...aggregates } = summary;
+
   const outcomes = cases.map(({ record, ...score }) => ({
     caseId: record.caseId,
     provider: record.provider,
     ...score,
   }));
+
   await writeFile(
     `${out}.summary.json`,
     `${JSON.stringify({ ...aggregates, cases: outcomes }, null, 2)}\n`

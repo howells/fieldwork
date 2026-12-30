@@ -82,6 +82,7 @@ const fetchContents = async (
     ...call,
     body: { urls, ...body },
   });
+
   return { body: z.parse(ContentsResponse, response), response };
 };
 
@@ -98,7 +99,9 @@ const readOne = async (
     body,
     call
   );
+
   const [failed] = failedStatuses(parsed.statuses);
+
   if (failed) {
     const { httpStatusCode, tag } = failed.error;
     throw new FieldworkError(
@@ -107,7 +110,9 @@ const readOne = async (
       { cause: response, provider, status: httpStatusCode }
     );
   }
+
   const [result] = parsed.results;
+
   if (result === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -115,6 +120,7 @@ const readOne = async (
       { cause: response, provider }
     );
   }
+
   return { body: parsed, response, result: result.value };
 };
 
@@ -124,6 +130,7 @@ const searching = (
 ): Pick<ExaOperations, "answer" | "search"> => ({
   async answer<T>(question: string, options: ExaAnswerOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/answer", {
       ...call,
       body: compact({
@@ -141,20 +148,24 @@ const searching = (
             : { country: o.country },
       }),
     });
+
     const body = z.parse(AnswerResponse, response);
     const { structure, text } = body.answer;
     const answer = structure === undefined ? text : JSON.stringify(structure);
+
     if (answer === undefined || answer === "") {
       throw new FieldworkError("ProviderError", "exa returned no answer text", {
         cause: response,
         provider,
       });
     }
+
     return compact({
       answer,
       citations: uniqueCitations(
         body.citations.flatMap((source) => {
           const citation = citationOf(source);
+
           return citation === undefined
             ? []
             : [
@@ -177,6 +188,7 @@ const searching = (
   async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
     checkSearch(o);
+
     const response = await raw.request("POST", "/search", {
       ...call,
       body: compact({
@@ -199,7 +211,9 @@ const searching = (
             : { country: o.country },
       }),
     });
+
     const body = z.parse(SearchResponse, response);
+
     return compact({
       answer: generatedAnswer(body.output),
       meta: responseMeta(
@@ -218,13 +232,16 @@ const reading = (
 ): Pick<ExaOperations, "extract" | "read" | "readMany"> => ({
   async extract<T>(url: string, options: ExaExtractOptions<T>) {
     const { call, rest: o } = callSettings(options);
+
     const { body, response, result } = await readOne(
       raw,
       url,
       extractBody(o),
       call
     );
+
     const { value: summary } = result.summary;
+
     if (summary === undefined) {
       throw new FieldworkError(
         "ProviderError",
@@ -232,6 +249,7 @@ const reading = (
         { cause: response, provider }
       );
     }
+
     return compact({
       data: await checkOutput(o.schema, parseJson(provider, summary), {
         provider,
@@ -243,12 +261,14 @@ const reading = (
 
   async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const { body, response, result } = await readOne(
       raw,
       url,
       readBody(o),
       call
     );
+
     return compact({
       ...pageFrom(url, result),
       meta: responseMeta(body),
@@ -258,25 +278,30 @@ const reading = (
 
   async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     if (urls.length === 0) {
       throw invalidRequest(provider, "readMany needs at least one URL");
     }
+
     if (urls.length > MAX_READ_URLS) {
       throw invalidRequest(
         provider,
         `readMany reads at most ${MAX_READ_URLS} URLs per call`
       );
     }
+
     const { body, response } = await fetchContents(
       raw,
       urls,
       readBody(o),
       call
     );
+
     const failed: FailedUrl[] = failedStatuses(body.statuses).map((status) => ({
       error: statusReason(status),
       url: status.id ?? "",
     }));
+
     return {
       failed,
       meta: responseMeta(body),
@@ -294,6 +319,7 @@ const researching = (raw: RawClient): Pick<ExaOperations, "research"> => ({
   async research<T>(question: string, options: ExaResearchOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     checkResearch(o);
+
     return await runJob(
       provider,
       {
@@ -308,10 +334,13 @@ const researching = (raw: RawClient): Pick<ExaOperations, "research"> => ({
         finish: async (run, id) => {
           // A resumed run echoes the request it was started with.
           const { outputSchema } = run.value.request;
+
           const structured =
             o.schema !== undefined ||
             (outputSchema !== undefined && outputSchema !== null);
+
           const result = researchResult(id, run, structured);
+
           return {
             ...result,
             output: await checkOutput(o.schema, result.output, { provider }),

@@ -66,12 +66,21 @@ for (const item of data.variants) {
 
 <GuideLayout name="extract">
   <header class="hero">
-    <img class="contours" src="/guides/doc-contours.svg" alt="" width="1440" height="460" />
+    <img
+      class="contours"
+      src="/guides/doc-contours.svg"
+      alt=""
+      width="1440"
+      height="460"
+    />
     <div class="home-wrap guide-space intro">
-      <h1 class="type-guide">Extract structured data <br class="max-md:hidden" />from a website</h1>
+      <h1 class="type-guide">
+        Extract structured data <br class="max-md:hidden" />
+        from a website
+      </h1>
       <p class="type-lead text-graphite">
-        On 5 December 2026 we asked three providers for one starting price from a
-        page with two. Firecrawl returned one. Exa and Parallel left it empty.
+        On 5 December 2026 we asked three providers for one starting price from
+        a page with two. Firecrawl returned one. Exa and Parallel left it empty.
         Ask for every variant, then check each against the page.
       </p>
     </div>
@@ -84,8 +93,18 @@ for (const item of data.variants) {
         {laptops.map((laptop) => (
           <figure class="laptop">
             <picture>
-              <source media="(max-width: 47.99rem)" srcset={`/guides/doc-${laptop.art}-phone.svg`} width="350" height={laptop.art === "laptop-diy" ? 324 : 268} />
-              <img src={`/guides/doc-${laptop.art}.svg`} alt={laptop.alt} width="592" height="524" />
+              <source
+                media="(max-width: 47.99rem)"
+                srcset={`/guides/doc-${laptop.art}-phone.svg`}
+                width="350"
+                height={laptop.art === "laptop-diy" ? 324 : 268}
+              />
+              <img
+                src={`/guides/doc-${laptop.art}.svg`}
+                alt={laptop.alt}
+                width="592"
+                height="524"
+              />
             </picture>
             <figcaption>
               <p class:list={["type-section", laptop.tone]}>{laptop.price}</p>
@@ -95,10 +114,11 @@ for (const item of data.variants) {
         ))}
       </div>
       <p class="type-note text-graphite">
-        Firecrawl returned two lists for <a href="https://frame.work/laptop13">frame.work/laptop13</a>
+        Firecrawl returned two lists for{" "}
+        <a href="https://frame.work/laptop13">frame.work/laptop13</a>
         on 5 December 2026. We paired names and US prices by order. Its answer
-        confirms $849 for the DIY edition. The drawings are ours. Prices may have
-        changed.
+        confirms $849 for the DIY edition. The drawings are ours. Prices may
+        have changed.
       </p>
     </div>
   </section>
@@ -126,14 +146,24 @@ for (const item of data.variants) {
         <ol>
           <li>
             <p class="type-prose text-graphite">Install the SDK and Zod.</p>
-            <Sample code="npm i @howells/fieldwork-sdk zod" action="Copy command" dark={true} />
+            <Sample
+              code="npm i @howells/fieldwork-sdk zod"
+              action="Copy command"
+              dark={true}
+            />
           </li>
           <li>
             <p class="type-prose text-graphite">
-              Set <code class="type-note font-mono text-ink">FIRECRAWL_API_KEY</code> in your
-              terminal. The adapter reads it from there, so it stays out of the file.
+              Set{" "}
+              <code class="type-note text-ink font-mono">
+                FIRECRAWL_API_KEY
+              </code>{" "}
+              in your terminal. The adapter reads it from there, so it stays out
+              of the file.
             </p>
-            <a class="type-note font-medium" href="/docs/keys">Key names for every provider</a>
+            <a class="type-note font-medium" href="/docs/keys">
+              Key names for every provider
+            </a>
             <p class="type-body cost">
               Firecrawl bills for extraction and, if that succeeds, a page read.
               On 5 December 2026 we used 5 credits to extract and 1 to read.
@@ -141,29 +171,31 @@ for (const item of data.variants) {
           </li>
           <li>
             <p class="type-prose text-graphite">
-              Save the code as <code class="type-note font-mono text-ink">prices.mts</code>. With
-              Node 22.18 or later, run<br />
-              <code class="type-note font-mono text-ink">node prices.mts</code>
+              Save the code as{" "}
+              <code class="type-note text-ink font-mono">prices.mts</code>. With
+              Node 22.18 or later, run
+              <br />
+              <code class="type-note text-ink font-mono">node prices.mts</code>
             </p>
           </li>
         </ol>
         <p class="type-body text-graphite">
           If a page already publishes its product data as structured markup, try
-          <code class="type-note font-mono text-ink">web.product(url)</code>. It’s a separate
-          method on the Firecrawl adapter that returns variants without a model.
-          We didn’t use it for the results on this page.
+          <code class="type-note text-ink font-mono">web.product(url)</code>.
+          It’s a separate method on the Firecrawl adapter that returns variants
+          without a model. We didn’t use it for the results on this page.
         </p>
       </div>
       <div class="sample">
         <Sample code={code} label="prices.mts">
-        <dl>
-          {notes.map(([term, note]) => (
-            <div class="note">
-              <dt class="type-small font-mono text-map-blue">{term}</dt>
-              <dd class="type-note">{note}</dd>
-            </div>
-          ))}
-        </dl>
+          <dl>
+            {notes.map(([term, note]) => (
+              <div class="note">
+                <dt class="type-small text-map-blue font-mono">{term}</dt>
+                <dd class="type-note">{note}</dd>
+              </div>
+            ))}
+          </dl>
         </Sample>
       </div>
     </div>
@@ -171,18 +203,20 @@ for (const item of data.variants) {
 
   <section class="guide-wash">
     <div class="home-wrap guide-space stack">
-      <h2 class="type-section">An empty price throws an error, and a null price needs checking</h2>
+      <h2 class="type-section">
+        An empty price throws an error, and a null price needs checking
+      </h2>
       <PriceChecks />
       <div class="guide-grid type-prose text-graphite">
         <p>
-          “On the page” means the name and the price both appear somewhere in the
-          text. It doesn’t prove they belong together, so compare the pair
+          “On the page” means the name and the price both appear somewhere in
+          the text. It doesn’t prove they belong together, so compare the pair
           yourself before you use it.
         </p>
         <p>
-          We ran this file on three made-up responses, without calling Firecrawl.
-          Parallel accepts fewer schema keywords, so keep its schema simpler and
-          check for a digit in your own code.
+          We ran this file on three made-up responses, without calling
+          Firecrawl. Parallel accepts fewer schema keywords, so keep its schema
+          simpler and check for a digit in your own code.
         </p>
       </div>
     </div>
@@ -192,9 +226,21 @@ for (const item of data.variants) {
     title="Read next"
     wide={true}
     links={[
-      { href: "/compare?cap=extract", label: "Compare extraction results", note: "All five fields from Exa, Firecrawl and Parallel" },
-      { href: "/docs/structured-output", label: "Structured output", note: "Schemas, types and what Fieldwork checks" },
-      { href: "/guides/compare-pdf-parsers", label: "Compare PDF parsers", note: "Which parsers can point to a table cell" },
+      {
+        href: "/compare?cap=extract",
+        label: "Compare extraction results",
+        note: "All five fields from Exa, Firecrawl and Parallel",
+      },
+      {
+        href: "/docs/structured-output",
+        label: "Structured output",
+        note: "Schemas, types and what Fieldwork checks",
+      },
+      {
+        href: "/guides/compare-pdf-parsers",
+        label: "Compare PDF parsers",
+        note: "Which parsers can point to a table cell",
+      },
     ]}
   />
 </GuideLayout>

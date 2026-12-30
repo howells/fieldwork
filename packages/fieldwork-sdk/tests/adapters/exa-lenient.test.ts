@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: exa({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -29,7 +30,9 @@ describe("exa adapter with a response of the wrong shape", () => {
       ],
       warnings: "ignored",
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.results).toStrictEqual([
       { snippet: "one … three", url: "https://a.test/oak" },
       { url: "" },
@@ -44,6 +47,7 @@ describe("exa adapter with a response of the wrong shape", () => {
 
   it("returns no results for a body that is not an object, and keeps it in raw", async () => {
     const response = await setup({ body: [1, 2] }).search("oak");
+
     expect(response.results).toStrictEqual([]);
     expect(response.raw).toStrictEqual([1, 2]);
   });
@@ -54,12 +58,14 @@ describe("exa adapter with a response of the wrong shape", () => {
       text: 5,
       url: "https://a.test",
     };
+
     const response = await setup({
       body: {
         results: [entry, "bad"],
         statuses: [{ id: "https://b.test", status: 7 }],
       },
     }).readMany(["https://a.test", "https://b.test"]);
+
     expect(response.pages).toStrictEqual([
       { links: ["a"], raw: entry, url: "https://a.test" },
       { raw: "bad", url: "" },
@@ -73,6 +79,7 @@ describe("exa adapter with a response of the wrong shape", () => {
     const created = await setup({
       body: { id: 31, status: ["on"] },
     }).monitor.get("m");
+
     expect(created.id).toBe("31");
     expect(created.status).toBeUndefined();
     await expect(
@@ -82,9 +89,11 @@ describe("exa adapter with a response of the wrong shape", () => {
 
   it("reads monitor runs of the wrong shape", async () => {
     const entry = { id: "r1", output: { content: 5 }, status: "failed" };
+
     const events = await setup({
       body: { data: [entry, "bad"], hasMore: "yes", nextCursor: "c" },
     }).monitor.events("m");
+
     expect(events.next).toBeUndefined();
     expect(events.events).toStrictEqual([
       { id: "r1", output: 5, raw: entry, summary: "Run failed" },

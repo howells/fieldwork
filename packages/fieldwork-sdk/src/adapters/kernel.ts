@@ -237,6 +237,7 @@ const markdownOf = (html: string): string => {
     codeBlockStyle: "fenced",
     headingStyle: "atx",
   });
+
   // Turndown parses the document as a fragment, which drops <head> but keeps
   // its <title>. The title is returned as `title`, so it is removed here.
   service.remove([
@@ -251,6 +252,7 @@ const markdownOf = (html: string): string => {
     (node: HtmlNode) =>
       CHROME.has(node.nodeName.toLowerCase()) && !inContent(node)
   );
+
   return service.turndown(html).trim();
 };
 
@@ -260,9 +262,11 @@ const markdownOf = (html: string): string => {
  */
 const checkUrl = (provider: string, url: string) => {
   const parsed = URL.parse(url);
+
   if (parsed === null) {
     throw invalidRequest(provider, `cannot read ${url}: it is not a URL`);
   }
+
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw invalidRequest(
       provider,
@@ -283,6 +287,7 @@ const render = async (
   call: CallOptions
 ) => {
   const { provider } = raw;
+
   const response = await raw.request(
     "POST",
     `/browsers/${segment(id)}/playwright/execute`,
@@ -291,7 +296,9 @@ const render = async (
       body: { code: readScript(url), timeout_sec: READ_SCRIPT_SECONDS },
     }
   );
+
   const body = z.parse(ExecuteResponse, response);
+
   if (body.success !== true) {
     throw new FieldworkError(
       "ProviderError",
@@ -299,7 +306,9 @@ const render = async (
       { cause: response, provider }
     );
   }
+
   const page = z.parse(RenderedPage, body.result);
+
   if (page.html === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -307,6 +316,7 @@ const render = async (
       { cause: response, provider }
     );
   }
+
   return { html: page.html, page, response };
 };
 
@@ -320,15 +330,18 @@ const readPage = async (
   const { call, rest: o } = callSettings(options);
   checkUrl(provider, url);
   const format = o.format ?? "markdown";
+
   const { billed, created, id, value } = await inSession(
     raw,
     o,
     call,
     async (session) => await render(raw, session, url, call)
   );
+
   const { html, page, response } = value;
   const billedMeta = sessionMeta(id, billed);
   let markdown: string | undefined;
+
   try {
     markdown = format === "markdown" ? markdownOf(html) : undefined;
   } catch (error) {
@@ -336,12 +349,14 @@ const readPage = async (
     if (!(error instanceof RangeError)) {
       throw error;
     }
+
     throw new FieldworkError(
       "ProviderError",
       `kernel rendered ${url} but its HTML is nested too deeply to convert to Markdown; read it with format: "raw"`,
       { cause: error, meta: billedMeta, provider }
     );
   }
+
   return presentPage(
     provider,
     compact({
@@ -375,6 +390,7 @@ const downloadFile = async (
   const { call, rest: o } = callSettings(options);
   checkFileUrl(provider, url);
   const limit = byteLimit(provider, DOWNLOAD_CEILING, o.maxBytes);
+
   const { billed, created, id, value } = await inSession(
     raw,
     { profile: o.profile },
@@ -391,7 +407,9 @@ const downloadFile = async (
           },
         }
       );
+
       const body = z.parse(ExecuteResponse, response);
+
       if (body.success !== true) {
         throw new FieldworkError(
           "ProviderError",
@@ -399,16 +417,21 @@ const downloadFile = async (
           { cause: response, provider }
         );
       }
+
       return { file: z.parse(FetchedFile, body.result), response };
     }
   );
+
   const { file, response } = value;
   const billedMeta = sessionMeta(id, billed);
+
   if (file.tooLarge !== undefined) {
     throw tooLarge(provider, url, file.tooLarge, limit, billedMeta);
   }
+
   const ok =
     file.status !== undefined && file.status >= 200 && file.status <= 299;
+
   if (ok && file.data === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -416,7 +439,9 @@ const downloadFile = async (
       { cause: response, meta: billedMeta, provider }
     );
   }
+
   const { headers } = file;
+
   return presentFile(
     provider,
     {
@@ -441,13 +466,16 @@ const scriptSeconds = (provider: string, timeout: number | undefined) => {
   if (timeout === undefined) {
     return ACT_SCRIPT_SECONDS;
   }
+
   const seconds = Math.max(1, Math.ceil(timeout / 1000));
+
   if (seconds > MAX_SCRIPT_SECONDS) {
     throw invalidRequest(
       provider,
       `runs a script for at most ${MAX_SCRIPT_SECONDS} seconds`
     );
   }
+
   return seconds;
 };
 
@@ -463,6 +491,7 @@ const runScript = async (
   const { provider } = raw;
   const { call, rest: o } = callSettings(options);
   const seconds = scriptSeconds(provider, call.timeout);
+
   const { billed, created, id, value } = await inSession(
     raw,
     o,
@@ -479,8 +508,10 @@ const runScript = async (
         }
       )
   );
+
   const body = z.parse(ExecuteResponse, value);
   const failed = body.success !== true;
+
   return compact({
     error: failed
       ? (body.error ?? "kernel reported that the script did not succeed")
@@ -500,6 +531,7 @@ const runScript = async (
  */
 export const kernel = (config: KernelConfig = {}) => {
   const provider = "kernel";
+
   const raw = createRawClient({
     baseUrl: config.baseUrl ?? "https://api.onkernel.com",
     fetch: config.fetch,
@@ -521,6 +553,7 @@ export const kernel = (config: KernelConfig = {}) => {
 
       async open(options = {}) {
         const { call, rest: o } = callSettings(options);
+
         const response = await raw.request("POST", "/browsers", {
           creates: true,
           ...call,
@@ -532,7 +565,9 @@ export const kernel = (config: KernelConfig = {}) => {
             ...sessionBody(o),
           }),
         });
+
         const session = z.parse(BrowserResponse, response);
+
         return compact({
           cdpUrl: session.cdp_ws_url,
           id: requireJobId(provider, session.session_id),

@@ -89,27 +89,54 @@ const checks = [
     <div class="pair">
       <Step title="1. Install the SDK" as="h3" half>
         <Fragment slot="text">
-          <p>The program below needs Node 22.18 or later, which runs TypeScript files directly.</p>
-          <a class="type-small font-medium" href="/docs/installation">Installation docs</a>
+          <p>
+            The program below needs Node 22.18 or later, which runs TypeScript
+            files directly.
+          </p>
+          <a class="type-small font-medium" href="/docs/installation">
+            Installation docs
+          </a>
         </Fragment>
-        <Sample code="npm i @howells/fieldwork-sdk" label="Terminal" action="Copy command" />
+        <Sample
+          code="npm i @howells/fieldwork-sdk"
+          label="Terminal"
+          action="Copy command"
+        />
       </Step>
       <Step title="2. Add your keys" as="h3" half>
         <Fragment slot="text">
-          <p>Keep <code>.env</code> out of Git. Add your SerpApi key and your DataForSEO API login and password, separated by a colon.</p>
-          <a class="type-small font-medium" href="/docs/keys">Key names for every provider</a>
+          <p>
+            Keep <code>.env</code> out of Git. Add your SerpApi key and your
+            DataForSEO API login and password, separated by a colon.
+          </p>
+          <a class="type-small font-medium" href="/docs/keys">
+            Key names for every provider
+          </a>
         </Fragment>
         <Sample code={env} label=".env" action="Copy config" />
       </Step>
     </div>
     <Step title="3. Ask Lens and DataForSEO" as="h3">
-      <p slot="text">Save this as <code>trace.ts</code>. It asks Google Lens for exact matches, then for similar pictures, then asks DataForSEO. It prints the page and file address of each result.</p>
+      <p slot="text">
+        Save this as <code>trace.ts</code>. It asks Google Lens for exact
+        matches, then for similar pictures, then asks DataForSEO. It prints the
+        page and file address of each result.
+      </p>
       <Sample code={trace} label="trace.ts">
         <Notes
           notes={[
-            { term: "hit.url", text: "The picture file, when the search gives one. Otherwise the program prints “no file”." },
-            { term: 'country: "GB"', text: "Searches Google as it appears in the UK. Change it to the country you want to check." },
-            { term: "meta?.warnings", text: "Says when links go through Google and need opening to reach the page." },
+            {
+              term: "hit.url",
+              text: "The picture file, when the search gives one. Otherwise the program prints “no file”.",
+            },
+            {
+              term: 'country: "GB"',
+              text: "Searches Google as it appears in the UK. Change it to the country you want to check.",
+            },
+            {
+              term: "meta?.warnings",
+              text: "Says when links go through Google and need opening to reach the page.",
+            },
           ]}
         />
       </Sample>
@@ -117,9 +144,18 @@ const checks = [
     <Step title="4. Run it on your photo" as="h3">
       <Fragment slot="text">
         <p>Use a public address so the providers can open your photo.</p>
-        <p>Each run uses two searches on your SerpApi account and one on your DataForSEO account.</p>
+        <p>
+          Each run uses two searches on your SerpApi account and one on your
+          DataForSEO account.
+        </p>
       </Fragment>
-      <Sample code={'node --env-file=.env trace.ts "https://example.com/your-photo.jpg"'} label="Terminal" action="Copy command" />
+      <Sample
+        code={
+          'node --env-file=.env trace.ts "https://example.com/your-photo.jpg"'
+        }
+        label="Terminal"
+        action="Copy command"
+      />
     </Step>
   </section>
 
@@ -127,18 +163,18 @@ const checks = [
 
   <section class="guide-wash">
     <div class="home-wrap guide-space checks">
-      <h2 class="type-section">A match shows where a photo appears. Who took it is a separate question.</h2>
+      <h2 class="type-section">
+        A match shows where a photo appears. Who took it is a separate question.
+      </h2>
       <ul>
-        {
-          checks.map((check) => (
-            <li>
-              <h3 class="type-title font-medium">{check.title}</h3>
-              <p class="type-body">
-                {check.field && <code>{check.field}</code>} {check.text}
-              </p>
-            </li>
-          ))
-        }
+        {checks.map((check) => (
+          <li>
+            <h3 class="type-title font-medium">{check.title}</h3>
+            <p class="type-body">
+              {check.field && <code>{check.field}</code>} {check.text}
+            </p>
+          </li>
+        ))}
       </ul>
     </div>
   </section>
@@ -146,13 +182,30 @@ const checks = [
   <div class="home-wrap resume">
     <Step title="Resume a slow DataForSEO search (optional)">
       <Fragment slot="text">
-        <a class="skip type-small font-medium" href="#more">Skip to more on image search</a>
-        <p>DataForSEO queues the search. If it starts but the wait fails, the error includes a job ID. Save that ID.</p>
-        <p>Run <code>node --env-file=.env resume.ts URL ID</code> with the original URL and job ID. Without the ID, you start a new paid search.</p>
-        <a class="type-small font-medium" href="/docs/long-jobs">Docs on long jobs</a>
+        <a class="skip type-small font-medium" href="#more">
+          Skip to more on image search
+        </a>
+        <p>
+          DataForSEO queues the search. If it starts but the wait fails, the
+          error includes a job ID. Save that ID.
+        </p>
+        <p>
+          Run <code>node --env-file=.env resume.ts URL ID</code> with the
+          original URL and job ID. Without the ID, you start a new paid search.
+        </p>
+        <a class="type-small font-medium" href="/docs/long-jobs">
+          Docs on long jobs
+        </a>
       </Fragment>
       <Sample code={resume} label="resume.ts">
-        <Notes notes={[{ term: "resume: jobId", text: "Leave out country and priority when you resume. They belong to the search you already started, and Fieldwork refuses them here." }]} />
+        <Notes
+          notes={[
+            {
+              term: "resume: jobId",
+              text: "Leave out country and priority when you resume. They belong to the search you already started, and Fieldwork refuses them here.",
+            },
+          ]}
+        />
       </Sample>
     </Step>
   </div>
@@ -161,10 +214,26 @@ const checks = [
     <Related
       title="More on image search"
       links={[
-        { href: "/guides/google-lens-api", label: "Google Lens API in TypeScript", note: "Start with one Lens search and read an exact match." },
-        { href: "/compare/serpapi-vs-dataforseo", label: "SerpApi vs DataForSEO", note: "Compare the two providers on the same web searches." },
-        { href: "/docs/installation", label: "Install the SDK", note: "Set up Fieldwork in a TypeScript project." },
-        { href: "https://github.com/howells/fieldwork#reverse-image-search", label: "Reverse image options", note: "Google, Bing and Yandex through SerpApi, in the README." },
+        {
+          href: "/guides/google-lens-api",
+          label: "Google Lens API in TypeScript",
+          note: "Start with one Lens search and read an exact match.",
+        },
+        {
+          href: "/compare/serpapi-vs-dataforseo",
+          label: "SerpApi vs DataForSEO",
+          note: "Compare the two providers on the same web searches.",
+        },
+        {
+          href: "/docs/installation",
+          label: "Install the SDK",
+          note: "Set up Fieldwork in a TypeScript project.",
+        },
+        {
+          href: "https://github.com/howells/fieldwork#reverse-image-search",
+          label: "Reverse image options",
+          note: "Google, Bing and Yandex through SerpApi, in the README.",
+        },
       ]}
     />
   </div>

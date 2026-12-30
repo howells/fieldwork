@@ -33,6 +33,7 @@ import type {
 
 /** The name this adapter reports in errors and results. */
 export const provider = "perplexity";
+
 /** The most queries one `/search` request takes, the first included. */
 export const MAX_QUERIES = 5;
 
@@ -41,11 +42,15 @@ const usDate = (name: string, date: string | undefined) => {
   if (date === undefined) {
     return date;
   }
+
   const match = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/u.exec(date);
+
   if (!match?.groups) {
     throw invalidRequest(provider, `${name} must be YYYY-MM-DD, got "${date}"`);
   }
+
   const { year, month, day } = match.groups;
+
   return `${month}/${day}/${year}`;
 };
 
@@ -56,6 +61,7 @@ const usDate = (name: string, date: string | undefined) => {
 export const filterFields = (o: PerplexityFilters) => {
   refuseTogether(provider, { ...o }, "includeDomains", "excludeDomains");
   const domains = o.includeDomains ?? o.excludeDomains?.map((d) => `-${d}`);
+
   return compact({
     last_updated_after_filter: usDate("lastUpdatedAfter", o.lastUpdatedAfter),
     last_updated_before_filter: usDate(
@@ -75,6 +81,7 @@ export const filterFields = (o: PerplexityFilters) => {
  */
 const webSearchTool = (o: PerplexityFilters & { country?: string }) => {
   const filters = filterFields(o);
+
   const tool = compact({
     filters: Object.keys(filters).length > 0 ? filters : undefined,
     type: "web_search",
@@ -83,12 +90,14 @@ const webSearchTool = (o: PerplexityFilters & { country?: string }) => {
         ? undefined
         : { country: o.country },
   });
+
   return Object.keys(tool).length > 1 ? tool : undefined;
 };
 
 /** Lower-cased language codes as a list, or undefined when there are none. */
 export const languageCodes = (language: string | string[] | undefined) => {
   const codes = [language ?? []].flat().map((code) => code.toLowerCase());
+
   return codes.length > 0 ? codes : undefined;
 };
 
@@ -100,6 +109,7 @@ const errorCode = (jobId: string | undefined, rateLimited: boolean) => {
   if (jobId !== undefined && jobId !== "") {
     return "JobFailed";
   }
+
   return rateLimited ? "RateLimited" : "ProviderError";
 };
 
@@ -111,9 +121,11 @@ export const responseError = (run: AgentRunBlock, jobId?: string) => {
   const { error, status } = run.value;
   const { type } = error;
   const message = error.message ?? `ended ${status ?? "unknown"}`;
+
   const rateLimited =
     type === "request_rate_limit_exceeded" ||
     type === "token_rate_limit_exceeded";
+
   return new FieldworkError(
     errorCode(jobId, rateLimited),
     `perplexity ${message}`,
@@ -131,12 +143,11 @@ export const responseError = (run: AgentRunBlock, jobId?: string) => {
  * with no type, count.
  */
 const annotated = (annotations: readonly AnnotationBlock[]): Citation[] =>
-  annotations
-    .filter(
-      (found) => found.type === undefined || found.type === "url_citation"
-    )
-    .map((found) => citationOf(found))
-    .filter((source): source is Citation => source !== undefined);
+  annotations.flatMap((found) =>
+    found.type === undefined || found.type === "url_citation"
+      ? (citationOf(found) ?? [])
+      : []
+  );
 
 /**
  * Reads an Agent response. `text` joins every message part. `cited` is the unique
@@ -147,29 +158,36 @@ export const readResponse = (body: AgentBody) => {
   const parts: string[] = [];
   const cited: Citation[] = [];
   const retrieved: Citation[] = [];
+
   for (const entry of body.output) {
     if (entry.type === "message") {
       for (const part of entry.content) {
         parts.push(part.text ?? "");
+
         // A loop, not a spread: annotations can outnumber the argument limit.
         for (const citation of annotated(part.annotations)) {
           cited.push(citation);
         }
       }
     }
+
     let found = entry.contents;
+
     if (entry.type === "search_results") {
       found = entry.results;
     } else if (entry.type !== "fetch_url_results") {
       found = [];
     }
+
     for (const item of found) {
       const source = citationOf(item);
+
       if (source) {
         retrieved.push(compact({ title: source.title, url: source.url }));
       }
     }
   }
+
   return {
     cited: uniqueCitations(cited),
     retrieved: uniqueCitations(retrieved),
@@ -184,6 +202,7 @@ export const readResponse = (body: AgentBody) => {
 export const responseMeta = (body: AgentBody, warnings?: string) => {
   const { usage } = body;
   const input = usage.input_tokens_details;
+
   return meta({
     costUsd: usage.cost.total_cost,
     requestId: body.id.second,
@@ -216,12 +235,14 @@ export const decisionState = (context: JsonValue) => {
   if (isNumber(context) || isFlag(context)) {
     return String(context);
   }
+
   if (context === null) {
     throw invalidRequest(
       provider,
       "decide needs a context: a string, object or array"
     );
   }
+
   return context;
 };
 
@@ -235,10 +256,13 @@ export const researchSetup = (o: PerplexityResearchOptions) => {
   if (o.models && (o.models.length < 1 || o.models.length > 5)) {
     throw invalidRequest(provider, "models takes one to five models");
   }
+
   const searchTool = webSearchTool(o);
+
   // Without an effort level the run has no tools or step budget of its own.
   const direct =
     o.effort === undefined && (o.model !== undefined || o.models !== undefined);
+
   if (direct) {
     return {
       max_steps: o.maxSteps ?? 10,
@@ -247,6 +271,7 @@ export const researchSetup = (o: PerplexityResearchOptions) => {
       tools: [searchTool ?? { type: "web_search" }, { type: "fetch_url" }],
     };
   }
+
   return {
     effort: o.effort ?? "high",
     max_steps: o.maxSteps,
@@ -269,13 +294,16 @@ export const researchOutput = (
   if (!schema) {
     return reply;
   }
+
   const { status } = run.value;
+
   try {
     return parseJson(provider, reply);
   } catch (error) {
     if (status === "completed") {
       throw error;
     }
+
     // A run cut short can leave JSON that stops mid-value: no usable output.
     throw new FieldworkError(
       "JobFailed",
@@ -294,6 +322,7 @@ export const decisionQuestion = (question: DecisionQuestion) => {
   if (question.type === "yesno") {
     return { instructions: question.question, type: "noul" };
   }
+
   if (question.type === "choice") {
     return {
       criteria: Object.fromEntries(
@@ -303,6 +332,7 @@ export const decisionQuestion = (question: DecisionQuestion) => {
       type: "choice",
     };
   }
+
   return {
     criteria: Object.values(question.scale),
     instructions: question.question,
@@ -325,11 +355,13 @@ export const decisionAnswer = (
   if (question.type === "yesno") {
     return found.noul === undefined ? undefined : { probability: found.noul };
   }
+
   let probabilities = Object.fromEntries(
     Object.entries(found.probabilities).filter(
       (entry): entry is [string, number] => entry[1] !== undefined
     )
   );
+
   if (question.type === "score") {
     const scores = Object.keys(question.scale);
     probabilities = Object.fromEntries(
@@ -339,10 +371,13 @@ export const decisionAnswer = (
       ])
     );
   }
+
   const top = Object.entries(probabilities).toSorted(
     (a, b) => b[1] - a[1]
   )[0]?.[0];
+
   const choice = found.choice ?? top;
+
   return choice === undefined
     ? undefined
     : compact({ choice, confidence: found.confidence, probabilities });

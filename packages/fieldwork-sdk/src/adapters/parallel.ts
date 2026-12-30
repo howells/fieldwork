@@ -89,10 +89,12 @@ const answering = (raw: RawClient): Pick<ParallelOperations, "answer"> => ({
   async answer<T>(question: string, options: ParallelAnswerOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
     refuseTogether(provider, o, "includeDomains", "excludeDomains");
+
     const filters = nonEmpty({
       allowed_domains: o.includeDomains,
       blocked_domains: o.excludeDomains,
     });
+
     const response = await raw.request("POST", "/v1/responses", {
       ...call,
       body: compact({
@@ -114,8 +116,10 @@ const answering = (raw: RawClient): Pick<ParallelOperations, "answer"> => ({
         tools: filters ? [{ filters, type: "web_search" }] : undefined,
       }),
     });
+
     const body = z.parse(AnswerResponse, response);
     const failure = body.error.message;
+
     if (body.status === "failed" || failure !== undefined) {
       throw new FieldworkError(
         "ProviderError",
@@ -123,13 +127,16 @@ const answering = (raw: RawClient): Pick<ParallelOperations, "answer"> => ({
         { cause: response, provider }
       );
     }
+
     const parts = responseMessages(body).flatMap((message) =>
       message.content.filter((part) => part.type === "output_text")
     );
+
     const answer = parts
       .map((part) => part.text)
       .filter((part): part is string => part !== undefined)
       .join("\n\n");
+
     if (answer === "") {
       throw new FieldworkError(
         "ProviderError",
@@ -137,8 +144,10 @@ const answering = (raw: RawClient): Pick<ParallelOperations, "answer"> => ({
         { cause: response, provider }
       );
     }
+
     const { usage } = body;
     const incomplete = body.incomplete_details.reason;
+
     return compact({
       answer,
       citations: uniqueCitations(
@@ -179,19 +188,23 @@ const judging = (
     const { call, rest: o } = callSettings(options);
     const entries = Object.entries(questions);
     const names = entries.map(([name]) => name);
+
     if (names.length < 1 || names.length > 100) {
       throw invalidRequest(
         provider,
         `decisions take 1 to 100 questions; got ${names.length}`
       );
     }
+
     const badName = names.find((name) => !QUESTION_NAME.test(name));
+
     if (badName !== undefined) {
       throw invalidRequest(
         provider,
         `question names use only letters, numbers, underscores and hyphens; "${badName}" does not`
       );
     }
+
     const response = await raw.request("POST", "/v1/decisions", {
       ...call,
       body: compact({
@@ -208,21 +221,26 @@ const judging = (
         state: context ?? null,
       }),
     });
+
     const body = z.parse(DecisionsResponse, response);
     const result: Record<string, DecisionAnswer> = {};
     const unanswered: string[] = [];
+
     for (const [name, question] of entries) {
       // Own keys only, so a question named like an Object method is not answered by it.
       const found = Object.hasOwn(body.answers, name)
         ? body.answers[name]
         : undefined;
+
       const answer = found && decisionAnswer(question, found);
+
       if (answer === undefined) {
         unanswered.push(name);
       } else {
         result[name] = answer;
       }
     }
+
     if (unanswered.length > 0) {
       throw new FieldworkError(
         "ProviderError",
@@ -230,6 +248,7 @@ const judging = (
         { cause: response, provider }
       );
     }
+
     return compact({
       answers: result,
       citations: citationsOf(body.citations),
@@ -243,12 +262,14 @@ const judging = (
 
   async discover<T>(objective: string, options: ParallelDiscoverOptions<T>) {
     const { call, rest: o } = callSettings(options);
+
     return await runJob(
       provider,
       {
         check: async (id, request) => await findAllResult(raw, id, request),
         finish: async (result, id) => {
           const found = discovery(id, result);
+
           const entities = await Promise.all(
             found.entities.map(
               async ({ data, ...entity }): Promise<Entity<T>> =>
@@ -260,6 +281,7 @@ const judging = (
                     }
             )
           );
+
           return { ...found, entities };
         },
         start: async () => await startFindAll(raw, objective, o, call),
@@ -275,11 +297,14 @@ const tasking = (
 ): Pick<ParallelOperations, "extract" | "research"> => ({
   async extract<T>(url: string, options: ParallelExtractOptions<T> = {}) {
     const { call, rest: o } = callSettings(options);
+
     // Checked before anything is sent: new URL would throw a bare TypeError.
     if (!URL.canParse(url)) {
       throw invalidRequest(provider, `cannot extract ${url}: it is not a URL`);
     }
+
     const target = new URL(url);
+
     return await runTask(
       raw,
       compact({
@@ -307,6 +332,7 @@ const tasking = (
       { ...call, interval: o.interval, resume: o.resume },
       async (result) => {
         const { output } = result.value;
+
         return compact({
           data: await checkOutput(o.schema, output.content, { provider }),
           fields: basis(output.basis),
@@ -322,6 +348,7 @@ const tasking = (
     options: ParallelResearchOptions<T> = {}
   ) {
     const { call, rest: o } = callSettings(options);
+
     return await runTask(
       raw,
       compact({
@@ -339,6 +366,7 @@ const tasking = (
       async (result, id) => {
         const { output, run } = result.value;
         const fields = basis(output.basis);
+
         return compact({
           continuationId: run.interaction_id,
           fields,
@@ -360,12 +388,15 @@ const reading = (
 ): Pick<ParallelOperations, "read" | "readMany"> => ({
   async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/v1/extract", {
       ...call,
       body: extractBody([url], o),
     });
+
     const body = z.parse(ExtractResponse, response);
     const [result] = body.results;
+
     if (result?.value.url === undefined) {
       const [failure] = body.errors;
       throw new FieldworkError(
@@ -378,22 +409,27 @@ const reading = (
         { cause: response, provider }
       );
     }
+
     return pageFrom(result, { meta: extractMeta(body), raw: response });
   },
 
   async readMany(urls, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     if (urls.length > MAX_EXTRACT_URLS) {
       throw invalidRequest(
         provider,
         `reads up to ${MAX_EXTRACT_URLS} URLs in one call; got ${urls.length}`
       );
     }
+
     const response = await raw.request("POST", "/v1/extract", {
       ...call,
       body: extractBody(urls, o),
     });
+
     const body = z.parse(ExtractResponse, response);
+
     return compact({
       failed: body.errors.map((failure) => ({
         error: extractFailure(failure),
@@ -413,6 +449,7 @@ const searching = (
 ): Pick<ParallelOperations, "images" | "search"> => ({
   async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("POST", "/v1/images/search", {
       ...call,
       body: compact({
@@ -426,7 +463,9 @@ const searching = (
         session_id: o.sessionId,
       }),
     });
+
     const body = z.parse(ImagesResponse, response);
+
     return compact({
       meta: meta({
         requestId: body.search_id,
@@ -448,16 +487,19 @@ const searching = (
 
   async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const maxCharsPerResult = positiveWhole(
       provider,
       "maxCharsPerResult",
       o.maxCharsPerResult
     );
+
     const maxCharsTotal = positiveWhole(
       provider,
       "maxCharsTotal",
       o.maxCharsTotal
     );
+
     const response = await raw.request("POST", "/v1/search", {
       ...call,
       body: compact({
@@ -477,7 +519,9 @@ const searching = (
         session_id: o.sessionId,
       }),
     });
+
     const body = z.parse(SearchResponse, response);
+
     return compact({
       meta: meta({
         requestId: body.search_id,

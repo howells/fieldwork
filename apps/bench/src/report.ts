@@ -1,8 +1,10 @@
 import type { Metrics, ScoreSummary } from "./scorer.ts";
 
 const percentage = (value: number) => `${value.toFixed(1)}%`;
+
 const number = (value: number | null, digits = 0) =>
   value === null ? "n/a" : value.toFixed(digits);
+
 const dollars = (value: number | null) => number(value, 6);
 
 const metricRow = (row: Metrics): string =>
@@ -24,6 +26,7 @@ const metricRow = (row: Metrics): string =>
 
 const HEADER =
   "Provider | Assertions | Cases | Skipped | Error / block / combined | p50 ms | p95 ms | Avg polls | Est. USD | Reported USD (coverage) | Cost USD | USD / pass | Pareto";
+
 const DIVIDER =
   "--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---";
 
@@ -55,12 +58,14 @@ export const renderMarkdown = (summary: ScoreSummary): string => {
     "| Case | Provider | Assertion | Detail |",
     "| --- | --- | --- | --- |",
   ];
+
   for (const score of summary.cases) {
     if (score.record.status !== "ok") {
       lines.push(
         `| ${score.record.caseId} | ${score.record.provider} | ${score.record.status} | ${score.record.reason ?? score.record.errorCode ?? ""} |`
       );
     }
+
     for (const assertion of score.assertions.filter((entry) => !entry.passed)) {
       const detail = JSON.stringify(assertion.assertion).replaceAll("|", "\\|");
       lines.push(
@@ -68,9 +73,11 @@ export const renderMarkdown = (summary: ScoreSummary): string => {
       );
     }
   }
+
   lines.push(
     "",
     "Box assertions inspect matching-page block, cell, cell-fragment, line and word boxes. Missing boxes score zero; coarse Firecrawl blocks are not converted into cell boxes."
   );
+
   return `${lines.join("\n")}\n`;
 };

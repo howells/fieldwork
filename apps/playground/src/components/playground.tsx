@@ -46,11 +46,13 @@ const stopMonitor = async (
     headers: { "content-type": "application/json" },
     method: "DELETE",
   });
+
   if (!response.ok) {
     throw new Error(
       `Stopping the monitor failed with ${String(response.status)}`
     );
   }
+
   state.settings.markStopped(id);
 };
 
@@ -67,13 +69,16 @@ const start = async (
           (provider) => provider.id === id && provider.capabilities.read
         )
     ).slice(0, 3);
+
     const title = `Compare ${NUMBER_WORDS[chosen.length] ?? String(chosen.length)} ${chosen.length === 1 ? "read" : "reads"}`;
     await state.startCompare(starter.url, chosen, {
       label: starter.label,
       title,
     });
+
     return;
   }
+
   await state.startAgent(starter.prompt, starter.title, {
     label: starter.label,
     url: starter.url,
@@ -87,7 +92,8 @@ const TaskView = ({
   providers: ProviderInfo[];
   state: State;
 }) => {
-  const { active, live, settings } = state;
+  const { active, live, settings, stop: handleStop } = state;
+
   if (active === undefined) {
     return (
       <StartView
@@ -102,6 +108,7 @@ const TaskView = ({
       />
     );
   }
+
   if (active.kind === "compare") {
     return (
       <CompareView
@@ -115,19 +122,21 @@ const TaskView = ({
           const readMany =
             providers.find((item) => item.id === provider)?.capabilities
               .readMany === true;
+
           settings.prefer(
             readMany
               ? { read: provider, readMany: provider }
               : { read: provider }
           );
         }}
-        onStop={state.stop}
+        onStop={handleStop}
         preferred={settings.preferences.read}
         providers={providers}
         task={active}
       />
     );
   }
+
   return (
     <AgentView
       disabled={state.running}
@@ -143,7 +152,7 @@ const TaskView = ({
               void state.retry(active);
             }
       }
-      onStop={state.stop}
+      onStop={handleStop}
       onStopMonitor={async (provider, id) => {
         await stopMonitor(state, provider, id);
       }}
@@ -209,13 +218,16 @@ export const Playground = ({
   const [focusKey, setFocusKey] = useState<ProviderId | undefined>();
   const [menuOpen, setMenuOpen] = useState(false);
   const { settings } = state;
+
   // Choosing a task from the guide goes back to the task view.
   const showTask = (id?: string) => {
     state.setActiveId(id);
+
     if (guide) {
       router.push("/");
     }
   };
+
   const sidebar: SidebarProps = {
     activeId: guide ? undefined : state.active?.id,
     keys: settings.keys,
@@ -228,6 +240,9 @@ export const Playground = ({
     running: state.liveTaskId,
     tasks: state.tasks,
   };
+
+  const { setKey: handleSetKey, setModel: handleModel } = settings;
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden lg:min-h-[640px]">
       <Header
@@ -240,8 +255,8 @@ export const Playground = ({
         onMenu={() => {
           setMenuOpen(true);
         }}
-        onModel={settings.setModel}
-        onSetKey={settings.setKey}
+        onModel={handleModel}
+        onSetKey={handleSetKey}
         providers={providers}
         usable={settings.keyed.size}
       />

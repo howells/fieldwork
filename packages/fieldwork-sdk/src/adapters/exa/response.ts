@@ -172,11 +172,19 @@ export const RunsPage = looseObject({
 });
 
 export type SearchBody = z.output<typeof SearchResponse>;
+
 export type ResultBlock = z.output<typeof Result>;
+
 export type ContentsBody = z.output<typeof ContentsResponse>;
+
 export type UrlStatusBlock = z.output<typeof UrlStatus>;
+
 export type MeteredBody = z.output<typeof Metered>;
+
 export type RunBody = z.output<typeof Run>;
+
 export type RunBlock = z.output<typeof RunEntry>;
+
 export type MonitorBlock = z.output<typeof MonitorEntry>;
+
 export type MonitorRunBlock = z.output<typeof MonitorRun>;

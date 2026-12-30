@@ -20,8 +20,10 @@ export const duration = (ms: number): string => {
   if (ms < 60_000) {
     return `${(ms / 1000).toFixed(1)}s`;
   }
+
   const minutes = Math.floor(ms / 60_000);
   const seconds = Math.round((ms % 60_000) / 1000);
+
   return `${minutes}m ${seconds}s`;
 };
 
@@ -50,9 +52,11 @@ export const usageLabel = (usage: Usage | undefined): string | undefined => {
   if (usage?.costUsd !== undefined) {
     return usd(usage.costUsd);
   }
+
   if (usage?.credits !== undefined) {
     return credits(usage.credits);
   }
+
   return undefined;
 };
 
@@ -69,8 +73,10 @@ export const domainOf = (url: string): string => {
 export const shortUrl = (url: string): string => {
   try {
     const parsed = new URL(url);
+
     const path =
       parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/$/u, "");
+
     return `${parsed.hostname.replace(/^www\./u, "")}${path}`;
   } catch {
     return url;
@@ -87,6 +93,7 @@ export const clip = (text: string, length: number): string =>
  */
 export const priceText = (price: Price | undefined): string | undefined => {
   const amount = Number(price?.amount);
+
   if (
     price?.amount === undefined ||
     price.currency === undefined ||
@@ -94,6 +101,7 @@ export const priceText = (price: Price | undefined): string | undefined => {
   ) {
     return price?.formatted ?? price?.amount;
   }
+
   try {
     return new Intl.NumberFormat("en-GB", {
       currency: price.currency,
@@ -109,9 +117,12 @@ export const scheduleText = (schedule: string): string => {
   const daily = /^(?<minute>\d{1,2}) (?<hour>\d{1,2}) \* \* \*$/u.exec(
     schedule.trim()
   );
+
   if (daily?.groups === undefined) {
     return schedule;
   }
+
   const { hour = "0", minute = "0" } = daily.groups;
+
   return `every day at ${hour.padStart(2, "0")}:${minute.padStart(2, "0")} UTC`;
 };

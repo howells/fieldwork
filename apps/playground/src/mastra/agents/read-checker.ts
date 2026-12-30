@@ -47,6 +47,7 @@ const prompt = (reads: readonly ReadOutcome[]): string =>
   reads
     .map((read) => {
       const text = read.markdown ?? read.excerpts?.join("\n\n") ?? "";
+
       return `## Read by ${read.provider}\n\n${text.slice(0, CHECKED_CHARACTERS)}`;
     })
     .join("\n\n");
@@ -63,21 +64,26 @@ export const checkReads = async (
   abortSignal: AbortSignal
 ): Promise<Checked> => {
   const readable = reads.filter((read) => read.ok);
+
   if (readable.length === 0) {
     return { checked: [], spend: { inputTokens: 0, outputTokens: 0 } };
   }
+
   const response = await readChecker.generate(prompt(readable), {
     abortSignal,
     modelSettings: { maxOutputTokens: MAX_OUTPUT_TOKENS, temperature: 0 },
     requestContext,
     structuredOutput: { schema: CheckerOutputSchema },
   });
+
   const output = CheckerOutputSchema.parse(response.object);
+
   const checked = output.reads.flatMap(({ provider, ...facts }) =>
     readable.some((read) => read.provider === provider)
       ? [{ facts, provider }]
       : []
   );
+
   return {
     checked,
     spend: {

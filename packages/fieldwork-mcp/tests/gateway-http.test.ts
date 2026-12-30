@@ -7,24 +7,29 @@ import { ACCESS_KEY, SECOND_KEY, fixture, request } from "./gateway-helpers.js";
 describe("the private gateway HTTP API", () => {
   it("keeps the 20,000 default, accepts overrides up to 200,000 and reports cuts", async () => {
     const { handle, requests } = fixture("m".repeat(30_000));
+
     const first = await handle(
       request("/api/v1/tools/read_page", { url: "https://example.test/page" })
     );
+
     await expect(first.json()).resolves.toMatchObject({
       result: {
         truncated: [{ length: 30_000, path: "markdown", shown: 20_000 }],
       },
     });
+
     const full = await handle(
       request("/api/v1/tools/read_page", {
         maxCharacters: 200_000,
         url: "https://example.test/page",
       })
     );
+
     const body = z.parse(
       z.object({ result: z.record(z.string(), z.json()) }),
       await full.json()
     );
+
     expect(body.result.markdown).toBe("m".repeat(30_000));
     expect(body.result).not.toHaveProperty("truncated");
     expect(
@@ -37,9 +42,11 @@ describe("the private gateway HTTP API", () => {
       "page",
       Array.from({ length: 5000 }, () => "x".repeat(499))
     );
+
     const response = await handle(
       request("/api/v1/tools/read_page", { url: "https://example.test/page" })
     );
+
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({
       error: {
@@ -53,6 +60,7 @@ describe("the private gateway HTTP API", () => {
   it("advertises the per-call budget and cap in OpenAPI", async () => {
     const { handle } = fixture();
     const response = await handle(request("/api/v1/openapi.json"));
+
     await expect(response.json()).resolves.toMatchObject({
       paths: {
         "/api/v1/tools/read_page": {
@@ -86,12 +94,14 @@ describe("the private gateway HTTP API", () => {
     "rejects an invalid gateway budget before a provider call: %s",
     async (maxCharacters) => {
       const { handle, requests } = fixture();
+
       const response = await handle(
         request("/api/v1/tools/read_page", {
           maxCharacters,
           url: "https://example.test/page",
         })
       );
+
       expect(response.status).toBe(400);
       await expect(response.json()).resolves.toMatchObject({
         error: { code: "InvalidRequest" },
@@ -104,6 +114,7 @@ describe("the private gateway HTTP API", () => {
     "refuses invalid credentials before reaching a provider: %s",
     async (authorization) => {
       const { handle, log, requests } = fixture();
+
       const response = await handle(
         request(
           "/api/v1/tools/read_page",
@@ -111,6 +122,7 @@ describe("the private gateway HTTP API", () => {
           { authorization }
         )
       );
+
       expect(response.status).toBe(401);
       expect(response.headers.get("www-authenticate")).toContain("Bearer");
       await expect(response.json()).resolves.toMatchObject({
@@ -123,9 +135,11 @@ describe("the private gateway HTTP API", () => {
 
   it("uses the configured default and attributes usage without logging inputs or keys", async () => {
     const { handle, log, requests } = fixture();
+
     const response = await handle(
       request("/api/v1/tools/read_page", { url: "https://example.test/page" })
     );
+
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       result: { markdown: "Firecrawl page", title: "Firecrawl" },
@@ -152,6 +166,7 @@ describe("the private gateway HTTP API", () => {
 
   it("uses an explicit provider and keeps the other agent's identity", async () => {
     const { handle, log, requests } = fixture();
+
     const response = await handle(
       request(
         "/api/v1/tools/read_page",
@@ -159,6 +174,7 @@ describe("the private gateway HTTP API", () => {
         { authorization: `Bearer ${SECOND_KEY}` }
       )
     );
+
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       result: { markdown: "Exa page" },
@@ -194,6 +210,7 @@ describe("the private gateway HTTP API", () => {
     async ({ input, name }) => {
       const { handle, requests } = fixture();
       const response = await handle(request(`/api/v1/tools/${name}`, input));
+
       expect(response.status).toBe(400);
       expect(requests).toHaveLength(0);
       await expect(response.json()).resolves.toMatchObject({
@@ -206,6 +223,7 @@ describe("the private gateway HTTP API", () => {
     const { handle } = fixture();
     const response = await handle(request("/api/v1/tools"));
     const text = await response.text();
+
     expect(text).toContain('"defaultProvider":"firecrawl"');
     expect(text).toContain('"providers":["exa","firecrawl"]');
     expect(text).not.toMatch(
@@ -243,9 +261,11 @@ describe("the private gateway HTTP API", () => {
     "refuses the request at the transport boundary: $status",
     async ({ code, headers, path, status }) => {
       const { handle, requests } = fixture();
+
       const response = await handle(
         request(path, { url: "https://example.test/page" }, headers)
       );
+
       expect(response.status).toBe(status);
       await expect(response.json()).resolves.toMatchObject({
         error: { code },
@@ -256,41 +276,50 @@ describe("the private gateway HTTP API", () => {
 
   it("bounds streamed bytes without trusting Content-Length", async () => {
     const { clients, requests } = fixture();
+
     const handle = createFieldworkGateway({
       agents: [{ apiKey: ACCESS_KEY, id: "test" }],
       clients,
       defaults: { read: "firecrawl" },
       maxBodyBytes: 24,
     });
+
     const response = await handle(
       request("/api/v1/tools/read_page", { url: "https://example.test/page" })
     );
+
     expect(response.status).toBe(413);
     expect(requests).toHaveLength(0);
   });
 
   it("revokes an omitted agent key while preserving another agent's access", async () => {
     const { clients } = fixture();
+
     const handle = createFieldworkGateway({
       agents: [{ apiKey: SECOND_KEY, id: "mastra" }],
       clients,
       defaults: {},
     });
+
     const revoked = await handle(request("/api/v1/tools"));
+
     const retained = await handle(
       request("/api/v1/tools", undefined, {
         authorization: `Bearer ${SECOND_KEY}`,
       })
     );
+
     expect(revoked.status).toBe(401);
     expect(retained.status).toBe(200);
   });
 
   it("reports an unknown route as NotFound", async () => {
     const { handle } = fixture();
+
     const response = await handle(
       request("/api/v1/nowhere", { url: "https://example.test/page" })
     );
+
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toMatchObject({
       error: { code: "NotFound" },
@@ -302,14 +331,18 @@ describe("the private gateway HTTP API", () => {
 
   it("describes itself in OpenAPI without a key", async () => {
     const { handle, requests } = fixture();
+
     const response = await handle(
       new Request("https://fieldwork.test/api/v1/openapi.json")
     );
+
     expect(response.status).toBe(200);
+
     const spec = z.parse(
       z.object({ paths: z.record(z.string(), z.json()) }),
       await response.clone().json()
     );
+
     await expect(response.json()).resolves.toMatchObject({
       components: {
         securitySchemes: { bearer: { scheme: "bearer", type: "http" } },

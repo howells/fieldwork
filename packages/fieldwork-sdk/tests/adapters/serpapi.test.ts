@@ -7,6 +7,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -33,6 +34,7 @@ describe("serpapi adapter: google web search", () => {
       safe: "active",
       start: 10,
     });
+
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.origin + nth(calls, 0).url.pathname).toBe(
       "https://serpapi.com/search"
@@ -59,12 +61,14 @@ describe("serpapi adapter: google web search", () => {
       publishedAfter: "2026-01-05",
       publishedBefore: "2026-03-31",
     });
+
     expect(params(calls).tbs).toBe("cdr:1,cd_min:1/5/2026,cd_max:3/31/2026");
   });
 
   it("sends one open end of a range on its own", async () => {
     const { web, calls } = client({ body: { search_metadata: metadata } });
     await web.search("tile", { publishedAfter: "2026-01-05" });
+
     expect(params(calls).tbs).toBe("cdr:1,cd_min:1/5/2026");
   });
 
@@ -92,7 +96,9 @@ describe("serpapi adapter: google web search", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("terrazzo");
+
     expect(response.answer).toBe("Terrazzo is chips set in cement.");
     expect(response.results).toStrictEqual([
       {
@@ -117,15 +123,20 @@ describe("serpapi adapter: google web search", () => {
         search_metadata: metadata,
       },
     });
+
     const calculated = await calculator.web.search("pi");
+
     expect(calculated.answer).toBe("3.14159");
+
     const list = client({
       body: {
         answer_box_list: [{ snippet: "First.", type: "organic_result" }],
         search_metadata: metadata,
       },
     });
+
     const listed = await list.web.search("x");
+
     expect(listed.answer).toBe("First.");
   });
 
@@ -137,7 +148,9 @@ describe("serpapi adapter: google web search", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("zzzzqqqq");
+
     expect(response.results).toStrictEqual([]);
     expect(response.meta).toStrictEqual({
       requestId: "abc123",
@@ -147,6 +160,7 @@ describe("serpapi adapter: google web search", () => {
 
   it("refuses limit, because SerpApi documents no result count for Google", async () => {
     const { web, calls } = client();
+
     // @ts-expect-error limit is not an option of the google engine
     await expect(web.search("tile", { limit: 5 })).rejects.toMatchObject({
       code: "InvalidRequest",
@@ -156,6 +170,7 @@ describe("serpapi adapter: google web search", () => {
 
   it("refuses recency with a date range, which share tbs", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("tile", { publishedAfter: "2026-01-01", recency: "day" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -167,6 +182,7 @@ describe("serpapi adapter: google web search", () => {
 
   it("refuses a date that is not YYYY-MM-DD", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("tile", { publishedAfter: "01/05/2026" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -175,6 +191,7 @@ describe("serpapi adapter: google web search", () => {
 
   it("refuses an engine it does not know", async () => {
     const { web, calls } = client();
+
     await expect(
       // @ts-expect-error not an engine
       web.search("tile", { engine: "yahoo" })
@@ -203,6 +220,7 @@ describe("serpapi adapter: images", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.images("coffee", {
       aspectRatio: "w",
       color: "brown",
@@ -218,6 +236,7 @@ describe("serpapi adapter: images", () => {
       safe: "active",
       size: "2mp",
     });
+
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.pathname).toBe("/search");
     expect(params(calls)).toStrictEqual({
@@ -257,6 +276,7 @@ describe("serpapi adapter: images", () => {
       publishedAfter: "2024-12-01",
       publishedBefore: "2024-12-31",
     });
+
     expect(params(calls)).toMatchObject({
       end_date: "20241231",
       start_date: "20241201",
@@ -265,6 +285,7 @@ describe("serpapi adapter: images", () => {
 
   it("refuses recency with a date range", async () => {
     const { web, calls } = client();
+
     await expect(
       web.images("coffee", { publishedAfter: "2024-12-01", recency: "day" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -273,6 +294,7 @@ describe("serpapi adapter: images", () => {
 
   it("refuses limit, which google_images does not document", async () => {
     const { web, calls } = client();
+
     // @ts-expect-error limit is not an option of images
     await expect(web.images("coffee", { limit: 5 })).rejects.toMatchObject({
       code: "InvalidRequest",
@@ -300,7 +322,9 @@ describe("serpapi adapter: usage", () => {
         total_searches_left: 5958,
       },
     });
+
     const usage = await web.usage();
+
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.pathname).toBe("/account");
     expect(params(calls)).toStrictEqual({ api_key: "k" });
@@ -318,7 +342,9 @@ describe("serpapi adapter: usage", () => {
     const { web } = client({
       body: { api_key: "k", extra_credits: 3, plan_name: "Big Data Plan" },
     });
+
     const usage = await web.usage();
+
     expect(usage.raw).toStrictEqual({
       extra_credits: 3,
       plan_name: "Big Data Plan",
@@ -335,7 +361,9 @@ describe("serpapi adapter: usage", () => {
         total_searches_left: 40,
       },
     });
+
     const usage = await web.usage();
+
     expect(usage.periodEnd).toBeUndefined();
     expect(usage.remaining).toBe(0);
   });
@@ -350,7 +378,9 @@ describe("serpapi adapter: errors and setup", () => {
       },
       status: 401,
     });
+
     const failure = web.search("x");
+
     await expect(failure).rejects.toBeInstanceOf(FieldworkError);
     await expect(failure).rejects.toMatchObject({
       code: "Unauthorized",
@@ -365,6 +395,7 @@ describe("serpapi adapter: errors and setup", () => {
       headers: { "retry-after": "60" },
       status: 429,
     });
+
     await expect(web.search("x")).rejects.toMatchObject({
       code: "RateLimited",
       retryAfter: 60,
@@ -377,6 +408,7 @@ describe("serpapi adapter: errors and setup", () => {
       body: { error: "Missing query `q` parameter." },
       status: 400,
     });
+
     await expect(web.search("")).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -390,6 +422,7 @@ describe("serpapi adapter: errors and setup", () => {
         search_metadata: { id: "e1", status: "Error" },
       },
     });
+
     await expect(web.search("x")).rejects.toMatchObject({
       code: "ProviderError",
       retryable: true,
@@ -399,11 +432,13 @@ describe("serpapi adapter: errors and setup", () => {
   it("applies the key to raw requests", async () => {
     const { web, calls } = client({ body: [{ id: "1" }] });
     await web.raw.request("GET", "/locations.json", { query: { q: "Austin" } });
+
     expect(params(calls)).toStrictEqual({ api_key: "k", q: "Austin" });
   });
 
   it("offers search, images, reverseImage and usage, and nothing else", () => {
     const { web } = client();
+
     expect(web.provider).toBe("serpapi");
     expect(web.capabilities).toMatchObject({
       answer: false,
@@ -418,7 +453,9 @@ describe("serpapi adapter: errors and setup", () => {
 
   it("needs a key", () => {
     vi.stubEnv("SERPAPI_API_KEY", "");
+
     expect(() => serpapi()).toThrow(/SERPAPI_API_KEY/u);
+
     vi.unstubAllEnvs();
   });
 
@@ -427,7 +464,9 @@ describe("serpapi adapter: errors and setup", () => {
     const { fetch, calls } = fakeFetch({ body: { search_metadata: metadata } });
     const web = fieldwork({ adapter: serpapi({ fetch, retries: 0 }) });
     await web.search("x");
+
     expect(params(calls).api_key).toBe("from-env");
+
     vi.unstubAllEnvs();
   });
 });

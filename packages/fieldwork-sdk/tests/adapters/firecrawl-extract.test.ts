@@ -6,6 +6,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
+
 const schema = {
   properties: { sku: { type: "string" } },
   required: ["sku"],
@@ -14,6 +15,7 @@ const schema = {
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -37,11 +39,13 @@ describe("firecrawl extract", () => {
         success: true,
       },
     });
+
     const result = await web.extract(url, {
       onlyMainContent: true,
       prompt: "the sku",
       schema,
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       formats: [{ prompt: "the sku", schema, type: "json" }],
       onlyMainContent: true,
@@ -59,6 +63,7 @@ describe("firecrawl extract", () => {
     const { web } = client({
       body: { data: { warning: "page too long" }, success: true },
     });
+
     await expect(web.extract(url, { schema })).rejects.toThrow(
       /no JSON.*page too long/u
     );
@@ -74,7 +79,9 @@ describe("firecrawl extract", () => {
         success: true,
       },
     });
+
     const { web } = client(gone(404), gone(410));
+
     await expect(web.extract(url, { schema })).rejects.toMatchObject({
       code: "NotFound",
       message: `firecrawl could not read ${url}: the page returned 404`,
@@ -109,7 +116,9 @@ describe("firecrawl product", () => {
         success: true,
       },
     });
+
     const product = await web.product(url);
+
     expect(nth(calls, 0).body).toMatchObject({ formats: ["product"] });
     expect(product.variants).toStrictEqual([
       {
@@ -164,7 +173,9 @@ describe("firecrawl product", () => {
         success: true,
       },
     });
+
     const product = await web.product("https://shop.test/headphones");
+
     expect(product.variants[0]).toStrictEqual({
       availability: "Ships in 2-3 weeks",
       gtin: "5012345678900",
@@ -194,6 +205,7 @@ describe("firecrawl product", () => {
     const { web } = client({
       body: { data: { warning: "No product found on page" }, success: true },
     });
+
     await expect(web.product(url)).rejects.toMatchObject({
       code: "NotFound",
       message: expect.stringContaining("No product found on page"),
@@ -204,6 +216,7 @@ describe("firecrawl product", () => {
     "reports a product of %j as NotFound",
     async (product) => {
       const { web } = client({ body: { data: { product }, success: true } });
+
       await expect(web.product(url)).rejects.toMatchObject({
         code: "NotFound",
       });
@@ -226,6 +239,7 @@ describe("firecrawl research", () => {
         },
       }
     );
+
     const run = await web.research("find the sku", {
       continueFrom: "t0",
       country: "gb",
@@ -237,6 +251,7 @@ describe("firecrawl research", () => {
       strictConstrainToURLs: true,
       urls: [url],
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/v2/agent");
     expect(nth(calls, 0).body).toStrictEqual({
       effort: "low",
@@ -277,7 +292,9 @@ describe("firecrawl research", () => {
         },
       }
     );
+
     const run = await web.research("rows", { interval: 1 });
+
     expect(run).toMatchObject({
       continuationId: "t2",
       id: "r2",
@@ -299,6 +316,7 @@ describe("firecrawl research", () => {
       { body: { id: "r3", success: true } },
       { body: { error: "site blocked", status: "failed" } }
     );
+
     await expect(web.research("x", { interval: 1 })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "r3",
@@ -311,6 +329,7 @@ describe("firecrawl research", () => {
       { body: { id: "r5", success: true } },
       { body: { status: "completed", success: true } }
     );
+
     await expect(web.research("x", { interval: 1 })).rejects.toMatchObject({
       cause: { status: "completed", success: true },
       code: "JobFailed",
@@ -324,6 +343,7 @@ describe("firecrawl research", () => {
       { body: { id: "r6", success: true } },
       { body: { status: "queued", success: true } }
     );
+
     await expect(web.research("x", { interval: 1 })).rejects.toMatchObject({
       code: "ProviderError",
       jobId: "r6",
@@ -336,7 +356,9 @@ describe("firecrawl research", () => {
     const { web, calls } = client({
       body: { data: { ok: true }, status: "completed" },
     });
+
     const run = await web.research("x", { resume: "r4" });
+
     expect(requests(calls)).toStrictEqual(["GET /v2/agent/r4"]);
     expect(run.output).toStrictEqual({ ok: true });
   });

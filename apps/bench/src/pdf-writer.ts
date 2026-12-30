@@ -9,20 +9,24 @@ interface PageSize {
   width: number;
   height: number;
 }
+
 interface PdfPage extends PageSize {
   commands: string[];
   image?: RasterImage;
 }
+
 export interface RasterImage {
   width: number;
   height: number;
   pixels: Uint8Array;
 }
+
 export interface PdfTarget {
   text: string;
   page: number;
   box: NormalizedBox;
 }
+
 export interface PdfFixture {
   file: string;
   archetype: string;
@@ -87,9 +91,11 @@ const LETTER_WIDTHS = {
   y: 500,
   z: 500,
 };
+
 interface FontMetrics {
   [character: string]: number;
 }
+
 const WIDTHS: FontMetrics = {
   ...LETTER_WIDTHS,
   " ": 278,
@@ -129,18 +135,23 @@ const WIDTHS: FontMetrics = {
 };
 
 const decimal = (value: number) => Number(value.toFixed(5)).toString();
+
 const literal = (text: string) =>
   text.replaceAll(/(?<character>[()\\])/gu, "\\$<character>");
 
 const textWidth = (text: string, size: number) => {
   let width = 0;
+
   for (const character of text) {
     const advance = WIDTHS[character];
+
     if (advance === undefined) {
       throw new Error(`No Helvetica metric for ${character}`);
     }
+
     width += (advance * size) / 1000;
   }
+
   return width;
 };
 
@@ -158,21 +169,26 @@ const serialize = (objects: readonly Buffer[], root: number): Buffer => {
   const chunks = [
     Buffer.from("%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n", "latin1"),
   ];
+
   const offsets = [0];
   let length = chunks[0]?.length ?? 0;
+
   for (const [index, object] of objects.entries()) {
     const chunk = Buffer.concat([
       Buffer.from(`${index + 1} 0 obj\n`),
       object,
       Buffer.from("\nendobj\n"),
     ]);
+
     offsets.push(length);
     chunks.push(chunk);
     length += chunk.length;
   }
+
   const entries = offsets
     .slice(1)
     .map((offset) => `${offset.toString().padStart(10, "0")} 00000 n `);
+
   chunks.push(
     Buffer.from(
       [
@@ -182,6 +198,7 @@ const serialize = (objects: readonly Buffer[], root: number): Buffer => {
       ].join("\n")
     )
   );
+
   return Buffer.concat(chunks);
 };
 
@@ -192,14 +209,17 @@ export class PdfWriter {
 
   page(size: PageSize = A4): number {
     this.pages.push({ ...size, commands: [] });
+
     return this.pages.length;
   }
 
   current(): PdfPage {
     const page = this.pages.at(-1);
+
     if (page === undefined) {
       throw new Error("Create a page before drawing");
     }
+
     return page;
   }
 
@@ -209,6 +229,7 @@ export class PdfWriter {
     page.commands.push(
       `BT /F1 ${size} Tf 0 g 1 0 0 1 ${decimal(x)} ${decimal(baseline)} Tm (${literal(text)}) Tj ET`
     );
+
     if (target !== undefined) {
       this.targets[target] = {
         box: [
@@ -252,18 +273,23 @@ export class PdfWriter {
 
   bytes(): Buffer {
     const objects: Buffer[] = [];
+
     const add = (body: string | Buffer) => {
       objects.push(Buffer.isBuffer(body) ? body : Buffer.from(body, "ascii"));
+
       return objects.length;
     };
+
     const catalog = add("");
     const tree = add("");
     const font = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
     const children: number[] = [];
+
     for (const page of this.pages) {
       const content = add(
         streamObject("", Buffer.from(page.commands.join("\n"), "ascii"))
       );
+
       const image =
         page.image === undefined
           ? undefined
@@ -273,6 +299,7 @@ export class PdfWriter {
                 deflateSync(page.image.pixels)
               )
             );
+
       const resources = `/Font << /F1 ${font} 0 R >>${image === undefined ? "" : ` /XObject << /Im1 ${image} 0 R >>`}`;
       children.push(
         add(
@@ -280,12 +307,14 @@ export class PdfWriter {
         )
       );
     }
+
     objects[catalog - 1] = Buffer.from(
       `<< /Type /Catalog /Pages ${tree} 0 R >>`
     );
     objects[tree - 1] = Buffer.from(
       `<< /Type /Pages /Count ${children.length} /Kids [${children.map((id) => `${id} 0 R`).join(" ")}] >>`
     );
+
     return serialize(objects, catalog);
   }
 }

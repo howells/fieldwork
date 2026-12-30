@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: parallel({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -31,7 +32,9 @@ describe("parallel adapter with a response of the wrong shape", () => {
       ],
       warnings: [{ message: "slow" }, 3],
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.results).toStrictEqual([
       { snippet: "one … three", url: "https://a.test" },
       { url: "" },
@@ -56,6 +59,7 @@ describe("parallel adapter with a response of the wrong shape", () => {
       full_content: 9,
       url: "https://a.test",
     };
+
     const response = await setup({
       body: {
         errors: [
@@ -66,6 +70,7 @@ describe("parallel adapter with a response of the wrong shape", () => {
         results: [entry, "bad"],
       },
     }).readMany(["https://a.test", "https://b.test"]);
+
     expect(response.pages).toStrictEqual([
       { excerpts: ["a"], raw: entry, url: "https://a.test" },
       { raw: "bad", url: "" },
@@ -99,7 +104,9 @@ describe("parallel adapter with a response of the wrong shape", () => {
       ],
       usage: { input_tokens: "many", output_tokens: 2 },
     };
+
     const response = await setup({ body }).answer("q");
+
     expect(response.answer).toBe("Yes.");
     expect(response.citations).toStrictEqual([{ url: "https://a.test" }]);
     expect(response.continuationId).toBeUndefined();
@@ -111,9 +118,11 @@ describe("parallel adapter with a response of the wrong shape", () => {
 
   it("reads a monitor whose fields are of the wrong type and keeps its entry in raw", async () => {
     const body = { monitor_id: 8, settings: "none", status: ["on"] };
+
     const monitors = await setup({
       body: { monitors: [body], next_cursor: 4 },
     }).monitor.list();
+
     expect(monitors[0]).toStrictEqual({ id: "8", raw: body });
   });
 

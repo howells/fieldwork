@@ -276,8 +276,8 @@ await web.search("tiles", { retries: 0 }); // this call only
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
-import { kernel } from "@howells/fieldwork-sdk/kernel";
 import { bestImages } from "@howells/fieldwork-sdk/image";
+import { kernel } from "@howells/fieldwork-sdk/kernel";
 
 const web = fieldwork({ adapter: kernel() });
 const { images } = await bestImages(web, "https://shop.example/linen-shirt", {
@@ -324,8 +324,8 @@ For large public PDFs, call `parse_document({ url, provider: "llamaparse" })` or
 Every cut keeps the inline `[cut: N of M characters shown]` note and adds top-level `truncated: [{ path, shown, length }]`, with one entry per cut field (for example `markdown` or `results[2].text`). `shown` excludes the note; `length` is the original JavaScript string length. `truncated` is absent when nothing was cut. Text of 500 characters or fewer is never cut and spends none of the budget. Check `truncated` before treating a page or extracted value as complete.
 
 ```ts
-import { jsonSchema, tool } from "ai";
 import { toolsFor } from "@howells/fieldwork-sdk/tools";
+import { jsonSchema, tool } from "ai";
 
 const tools = Object.fromEntries(
   toolsFor(web).map((t) => [

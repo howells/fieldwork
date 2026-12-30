@@ -8,6 +8,7 @@ import type { JsonSchema } from "../../src/types.js";
 import { fakeFetch, nth } from "../helpers.js";
 
 const property = (value: JsonSchema): JsonSchema => ({ properties: { value } });
+
 const cases: { schema: JsonSchema; path: string }[] = [
   ...["boolean", "null", "unknown", ["string", "null"]].map((type) => ({
     path: "schema.properties.value.type",
@@ -92,10 +93,13 @@ const cases: { schema: JsonSchema; path: string }[] = [
 describe("Tavily research output_schema", () => {
   it.each(cases)("refuses $path before sending", async ({ schema, path }) => {
     const { calls, fetch } = fakeFetch();
+
     const web = fieldwork({
       adapter: tavily({ apiKey: "fake", fetch, retries: 0 }),
     });
+
     const original = structuredClone(schema);
+
     await expect(web.research("Question", { schema })).rejects.toMatchObject({
       code: "InvalidRequest",
       message: expect.stringContaining(path),
@@ -125,15 +129,19 @@ describe("Tavily research output_schema", () => {
       },
       required: ["company"],
     };
+
     const { fetch, calls } = fakeFetch(
       { body: { request_id: "job" } },
       { body: { content: {}, sources: [], status: "completed" } }
     );
+
     const web = fieldwork({
       adapter: tavily({ apiKey: "fake", fetch, retries: 0 }),
     });
+
     const original = structuredClone(schema);
     await web.research("Question", { interval: 1, schema });
+
     expect(nth(calls, 0).body).toMatchObject({ output_schema: original });
     expect(schema).toStrictEqual(original);
     expect(jsonSchemaOf(schema, "draft-2020-12", "tavily")).toBe(schema);

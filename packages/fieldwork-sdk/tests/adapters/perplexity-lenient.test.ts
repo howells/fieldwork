@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: perplexity({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -20,7 +21,9 @@ describe("perplexity adapter with a response of the wrong shape", () => {
         "not an object",
       ],
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.results).toStrictEqual([
       { title: "Oak", url: "https://a.test" },
       { url: "" },
@@ -31,6 +34,7 @@ describe("perplexity adapter with a response of the wrong shape", () => {
 
   it("returns no results for a body that is not an object, and keeps it in raw", async () => {
     const response = await setup({ body: [1, 2] }).search("oak");
+
     expect(response.results).toStrictEqual([]);
     expect(response.raw).toStrictEqual([1, 2]);
   });
@@ -63,7 +67,9 @@ describe("perplexity adapter with a response of the wrong shape", () => {
       status: "completed",
       usage: { input_tokens: "many", output_tokens: 4 },
     };
+
     const response = await setup({ body }).answer("q");
+
     expect(response.answer).toBe("Yes.");
     expect(response.citations).toStrictEqual([
       { excerpts: ["one"], url: "https://a.test" },
@@ -97,6 +103,7 @@ describe("perplexity adapter with a response of the wrong shape", () => {
       },
       usage: "free",
     };
+
     const response = await setup({ body }).decide("review", {
       mood: {
         choices: ["mixed", "negative"],
@@ -104,6 +111,7 @@ describe("perplexity adapter with a response of the wrong shape", () => {
         type: "choice",
       },
     });
+
     expect(response.answers).toStrictEqual({
       mood: { choice: "mixed", probabilities: { mixed: 0.6 } },
     });

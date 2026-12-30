@@ -16,9 +16,11 @@ import { createFieldworkServer } from "../src/server.js";
 import { ACCESS_KEY, request } from "./gateway-helpers.js";
 
 const PAGE = "https://shop.test/products/linen-shirt";
+
 const HTML = `<html><head><title>Linen shirt</title></head><body>
 <img src="https://cdn.shop.test/linen-shirt.jpg" width="1600" height="2000" alt="Linen shirt">
 </body></html>`;
+
 const IMAGE = {
   height: 2000,
   measured: false,
@@ -36,24 +38,29 @@ const kernelFetch =
     const url = new URL(input instanceof Request ? input.url : input);
     const method = init?.method ?? "GET";
     requests.push(`${method} ${url.pathname}`);
+
     if (method === "DELETE") {
       return new Response(null, { status: 204 });
     }
+
     if (url.pathname.endsWith("/playwright/execute")) {
       return Response.json({
         result: { html: HTML, status: 200, title: "Linen shirt", url: PAGE },
         success: true,
       });
     }
+
     if (method === "POST") {
       return Response.json({ cdp_ws_url: "wss://cdp.test", session_id: "s1" });
     }
+
     return Response.json({ usage: { uptime_ms: 900 }, usage_status: "ready" });
   };
 
 const kernelWeb = () => {
   const requests: string[] = [];
   const fetchImpl = kernelFetch(requests);
+
   const web = fieldwork({
     adapter: kernel({
       apiKey: "test-kernel-key",
@@ -61,16 +68,19 @@ const kernelWeb = () => {
       retries: 0,
     }),
   });
+
   return { requests, web };
 };
 
 const gateway = () => {
   const { requests, web } = kernelWeb();
+
   const handle = createFieldworkGateway({
     agents: [{ apiKey: ACCESS_KEY, id: "codex" }],
     clients: [web],
     defaults: {},
   });
+
   return { handle, requests };
 };
 
@@ -82,8 +92,10 @@ describe("find_images", () => {
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });
     await client.connect(clientSide);
+
     try {
       const { tools } = await client.listTools();
+
       expect(tools.find((entry) => entry.name === "find_images")).toMatchObject(
         {
           annotations: { destructiveHint: false, readOnlyHint: true },
@@ -129,6 +141,7 @@ describe("find_images", () => {
 
   it("is listed on the gateway's remote MCP, not marked destructive", async () => {
     const { handle } = gateway();
+
     const transport = new StreamableHTTPClientTransport(
       new URL("https://fieldwork.test/mcp"),
       {
@@ -136,10 +149,13 @@ describe("find_images", () => {
         requestInit: { headers: { authorization: `Bearer ${ACCESS_KEY}` } },
       }
     );
+
     const client = new Client({ name: "gateway-test", version: "1.0.0" });
+
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
+
       expect(
         tools.find((tool) => tool.name === "find_images")?.annotations
       ).toMatchObject({ destructiveHint: false });
@@ -172,6 +188,7 @@ describe("find_images", () => {
     const firecrawlOnly = fieldwork({
       adapter: firecrawl({ apiKey: "test-firecrawl-key" }),
     });
+
     expect(
       gatewayCatalog([firecrawlOnly], {}, {}, 45_000).tools.map(
         (tool) => tool.name
@@ -181,9 +198,11 @@ describe("find_images", () => {
 
   it("runs through Kernel on the environment gateway without naming a provider, while read_page keeps Firecrawl", async () => {
     const requests: string[] = [];
+
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(kernelFetch(requests));
+
     try {
       const handle = gatewayFromEnvironment({
         FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
@@ -207,6 +226,7 @@ describe("find_images", () => {
           headers: { authorization: `Bearer ${ACCESS_KEY}` },
         })
       );
+
       await expect(list.json()).resolves.toMatchObject({
         tools: expect.arrayContaining([
           expect.objectContaining({
@@ -228,6 +248,7 @@ describe("find_images", () => {
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new Error("No network in this test"));
+
     try {
       const handle = gatewayFromEnvironment({
         FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
@@ -250,23 +271,28 @@ describe("find_images", () => {
 
   it("runs over stdio through the providers the flags route read and act to, without run_browser_script", async () => {
     const requests: string[] = [];
+
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(kernelFetch(requests));
+
     const { clients, defaults } = clientsFor(
       parseArgs(["--read", "kernel", "--act", "kernel"]),
       {
         kernel: "test-kernel-key",
       }
     );
+
     const server = createFieldworkServer(clients, { defaults });
     const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });
     await client.connect(clientSide);
+
     try {
       const { tools } = await client.listTools();
       const names = tools.map((tool) => tool.name);
+
       expect(names).toContain("find_images");
       expect(names).not.toContain("run_browser_script");
 
@@ -289,14 +315,17 @@ describe("find_images", () => {
       parseArgs(["--read", "firecrawl", "--act", "kernel"]),
       { firecrawl: "test-firecrawl-key", kernel: "test-kernel-key" }
     );
+
     const server = createFieldworkServer(clients, { defaults });
     const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });
     await client.connect(clientSide);
+
     try {
       const { tools } = await client.listTools();
       const names = tools.map((tool) => tool.name);
+
       expect(names).toContain("read_page");
       expect(names).not.toContain("find_images");
     } finally {
@@ -307,9 +336,11 @@ describe("find_images", () => {
 
   it("stays available over stdio when Kernel is not the first --read provider", async () => {
     const requests: string[] = [];
+
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(kernelFetch(requests));
+
     const config = parseArgs([
       "--read",
       "firecrawl,kernel",
@@ -317,21 +348,26 @@ describe("find_images", () => {
       "kernel",
       "--allow-act",
     ]);
+
     const { clients, defaults } = clientsFor(config, {
       firecrawl: "test-firecrawl-key",
       kernel: "test-kernel-key",
     });
+
     const server = createFieldworkServer(clients, {
       allow: config.allow,
       defaults,
     });
+
     const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });
     await client.connect(clientSide);
+
     try {
       const { tools } = await client.listTools();
       const findImages = tools.find((tool) => tool.name === "find_images");
+
       expect(findImages?._meta).toStrictEqual({
         "fieldwork/capability": "read",
         "fieldwork/provider": "kernel",
@@ -342,6 +378,7 @@ describe("find_images", () => {
         arguments: { render: "never", url: PAGE },
         name: "find_images",
       });
+
       expect(result.structuredContent).toMatchObject({ images: [IMAGE] });
       expect(requests).toContain("POST /browsers/s1/playwright/execute");
     } finally {
@@ -359,23 +396,28 @@ describe("find_images", () => {
       "kernel",
       "--allow-act",
     ]);
+
     const { clients, defaults } = clientsFor(config, {
       browserbase: "test-browserbase-key",
       firecrawl: "test-firecrawl-key",
       kernel: "test-kernel-key",
     });
+
     const server = createFieldworkServer(clients, {
       allow: config.allow,
       defaults,
     });
+
     const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     const client = new Client({ name: "test", version: "0.0.0" });
     await client.connect(clientSide);
+
     try {
       const { tools } = await client.listTools();
       const findImages = tools.find((tool) => tool.name === "find_images");
       const act = tools.find((tool) => tool.name === "run_browser_script");
+
       expect(findImages?._meta).toStrictEqual({
         "fieldwork/capability": "read",
         "fieldwork/provider": "browserbase",

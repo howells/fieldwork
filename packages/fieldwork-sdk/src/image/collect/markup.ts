@@ -16,6 +16,7 @@ export const pixels = (
 ): number | undefined => {
   const match = /^\s*(?<count>\d+(?:\.\d+)?)\s*(?:px)?\s*$/iu.exec(value ?? "");
   const count = Number(match?.groups?.count ?? Number.NaN);
+
   return count > 0 ? count : undefined;
 };
 
@@ -23,19 +24,25 @@ export const pixels = (
 export const parseSrcset = (srcset: string) => {
   const entries: { url: string; descriptor: string }[] = [];
   let index = 0;
+
   while (index < srcset.length) {
     while (index < srcset.length && /[\s,]/u.test(srcset.charAt(index))) {
       index += 1;
     }
+
     let url = "";
+
     while (index < srcset.length && !/\s/u.test(srcset.charAt(index))) {
       url += srcset.charAt(index);
       index += 1;
     }
+
     if (url === "") {
       break;
     }
+
     let descriptor = "";
+
     if (url.endsWith(",")) {
       url = url.replace(/,+$/u, "");
     } else {
@@ -44,20 +51,25 @@ export const parseSrcset = (srcset: string) => {
         index += 1;
       }
     }
+
     entries.push({ descriptor: descriptor.trim(), url });
   }
+
   return entries;
 };
 
 /** Whether `node` has an ancestor with the tag name `tag`, lowercase. */
 export const isInside = (node: CollectElement, tag: string) => {
   let parent = node.parentNode;
+
   while (parent !== null) {
     if (parent.nodeName.toLowerCase() === tag) {
       return true;
     }
+
     parent = parent.parentNode;
   }
+
   return false;
 };
 

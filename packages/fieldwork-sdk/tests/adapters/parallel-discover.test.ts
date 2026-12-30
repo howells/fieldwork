@@ -9,6 +9,7 @@ const url =
 
 const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -78,6 +79,7 @@ describe("parallel discover", () => {
       url: "https://dup.test",
     },
   ];
+
   const conditions = [
     { description: "The tile is made in the USA.", name: "made_in_usa" },
   ];
@@ -101,6 +103,7 @@ describe("parallel discover", () => {
         },
       }
     );
+
     const discovery = await web.discover("US tile makers", {
       conditions,
       entityType: "companies",
@@ -115,6 +118,7 @@ describe("parallel discover", () => {
         type: "object",
       },
     });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual([
@@ -188,11 +192,13 @@ describe("parallel discover", () => {
         },
       }
     );
+
     const discovery = await web.discover("US tile makers", {
       conditions,
       entityType: "companies",
       interval: 1,
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       generator: "base",
       match_limit: 10,
@@ -214,11 +220,13 @@ describe("parallel discover", () => {
         body: { candidates, run: findall("completed", "low_match_rate") },
       }
     );
+
     const discovery = await web.discover("US tile makers", {
       conditions,
       entityType: "companies",
       interval: 1,
     });
+
     expect(discovery.status).toBe("partial");
     expect(discovery.stopReason).toBe("low_match_rate");
     expect(discovery.meta?.warnings).toStrictEqual([
@@ -233,11 +241,13 @@ describe("parallel discover", () => {
       { body: findall("failed", "timeout") },
       { body: { candidates, run: findall("failed", "timeout") } }
     );
+
     const discovery = await web.discover("x", {
       conditions,
       entityType: "companies",
       interval: 1,
     });
+
     expect(discovery).toMatchObject({
       status: "partial",
       stopReason: "timeout",
@@ -250,6 +260,7 @@ describe("parallel discover", () => {
       { body: findall("failed", "error_occurred", 0) },
       { body: { candidates: [], run: findall("failed", "error_occurred", 0) } }
     );
+
     await expect(
       web.discover("x", { conditions, entityType: "companies", interval: 1 })
     ).rejects.toMatchObject({
@@ -264,6 +275,7 @@ describe("parallel discover", () => {
       { body: findall("queued") },
       { body: findall("action_required") }
     );
+
     await expect(
       web.discover("x", { conditions, entityType: "companies", interval: 1 })
     ).rejects.toMatchObject({
@@ -280,6 +292,7 @@ describe("parallel discover", () => {
         { body: findall("queued") },
         { body: reply }
       );
+
       await expect(
         web.discover("x", { conditions, entityType: "companies", interval: 1 })
       ).rejects.toMatchObject({
@@ -296,6 +309,7 @@ describe("parallel discover", () => {
       { body: findall("queued") },
       { body: { error: { message: "bad schema" } }, status: 422 }
     );
+
     await expect(
       web.discover("x", {
         conditions,
@@ -310,12 +324,14 @@ describe("parallel discover", () => {
       { body: findall("completed", "match_limit_met") },
       { body: { candidates, run: findall("completed", "match_limit_met") } }
     );
+
     const discovery = await web.discover("x", {
       conditions,
       entityType: "companies",
       interval: 1,
       resume: "findall_1",
     });
+
     expect(calls.map((call) => call.method)).toStrictEqual(["GET", "GET"]);
     expect(discovery.id).toBe("findall_1");
   });
@@ -336,6 +352,7 @@ describe("parallel decide", () => {
         usage: { input_tokens: 100, output_tokens: 0 },
       },
     });
+
     await web.decide(
       { product: "Portmore tile" },
       {
@@ -353,6 +370,7 @@ describe("parallel decide", () => {
       },
       { country: "GB", includeExcerpts: false }
     );
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/decisions");
     expect(nth(calls, 0).body).toStrictEqual({
       advanced_settings: { include_excerpts: false, location: "GB" },
@@ -401,6 +419,7 @@ describe("parallel decide", () => {
         usage: { input_tokens: 100, output_tokens: 0 },
       },
     });
+
     const decisions = await web.decide(
       {},
       {
@@ -418,6 +437,7 @@ describe("parallel decide", () => {
         warranty: { question: "Warranted?", type: "yesno" },
       }
     );
+
     expect(decisions.answers).toStrictEqual({
       durability: {
         choice: "3",
@@ -452,7 +472,9 @@ describe("parallel decide", () => {
       citations: [],
       decision_id: "decisions_2",
     };
+
     const { web } = connect({ body });
+
     await expect(
       web.decide(
         {},
@@ -483,6 +505,7 @@ describe("parallel decide", () => {
 
   it("refuses questions Parallel cannot take, before sending", async () => {
     const { web, calls } = connect();
+
     await expect(
       web.decide({}, { "bad name": { question: "?", type: "yesno" } })
     ).rejects.toMatchObject({ code: "InvalidRequest" });

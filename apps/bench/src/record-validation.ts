@@ -16,21 +16,28 @@ import type { BenchRecord, BenchResult } from "./types.ts";
 // JSON values; validate every field that the deterministic scorer consumes.
 const isObject = (value: unknown): value is JsonObject =>
   value !== null && typeof value === "object" && !Array.isArray(value);
+
 const isText = (value: unknown): value is string => typeof value === "string";
+
 const optionalText = (value: unknown): value is string | undefined =>
   value === undefined || isText(value);
+
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value >= 0;
+
 const optionalNumber = (value: unknown): value is number | undefined =>
   value === undefined || finite(value);
+
 const isBox = (value: unknown): value is Box =>
   isObject(value) &&
   finite(value.left) &&
   finite(value.top) &&
   finite(value.width) &&
   finite(value.height);
+
 const optionalBox = (value: unknown): value is Box | undefined =>
   value === undefined || isBox(value);
+
 const isLine = (value: unknown): value is LineBox =>
   isObject(value) && isText(value.text) && isBox(value.box);
 
@@ -38,6 +45,7 @@ const isCell = (value: unknown): value is TableCell => {
   if (!isObject(value)) {
     return false;
   }
+
   return (
     finite(value.row) &&
     finite(value.column) &&
@@ -54,6 +62,7 @@ const isBlock = (value: unknown): value is DocumentBlock => {
   if (!isObject(value)) {
     return false;
   }
+
   return (
     finite(value.page) &&
     isText(value.type) &&
@@ -83,6 +92,7 @@ const isMeta = (value: unknown): value is Meta => {
   if (!isObject(value)) {
     return false;
   }
+
   return (
     value.usage === undefined ||
     (isObject(value.usage) && optionalNumber(value.usage.costUsd))
@@ -104,12 +114,15 @@ const isResult = (value: unknown): value is BenchResult => {
   if (!isObject(value) || !Object.hasOwn(value, "raw")) {
     return false;
   }
+
   if (value.meta !== undefined && !isMeta(value.meta)) {
     return false;
   }
+
   if ("results" in value) {
     return Array.isArray(value.results) && value.results.every(isSearchResult);
   }
+
   return isDocumentResult(value);
 };
 
@@ -123,6 +136,7 @@ const isIdentity = (
   if (!isObject(value)) {
     return false;
   }
+
   return (
     isText(value.caseId) &&
     isText(value.archetype) &&
@@ -141,6 +155,7 @@ export const isBenchRecord = (value: unknown): value is BenchRecord => {
   if (!isObject(value) || !isIdentity(value)) {
     return false;
   }
+
   return (
     finite(value.latencyMs) &&
     finite(value.polls) &&

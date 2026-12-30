@@ -21,17 +21,21 @@ const isolatedCollector = async (): Promise<Collect> => {
   if (!existsSync(built)) {
     throw new Error("dist/image.js is missing; run `pnpm build` first");
   }
+
   const { collectImagesSource }: { collectImagesSource: string } = await import(
     built
   );
+
   // oxlint-disable-next-line eslint/no-new-func, typescript/no-implied-eval, typescript/no-unsafe-call, typescript/no-unsafe-assignment -- evaluating the collector's source with only globals in scope is what this test proves
   const isolated: Collect = new Function(`return (${collectImagesSource});`)();
+
   return isolated;
 };
 
 /** The collector as built, called directly. */
 const builtCollector = async (): Promise<Collect> => {
   const { collectImages }: { collectImages: Collect } = await import(built);
+
   return collectImages;
 };
 

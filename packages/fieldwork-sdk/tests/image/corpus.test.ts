@@ -78,6 +78,7 @@ type Page = (typeof pages)[number];
 /** Whether the top pick is the labelled image, at any of its URLs. */
 const pick = (page: Page, images: BestImage[]) => {
   const [top] = images;
+
   return {
     file: page.file,
     hit:
@@ -92,6 +93,7 @@ const cheap = await Promise.all(
     const html = gunzipSync(read(`pages/${page.file}`)).toString("utf-8");
     const { web } = kernelReading(page.url, html);
     const { images } = await bestImages(web, page.url, { render: "never" });
+
     return pick(page, images);
   })
 );
@@ -104,6 +106,7 @@ const rendersOf = (page: Page) => {
   const result = Render.parse(
     JSON.parse(gunzipSync(read(renderFile(page))).toString("utf-8"))
   );
+
   return renders.renderedAgain[page.file] === undefined
     ? [result]
     : [{ error: "Error: the page stopped responding" }, result];
@@ -117,6 +120,7 @@ const render = await Promise.all(
   rendered.map(async (page) => {
     const { web } = kernelRendering({ rendered: rendersOf(page) });
     const { images } = await bestImages(web, page.url, { render: "always" });
+
     return pick(page, images);
   })
 );
@@ -125,11 +129,14 @@ const render = await Promise.all(
 const auto = await Promise.all(
   rendered.map(async (page) => {
     const html = gunzipSync(read(`pages/${page.file}`)).toString("utf-8");
+
     const { web } = kernelRendering({
       read: { html, url: page.url },
       rendered: rendersOf(page),
     });
+
     const { images } = await bestImages(web, page.url, { render: "auto" });
+
     return pick(page, images);
   })
 );
@@ -139,8 +146,7 @@ const precision = (picks: { hit: boolean }[]) =>
 
 const misses = (picks: ReturnType<typeof pick>[]) =>
   picks
-    .filter((p) => !p.hit)
-    .map((p) => `${p.file}: ${p.top ?? "no images"}`)
+    .flatMap((p) => (p.hit ? [] : [`${p.file}: ${p.top ?? "no images"}`]))
     .join("\n");
 
 const renderedFiles = new Set(rendered.map((page) => page.file));

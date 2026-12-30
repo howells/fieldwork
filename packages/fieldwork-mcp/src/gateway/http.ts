@@ -79,12 +79,15 @@ const statusFor = (error: FieldworkError): number => {
   if (error.code === "Timeout") {
     return 504;
   }
+
   if (error.code === "RateLimited") {
     return 429;
   }
+
   if (error.code === "InvalidRequest" || error.code === "Unsupported") {
     return 400;
   }
+
   return error.code === "NotFound" ? 404 : 502;
 };
 
@@ -113,17 +116,22 @@ const errorResponse = (
       { status: error.status }
     );
   }
+
   const expected = error instanceof FieldworkError;
+
   if (!expected) {
     process.stderr.write(
       `fieldwork-gateway: request ${requestId} failed: ${redact(error?.message ?? "unknown", secrets)}\n`
     );
   }
+
   const safe = safeError(error, secrets);
+
   const headers =
     safe.retryAfter === undefined
       ? undefined
       : { "retry-after": String(safe.retryAfter) };
+
   return Response.json(
     { error: toolError(safe), requestId },
     { headers, status: expected ? statusFor(safe) : 500 }
@@ -146,6 +154,7 @@ const protect = (
   authenticate: ReturnType<typeof agentAuthenticator>
 ): string => {
   const agent = authenticate(request);
+
   if (agent === undefined) {
     throw new GatewayRejectionError(
       401,
@@ -153,7 +162,9 @@ const protect = (
       "A valid Fieldwork bearer key is required"
     );
   }
+
   const origin = request.headers.get("origin");
+
   if (origin !== null && origin !== new URL(request.url).origin) {
     throw new GatewayRejectionError(
       403,
@@ -161,6 +172,7 @@ const protect = (
       "Cross-origin browser requests are not enabled"
     );
   }
+
   if (new URL(request.url).search !== "") {
     throw new GatewayRejectionError(
       400,
@@ -168,6 +180,7 @@ const protect = (
       "Use JSON input; query parameters are not accepted"
     );
   }
+
   return agent;
 };
 
@@ -178,12 +191,15 @@ const responseHeaders = (response: Response, requestId: string): Response => {
   headers.set("x-content-type-options", "nosniff");
   headers.set("x-request-id", requestId);
   headers.set("x-fieldwork-version", VERSION);
+
   if (response.status === 401) {
     headers.set("www-authenticate", 'Bearer realm="fieldwork"');
   }
+
   if (response.status >= 400) {
     headers.set("link", `<${ERRORS_DOC}>; rel="help"`);
   }
+
   return new Response(response.body, { headers, status: response.status });
 };
 
@@ -203,7 +219,9 @@ const serveApi = async (
   if (request.method === "GET" && path === "/tools") {
     return Response.json({ tools: catalog.tools, version: VERSION });
   }
+
   const match = /^\/tools\/(?<name>[a-z_]+)$/u.exec(path);
+
   if (request.method !== "POST") {
     throw new GatewayRejectionError(
       405,
@@ -211,12 +229,16 @@ const serveApi = async (
       "Use GET for /tools and POST for /tools/{name}"
     );
   }
+
   const name = match?.groups?.name;
+
   if (name === undefined) {
     throw new GatewayRejectionError(404, "NotFound", "Gateway route not found");
   }
+
   const input = await gatewayBody(request, maxBytes);
   const { provider, result } = await execute(name, input, context);
+
   return Response.json({ provider, requestId: context.requestId, result });
 };
 
@@ -244,6 +266,7 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
   const maxBytes = options.maxBodyBytes ?? MAX_REQUEST_BODY_BYTES;
   const apiPath = options.apiPath ?? "/api/v1";
   const mcpPath = options.mcpPath ?? "/mcp";
+
   const catalog = gatewayCatalog(
     options.clients,
     options.defaults,
@@ -251,16 +274,20 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
     maxTimeout,
     options
   );
+
   // The agents' keys are always redacted, whatever the caller passes.
   const secrets = [
     ...(options.secrets ?? []),
     ...options.agents.map((agent) => agent.apiKey),
   ];
+
   const execute = gatewayExecutor(catalog, maxTimeout, options.onCall, secrets);
+
   return async (request: Request): Promise<Response> => {
     const requestId = randomUUID();
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/u, "");
+
     if (request.method === "GET" && path === `${apiPath}/openapi.json`) {
       // Public, so an agent can learn the API before it holds a key. It lists the
       // tools and providers served, so it shows what the operator has keys for.
@@ -269,18 +296,22 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
         requestId
       );
     }
+
     try {
       const context = {
         agentId: protect(request, authenticate),
         requestId,
         signal: request.signal,
       };
+
       let response: Response;
+
       if (path === mcpPath) {
         const body =
           request.method === "POST"
             ? await gatewayBody(request, maxBytes)
             : undefined;
+
         response = await serveGatewayMcp(
           request,
           body,
@@ -305,6 +336,7 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
           "Gateway route not found"
         );
       }
+
       return responseHeaders(response, requestId);
     } catch (error) {
       return responseHeaders(

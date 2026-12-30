@@ -63,6 +63,7 @@ const envValue = (name: string): string | undefined =>
 
 export const hasKey = (providerId: string): boolean => {
   const keyName = PROVIDER_ENV_MAP.get(providerId);
+
   return keyName !== undefined && Boolean(envValue(keyName));
 };
 
@@ -82,6 +83,7 @@ export const wordCount = (text: string | undefined): number => {
   if (text === undefined || text.trim() === "") {
     return 0;
   }
+
   return text.trim().split(/\s+/u).length;
 };
 
@@ -92,9 +94,11 @@ export const truncateText = (
   if (text === undefined) {
     return undefined;
   }
+
   if (text.length <= maxChars) {
     return text;
   }
+
   return `${text.slice(0, maxChars).trimEnd()}…`;
 };
 
@@ -113,16 +117,21 @@ const serializeRaw = (shaped: ShapedPayload): RawSerialization | undefined => {
   if (shaped.raw === undefined) {
     return undefined;
   }
+
   const rawJson = JSON.stringify(shaped.raw);
+
   const full = JSON.stringify(shaped.raw, null, 2)
     .replaceAll(SENSITIVE_FIELD_RE, '$<prefix>"[redacted]"')
     .replaceAll(SIGNED_QUERY_RE, "?[signed-params-redacted]");
+
   const rawBytes = Buffer.byteLength(rawJson, "utf-8");
   const maxChars = 2400;
+
   const rawPreview =
     full.length <= maxChars
       ? full
       : `${full.slice(0, maxChars).trimEnd()}\n… (${rawBytes.toLocaleString("en-US")} bytes total)`;
+
   return { rawBytes, rawPreview };
 };
 
@@ -142,12 +151,15 @@ const buildOutcome = <T>(
   ttfbMs: number | undefined
 ): ObservedOutcome<T> => {
   const outcome: ObservedOutcome<T> = { durationMs, httpCalls };
+
   if (polls.length > 0) {
     outcome.polls = polls;
   }
+
   if (ttfbMs !== undefined) {
     outcome.ttfbMs = ttfbMs;
   }
+
   return outcome;
 };
 
@@ -164,11 +176,13 @@ const observeCall = async <T>(
     httpCalls += 1;
     const response = await fetch(input, init);
     const atMs = Math.round(performance.now() - start);
+
     if (callIndex === 0) {
       ttfbMs = atMs;
     } else {
       polls.push({ atMs, statusCode: response.status });
     }
+
     return response;
   };
 
@@ -177,18 +191,22 @@ const observeCall = async <T>(
     const durationMs = Math.round(performance.now() - start);
     const outcome = buildOutcome<T>(durationMs, httpCalls, polls, ttfbMs);
     outcome.value = value;
+
     return outcome;
   } catch (error) {
     const durationMs = Math.round(performance.now() - start);
     const outcome = buildOutcome<T>(durationMs, httpCalls, polls, ttfbMs);
+
     if (error instanceof FieldworkError) {
       const replayError: ReplayError = {
         code: error.code,
         message: error.message,
       };
+
       if (error.status !== undefined) {
         replayError.status = error.status;
       }
+
       outcome.error = replayError;
     } else {
       outcome.error = {
@@ -196,25 +214,32 @@ const observeCall = async <T>(
         message: error instanceof Error ? error.message : String(error),
       };
     }
+
     return outcome;
   }
 };
 
 const cleanUsage = (meta: Meta | undefined): ReplayUsage | undefined => {
   const usage = meta?.usage;
+
   if (usage === undefined) {
     return undefined;
   }
+
   const out: ReplayUsage = {};
+
   if (usage.credits !== undefined) {
     out.credits = usage.credits;
   }
+
   if (usage.costUsd !== undefined) {
     out.costUsd = usage.costUsd;
   }
+
   if (usage.units !== undefined && Object.keys(usage.units).length > 0) {
     out.units = usage.units;
   }
+
   return Object.keys(out).length > 0 ? out : undefined;
 };
 
@@ -255,37 +280,48 @@ const buildRunRecord = <T>(
     ok: outcome.value !== undefined,
     stats: {},
   };
+
   if (task.optionsNote !== undefined) {
     base.optionsNote = task.optionsNote;
   }
+
   if (outcome.polls !== undefined) {
     base.polls = outcome.polls;
   }
+
   if (outcome.ttfbMs !== undefined) {
     base.ttfbMs = outcome.ttfbMs;
   }
+
   if (outcome.value === undefined) {
     if (outcome.error !== undefined) {
       base.error = outcome.error;
     }
+
     console.log(
       `  ${task.id}: ERROR ${outcome.error?.code ?? "Error"} (${outcome.durationMs}ms)`
     );
+
     return base;
   }
+
   const shaped = task.shape(outcome.value);
   const rawInfo = serializeRaw(shaped);
   const usage = cleanUsage(shaped.meta);
   base.result = shaped.result;
   base.stats = shaped.stats;
+
   if (rawInfo !== undefined) {
     base.rawBytes = rawInfo.rawBytes;
     base.rawPreview = rawInfo.rawPreview;
   }
+
   if (usage !== undefined) {
     base.usage = usage;
   }
+
   console.log(`  ${task.id}: ok (${outcome.durationMs}ms)`);
+
   return base;
 };
 
@@ -304,6 +340,7 @@ export const runCapability = async <T>(
   const runs = await Promise.all(
     activeTasks.map(async (task): Promise<ReplayProviderRun> => {
       const outcome = await observeCall(task.call);
+
       return buildRunRecord(task, outcome);
     })
   );
@@ -312,6 +349,7 @@ export const runCapability = async <T>(
     if (a.ok !== b.ok) {
       return a.ok ? -1 : 1;
     }
+
     return a.durationMs - b.durationMs;
   });
 

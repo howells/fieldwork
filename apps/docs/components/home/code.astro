@@ -12,29 +12,47 @@ interface Props {
   fault?: string;
 }
 
-const { code, fault, label, numbered = false, size = "md", tone = "light" } = Astro.props;
+const {
+  code,
+  fault,
+  label,
+  numbered = false,
+  size = "md",
+  tone = "light",
+} = Astro.props;
+
 const lines = tokenize(code).map((tokens) => {
   const [first] = tokens;
-  const leadMatch = first?.kind === "plain" ? /^(?<spaces> +)/u.exec(first.text) : null;
+
+  const leadMatch =
+    first?.kind === "plain" ? /^(?<spaces> +)/u.exec(first.text) : null;
+
   const lead = leadMatch?.groups?.spaces?.length ?? 0;
+
   const trimmed =
     lead > 0 && first !== undefined
       ? [{ ...first, text: first.text.slice(lead) }, ...tokens.slice(1)]
       : tokens;
+
   const raw = tokens.map((token) => token.text).join("");
+
   return { lead, raw, tokens: trimmed };
 });
+
 const splitFaultToken = (text: string, target: string) => {
   const idx = text.indexOf(target);
+
   if (idx === -1) {
     return null;
   }
+
   return {
     after: text.slice(idx + target.length),
     before: text.slice(0, idx),
     match: target,
   };
 };
+
 const text =
   size === "md"
     ? "text-[13px] leading-[22px] sm:text-[14px] sm:leading-[26px]"
@@ -46,7 +64,7 @@ const text =
     tabindex="0"
     aria-label={label}
     class:list={[
-      "code-tokens m-0 overflow-x-auto rounded-[4px] font-mono focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-map-blue",
+      "code-tokens focus-visible:outline-map-blue m-0 overflow-x-auto rounded-[4px] font-mono focus-visible:outline-2 focus-visible:outline-offset-4",
       text,
       tone === "dark" ? "code-dark" : "code-light",
     ]}
@@ -78,13 +96,16 @@ const text =
 
   bindAll("[data-code-scroll]", (wrap) => {
     const pre = wrap.querySelector<HTMLElement>("pre");
+
     if (pre === null) {
       return;
     }
+
     const sync = () => {
       const hasRight = pre.scrollWidth - pre.clientWidth - pre.scrollLeft > 2;
       wrap.dataset.overflowRight = String(hasRight);
     };
+
     pre.addEventListener("scroll", sync, { passive: true });
     new ResizeObserver(sync).observe(pre);
     sync();

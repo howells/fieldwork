@@ -16,17 +16,21 @@ const parseEntry = (provider: Provider): PlanEntry => {
       "1",
     ])
   );
+
   if (entry === undefined) {
     throw new Error(`Missing parse entry for ${provider}`);
   }
+
   return entry;
 };
 
 const multipart = (init: Parameters<typeof fetch>[1]): FormData => {
   const body = init?.body;
+
   if (!(body instanceof FormData)) {
     throw new TypeError("Expected multipart PDF upload");
   }
+
   return body;
 };
 
@@ -38,14 +42,18 @@ describe("parse executor requests using fake transports", () => {
         success: true,
       })
     );
+
     const execute = createExecutor(
       new Map([["firecrawl", "fake-key"]]),
       transport
     );
+
     await expect(execute(parseEntry("firecrawl"))).resolves.toMatchObject({
       polls: 0,
     });
+
     const form = multipart(transport.mock.calls[0]?.[1]);
+
     expect(form.get("file")).toMatchObject({
       name: "alpine-rail-timetable.pdf",
     });
@@ -62,15 +70,19 @@ describe("parse executor requests using fake transports", () => {
     const transport = vi.fn<typeof fetch>(async () => {
       throw new Error("Deliberate fake transport failure");
     });
+
     const execute = createExecutor(
       new Map([["llamaparse", "fake-key"]]),
       transport
     );
+
     await expect(execute(parseEntry("llamaparse"))).rejects.toMatchObject({
       name: "ExecutionFailureError",
       polls: 0,
     });
+
     const form = multipart(transport.mock.calls[0]?.[1]);
+
     await expect(
       new Response(form.get("configuration")).json()
     ).resolves.toMatchObject({
@@ -83,12 +95,15 @@ describe("parse executor requests using fake transports", () => {
   it("requests Reducto citations and counts the SDK's completed job poll", async () => {
     const transport = vi.fn<typeof fetch>(async (input) => {
       const url = new URL(input instanceof Request ? input.url : input);
+
       if (url.pathname === "/upload") {
         return Response.json({ file_id: "reducto://fixture.pdf" });
       }
+
       if (url.pathname === "/parse_async") {
         return Response.json({ job_id: "offline-job" });
       }
+
       if (url.pathname === "/job/offline-job") {
         return Response.json({
           result: {
@@ -102,12 +117,15 @@ describe("parse executor requests using fake transports", () => {
           status: "Completed",
         });
       }
+
       throw new Error(`Unexpected fake request ${url.pathname}`);
     });
+
     const execute = createExecutor(
       new Map([["reducto", "fake-key"]]),
       transport
     );
+
     await expect(execute(parseEntry("reducto"))).resolves.toMatchObject({
       polls: 1,
       result: { id: "offline-job", markdown: "Zurich HB" },

@@ -12,17 +12,20 @@ import { VERSION } from "./version.js";
 // output meant for a person, so they alone go to stdout; errors go to stderr.
 try {
   const config = parseArgs(process.argv.slice(2));
+
   if (config.help) {
     process.stdout.write(`${USAGE}\n`);
   } else if (config.version) {
     process.stdout.write(`${VERSION}\n`);
   } else {
     const { clients, defaults } = clientsFor(config);
+
     const server = createFieldworkServer(clients, {
       allow: config.allow,
       defaults,
       maxCharacters: config.maxCharacters,
     });
+
     await server.connect(new StdioServerTransport());
   }
 } catch (error) {

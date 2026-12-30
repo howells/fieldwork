@@ -28,16 +28,21 @@ const table = (
 ) => {
   for (const [rowIndex, row] of rows.entries()) {
     const y = top + rowIndex * 30;
+
     if (rowIndex === 0) {
       pdf.panel(42, y - 8, pdf.current().width - 84, 27);
     }
+
     for (const [column, text] of row.entries()) {
       const x = columns[column];
+
       if (x === undefined) {
         throw new Error(`Missing table column ${column}`);
       }
+
       pdf.text(x, y, text, 11, `r${rowIndex}c${column}`);
     }
+
     pdf.line(42, y + 21, pdf.current().width - 84);
   }
 };
@@ -74,6 +79,7 @@ const alpine = (): PdfFixture => {
     10
   );
   pdf.text(42, 782, "FIELDWORK ORIGINALS / RAIL / 01", 9);
+
   return finish(pdf, "alpine-rail-timetable.pdf", "dense-table");
 };
 
@@ -88,6 +94,7 @@ const flora = (): PdfFixture => {
   // The right column intentionally precedes the left in the content stream.
   pdf.text(316, 136, "Yellow Horned-Poppy", 17, "right-heading");
   pdf.text(316, 167, "Glaucium flavum", 13);
+
   const right = [
     "A silver-leaved pioneer of shingle shores.",
     "Bright yellow flowers open in summer.",
@@ -98,11 +105,14 @@ const flora = (): PdfFixture => {
     "Habitat: open gravel and coastal banks.",
     "Observe in place; leave plants rooted.",
   ];
+
   for (const [index, line] of right.entries()) {
     pdf.text(316, 202 + index * 23, line, 10.5);
   }
+
   pdf.text(42, 136, "Rock Samphire", 17, "left-heading");
   pdf.text(42, 167, "Crithmum maritimum", 13);
+
   const left = [
     "A fleshy perennial of cracks in sea cliffs.",
     "Its blue-green leaves branch like antlers.",
@@ -113,9 +123,11 @@ const flora = (): PdfFixture => {
     "Habitat: sea walls and rocky headlands.",
     "Record the location without picking.",
   ];
+
   for (const [index, line] of left.entries()) {
     pdf.text(42, 202 + index * 23, line, 10.5);
   }
+
   pdf.line(42, 444, 511);
   pdf.text(
     42,
@@ -124,6 +136,7 @@ const flora = (): PdfFixture => {
     10
   );
   pdf.text(42, 782, "FIELDWORK ORIGINALS / NATURAL HISTORY / 02", 9);
+
   return finish(pdf, "coastal-flora-guide.pdf", "two-column");
 };
 
@@ -184,6 +197,7 @@ const sourdough = (): PdfFixture => {
     "Hold back a little water if your flour feels soft; dough should remain supple.",
     10
   );
+
   return finish(pdf, "sourdough-formula.pdf", "mixed-layout");
 };
 
@@ -247,6 +261,7 @@ const mobility = (): PdfFixture => {
   );
   pdf.text(42, 782, "MUNICIPAL RESEARCH / DECEMBER 2026 / PAGE 2 OF 2", 9);
   pdf.hidden("HIDDEN_LAYER_TOKEN_42");
+
   return finish(pdf, "city-mobility-brief.pdf", "multi-page-hidden-text");
 };
 
@@ -254,6 +269,7 @@ const jazz = (): PdfFixture => {
   const pdf = new PdfWriter();
   pdf.page();
   pdf.raster(jazzPoster());
+
   return finish(pdf, "jazz-festival-scan.pdf", "ocr-raster");
 };
 
@@ -291,6 +307,7 @@ const exhibition = (): PdfFixture => {
     11
   );
   pdf.text(42, 550, "FIELDWORK ORIGINALS / EXHIBITION / 06", 9);
+
   return finish(pdf, "exhibition-catalogue.pdf", "landscape-boxes");
 };
 

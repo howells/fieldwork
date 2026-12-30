@@ -8,6 +8,7 @@ const sites = [
   { id: "serious", name: "Serious Eats" },
   { id: "nasa", name: "NASA" },
 ];
+
 const providers = [
   {
     id: "exa",
@@ -30,41 +31,81 @@ const providers = [
   <Fragment slot="title">Exa vs Tavily</Fragment>
   <div class="home-wrap guide-grid">
     <p class="prose-note type-prose">
-      Exa found more official sites. Tavily was faster across 15 searches. Each dot shows a site’s best rank in the top
-      five.
+      Exa found more official sites. Tavily was faster across 15 searches. Each
+      dot shows a site’s best rank in the top five.
     </p>
     <ul class="legend prose-note type-prose">
-      <li class="key"><img src="/guides/chart-key-top.svg" alt="Filled dot:" width="14" height="14" />In the top three, inside the blue ring</li>
-      <li class="key"><img src="/guides/chart-key-lower.svg" alt="Hollow dot:" width="14" height="14" />Lower, or outside the rings if not found</li>
+      <li class="key">
+        <img
+          src="/guides/chart-key-top.svg"
+          alt="Filled dot:"
+          width="14"
+          height="14"
+        />
+        In the top three, inside the blue ring
+      </li>
+      <li class="key">
+        <img
+          src="/guides/chart-key-lower.svg"
+          alt="Hollow dot:"
+          width="14"
+          height="14"
+        />
+        Lower, or outside the rings if not found
+      </li>
     </ul>
   </div>
   <div class="home-wrap guide-grid">
-    {
-      providers.map((provider) => (
-        <div class="provider">
-          <h2 class="type-metric">{provider.title}</h2>
-          <figure>
-            <div class="stage">
-              <img class="narrow" src={`/guides/chart-${provider.id}-rings-phone.svg`} alt="" width="350" height="372" />
-              <img class="broad" src={`/guides/chart-${provider.id}-rings.svg`} alt="" width="592" height="548" />
-              {[1, 2, 3, 4, 5].map((rank) => (
-                <span class:list={["rank", `rank-${rank}`, "type-diagram", { inside: rank < 4 }]} aria-hidden="true">
-                  {rank}
-                </span>
+    {providers.map((provider) => (
+      <div class="provider">
+        <h2 class="type-metric">{provider.title}</h2>
+        <figure>
+          <div class="stage">
+            <img
+              class="narrow"
+              src={`/guides/chart-${provider.id}-rings-phone.svg`}
+              alt=""
+              width="350"
+              height="372"
+            />
+            <img
+              class="broad"
+              src={`/guides/chart-${provider.id}-rings.svg`}
+              alt=""
+              width="592"
+              height="548"
+            />
+            {[1, 2, 3, 4, 5].map((rank) => (
+              <span
+                class:list={[
+                  "rank",
+                  `rank-${rank}`,
+                  "type-diagram",
+                  { inside: rank < 4 },
+                ]}
+                aria-hidden="true"
+              >
+                {rank}
+              </span>
+            ))}
+            <ul
+              aria-label={`${provider.name}: best rank for each official site`}
+            >
+              {sites.map((site, index) => (
+                <li class={`site ${site.id} type-diagram`}>
+                  <span class="font-medium">{site.name}</span>
+                  <span
+                    class:list={["result", { inside: provider.top[index] }]}
+                  >
+                    {provider.ranks[index]}
+                  </span>
+                </li>
               ))}
-              <ul aria-label={`${provider.name}: best rank for each official site`}>
-                {sites.map((site, index) => (
-                  <li class={`site ${site.id} type-diagram`}>
-                    <span class="font-medium">{site.name}</span>
-                    <span class:list={["result", { inside: provider.top[index] }]}>{provider.ranks[index]}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </figure>
-        </div>
-      ))
-    }
+            </ul>
+          </div>
+        </figure>
+      </div>
+    ))}
   </div>
 </Hero>
 

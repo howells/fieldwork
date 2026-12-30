@@ -8,6 +8,7 @@ import type { BenchRecord, PlanEntry } from "./types.ts";
 const failedRecord = (base: BenchRecord, cause: unknown): BenchRecord => {
   const error = cause instanceof ExecutionFailureError ? cause.cause : cause;
   const polls = cause instanceof ExecutionFailureError ? cause.polls : 0;
+
   if (error instanceof FieldworkError) {
     return {
       ...base,
@@ -19,6 +20,7 @@ const failedRecord = (base: BenchRecord, cause: unknown): BenchRecord => {
       status: error.status === 403 ? "blocked" : "error",
     };
   }
+
   // Provider error messages may contain URLs with credentials. Capture only
   // normalized codes and job IDs; never serialize arbitrary error objects.
   return {
@@ -34,6 +36,7 @@ export const capture = async (
   execute: Executor
 ): Promise<BenchRecord> => {
   const start = performance.now();
+
   const base: BenchRecord = {
     archetype: entry.testCase.archetype,
     caseId: entry.testCase.id,
@@ -45,13 +48,17 @@ export const capture = async (
     status: "ok",
     suite: entry.testCase.suite,
   };
+
   if (entry.status === "resumed") {
     throw new Error("Resumed pairs must not execute");
   }
+
   if (entry.status !== "ready") {
     return { ...base, reason: entry.reason, status: entry.status };
   }
+
   let record: BenchRecord;
+
   try {
     const { result, polls } = await execute(entry);
     record = {
@@ -64,5 +71,6 @@ export const capture = async (
   } catch (error) {
     record = failedRecord(base, error);
   }
+
   return { ...record, latencyMs: performance.now() - start };
 };

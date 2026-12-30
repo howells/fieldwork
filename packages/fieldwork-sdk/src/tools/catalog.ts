@@ -111,10 +111,13 @@ const searchProviderGuidance = (providers: readonly string[]): string => {
   if (providers.length < 2) {
     return "";
   }
+
   const notes = providers.flatMap((provider) => {
     const role = SEARCH_PROVIDER_ROLES.get(provider);
+
     return role === undefined ? [] : [role];
   });
+
   return notes.length === 0
     ? ""
     : ` Choose provider by query style: ${notes.join("; ")}.`;
@@ -132,22 +135,27 @@ const providerBranchSchema = (
   extraProperties: JsonSchema = {}
 ): JsonSchema => {
   const schema = z.parse(InputSchema, tool.inputSchema);
+
   const properties: JsonSchema = {
     ...schema.properties,
     ...extraProperties,
   };
+
   if (explicit) {
     properties.provider = { const: tool.provider, type: "string" };
   }
+
   const input: JsonSchema = {
     additionalProperties: false,
     properties,
     required: [...(schema.required ?? []), ...(explicit ? ["provider"] : [])],
     type: "object",
   };
+
   if (schema.oneOf !== undefined) {
     input.oneOf = schema.oneOf;
   }
+
   return input;
 };
 
@@ -161,17 +169,22 @@ const resolveDefaultTool = (
     if (alwaysSelect || variants.size !== 1) {
       return undefined;
     }
+
     return first;
   }
+
   if (isText(configured)) {
     return variants.get(configured);
   }
+
   for (const candidate of configured) {
     const found = variants.get(candidate);
+
     if (found !== undefined) {
       return found;
     }
   }
+
   return undefined;
 };
 
@@ -203,10 +216,12 @@ const describeMultiProviderTool = (
 ): string => {
   const guidance =
     first.name === "search_web" ? searchProviderGuidance(providers) : "";
+
   const routing =
     defaultProvider === undefined
       ? "Name a provider explicitly."
       : `Defaults to ${defaultProvider}.`;
+
   return `${first.description}${guidance} ${routing} Set provider to choose another supported provider; Fieldwork never switches providers after an error.`;
 };
 
@@ -215,10 +230,12 @@ const collectToolVariants = (
   options: ToolsOptions = {}
 ): Map<string, Map<string, FieldworkTool>> => {
   const entries = new Map<string, Map<string, FieldworkTool>>();
+
   for (const client of clients) {
     for (const tool of toolsFor(client, options)) {
       const variants =
         entries.get(tool.name) ?? new Map<string, FieldworkTool>();
+
       if (variants.has(tool.provider)) {
         throw new FieldworkError(
           "InvalidRequest",
@@ -226,10 +243,12 @@ const collectToolVariants = (
           { provider: tool.provider }
         );
       }
+
       variants.set(tool.provider, tool);
       entries.set(tool.name, variants);
     }
   }
+
   return entries;
 };
 
@@ -243,10 +262,12 @@ const catalogToolFor = (
   select: (name: string, provider?: string) => FieldworkTool
 ): CatalogTool => {
   const defaultProvider = defaultTool?.provider;
+
   const singleSchema =
     Object.keys(extraProperties).length > 0
       ? providerBranchSchema(first, false, extraProperties)
       : first.inputSchema;
+
   return {
     annotations: first.annotations,
     capability: first.capability,
@@ -261,16 +282,20 @@ const catalogToolFor = (
           `${first.name}: input must be an object`
         );
       }
+
       if (single && defaultTool !== undefined) {
         return await defaultTool.execute(input, call);
       }
+
       const { provider, ...args } = input;
+
       if (provider !== undefined && !isText(provider)) {
         throw new FieldworkError(
           "InvalidRequest",
           `${first.name}: provider must be a string`
         );
       }
+
       return await select(first.name, provider).execute(args, call);
     },
     inputSchema: single
@@ -306,6 +331,7 @@ export const toolCatalog = (
     toolDefaults,
     ...toolOptions
   } = options;
+
   const alwaysSelect = providerSelection === "always";
   const entries = collectToolVariants(clients, toolOptions);
   const defaultByTool = new Map<string, string | undefined>();
@@ -313,14 +339,17 @@ export const toolCatalog = (
 
   const select = (name: string, provider?: string): FieldworkTool => {
     const variants = entries.get(name);
+
     if (variants === undefined) {
       throw new FieldworkError(
         "NotFound",
         `${name} is not a tool in this catalog`
       );
     }
+
     const selected = provider ?? defaultByTool.get(name);
     const tool = selected === undefined ? undefined : variants.get(selected);
+
     if (tool === undefined) {
       const available = providersByTool.get(name)?.join(", ") ?? "none";
       throw new FieldworkError(
@@ -329,25 +358,32 @@ export const toolCatalog = (
         { provider: selected }
       );
     }
+
     return tool;
   };
 
   const tools: CatalogTool[] = [];
+
   for (const variants of entries.values()) {
     const list = [...variants.values()];
     const [first] = list;
+
     if (first === undefined) {
       continue;
     }
+
     const providers = list.map((tool) => tool.provider);
+
     const configured =
       toolDefaults?.[first.name] ?? defaults?.[first.capability];
+
     const defaultTool = resolveDefaultTool(
       variants,
       first,
       configured,
       alwaysSelect
     );
+
     defaultByTool.set(first.name, defaultTool?.provider);
     providersByTool.set(first.name, providers);
 
@@ -355,6 +391,7 @@ export const toolCatalog = (
       providerSelection === "multi" &&
       list.length === 1 &&
       defaultTool !== undefined;
+
     tools.push(
       catalogToolFor(
         first,

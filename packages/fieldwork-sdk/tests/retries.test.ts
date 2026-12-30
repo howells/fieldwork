@@ -9,6 +9,7 @@ const ok = { body: { results: [] } };
 
 const connect = (replies: Parameters<typeof fakeFetch>, retries?: number) => {
   const { calls, fetch } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries }) }),
@@ -27,6 +28,7 @@ describe("retries", () => {
       { ...now, status: 503 },
       ok,
     ]);
+
     await expect(web.search("tiles")).resolves.toMatchObject({ results: [] });
     expect(calls).toHaveLength(3);
   });
@@ -37,6 +39,7 @@ describe("retries", () => {
       { ...now, status: 503 },
       { ...now, body: { error: "still down" }, status: 503 },
     ]);
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("still down"),
@@ -47,10 +50,12 @@ describe("retries", () => {
 
   it("takes its count from the adapter, and a call overrides it", async () => {
     const adapter = connect([{ ...now, status: 503 }, ok], 1);
+
     await expect(adapter.web.search("tiles")).resolves.toBeDefined();
     expect(adapter.calls).toHaveLength(2);
 
     const call = connect([{ ...now, status: 503 }], 3);
+
     await expect(
       call.web.search("tiles", { retries: 0 })
     ).rejects.toMatchObject({ status: 503 });
@@ -59,18 +64,21 @@ describe("retries", () => {
 
   it.each([400, 401, 404])("does not repeat a %i", async (status) => {
     const { calls, web } = connect([{ status }]);
+
     await expect(web.search("tiles")).rejects.toMatchObject({ status });
     expect(calls).toHaveLength(1);
   });
 
   it("repeats a request that creates something only after a rate limit", async () => {
     const limited = connect([{ ...now, status: 429 }, { body: { id: "r_1" } }]);
+
     await expect(
       limited.web.raw.request("POST", "/agent/runs", { creates: true })
     ).resolves.toStrictEqual({ id: "r_1" });
     expect(limited.calls).toHaveLength(2);
 
     const failed = connect([{ ...now, status: 500 }]);
+
     await expect(
       failed.web.raw.request("POST", "/agent/runs", { creates: true })
     ).rejects.toMatchObject({ status: 500 });
@@ -79,6 +87,7 @@ describe("retries", () => {
 
   it("reports a failed request that creates something as not retryable, except a rate limit", async () => {
     const failed = connect([{ ...now, status: 500 }]);
+
     await expect(
       failed.web.raw.request("POST", "/agent/runs", { creates: true })
     ).rejects.toMatchObject({
@@ -90,6 +99,7 @@ describe("retries", () => {
     });
 
     const dropped = new TypeError("fetch failed");
+
     const web = fieldwork({
       adapter: exa({
         apiKey: "k",
@@ -98,6 +108,7 @@ describe("retries", () => {
         },
       }),
     });
+
     await expect(
       web.raw.request("POST", "/agent/runs", { creates: true })
     ).rejects.toMatchObject({
@@ -110,6 +121,7 @@ describe("retries", () => {
     const limited = connect([
       { headers: { "retry-after": "120" }, status: 429 },
     ]);
+
     await expect(
       limited.web.raw.request("POST", "/agent/runs", { creates: true })
     ).rejects.toMatchObject({
@@ -123,6 +135,7 @@ describe("retries", () => {
     const { calls, web } = connect([
       { headers: { "retry-after": "120" }, status: 429 },
     ]);
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "RateLimited",
       retryAfter: 120,
@@ -134,6 +147,7 @@ describe("retries", () => {
     const { calls, web } = connect([
       { headers: { "retry-after": "20" }, status: 429 },
     ]);
+
     await expect(web.search("tiles", { timeout: 5000 })).rejects.toMatchObject({
       code: "RateLimited",
       retryAfter: 20,
@@ -148,12 +162,19 @@ describe("retries", () => {
     const search = web.search("tiles");
     // 500 ms, then 1000 ms: random() of 1 takes the top of each jitter range.
     await vi.advanceTimersByTimeAsync(499);
+
     expect(calls).toHaveLength(1);
+
     await vi.advanceTimersByTimeAsync(1);
+
     expect(calls).toHaveLength(2);
+
     await vi.advanceTimersByTimeAsync(999);
+
     expect(calls).toHaveLength(2);
+
     await vi.advanceTimersByTimeAsync(1);
+
     await expect(search).resolves.toBeDefined();
     expect(calls).toHaveLength(3);
   });
@@ -161,12 +182,15 @@ describe("retries", () => {
   it("stops waiting to retry when the call is cancelled", async () => {
     vi.useFakeTimers();
     const controller = new AbortController();
+
     const { calls, web } = connect([
       { headers: { "retry-after": "5" }, status: 503 },
     ]);
+
     const search = web.search("tiles", { signal: controller.signal });
     await vi.advanceTimersByTimeAsync(1000);
     controller.abort();
+
     await expect(search).rejects.toMatchObject({ code: "Aborted" });
     expect(calls).toHaveLength(1);
   });

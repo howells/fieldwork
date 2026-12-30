@@ -11,14 +11,14 @@ const { title, rows } = Astro.props;
 <section class="home-wrap guide-space">
   <h2 class="type-subhead">{title}</h2>
   <dl class="type-body">
-    {
-      rows.map((row) => (
-        <div>
-          <dt class:list={[row.code ? "font-mono" : "font-medium"]}>{row.term}</dt>
-          <dd>{row.text}</dd>
-        </div>
-      ))
-    }
+    {rows.map((row) => (
+      <div>
+        <dt class:list={[row.code ? "font-mono" : "font-medium"]}>
+          {row.term}
+        </dt>
+        <dd>{row.text}</dd>
+      </div>
+    ))}
   </dl>
 </section>
 

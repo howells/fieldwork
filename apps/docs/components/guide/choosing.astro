@@ -2,14 +2,20 @@
 import { GUIDE_RULES } from "../../lib/tool-guide";
 ---
 
-<section aria-labelledby="choosing-heading" class="border-t border-rule" id="how-to-choose">
+<section
+  aria-labelledby="choosing-heading"
+  class="border-rule border-t"
+  id="how-to-choose"
+>
   <div class="home-wrap pt-12 pb-16 md:pt-16 md:pb-24">
-    <h2 class="type-title m-0 text-ink" id="choosing-heading">How to choose</h2>
+    <h2 class="type-title text-ink m-0" id="choosing-heading">
+      How to choose
+    </h2>
     <ul class="m-0 mt-8 grid list-none gap-x-8 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
       {GUIDE_RULES.map((rule) => (
-        <li class="border-t border-ink pt-4">
-          <h3 class="type-body m-0 font-medium text-ink">{rule.title}</h3>
-          <p class="type-small mt-2 mb-0 text-graphite">{rule.detail}</p>
+        <li class="border-ink border-t pt-4">
+          <h3 class="type-body text-ink m-0 font-medium">{rule.title}</h3>
+          <p class="type-small text-graphite mt-2 mb-0">{rule.detail}</p>
         </li>
       ))}
     </ul>

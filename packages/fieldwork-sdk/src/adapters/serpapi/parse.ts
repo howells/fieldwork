@@ -29,6 +29,7 @@ export const priceOf = (item: ShoppingBlock): Price | undefined => {
     amount: item.extracted_price,
     formatted: item.price,
   });
+
   return Object.keys(price).length > 0 ? price : undefined;
 };
 
@@ -39,6 +40,7 @@ export const priceOf = (item: ShoppingBlock): Price | undefined => {
 export const webResults = (body: SearchBody): SearchResult[] =>
   body.organic_results.flatMap((item) => {
     const url = item.link;
+
     return url === undefined
       ? []
       : [
@@ -62,6 +64,7 @@ export const webResults = (body: SearchBody): SearchResult[] =>
 export const imageResults = (body: SearchBody): ImageResult[] =>
   body.images_results.flatMap((item) => {
     const url = item.original;
+
     return url === undefined
       ? []
       : [
@@ -82,10 +85,13 @@ export const imageResults = (body: SearchBody): ImageResult[] =>
  */
 export const newsItem = (item: StoryBlock): SearchResult[] => {
   const url = item.link;
+
   if (url === undefined) {
     return [];
   }
+
   const { authors } = item.source;
+
   return [
     compact({
       author: authors.length > 0 ? authors.join(", ") : undefined,
@@ -115,13 +121,16 @@ export const shoppingResults = (body: SearchBody): SearchResult[] => {
   const categorized = body.categorized_shopping_results.flatMap(
     (group) => group.shopping_results
   );
+
   const items = [
     body.shopping_results,
     categorized,
     body.inline_shopping_results,
   ].find((group) => group.length > 0);
+
   return (items ?? []).flatMap((item) => {
     const url = item.link ?? item.product_link;
+
     return url === undefined
       ? []
       : [
@@ -143,8 +152,10 @@ export const mapsUrl = (item: PlaceBlock): string | undefined => {
   if (item.website !== undefined) {
     return item.website;
   }
+
   const id = item.place_id;
   const { title } = item;
+
   // Google's documented Maps URL for a place id; the result has no page of its own.
   // A lone surrogate cannot be percent-encoded, so it becomes U+FFFD first.
   return id === undefined || title === undefined
@@ -156,19 +167,25 @@ export const placeResults = (body: SearchBody): SearchResult[] => {
   // A query that names one place returns a single `place_results` object instead.
   const single = body.place_results;
   const places = body.local_results;
+
   const items =
     places.length === 0 && Object.keys(single).length > 0 ? [single] : places;
+
   return items.flatMap((item) => {
     const url = mapsUrl(item);
+
     if (url === undefined) {
       return [];
     }
+
     const coordinates = item.gps_coordinates;
+
     const place = compact({
       address: item.address,
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
     });
+
     return [
       compact({
         image: item.thumbnail,
@@ -188,6 +205,7 @@ export const scholarResults = (body: SearchBody): SearchResult[] =>
   body.organic_results.flatMap((item) => {
     // Some citations have no page; a linked full text stands in for it.
     const url = item.link ?? item.resources[0]?.link;
+
     return url === undefined
       ? []
       : [
@@ -204,6 +222,7 @@ export const scholarResults = (body: SearchBody): SearchResult[] =>
 export const patentResults = (body: SearchBody): SearchResult[] =>
   body.organic_results.flatMap((item) => {
     const url = item.patent_link;
+
     return url === undefined
       ? []
       : [
@@ -363,7 +382,9 @@ const isGoogleRedirect = (url: string): boolean => {
   if (!URL.canParse(url)) {
     return false;
   }
+
   const { hostname, pathname } = new URL(url);
+
   return (
     (hostname === "google.com" || hostname.endsWith(".google.com")) &&
     (pathname === "/url" || pathname === "/goto")
@@ -379,6 +400,7 @@ export const reverseImageMeta = (body: SearchBody, results: ImageMatch[]) => {
   const redirects = results.filter((match) =>
     isGoogleRedirect(match.sourceUrl)
   ).length;
+
   return meta({
     requestId: body.search_metadata.id,
     warnings: [

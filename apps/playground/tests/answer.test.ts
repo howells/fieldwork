@@ -7,6 +7,7 @@ describe(parseAnswer, () => {
     const answer = parseAnswer(
       "# From £2,849, in 9 fabrics.\n\nHeal's asks **£2,849** [1](https://heals.com/a). Nest is £50 more [2](https://nest.co.uk/b)."
     );
+
     expect(answer.headline).toBe("From £2,849, in 9 fabrics.");
     expect(answer.paragraphs).toStrictEqual([
       [

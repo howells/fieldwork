@@ -1,8 +1,15 @@
 ---
-import { label, tasks, seconds, dollars, resultFor } from "../../../lib/benchmark";
+import {
+  label,
+  tasks,
+  seconds,
+  dollars,
+  resultFor,
+} from "../../../lib/benchmark";
 import { searchPrices } from "../../../lib/search-prices";
 
 type Provider = keyof typeof searchPrices;
+
 interface Props {
   providers: [Provider, Provider];
   title: string;
@@ -12,13 +19,17 @@ const { providers, title } = Astro.props;
 const [a, b] = providers;
 const serp = a === "serpapi";
 const compareReads = a === "firecrawl" && b === "exa";
+
 const score = (taskId: string, name: string) => {
   const task = tasks.find((t) => t.id === taskId);
   const row = task?.scores.find((s) => s.name === name);
+
   if (!row || !task) {
     throw new Error(`No ${taskId} scores for ${name}`);
   }
+
   const hits = task.shared.flatMap((c) => resultFor(c, name).hits.slice(0, 5));
+
   return {
     checks: `${row.checks} of ${row.count}`,
     complete: `${row.complete} of ${row.total}`,
@@ -28,16 +39,20 @@ const score = (taskId: string, name: string) => {
     usage: row.cost === null ? "Not reported" : dollars(row.cost),
   };
 };
+
 const search = providers.map((name) => score("search", name));
 const reads = serp ? [] : providers.map((name) => score("read", name));
+
 const usage = search.map((s, i) => {
   // These are recorded search credits, distinct from the cash prices below.
   if (providers[i] === "firecrawl") {
     return "30 credits";
   }
+
   if (providers[i] === "tavily") {
     return "15 credits";
   }
+
   return s.usage;
 });
 
@@ -66,6 +81,7 @@ const tableRows = () => {
       ],
     ];
   }
+
   if (compareReads) {
     return [
       [
@@ -86,9 +102,15 @@ const tableRows = () => {
         ...search.map((s) => s.median),
         ...reads.map((s) => s.median),
       ],
-      ["Usage", "For all the tests in that column", ...usage, ...reads.map((s) => s.usage)],
+      [
+        "Usage",
+        "For all the tests in that column",
+        ...usage,
+        ...reads.map((s) => s.usage),
+      ],
     ];
   }
+
   if (a === "firecrawl") {
     return [
       [
@@ -118,24 +140,36 @@ const tableRows = () => {
       ],
     ];
   }
+
   return [
     [
       "Searches that passed",
       "Five official sites and ten topics",
       ...search.map((s) => s.complete),
     ],
-    ["Median search time", "Across all 15 searches", ...search.map((s) => s.median)],
+    [
+      "Median search time",
+      "Across all 15 searches",
+      ...search.map((s) => s.median),
+    ],
     [
       "Page reads that passed",
       "We also tested 19 public pages and PDFs.",
       ...reads.map((s) => s.complete),
     ],
-    ["Usage for 15 searches", "Each provider reports usage in its own units.", ...usage],
+    [
+      "Usage for 15 searches",
+      "Each provider reports usage in its own units.",
+      ...usage,
+    ],
   ];
 };
+
 const rows = tableRows();
+
 const quotes = providers.map((name) => {
   const quote = searchPrices[name];
+
   if (name === "firecrawl") {
     return {
       ...quote,
@@ -143,6 +177,7 @@ const quotes = providers.map((name) => {
       value: "$19",
     };
   }
+
   return quote;
 });
 ---
@@ -151,23 +186,43 @@ const quotes = providers.map((name) => {
   <div class="home-wrap guide-space">
     <h2 class="type-section">{title}</h2>
     {serp && (
-      <p class="lede type-prose text-graphite">Of DataForSEO’s nine misses, five were errors and three were official-site searches that returned only Google redirects. The ninth didn’t mention an expected term.</p>
+      <p class="lede type-prose text-graphite">
+        Of DataForSEO’s nine misses, five were errors and three were
+        official-site searches that returned only Google redirects. The ninth
+        didn’t mention an expected term.
+      </p>
     )}
-    <table class:list={["type-body", { multi: compareReads }]} role="table" aria-label={`Tests on 10 December 2026 for ${label(a)} and ${label(b)}`}>
+    <table
+      class:list={["type-body", { multi: compareReads }]}
+      role="table"
+      aria-label={`Tests on 10 December 2026 for ${label(a)} and ${label(b)}`}
+    >
       <thead role="rowgroup">
         {compareReads && (
           <tr class="groups" role="row">
-            <th></th><th scope="colgroup" colspan="2" class="type-metric">Search</th>
-            <th scope="colgroup" colspan="2" class="type-metric">Read a page</th>
+            <th></th>
+            <th scope="colgroup" colspan="2" class="type-metric">
+              Search
+            </th>
+            <th scope="colgroup" colspan="2" class="type-metric">
+              Read a page
+            </th>
           </tr>
         )}
         <tr role="row">
           <th scope="col" role="columnheader" class="type-note text-graphite">
             {serp ? "Run on 10 Dec 2026" : <span class="sr-only">Measure</span>}
           </th>
-          {(compareReads ? [...providers, ...providers] : providers).map((name, i) => (
-            <th role="columnheader" scope="col" class="font-medium">{label(name)}{compareReads && <span class="phone"> · {i < 2 ? "Search" : "Read"}</span>}</th>
-          ))}
+          {(compareReads ? [...providers, ...providers] : providers).map(
+            (name, i) => (
+              <th role="columnheader" scope="col" class="font-medium">
+                {label(name)}
+                {compareReads && (
+                  <span class="phone"> · {i < 2 ? "Search" : "Read"}</span>
+                )}
+              </th>
+            )
+          )}
         </tr>
       </thead>
       <tbody role="rowgroup">
@@ -179,7 +234,11 @@ const quotes = providers.map((name) => {
             </th>
             {numbers.map((value, i) => (
               <td role="cell">
-                {compareReads && <span class="phone type-small text-graphite">{label(i % 2 === 0 ? a : b)} · {i < 2 ? "Search" : "Read"}</span>}
+                {compareReads && (
+                  <span class="phone type-small text-graphite">
+                    {label(i % 2 === 0 ? a : b)} · {i < 2 ? "Search" : "Read"}
+                  </span>
+                )}
                 <span class="value type-legend">{value}</span>
               </td>
             ))}
@@ -187,19 +246,34 @@ const quotes = providers.map((name) => {
         ))}
       </tbody>
     </table>
-    <p class="published type-body font-medium">Published prices on 29 Dec 2026</p>
+    <p class="published type-body font-medium">
+      Published prices on 29 Dec 2026
+    </p>
     <div class="prices">
       <div>
-        <h3 class="type-prose font-medium">{serp ? "Pay by the month or by the search" : "1,000 paid searches in a month"}</h3>
+        <h3 class="type-prose font-medium">
+          {serp
+            ? "Pay by the month or by the search"
+            : "1,000 paid searches in a month"}
+        </h3>
         <p class="type-note text-graphite">
           {serp ? (
-            <>DataForSEO reported $0.002 per search on 10 Dec. Since <a href="https://dataforseo.com/update/google-organic-serp-api-resolves-poisoned-results-by-default">21 Dec</a> it has charged for one more page by default to restore poisoned Google results. That change is separate from the redirects.</>
-          ) : a === "firecrawl"
-            ? "Up to ten results each. No page reads or free credits. Firecrawl bills for the full month on Hobby."
-            : "Exa charges per search. Tavily’s pay-as-you-go rate excludes free credits."}
+            <>
+              DataForSEO reported $0.002 per search on 10 Dec. Since{" "}
+              <a href="https://dataforseo.com/update/google-organic-serp-api-resolves-poisoned-results-by-default">
+                21 Dec
+              </a>{" "}
+              it has charged for one more page by default to restore poisoned
+              Google results. That change is separate from the redirects.
+            </>
+          ) : a === "firecrawl" ? (
+            "Up to ten results each. No page reads or free credits. Firecrawl bills for the full month on Hobby."
+          ) : (
+            "Exa charges per search. Tavily’s pay-as-you-go rate excludes free credits."
+          )}
         </p>
       </div>
-      {quotes.map(quote => (
+      {quotes.map((quote) => (
         <div class="type-note">
           <p class="type-small price-name">{quote.name}</p>
           <p class="value type-legend">{quote.value}</p>
@@ -209,61 +283,175 @@ const quotes = providers.map((name) => {
       ))}
     </div>
     <div class="guide-grid methods">
-      <h3 class="type-metric">{serp
-        ? "We ran each search once on 10 December 2026. The results may be different today."
-        : "We ran each test once on 10 December 2026 and asked for five results per search."}</h3>
+      <h3 class="type-metric">
+        {serp
+          ? "We ran each search once on 10 December 2026. The results may be different today."
+          : "We ran each test once on 10 December 2026 and asked for five results per search."}
+      </h3>
       <div class="type-body">
-        <p class="text-graphite"><slot /></p>
-        <div class="links"><a href="/benchmark#method">Read the method</a><a href="/benchmark/results.json" download>Download results (JSON)</a></div>
+        <p class="text-graphite">
+          <slot />
+        </p>
+        <div class="links">
+          <a href="/benchmark#method">Read the method</a>
+          <a href="/benchmark/results.json" download>
+            Download results (JSON)
+          </a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  h2 { max-width: 26ch; text-wrap: balance; }
-  .lede { max-width: 72ch; margin-top: 22px; }
-  table { margin-top: 56px; width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th, td { text-align: left; vertical-align: top; padding: 24px 20px 24px 0; }
-  th:last-child, td:last-child { padding-right: 0; }
-  th > span, td span { display: block; }
-  thead th { padding-block: 10px; vertical-align: bottom; }
-  .groups th { padding-bottom: 0; }
-  thead, .published { border-bottom: 1px solid var(--color-ink); }
-  tbody tr, .prices { border-bottom: 1px solid var(--color-rule-strong); }
-  th:first-child { width: 52%; }
-  .multi th:first-child { width: 24%; }
-  .value { --diagram-size: clamp(28px, 3.35vw, 48px); }
-  .multi .value { --diagram-size: clamp(26px, 2.8vw, 40px); }
-  .prices > div { max-width: 50ch; }
-  .prices { display: grid; grid-template-columns: 52fr 24fr 24fr; padding-block: 24px 32px; }
-  .prices > div:not(:last-child) { padding-right: 28px; }
-  .prices .value { margin-block: 2px 10px; }
-  .prices a { display: inline-block; }
-  .price-name { color: var(--color-graphite); }
-  .published { margin-top: 48px; padding-bottom: 14px; }
-  .methods { padding-top: 48px; }
-  .links { display: flex; flex-wrap: wrap; column-gap: 28px; margin-top: 8px; }
-  .links a { padding-block: 10px; }
-  .phone { display: none; }
+  h2 {
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 72ch;
+    margin-top: 22px;
+  }
+  table {
+    margin-top: 56px;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 24px 20px 24px 0;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+  th > span,
+  td span {
+    display: block;
+  }
+  thead th {
+    padding-block: 10px;
+    vertical-align: bottom;
+  }
+  .groups th {
+    padding-bottom: 0;
+  }
+  thead,
+  .published {
+    border-bottom: 1px solid var(--color-ink);
+  }
+  tbody tr,
+  .prices {
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+  th:first-child {
+    width: 52%;
+  }
+  .multi th:first-child {
+    width: 24%;
+  }
+  .value {
+    --diagram-size: clamp(28px, 3.35vw, 48px);
+  }
+  .multi .value {
+    --diagram-size: clamp(26px, 2.8vw, 40px);
+  }
+  .prices > div {
+    max-width: 50ch;
+  }
+  .prices {
+    display: grid;
+    grid-template-columns: 52fr 24fr 24fr;
+    padding-block: 24px 32px;
+  }
+  .prices > div:not(:last-child) {
+    padding-right: 28px;
+  }
+  .prices .value {
+    margin-block: 2px 10px;
+  }
+  .prices a {
+    display: inline-block;
+  }
+  .price-name {
+    color: var(--color-graphite);
+  }
+  .published {
+    margin-top: 48px;
+    padding-bottom: 14px;
+  }
+  .methods {
+    padding-top: 48px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 28px;
+    margin-top: 8px;
+  }
+  .links a {
+    padding-block: 10px;
+  }
+  .phone {
+    display: none;
+  }
   @media (width < 56rem) {
-    table, tbody, thead { display: block; }
-    tr, .prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
-    tr { padding-block: 18px; }
-    th, td, .prices > div:not(:last-child) { padding: 0; }
-    th:first-child, .multi th:first-child, .prices > div:first-child {
+    table,
+    tbody,
+    thead {
+      display: block;
+    }
+    tr,
+    .prices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 18px;
+    }
+    tr {
+      padding-block: 18px;
+    }
+    th,
+    td,
+    .prices > div:not(:last-child) {
+      padding: 0;
+    }
+    th:first-child,
+    .multi th:first-child,
+    .prices > div:first-child {
       grid-column: 1 / -1;
       width: auto;
       max-width: none;
       padding-bottom: 12px;
     }
-    .multi thead { display: none; }
-    .multi { border-top: 1px solid var(--color-ink); }
-    .phone { display: block; }
-    .multi td:nth-last-child(-n + 2) { margin-top: 12px; }
-    .value, .multi .value { --diagram-size: clamp(24px, 7vw, 34px); }
-    .methods { gap: 18px; }
-    .published, table { margin-top: 32px; }
-    thead tr, thead th { padding-block: 0 8px; }
+    .multi thead {
+      display: none;
+    }
+    .multi {
+      border-top: 1px solid var(--color-ink);
+    }
+    .phone {
+      display: block;
+    }
+    .multi td:nth-last-child(-n + 2) {
+      margin-top: 12px;
+    }
+    .value,
+    .multi .value {
+      --diagram-size: clamp(24px, 7vw, 34px);
+    }
+    .methods {
+      gap: 18px;
+    }
+    .published,
+    table {
+      margin-top: 32px;
+    }
+    thead tr,
+    thead th {
+      padding-block: 0 8px;
+    }
   }
 </style>

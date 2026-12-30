@@ -60,17 +60,21 @@ const TOOL_DEFAULTS: GatewayToolDefaults = { find_images: "kernel" };
 const agentsFrom = (environment: NodeJS.ProcessEnv): GatewayAgent[] => {
   const agents: GatewayAgent[] = [];
   const owner = environment.FIELDWORK_API_KEY;
+
   if (owner !== undefined && owner !== "") {
     agents.push({ apiKey: owner, id: "owner" });
   }
+
   for (const [name, apiKey] of Object.entries(environment)) {
     const id =
       /^FIELDWORK_AGENT_(?<id>[A-Z0-9]+(?:_[A-Z0-9]+)*)_API_KEY$/u.exec(name)
         ?.groups?.id;
+
     if (id !== undefined && apiKey !== undefined && apiKey !== "") {
       agents.push({ apiKey, id: id.toLowerCase().replaceAll("_", "-") });
     }
   }
+
   return agents;
 };
 
@@ -92,15 +96,21 @@ export const gatewayFromEnvironment = (
   onCall?: (entry: GatewayCall) => void
 ) => {
   const keys: string[] = [];
+
   const clients = PROVIDERS.flatMap((provider) => {
     const apiKey = environment[KEY_NAMES[provider]];
+
     if (apiKey === undefined || apiKey === "") {
       return [];
     }
+
     keys.push(apiKey);
+
     return [fieldwork({ adapter: adapterFor(provider, apiKey) })];
   });
+
   const agents = agentsFrom(environment);
+
   return createFieldworkGateway({
     agents,
     clients,

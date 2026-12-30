@@ -11,7 +11,7 @@ import { useState } from "react";
 import type { Filters } from "@/lib/guide";
 import { DOCS_SITE, NO_FILTERS, filtersQuery } from "@/lib/guide";
 
-import { GuidePage } from "./guide-page";
+import { GuideArticle } from "./guide-article";
 
 const FIELD =
   "rounded-control border-rule bg-paper type-body hover:border-rule-strong focus:border-rule-strong h-11 w-full border px-3 transition-colors duration-150 outline-none";
@@ -31,7 +31,7 @@ const matches = (task: GuideTask, filters: Filters): boolean =>
   (filters.provider === "" || task.providers.includes(filters.provider)) &&
   searchable(task).includes(filters.query.trim().toLowerCase());
 
-const Label = ({ children }: { children: string }) => (
+const ColumnHeading = ({ children }: { children: string }) => (
   <span className="text-muted type-label block pb-1 lg:sr-only">
     {children}
   </span>
@@ -51,7 +51,7 @@ const TaskRow = ({ task }: { task: GuideTask }) => (
       </Link>
     </div>
     <div>
-      <Label>Capability</Label>
+      <ColumnHeading>Capability</ColumnHeading>
       <div className="flex flex-wrap gap-x-3 lg:-mt-3 lg:flex-col lg:items-start">
         {task.capabilities.map((capability) => (
           <span
@@ -64,7 +64,7 @@ const TaskRow = ({ task }: { task: GuideTask }) => (
       </div>
     </div>
     <div>
-      <Label>Start with</Label>
+      <ColumnHeading>Start with</ColumnHeading>
       {task.choices.map((choice) => (
         <p
           className="type-body flex flex-wrap items-baseline gap-x-1.5"
@@ -81,7 +81,7 @@ const TaskRow = ({ task }: { task: GuideTask }) => (
       ))}
     </div>
     <div className="sm:col-span-2 lg:col-span-1">
-      <Label>Why</Label>
+      <ColumnHeading>Why</ColumnHeading>
       <p className="text-graphite type-body">{task.why}</p>
       <a
         className={`${LINK} type-label flex min-h-11 items-center`}
@@ -102,31 +102,31 @@ const GroupSwitch = ({
   group: Filters["group"];
   onChange: (group: Filters["group"]) => void;
 }) => (
-  <div
-    aria-label="Task type"
-    className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
-    role="group"
-  >
-    <div className="rounded-group border-rule bg-wash inline-flex gap-px border p-0.5">
-      {TASK_GROUPS.map((item) => (
-        <button
-          aria-pressed={item.id === group}
-          className="rounded-control text-graphite type-label hover:text-ink aria-pressed:bg-paper aria-pressed:shadow-control aria-pressed:text-ink aria-pressed:strong flex h-11 shrink-0 items-center px-3 whitespace-nowrap transition-colors duration-150"
-          key={item.id}
-          onClick={() => {
-            onChange(item.id);
-          }}
-          type="button"
-        >
-          {item.label}
-        </button>
-      ))}
+  <fieldset className="min-w-0">
+    <legend className="sr-only">Task type</legend>
+    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="rounded-group border-rule bg-wash inline-flex gap-px border p-0.5">
+        {TASK_GROUPS.map((item) => (
+          <button
+            aria-pressed={item.id === group}
+            className="rounded-control text-graphite type-label hover:text-ink aria-pressed:bg-paper aria-pressed:shadow-control aria-pressed:text-ink aria-pressed:strong flex h-11 shrink-0 items-center px-3 whitespace-nowrap transition-colors duration-150"
+            key={item.id}
+            onClick={() => {
+              onChange(item.id);
+            }}
+            type="button"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
     </div>
-  </div>
+  </fieldset>
 );
 
 export const TaskMatrix = ({ initial }: { initial: Filters }) => {
   const [filters, setFilters] = useState(initial);
+
   const update = (next: Filters) => {
     setFilters(next);
     // Keep the address in step without adding a history entry per keystroke.
@@ -136,9 +136,11 @@ export const TaskMatrix = ({ initial }: { initial: Filters }) => {
       `${window.location.pathname}${filtersQuery(next)}`
     );
   };
+
   const shown = GUIDE_TASKS.filter((task) => matches(task, filters));
+
   return (
-    <GuidePage
+    <GuideArticle
       lead={
         <>
           <p>Find sources, read pages, extract facts and compare sources.</p>
@@ -189,13 +191,9 @@ export const TaskMatrix = ({ initial }: { initial: Filters }) => {
               update({ ...filters, group });
             }}
           />
-          <p
-            aria-live="polite"
-            className="figures text-graphite type-label"
-            role="status"
-          >
+          <output className="figures text-graphite type-label">
             {shown.length} {shown.length === 1 ? "task" : "tasks"}
-          </p>
+          </output>
         </div>
       </div>
       <div
@@ -232,6 +230,6 @@ export const TaskMatrix = ({ initial }: { initial: Filters }) => {
           ))}
         </ul>
       )}
-    </GuidePage>
+    </GuideArticle>
   );
 };

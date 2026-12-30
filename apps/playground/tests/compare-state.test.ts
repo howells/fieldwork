@@ -15,6 +15,7 @@ describe("a read's preview", () => {
       "",
       "£14.50",
     ].join("\n");
+
     expect(previewOf(markdown)).toStrictEqual([
       { kind: "text", text: "Pay in 3 ways with Klarna Free samples" },
       { kind: "heading", text: "Metro White Gloss Tile" },
@@ -31,6 +32,7 @@ describe("a read's preview", () => {
       "",
       "ends soon](/trending-now)",
     ].join("\n");
+
     expect(previewOf(markdown)).toStrictEqual([
       { kind: "text", text: "Splashbacks to complement your kitchen." },
       { kind: "text", text: "HURRY! 10% off" },
@@ -40,6 +42,7 @@ describe("a read's preview", () => {
 
   it("drops Markdown escapes", () => {
     const markdown = String.raw`\\ 3.8\\ \\ (4)\\ 3.8 out of 5 stars. \[Box\] 10mm Trim.`;
+
     expect(previewOf(markdown)).toStrictEqual([
       { kind: "text", text: "3.8 (4) 3.8 out of 5 stars. [Box] 10mm Trim." },
     ]);

@@ -258,15 +258,27 @@ export const EventsPage = looseObject({
 });
 
 export type BasisBlock = z.output<typeof Basis>;
+
 export type UsageBlock = z.output<typeof Usage>;
+
 export type AnswerBody = z.output<typeof AnswerResponse>;
+
 export type ExtractBody = z.output<typeof ExtractResponse>;
+
 export type ExtractResultBlock = z.output<typeof ExtractResult>;
+
 export type ExtractErrorBlock = ExtractBody["errors"][number];
+
 export type DecisionBlock = z.output<typeof Decision>;
+
 export type TaskRunBlock = z.output<typeof TaskRun>;
+
 export type TaskResultBlock = z.output<typeof TaskResult>;
+
 export type FindAllResultBlock = z.output<typeof FindAllResult>;
+
 export type CandidateBlock = z.output<typeof Candidate>;
+
 export type MonitorBlock = z.output<typeof MonitorEntry>;
+
 export type EventsBlock = z.output<typeof EventsPage>["events"][number];

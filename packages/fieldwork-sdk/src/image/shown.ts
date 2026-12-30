@@ -25,25 +25,31 @@ export const shownCandidate = (
     "twitter:image",
     "css-background",
   ];
+
   let shown: ImageCandidate | undefined;
   let best = { area: -1, preference: 0, secure: 0, width: 0 };
+
   for (const candidate of candidates) {
     const { height, source, width } = candidate;
+
     const rank = {
       area: width === undefined || height === undefined ? 0 : width * height,
       preference: PREFERENCE.indexOf(source),
       secure: candidate.url.startsWith("https:") ? 1 : 0,
       width: width ?? 0,
     };
+
     const wins =
       rank.area - best.area ||
       rank.width - best.width ||
       best.preference - rank.preference ||
       rank.secure - best.secure;
+
     if (shown === undefined || wins > 0) {
       shown = candidate;
       best = rank;
     }
   }
+
   return shown;
 };

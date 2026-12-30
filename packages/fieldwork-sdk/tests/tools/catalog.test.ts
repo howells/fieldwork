@@ -24,6 +24,7 @@ describe("multi-provider tool catalog", () => {
       [webFor("exa", fakeFetch().fetch), webFor("brave", fakeFetch().fetch)],
       { defaults: { search: "exa" } }
     );
+
     const search = catalog.tools.find((tool) => tool.name === "search_web");
     const read = catalog.tools.find((tool) => tool.name === "read_page");
 
@@ -42,8 +43,10 @@ describe("multi-provider tool catalog", () => {
       [webFor("exa", fakeFetch().fetch), webFor("brave", fakeFetch().fetch)],
       { defaults: { search: "exa" } }
     );
+
     const search = catalog.tools.find((tool) => tool.name === "search_web");
     const parsed = z.parse(Branches, search?.inputSchema);
+
     const exaBranch = parsed.oneOf.find(
       (branch) =>
         z.safeParse(
@@ -51,6 +54,7 @@ describe("multi-provider tool catalog", () => {
           branch.properties.provider
         ).success
     );
+
     const braveBranch = parsed.oneOf.find(
       (branch) =>
         z.safeParse(
@@ -74,6 +78,7 @@ describe("multi-provider tool catalog", () => {
         ],
       },
     });
+
     const brave = fakeFetch({
       body: {
         grounding: {
@@ -84,10 +89,12 @@ describe("multi-provider tool catalog", () => {
         sources: {},
       },
     });
+
     const catalog = toolCatalog(
       [webFor("exa", exa.fetch), webFor("brave", brave.fetch)],
       { defaults: { search: "exa" } }
     );
+
     const search = catalog.tools.find((tool) => tool.name === "search_web");
 
     await expect(
@@ -109,10 +116,12 @@ describe("multi-provider tool catalog", () => {
   it("refuses another provider's option or an unconfigured provider before sending", async () => {
     const exa = fakeFetch();
     const brave = fakeFetch();
+
     const catalog = toolCatalog(
       [webFor("exa", exa.fetch), webFor("brave", brave.fetch)],
       { defaults: { search: "exa" } }
     );
+
     const search = catalog.tools.find((tool) => tool.name === "search_web");
 
     await expect(
@@ -133,10 +142,13 @@ describe("multi-provider tool catalog", () => {
 
   it("never substitutes another provider when the configured default is absent", async () => {
     const exa = fakeFetch();
+
     const catalog = toolCatalog([webFor("exa", exa.fetch)], {
       defaults: { read: "firecrawl" },
     });
+
     const read = catalog.tools.find((tool) => tool.name === "read_page");
+
     expect(read?.defaultProvider).toBeUndefined();
     await expect(
       read?.execute({ url: "https://a.test/p" })
@@ -146,6 +158,7 @@ describe("multi-provider tool catalog", () => {
 
   it("throws InvalidRequest when two clients serve the same tool through the same provider", () => {
     let caught: unknown;
+
     try {
       toolCatalog([
         webFor("exa", fakeFetch().fetch),
@@ -154,19 +167,24 @@ describe("multi-provider tool catalog", () => {
     } catch (error) {
       caught = error;
     }
+
     expect(caught).toBeInstanceOf(FieldworkError);
     expect(caught).toMatchObject({ code: "InvalidRequest", provider: "exa" });
   });
 
   it("describes query-style guidance for every search provider", () => {
     const searchProviders = providersWith("search");
+
     const catalog = toolCatalog(
       searchProviders.map((name) => webFor(name, fakeFetch().fetch))
     );
+
     const search = catalog.tools.find((tool) => tool.name === "search_web");
+
     const missing = searchProviders.filter(
       (name) => !(search?.description.includes(`${name} for `) ?? false)
     );
+
     expect(missing).toStrictEqual([]);
   });
 
@@ -178,7 +196,9 @@ describe("multi-provider tool catalog", () => {
       ],
       { defaults: { read: ["firecrawl", "kernel"] } }
     );
+
     const read = catalog.tools.find((tool) => tool.name === "read_page");
+
     const findImages = catalog.tools.find(
       (tool) => tool.name === "find_images"
     );
@@ -198,11 +218,13 @@ describe("multi-provider tool catalog", () => {
 
   it("supports providerSelection always and extraProperties for gateway callers", () => {
     const extra = { timeout: { minimum: 1, type: "integer" } };
+
     const always = toolCatalog([webFor("exa", fakeFetch().fetch)], {
       defaults: { search: "exa" },
       extraProperties: extra,
       providerSelection: "always",
     });
+
     const search = always.tools.find((tool) => tool.name === "search_web");
     const read = always.tools.find((tool) => tool.name === "read_page");
 
@@ -218,6 +240,7 @@ describe("multi-provider tool catalog", () => {
     const single = toolCatalog([webFor("exa", fakeFetch().fetch)], {
       extraProperties: extra,
     }).tools.find((tool) => tool.name === "search_web");
+
     expect(single?.inputSchema).toMatchObject({
       properties: { timeout: extra.timeout },
     });

@@ -6,6 +6,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -58,11 +59,13 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("pizza", {
       country: "US",
       engine: "google_news",
       language: "en",
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       engine: "google_news",
@@ -98,6 +101,7 @@ describe("serpapi adapter: other engines", () => {
 
   it("refuses options the news engine does not document", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("pizza", {
         engine: "google_news",
@@ -135,6 +139,7 @@ describe("serpapi adapter: other engines", () => {
         ],
       },
     });
+
     const response = await web.search("zellige tile", {
       country: "us",
       engine: "google_shopping",
@@ -145,6 +150,7 @@ describe("serpapi adapter: other engines", () => {
       smallBusiness: true,
       sortBy: 1,
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       engine: "google_shopping",
@@ -196,7 +202,9 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("chair", { engine: "google_shopping" });
+
     expect(response.results.map((item) => item.title)).toStrictEqual(["Chair"]);
   });
 
@@ -227,6 +235,7 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("stone supplier", {
       engine: "google_maps",
       language: "en",
@@ -235,6 +244,7 @@ describe("serpapi adapter: other engines", () => {
       start: 20,
       zoom: 14,
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       engine: "google_maps",
@@ -279,7 +289,9 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("oak", { engine: "google_maps" });
+
     expect(response.results.map((item) => item.url)).toStrictEqual([
       "https://www.google.com/maps/search/?api=1&query=Oak%20%EF%BF%BD&query_place_id=ChIJ%EF%BF%BD",
     ]);
@@ -297,7 +309,9 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("stumptown", { engine: "google_maps" });
+
     expect(response.results).toStrictEqual([
       {
         kind: "place",
@@ -315,6 +329,7 @@ describe("serpapi adapter: other engines", () => {
       location: "Austin, Texas",
       zoom: 12,
     });
+
     expect(params(calls)).toMatchObject({
       location: "Austin, Texas",
       z: "12",
@@ -323,6 +338,7 @@ describe("serpapi adapter: other engines", () => {
 
   it("refuses Maps origins that are incomplete or conflict", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("tile", { engine: "google_maps", location: "Austin" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -371,6 +387,7 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("biology", {
       engine: "google_scholar",
       language: "en",
@@ -380,6 +397,7 @@ describe("serpapi adapter: other engines", () => {
       yearFrom: 2018,
       yearTo: 2024,
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       as_yhi: "2024",
@@ -408,6 +426,7 @@ describe("serpapi adapter: other engines", () => {
 
   it("refuses a result count outside the engine's range", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("x", { engine: "google_scholar", limit: 21 })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -439,6 +458,7 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("(Coffee) OR (Tea)", {
       assignee: "Kraft",
       engine: "google_patents",
@@ -450,6 +470,7 @@ describe("serpapi adapter: other engines", () => {
       sort: "new",
       status: "GRANT",
     });
+
     expect(params(calls)).toStrictEqual({
       after: "publication:20240105",
       api_key: "k",
@@ -491,6 +512,7 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("coffee", {
       country: "GB",
       device: "tablet",
@@ -499,6 +521,7 @@ describe("serpapi adapter: other engines", () => {
       location: "Leeds, England",
       safeSearch: "Strict",
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       cc: "gb",
@@ -522,6 +545,7 @@ describe("serpapi adapter: other engines", () => {
 
   it("refuses Bing country and market together", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("x", { country: "US", engine: "bing", market: "en-US" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -543,6 +567,7 @@ describe("serpapi adapter: other engines", () => {
         search_metadata: metadata,
       },
     });
+
     const response = await web.search("apple inc.", {
       engine: "duckduckgo",
       limit: 25,
@@ -552,6 +577,7 @@ describe("serpapi adapter: other engines", () => {
       safe: -2,
       start: 50,
     });
+
     expect(params(calls)).toStrictEqual({
       api_key: "k",
       df: "2021-06-15..2024-06-16",
@@ -576,11 +602,13 @@ describe("serpapi adapter: other engines", () => {
   it("sends a DuckDuckGo recency window", async () => {
     const { web, calls } = client({ body: { search_metadata: metadata } });
     await web.search("apple", { engine: "duckduckgo", recency: "month" });
+
     expect(params(calls).df).toBe("m");
   });
 
   it("refuses DuckDuckGo date filters it cannot express", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("x", { engine: "duckduckgo", publishedAfter: "2024-01-01" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });

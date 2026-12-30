@@ -34,25 +34,32 @@ const digest = (key: string): Buffer =>
  */
 export const agentAuthenticator = (agents: readonly GatewayAgent[]) => {
   const parsed = z.parse(z.array(Agent), agents);
+
   if (
     new Set(parsed.map((agent) => agent.id)).size !== parsed.length ||
     new Set(parsed.map((agent) => agent.apiKey)).size !== parsed.length
   ) {
     throw new Error("Gateway agents need distinct IDs and access keys");
   }
+
   const hashes = parsed.map((agent) => ({
     hash: digest(agent.apiKey),
     id: agent.id,
   }));
+
   return (request: Request): string | undefined => {
     const match = /^Bearer (?<key>\S+)$/iu.exec(
       request.headers.get("authorization") ?? ""
     );
+
     const key = match?.groups?.key;
+
     if (key === undefined) {
       return undefined;
     }
+
     const hash = digest(key);
+
     return hashes.find((agent) => timingSafeEqual(hash, agent.hash))?.id;
   };
 };

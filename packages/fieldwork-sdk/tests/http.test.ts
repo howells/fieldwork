@@ -16,24 +16,32 @@ const redirectedSearch = async () => {
     { headers: { location: "/v2/search" }, status: 307 },
     { body: { results: [{ url: "https://a.test" }] } }
   );
+
   const web = fieldwork({
     adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
   });
+
   const { results } = await web.search("tiles");
+
   return { calls, results };
 };
 
 describe("redirects", () => {
   it("asks fetch not to follow redirects itself", async () => {
     const modes: RequestInit["redirect"][] = [];
+
     const fetch: typeof globalThis.fetch = async (_input, init = {}) => {
       modes.push(init.redirect);
+
       return Response.json({ results: [] });
     };
+
     const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await web.search("tiles");
+
     expect(modes).toStrictEqual(["manual"]);
   });
 
@@ -42,9 +50,11 @@ describe("redirects", () => {
       headers: { location: "https://elsewhere.test/search" },
       status: 302,
     });
+
     const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("https://elsewhere.test"),
@@ -59,9 +69,11 @@ describe("redirects", () => {
       headers: { location: "http://api.exa.ai/search" },
       status: 301,
     });
+
     const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "ProviderError",
     });
@@ -73,9 +85,11 @@ describe("redirects", () => {
       headers: { location: "https://elsewhere.test/search" },
       status: 307,
     });
+
     const web = fieldwork({
       adapter: serpapi({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "ProviderError",
     });
@@ -86,6 +100,7 @@ describe("redirects", () => {
 
   it("follows a 307 within the provider's origin with the same method", async () => {
     const { calls, results } = await redirectedSearch();
+
     expect(results[0]?.url).toBe("https://a.test");
     expect(calls).toHaveLength(2);
     expect(calls[1]?.method).toBe("POST");
@@ -94,6 +109,7 @@ describe("redirects", () => {
 
   it("follows a 307 within the provider's origin with the same body and key", async () => {
     const { calls } = await redirectedSearch();
+
     expect(calls[1]?.body).toStrictEqual(calls[0]?.body);
     expect(calls[1]?.headers["x-api-key"]).toBe(KEY);
   });
@@ -103,10 +119,13 @@ describe("redirects", () => {
       { headers: { location: "/result/1" }, status: 303 },
       { body: { results: [] } }
     );
+
     const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await web.search("tiles");
+
     expect(calls[1]).toMatchObject({ body: undefined, method: "GET" });
   });
 
@@ -115,9 +134,11 @@ describe("redirects", () => {
       headers: { location: "http://[::1" },
       status: 302,
     });
+
     const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("not a URL"),
@@ -130,9 +151,11 @@ describe("redirects", () => {
   it("stops after five redirects", async () => {
     const loop = { headers: { location: "/search" }, status: 302 };
     const { calls, fetch } = fakeFetch(loop, loop, loop, loop, loop, loop);
+
     const web = fieldwork({
       adapter: exa({ apiKey: KEY, fetch, retries: 0 }),
     });
+
     await expect(web.search("tiles")).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("more than 5"),
@@ -144,10 +167,12 @@ describe("redirects", () => {
 describe(sleep, () => {
   it("leaves no abort listener on the signal after waiting", async () => {
     const controller = new AbortController();
+
     for (let count = 0; count < 5; count += 1) {
       // oxlint-disable-next-line no-await-in-loop -- each sleep must finish before the next, as polls do
       await sleep(1, controller.signal);
     }
+
     expect(getEventListeners(controller.signal, "abort")).toHaveLength(0);
   });
 
@@ -156,6 +181,7 @@ describe(sleep, () => {
     const started = Date.now();
     const waiting = sleep(10_000, controller.signal);
     controller.abort();
+
     await expect(waiting).resolves.toBeUndefined();
     await expect(sleep(10_000, controller.signal)).resolves.toBeUndefined();
     expect(Date.now() - started).toBeLessThan(1000);

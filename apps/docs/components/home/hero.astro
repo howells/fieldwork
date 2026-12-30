@@ -12,54 +12,70 @@ const WORDS = new Map([
   [13, "Thirteen"],
   [14, "Fourteen"],
 ]);
+
 const providerCount = WORDS.get(PROVIDERS.length) ?? String(PROVIDERS.length);
 
-const initial = HERO_SAMPLES.findIndex((sample) => sample.label === "Firecrawl");
+const initial = HERO_SAMPLES.findIndex(
+  (sample) => sample.label === "Firecrawl"
+);
 ---
 
 <section class="relative overflow-clip">
   <Contours class="top-[-30px] left-[37.5%] hidden md:block" seed={initial} />
   <div class="home-wrap relative pt-10 pb-14 md:pt-20 md:pb-24">
-    <h1 class="type-display m-0 max-w-[1100px] text-ink">
+    <h1 class="type-display text-ink m-0 max-w-[1100px]">
       Search, read and research the web through one API.
     </h1>
 
     <div class="mt-8 flex flex-col gap-10 md:mt-12 lg:flex-row lg:items-start lg:justify-between lg:gap-14">
       <div class="flex flex-col gap-7 pt-1 lg:w-[480px] lg:shrink-0 lg:gap-8">
-        <p class="type-lead m-0 text-graphite">
+        <p class="type-lead text-graphite m-0">
           {providerCount} providers. Choose an adapter for the methods you need.
         </p>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
           <InstallCommand />
           <a
-            class="type-small press inline-flex h-12 items-center justify-center rounded-[6px] border border-rule bg-paper px-[18px] font-medium text-ink hover:border-rule-strong"
+            class="type-small press border-rule bg-paper text-ink hover:border-rule-strong inline-flex h-12 items-center justify-center rounded-[6px] border px-[18px] font-medium"
             href="/docs"
-          >Read the docs</a>
+          >
+            Read the docs
+          </a>
         </div>
       </div>
 
-      <div class="min-w-0 overflow-clip rounded-[8px] border border-rule bg-paper lg:w-[680px] lg:shrink" data-hero-switcher>
-        <div class="flex h-[52px] items-center justify-between gap-4 border-b border-rule bg-wash px-5">
-          <span class="type-small font-mono text-graphite">index.ts</span>
+      <div
+        class="border-rule bg-paper min-w-0 overflow-clip rounded-[8px] border lg:w-[680px] lg:shrink"
+        data-hero-switcher
+      >
+        <div class="border-rule bg-wash flex h-[52px] items-center justify-between gap-4 border-b px-5">
+          <span class="type-small text-graphite font-mono">index.ts</span>
           <label class="relative inline-flex items-center">
             <span class="sr-only">Choose provider example</span>
             <select
-              class="type-small h-11 cursor-pointer appearance-none rounded-[6px] border border-rule bg-paper pr-8 pl-3 font-medium text-ink transition-colors hover:border-rule-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-map-blue md:h-9"
+              class="type-small border-rule bg-paper text-ink hover:border-rule-strong focus-visible:outline-map-blue h-11 cursor-pointer appearance-none rounded-[6px] border pr-8 pl-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:h-9"
               data-hero-select
             >
               {HERO_SAMPLES.map((sample, index) => (
-                <option selected={index === initial} value={String(index)}>{sample.label}</option>
+                <option selected={index === initial} value={String(index)}>
+                  {sample.label}
+                </option>
               ))}
             </select>
             <svg
               aria-hidden="true"
-              class="pointer-events-none absolute right-2.5 text-graphite"
+              class="text-graphite pointer-events-none absolute right-2.5"
               fill="none"
               height="14"
               viewBox="0 0 16 16"
               width="14"
             >
-              <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+              <path
+                d="M4.5 6.5L8 10L11.5 6.5"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+              />
             </svg>
           </label>
         </div>
@@ -83,16 +99,24 @@ const initial = HERO_SAMPLES.findIndex((sample) => sample.label === "Firecrawl")
   bindAll("[data-hero-switcher]", (root) => {
     const select = root.querySelector<HTMLSelectElement>("[data-hero-select]");
     const panels = [...root.querySelectorAll<HTMLElement>("[data-hero-panel]")];
+
     if (select === null) {
       return;
     }
+
     select.addEventListener("change", () => {
       const { value } = select;
+
       for (const panel of panels) {
         panel.hidden = panel.dataset.heroPanel !== value;
       }
+
       // A new provider, a new landscape under the same calls.
-      root.closest("section")?.dispatchEvent(new CustomEvent("terrain:seed", { detail: Number(value) }));
+      root
+        .closest("section")
+        ?.dispatchEvent(
+          new CustomEvent("terrain:seed", { detail: Number(value) })
+        );
     });
   });
 </script>

@@ -1,12 +1,13 @@
 ---
-import { RECORDED_META } from '../../lib/compare-data';
-import type { CompareCapabilityView } from '../../lib/compare-data';
+import { RECORDED_META } from "../../lib/compare-data";
+import type { CompareCapabilityView } from "../../lib/compare-data";
 
 interface Props {
   view: CompareCapabilityView;
 }
 
 const { view } = Astro.props;
+
 const speeds = [
   { label: "Real time", value: 1 },
   { label: "2×", value: 2 },
@@ -14,28 +15,49 @@ const speeds = [
 ] as const;
 
 const errorWord = view.errorCount === 1 ? "error" : "errors";
-const succeeded = view.okCount === 1 ? "1 succeeded" : `All ${view.okCount} succeeded`;
+
+const succeeded =
+  view.okCount === 1 ? "1 succeeded" : `All ${view.okCount} succeeded`;
+
 const initialStatus =
   view.errorCount > 0
     ? `${view.okCount} succeeded, ${view.errorCount} ${errorWord}`
     : succeeded;
 ---
 
-<section aria-label={`${view.label} timing comparison`} class="home-wrap pt-10 pb-14 md:pt-12 md:pb-20">
+<section
+  aria-label={`${view.label} timing comparison`}
+  class="home-wrap pt-10 pb-14 md:pt-12 md:pb-20"
+>
   <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
     <div class="flex min-w-0 flex-col gap-5">
-      <p class="type-small m-0 max-w-[110ch] font-mono wrap-anywhere text-ink">{view.inlineCall}</p>
+      <p class="type-small text-ink m-0 max-w-[110ch] font-mono wrap-anywhere">
+        {view.inlineCall}
+      </p>
       <div class="flex flex-wrap items-center gap-3">
         <button
           aria-pressed="false"
-          class="type-small press inline-flex h-11 cursor-pointer items-center gap-2 rounded-[6px] bg-ink px-4 font-medium text-paper hover:bg-[#23262b] md:h-9 md:px-3.5"
+          class="type-small press bg-ink text-paper inline-flex h-11 cursor-pointer items-center gap-2 rounded-[6px] px-4 font-medium hover:bg-[#23262b] md:h-9 md:px-3.5"
           data-replay-toggle
           type="button"
         >
-          <svg aria-hidden="true" data-icon-play height="12" viewBox="0 0 14 14" width="12">
+          <svg
+            aria-hidden="true"
+            data-icon-play
+            height="12"
+            viewBox="0 0 14 14"
+            width="12"
+          >
             <path d="M3 2.5L11 7L3 11.5V2.5Z" fill="currentColor" />
           </svg>
-          <svg aria-hidden="true" data-icon-pause height="12" style="display: none;" viewBox="0 0 14 14" width="12">
+          <svg
+            aria-hidden="true"
+            data-icon-pause
+            height="12"
+            style="display: none"
+            viewBox="0 0 14 14"
+            width="12"
+          >
             <rect fill="currentColor" height="9" width="3" x="3" y="2.5" />
             <rect fill="currentColor" height="9" width="3" x="8" y="2.5" />
           </svg>
@@ -44,56 +66,76 @@ const initialStatus =
 
         <div
           aria-label="Replay speed"
-          class="inline-flex items-center gap-0.5 rounded-[9px] bg-wash p-[3px]"
+          class="bg-wash inline-flex items-center gap-0.5 rounded-[9px] p-[3px]"
           role="group"
         >
           {speeds.map((s) => (
             <button
               aria-pressed={s.value === view.defaultSpeed ? "true" : "false"}
-              class="compare-seg type-small inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[6px] px-3 text-graphite tabular-nums transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 md:h-[30px]"
+              class="compare-seg type-small text-graphite hover:text-ink inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[6px] px-3 tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:h-[30px]"
               data-speed={s.value}
               type="button"
-            >{s.label}</button>
+            >
+              {s.label}
+            </button>
           ))}
         </div>
 
         <button
-          class="type-small press inline-flex h-11 cursor-pointer items-center rounded-[6px] border border-rule bg-paper px-3.5 font-medium text-ink hover:border-rule-strong md:h-9"
+          class="type-small press border-rule bg-paper text-ink hover:border-rule-strong inline-flex h-11 cursor-pointer items-center rounded-[6px] border px-3.5 font-medium md:h-9"
           data-replay-jump
           hidden
           type="button"
-        >Jump to end</button>
+        >
+          Jump to end
+        </button>
       </div>
     </div>
 
     <div class="flex items-baseline gap-4 lg:flex-col lg:items-end lg:gap-1">
-      <span class="type-heading compare-clock text-ink tabular-nums" data-active="false" data-replay-clock>{view.slowestLabel}</span>
-      <span class="type-small text-graphite tabular-nums" data-replay-status>{initialStatus}</span>
+      <span
+        class="type-heading compare-clock text-ink tabular-nums"
+        data-active="false"
+        data-replay-clock
+      >
+        {view.slowestLabel}
+      </span>
+      <span class="type-small text-graphite tabular-nums" data-replay-status>
+        {initialStatus}
+      </span>
     </div>
   </div>
 
-  <div class="mt-8 -mx-3 border-t border-ink md:mt-10">
+  <div class="border-ink -mx-3 mt-8 border-t md:mt-10">
     {/* Desktop column headers with exact percentage-aligned axis ticks */}
-    <div class="hidden h-11 items-center border-b border-rule px-3 lg:flex">
-      <div class="type-small w-[216px] shrink-0 pr-3 text-graphite">Provider</div>
+    <div class="border-rule hidden h-11 items-center border-b px-3 lg:flex">
+      <div class="type-small text-graphite w-[216px] shrink-0 pr-3">
+        Provider
+      </div>
       <div class="relative mr-5 h-[22px] flex-1">
         {view.axisTicks.map((tick) => (
           <span
             class:list={[
-              "type-small absolute top-0 whitespace-nowrap text-graphite tabular-nums",
+              "type-small text-graphite absolute top-0 whitespace-nowrap tabular-nums",
               tick.align === "center" && "-translate-x-1/2",
               tick.align === "right" && "-translate-x-full",
             ]}
             style={`left: ${tick.percent}%;`}
-          >{tick.label}</span>
+          >
+            {tick.label}
+          </span>
         ))}
       </div>
-      <div class="type-small w-[240px] shrink-0 text-graphite">Output</div>
-      <div class="type-small w-[100px] shrink-0 text-right text-graphite">Cost</div>
-      <div class="type-small w-[84px] shrink-0 text-right text-graphite">Time</div>
+      <div class="type-small text-graphite w-[240px] shrink-0">Output</div>
+      <div class="type-small text-graphite w-[100px] shrink-0 text-right">
+        Cost
+      </div>
+      <div class="type-small text-graphite w-[84px] shrink-0 text-right">
+        Time
+      </div>
     </div>
 
-    <div class="divide-y divide-rule border-b border-rule">
+    <div class="divide-rule border-rule divide-y border-b">
       {view.lanes.map((lane) => {
         const selected = lane.ok && lane.id === view.defaultSelectedId;
         const barFill = !lane.ok
@@ -112,23 +154,41 @@ const initialStatus =
         const inner = (
           <>
             <span class="flex items-baseline justify-between lg:w-[216px] lg:shrink-0 lg:flex-col lg:justify-center lg:pr-3">
-              <span class:list={[
-                "compare-lane-name type-body font-medium",
-                !lane.ok ? "text-error-ink" : lane.empty ? "text-graphite" : "text-ink",
-              ]}>{lane.label}</span>
+              <span
+                class:list={[
+                  "compare-lane-name type-body font-medium",
+                  !lane.ok
+                    ? "text-error-ink"
+                    : lane.empty
+                      ? "text-graphite"
+                      : "text-ink",
+                ]}
+              >
+                {lane.label}
+              </span>
               {lane.optionsNote !== undefined && (
-                <span class:list={[
-                  "type-small hidden lg:block",
-                  lane.optionsIsCode === true && "font-mono",
-                  !lane.ok ? "text-error-ink" : "text-graphite",
-                ]}>{lane.optionsNote}</span>
+                <span
+                  class:list={[
+                    "type-small hidden lg:block",
+                    lane.optionsIsCode === true && "font-mono",
+                    !lane.ok ? "text-error-ink" : "text-graphite",
+                  ]}
+                >
+                  {lane.optionsNote}
+                </span>
               )}
               <span
                 class:list={[
                   "compare-lane-time type-small font-medium tabular-nums lg:hidden",
-                  !lane.ok ? "text-error" : lane.empty ? "text-graphite" : "text-ink",
+                  !lane.ok
+                    ? "text-error"
+                    : lane.empty
+                      ? "text-graphite"
+                      : "text-ink",
                 ]}
-              >{lane.durationLabel}</span>
+              >
+                {lane.durationLabel}
+              </span>
             </span>
 
             <span class="relative flex h-5 flex-1 items-center lg:mr-5">
@@ -171,14 +231,20 @@ const initialStatus =
                   ))}
                 </svg>
               ) : (
-                <span class:list={[
-                  "compare-track relative block h-2 w-full overflow-hidden rounded-[2px]",
-                  !lane.ok ? "bg-error-rule" : "bg-wash",
-                ]}>
+                <span
+                  class:list={[
+                    "compare-track relative block h-2 w-full overflow-hidden rounded-[2px]",
+                    !lane.ok ? "bg-error-rule" : "bg-wash",
+                  ]}
+                >
                   <span
                     class:list={[
                       "compare-bar block h-full rounded-[2px]",
-                      !lane.ok ? "bg-error" : lane.empty ? "bg-rule-strong" : "bg-ink",
+                      !lane.ok
+                        ? "bg-error"
+                        : lane.empty
+                          ? "bg-rule-strong"
+                          : "bg-ink",
                     ]}
                     data-bar
                     style={`width: ${lane.barPct}%;`}
@@ -187,41 +253,61 @@ const initialStatus =
               )}
               <span
                 aria-hidden="true"
-                class="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-map-blue opacity-0"
+                class="bg-map-blue pointer-events-none absolute top-0 bottom-0 w-[2px] opacity-0"
                 data-playhead
-                style="left: 0%;"
+                style="left: 0%"
               />
             </span>
 
             <span class="flex items-baseline justify-between gap-2 lg:hidden">
-              <span class:list={[
-                "type-small tabular-nums",
-                !lane.ok ? "font-mono text-error" : "text-graphite",
-              ]}>{lane.outputLabel}</span>
-              <span class="type-small text-graphite tabular-nums">{lane.costLabel}</span>
+              <span
+                class:list={[
+                  "type-small tabular-nums",
+                  !lane.ok ? "text-error font-mono" : "text-graphite",
+                ]}
+              >
+                {lane.outputLabel}
+              </span>
+              <span class="type-small text-graphite tabular-nums">
+                {lane.costLabel}
+              </span>
             </span>
 
             <span
               class:list={[
                 "type-small hidden w-[240px] shrink-0 tabular-nums lg:block",
-                !lane.ok ? "font-mono text-error" : lane.empty ? "text-graphite" : "text-ink",
+                !lane.ok
+                  ? "text-error font-mono"
+                  : lane.empty
+                    ? "text-graphite"
+                    : "text-ink",
               ]}
               data-lane-output
-            >{lane.outputLabel}</span>
+            >
+              {lane.outputLabel}
+            </span>
             <span
               class:list={[
                 "type-small hidden w-[100px] shrink-0 text-right tabular-nums lg:block",
                 !lane.ok ? "text-error-ink" : "text-graphite",
               ]}
               data-lane-cost
-            >{lane.costLabel}</span>
+            >
+              {lane.costLabel}
+            </span>
             <span
               class:list={[
                 "compare-lane-time type-small hidden w-[84px] shrink-0 text-right font-medium tabular-nums lg:block",
-                !lane.ok ? "text-error" : lane.empty ? "text-graphite" : "text-ink",
+                !lane.ok
+                  ? "text-error"
+                  : lane.empty
+                    ? "text-graphite"
+                    : "text-ink",
               ]}
               data-lane-time
-            >{lane.durationLabel}</span>
+            >
+              {lane.durationLabel}
+            </span>
           </>
         );
         return lane.ok ? (
@@ -239,7 +325,9 @@ const initialStatus =
             data-selected={String(selected)}
             data-state="done"
             type="button"
-          >{inner}</button>
+          >
+            {inner}
+          </button>
         ) : (
           <div
             class:list={rowClass}
@@ -253,7 +341,9 @@ const initialStatus =
             data-provider-id={lane.id}
             data-selected="false"
             data-state="error"
-          >{inner}</div>
+          >
+            {inner}
+          </div>
         );
       })}
     </div>
@@ -262,13 +352,17 @@ const initialStatus =
   {view.errorLanes.length > 0 && (
     <div class="mt-4 flex flex-col gap-2">
       {view.errorLanes.map((err) => (
-        <div class="type-small flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[6px] border border-error-rule bg-error-wash px-4 py-3 text-error-ink">
+        <div class="type-small border-error-rule bg-error-wash text-error-ink flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[6px] border px-4 py-3">
           <span class="font-medium">{err.label}</span>
           <span class="font-mono">
-            {err.errorCode}{err.errorStatus !== undefined ? ` (${err.errorStatus})` : ""}
+            {err.errorCode}
+            {err.errorStatus !== undefined ? ` (${err.errorStatus})` : ""}
           </span>
           {err.errorMessage !== undefined && (
-            <span>{err.errorMessage.slice(0, 180)}{err.errorMessage.length > 180 ? "…" : ""}</span>
+            <span>
+              {err.errorMessage.slice(0, 180)}
+              {err.errorMessage.length > 180 ? "…" : ""}
+            </span>
           )}
         </div>
       ))}
@@ -277,18 +371,20 @@ const initialStatus =
 
   <div class="mt-4 flex flex-col gap-1">
     {view.footerLines.map((line) => (
-      <p class="type-small m-0 text-graphite">{line}</p>
+      <p class="type-small text-graphite m-0">{line}</p>
     ))}
-    <p class="type-small m-0 text-graphite tabular-nums">
-      Recorded {RECORDED_META.dateLabel}.{view.hasUnreportedCost && " A dash means the provider didn’t report a cost."}
+    <p class="type-small text-graphite m-0 tabular-nums">
+      Recorded {RECORDED_META.dateLabel}.
+      {view.hasUnreportedCost &&
+        " A dash means the provider didn’t report a cost."}
     </p>
     {view.hasPolls && (
-      <p class="type-small m-0 flex items-center gap-2 text-graphite">
+      <p class="type-small text-graphite m-0 flex items-center gap-2">
         <span
           aria-hidden="true"
-          class="inline-flex h-2 w-6 shrink-0 items-center justify-center rounded-[2px] bg-ink"
+          class="bg-ink inline-flex h-2 w-6 shrink-0 items-center justify-center rounded-[2px]"
         >
-          <span class="h-full w-[2px] bg-paper" />
+          <span class="bg-paper h-full w-[2px]" />
         </span>
         <span>Each break in a bar is one poll of a running job.</span>
       </p>

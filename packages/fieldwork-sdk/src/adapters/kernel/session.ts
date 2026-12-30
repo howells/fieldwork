@@ -30,6 +30,7 @@ export const sessionBody = (o: {
 }) => {
   // Kernel's own stealth proxy, which is what `stealth` alone has always meant.
   const defaultProxy = o.stealth === true ? { mode: "auto" } : undefined;
+
   return {
     challenge_handling:
       o.stealth === undefined ? undefined : { enabled: o.stealth },
@@ -78,16 +79,20 @@ const release = async (
       timeout: RELEASE_TIMEOUT,
     })
   );
+
   if (deleted.ok) {
     return undefined;
   }
+
   const { error } = deleted;
+
   if (!(error instanceof FieldworkError)) {
     return new FieldworkError("ProviderError", String(error), {
       cause: error,
       provider: raw.provider,
     });
   }
+
   return error.status === 404 || error.status === 410 ? undefined : error;
 };
 
@@ -114,6 +119,7 @@ const billedTime = async (
               query: { include_deleted: true },
             })
           );
+
           return body.usage_status === "ready" ? body : undefined;
         },
         finish: (body) => body.usage?.uptime_ms,
@@ -126,6 +132,7 @@ const billedTime = async (
         timeout: BILLED_TIME_WAIT,
       }
     );
+
     return { uptimeMs };
   } catch (error) {
     // runJob's own wait ran out, rather than the call's signal or a 408.
@@ -134,6 +141,7 @@ const billedTime = async (
       error.code === "Timeout" &&
       error.status === undefined &&
       call.signal?.aborted !== true;
+
     return {
       warning: ranOut
         ? `kernel did not report the session's billed time within ${BILLED_TIME_WAIT / 1000} seconds`
@@ -174,6 +182,7 @@ export const inSession = async <T>(
   work: (id: string) => Promise<T>
 ): Promise<SessionRun<T>> => {
   const { provider } = raw;
+
   const created = await raw.request("POST", "/browsers", {
     creates: true,
     ...call,
@@ -187,18 +196,23 @@ export const inSession = async <T>(
       }),
     }),
   });
+
   const id = requireJobId(
     provider,
     z.parse(BrowserResponse, created).session_id
   );
+
   const done = await settle(work(id));
   const unreleased = await release(raw, id, call.retries);
+
   if (!done.ok) {
     const { error } = done;
+
     if (unreleased === undefined) {
       if (!(error instanceof FieldworkError)) {
         throw error;
       }
+
       throw new FieldworkError(error.code, error.message, {
         cause: error.cause,
         jobId: error.jobId,
@@ -209,6 +223,7 @@ export const inSession = async <T>(
         status: error.status,
       });
     }
+
     const message = `${error instanceof Error ? error.message : String(error)}; also ${leakText(id, unreleased)}`;
     throw error instanceof FieldworkError
       ? new FieldworkError(error.code, message, {
@@ -224,9 +239,11 @@ export const inSession = async <T>(
           provider,
         });
   }
+
   const billed =
     unreleased === undefined
       ? await billedTime(raw, id, call)
       : { warning: leakText(id, unreleased) };
+
   return { billed, created, id, value: done.value };
 };

@@ -40,6 +40,7 @@ const openSession = async (
       signal: call.signal,
     })
   );
+
   return { id: requireJobId(provider, session.value.id), session };
 };
 
@@ -58,9 +59,11 @@ const closeSession = async (raw: RawClient, id: string, call: CallOptions) => {
         signal: AbortSignal.timeout(CLOSE_TIMEOUT),
       })
     );
+
     return { closed, failure: undefined };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
+
     return {
       closed: undefined,
       failure: `firecrawl could not close session ${id}, which may still bill: ${reason}. Close it with DELETE /interact/${id}`,
@@ -78,10 +81,12 @@ export const browsing = (
     const seconds = checkAct(o, call.timeout);
     const created = o.session === undefined;
     const keep = o.keepSession ?? !created;
+
     const { id } =
       o.session === undefined
         ? await openSession(raw, o, call)
         : { id: o.session };
+
     try {
       const result = z.parse(
         Execution,
@@ -95,10 +100,13 @@ export const browsing = (
           }
         )
       );
+
       if (keep) {
         return actResult(result, id, {});
       }
+
       const close = await closeSession(raw, id, call);
+
       // A session that would not close is reported with its id, so it can be closed by hand.
       return actResult(
         result,
@@ -110,10 +118,13 @@ export const browsing = (
       if (!created && keep) {
         throw error;
       }
+
       const close = await closeSession(raw, id, call);
+
       if (close.failure === undefined || !(error instanceof FieldworkError)) {
         throw error;
       }
+
       throw new FieldworkError(
         error.code,
         `${error.message}; ${close.failure}`,
@@ -135,6 +146,7 @@ export const browsing = (
     async open(options = {}) {
       const { call, rest: o } = callSettings(options);
       const { session } = await openSession(raw, o, call);
+
       return browserSession(session);
     },
   },

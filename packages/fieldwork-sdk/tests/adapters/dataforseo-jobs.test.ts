@@ -7,6 +7,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -144,10 +145,12 @@ describe("dataforseo adapter: reverseImage", () => {
         task_status: 40_102,
       }),
     });
+
     const out = await resumed.web.reverseImage("https://a.test/ignored.jpg", {
       interval: 1,
       resume: "existing-99",
     });
+
     expect(resumed.calls).toHaveLength(1);
     expect(nth(resumed.calls, 0).url.pathname).toBe(
       "/v3/serp/google/search_by_image/task_get/advanced/existing-99"
@@ -172,6 +175,7 @@ describe("dataforseo adapter: reverseImage", () => {
         }),
       }
     );
+
     await expect(
       failing.web.reverseImage("https://a.test/photo.jpg", { interval: 1 })
     ).rejects.toMatchObject({
@@ -183,6 +187,7 @@ describe("dataforseo adapter: reverseImage", () => {
 
   it("refuses start-only options alongside resume and preserves cause on start failure", async () => {
     const refused = client();
+
     await expect(
       refused.web.reverseImage("https://a.test/x.jpg", {
         country: "GB",
@@ -197,7 +202,9 @@ describe("dataforseo adapter: reverseImage", () => {
       status_message: "Insufficient Funds.",
       tasks: [],
     };
+
     const failedStart = client({ body: startErrorBody });
+
     await expect(
       failedStart.web.reverseImage("https://a.test/x.jpg")
     ).rejects.toMatchObject({
@@ -209,6 +216,7 @@ describe("dataforseo adapter: reverseImage", () => {
 
   it("refuses non-http URLs and invalid priority before sending", async () => {
     const { web, calls } = client();
+
     await expect(web.reverseImage("ftp://a.test/x.jpg")).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -247,6 +255,7 @@ describe("dataforseo adapter: answer, usage & errors", () => {
     const gpt = await web.answer("Framework Laptop 13 ports", {
       forceWebSearch: true,
     });
+
     expect(nth(calls, 0).url.pathname).toBe(
       "/v3/ai_optimization/chat_gpt/llm_scraper/live/advanced"
     );
@@ -294,6 +303,7 @@ describe("dataforseo adapter: answer, usage & errors", () => {
       engine: "gemini",
       language: "de",
     });
+
     expect(nth(calls, 0).url.pathname).toBe(
       "/v3/ai_optimization/gemini/llm_scraper/live/advanced"
     );
@@ -309,15 +319,18 @@ describe("dataforseo adapter: answer, usage & errors", () => {
 
   it("throws ProviderError when LLM scraper returns no markdown or 40102", async () => {
     const empty = client({ body: envelope([{ sources: [] }]) });
+
     await expect(empty.web.answer("question")).rejects.toMatchObject({
       code: "ProviderError",
     });
+
     const noResults = client({
       body: envelope([], {
         task_message: "No Search Results.",
         task_status: 40_102,
       }),
     });
+
     await expect(noResults.web.answer("question")).rejects.toMatchObject({
       code: "ProviderError",
       retryable: false,
@@ -355,6 +368,7 @@ describe("dataforseo adapter: answer, usage & errors", () => {
     });
 
     const usage = await web.usage();
+
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.pathname).toBe("/v3/appendix/user_data");
     expect(usage).toMatchObject({
@@ -402,6 +416,7 @@ describe("dataforseo adapter: answer, usage & errors", () => {
           tasks: [],
         },
       });
+
       await expect(web.search("tile")).rejects.toMatchObject({
         code: expectedCode,
         retryable,

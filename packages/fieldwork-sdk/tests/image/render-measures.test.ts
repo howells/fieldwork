@@ -70,8 +70,10 @@ describe("what a render measures", () => {
     // ABC News: its CDN answers an image URL without width and height with a 100×100 placeholder.
     const own =
       "https://cdn.abc.test/7ddb025a?impolicy=crop&cropW=1920&cropH=1080&width=862&height=485";
+
     const stripped =
       "https://cdn.abc.test/7ddb025a?impolicy=crop&cropW=1920&cropH=1080";
+
     const { web } = kernelRendering({
       rendered: {
         candidates: [shown(own, 1, { height: 405, lcp: true, width: 720 })],

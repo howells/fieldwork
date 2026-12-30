@@ -1,7 +1,7 @@
 ---
 import GuideLayout from "../../../components/guides/layout.astro";
-import Cite from "../../../components/guides/stories/cite.astro";
 import Next from "../../../components/guides/next.astro";
+import Cite from "../../../components/guides/stories/cite.astro";
 import Run from "../../../components/guides/stories/run.astro";
 import { caseById, resultFor } from "../../../lib/benchmark";
 
@@ -13,6 +13,7 @@ const providers = [
 ].map((provider) => {
   const result = resultFor(study, provider.id);
   const hits = result.hits.slice(0, 5);
+
   return {
     ...provider,
     hits,
@@ -35,10 +36,14 @@ for (const hit of results) {
 <GuideLayout name="kew">
   <header class="home-wrap intro">
     <p class="type-note">
-      <span class="font-medium text-map-blue">Kew Gardens search</span>{" "}
-      <span class="text-graphite">Exa and Tavily, one search each on 10 December 2026</span>
+      <span class="text-map-blue font-medium">Kew Gardens search</span>{" "}
+      <span class="text-graphite">
+        Exa and Tavily, one search each on 10 December 2026
+      </span>
     </p>
-    <h1 class="type-guide" style="--guide-phone: 46px">Five links to kew.org from Exa, none from Tavily</h1>
+    <h1 class="type-guide" style="--guide-phone: 46px">
+      Five links to kew.org from Exa, none from Tavily
+    </h1>
     <p class="type-prose">
       <span class="text-graphite">Search query</span>
       <strong class="font-medium">{study.input}</strong>
@@ -51,26 +56,50 @@ for (const hit of results) {
         {providers.map((provider) => (
           <div>
             <p class="type-subhead">{provider.name}</p>
-            <p class="type-note text-graphite">{provider.official} of 5 on kew.org</p>
+            <p class="type-note text-graphite">
+              {provider.official} of 5 on kew.org
+            </p>
           </div>
         ))}
       </div>
-      <img src="/guides/story-kew-leaves-phone.svg" alt="" width="350" height="292" />
+      <img
+        src="/guides/story-kew-leaves-phone.svg"
+        alt=""
+        width="350"
+        height="292"
+      />
     </div>
-    <p class="type-note caption phone text-graphite">Each leaf is one result. Blue marks a link to kew.org.</p>
+    <p class="type-note caption phone text-graphite">
+      Each leaf is one result. Blue marks a link to kew.org.
+    </p>
     <div class="columns">
       {providers.map((provider) => (
         <section aria-labelledby={`${provider.id}-results`}>
           <h2 class="type-subhead" id={`${provider.id}-results`}>
             {provider.name} <span class="phone-inline">results</span>
           </h2>
-          <p class="type-note wide text-graphite">{provider.official} of 5 on kew.org</p>
+          <p class="type-note wide text-graphite">
+            {provider.official} of 5 on kew.org
+          </p>
           <div class="branch">
-            <img class="wide" src={provider.art} alt="" width="320" height="584" />
+            <img
+              class="wide"
+              src={provider.art}
+              alt=""
+              width="320"
+              height="584"
+            />
             <ol>
               {provider.hits.map((hit) => (
                 <li>
-                  <p class:list={["type-prose font-medium", hit.host === study.host && "text-map-blue"]}>{hit.host}</p>
+                  <p
+                    class:list={[
+                      "type-prose font-medium",
+                      hit.host === study.host && "text-map-blue",
+                    ]}
+                  >
+                    {hit.host}
+                  </p>
                   <p class="type-note text-graphite">{hit.title}</p>
                 </li>
               ))}
@@ -84,10 +113,14 @@ for (const hit of results) {
   <div class="guide-wash">
     <div class="home-wrap method type-note">
       <p class="text-graphite">
-        <span class="wide-inline">Each leaf is one result. Blue marks a link to kew.org.</span>
+        <span class="wide-inline">
+          Each leaf is one result. Blue marks a link to kew.org.
+        </span>
         We checked for the official site in the first three results.
       </p>
-      <a class="font-medium" href="/benchmark#method">Read the method</a>
+      <a class="font-medium" href="/benchmark#method">
+        Read the method
+      </a>
     </div>
   </div>
 
@@ -95,28 +128,50 @@ for (const hit of results) {
     <h2 class="type-section">Seven of nine providers put kew.org first</h2>
     <div class="type-prose">
       <p>
-        We tried the same query with nine providers. Tavily returned three links to Visit London and two to London
-        Pass. DataForSEO returned Google redirects, which our check doesn’t follow.
+        We tried the same query with nine providers. Tavily returned three links
+        to Visit London and two to London Pass. DataForSEO returned Google
+        redirects, which our check doesn’t follow.
       </p>
       <p class="text-graphite">
-        The saved results show domains, titles and snippets. Matching titles can lead to different pages. One search
-        can’t tell us why Tavily missed the site or what it would return today.
+        The saved results show domains, titles and snippets. Matching titles can
+        lead to different pages. One search can’t tell us why Tavily missed the
+        site or what it would return today.
       </p>
     </div>
   </section>
 
-  <Run title="Run the same search" file="kew.ts" code={code} keyName="TAVILY_API_KEY" keyOwner="Tavily">
-    Run <code class="font-mono text-ink">node kew.ts</code> with Node 24. Tavily may charge for this search. To try
-    Exa, change tavily to exa throughout and set <code class="font-mono text-ink">EXA_API_KEY</code>.
+  <Run
+    title="Run the same search"
+    file="kew.ts"
+    code={code}
+    keyName="TAVILY_API_KEY"
+    keyOwner="Tavily"
+  >
+    Run <code class="text-ink font-mono">node kew.ts</code> with Node 24. Tavily
+    may charge for this search. To try Exa, change tavily to exa throughout and
+    set <code class="text-ink font-mono">EXA_API_KEY</code>.
   </Run>
 
   <Cite title="Five links to kew.org from Exa, none from Tavily" />
 
   <Next
     links={[
-      { href: "/benchmark?case=s-nav-01", title: "See this search on all nine providers", note: "Every result, with times and errors" },
-      { href: "/benchmark/results.json", title: "Download results (JSON)", note: "The full public scored run, 46 cases", download: true },
-      { href: "/compare/exa-vs-tavily", title: "Exa vs Tavily", note: "Four more official sites, ten topics, speed and price" },
+      {
+        href: "/benchmark?case=s-nav-01",
+        title: "See this search on all nine providers",
+        note: "Every result, with times and errors",
+      },
+      {
+        href: "/benchmark/results.json",
+        title: "Download results (JSON)",
+        note: "The full public scored run, 46 cases",
+        download: true,
+      },
+      {
+        href: "/compare/exa-vs-tavily",
+        title: "Exa vs Tavily",
+        note: "Four more official sites, ten topics, speed and price",
+      },
     ]}
   />
 </GuideLayout>

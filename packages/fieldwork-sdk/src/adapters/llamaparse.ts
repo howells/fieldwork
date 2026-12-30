@@ -98,8 +98,10 @@ export interface LlamaParseOperations {
 }
 
 const provider = "llamaparse";
+
 /** LlamaParse names each page's screenshot `page_<n>.jpg`. */
 const PAGE_IMAGE = /^page_(?<page>\d+)\.jpg$/u;
+
 /** The largest file LlamaParse takes, in megabytes. */
 const MAX_PARSE_MB = 512;
 
@@ -136,6 +138,7 @@ const startParse = async (
       { provider }
     );
   }
+
   if (document.url !== undefined) {
     return await startJob(
       raw,
@@ -151,10 +154,12 @@ const startParse = async (
       (reply) => reply.id
     );
   }
+
   refuseLarger(provider, document, MAX_PARSE_MB);
   const form = new FormData();
   form.set("configuration", JSON.stringify(configuration(o)));
   form.set("file", documentPart(document), document.name);
+
   return await startJob(
     raw,
     "/api/v2/parse/upload",
@@ -175,10 +180,12 @@ const JOB_STATES: JobStates = {
 /** The result once the job has completed, undefined while it runs; throws `JobFailed` when LlamaParse failed or cancelled it. */
 const finished = (id: string, found: JobResultBlock) => {
   const { error_message: message, status } = found.value.job;
+
   const state = jobState(provider, id, JOB_STATES, {
     original: found.original,
     value: status,
   });
+
   if (state === "failed") {
     throw new FieldworkError(
       "JobFailed",
@@ -186,6 +193,7 @@ const finished = (id: string, found: JobResultBlock) => {
       { cause: found.original, provider }
     );
   }
+
   return state === "done" ? found : undefined;
 };
 
@@ -195,6 +203,7 @@ const groundedPages = async (
   options: { fetch?: typeof fetch; signal?: AbortSignal }
 ) => {
   const url = found.value.result_content_metadata.grounded_items.presigned_url;
+
   if (url === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -202,7 +211,9 @@ const groundedPages = async (
       { cause: found.original, provider }
     );
   }
+
   const text = await readSigned(provider, url, options);
+
   return text
     .split("\n")
     .filter((line) => line.trim() !== "")
@@ -231,13 +242,17 @@ const pageImageAddresses = (
   started: boolean
 ) => {
   const addresses = new Map<number, string>();
+
   for (const image of found.value.images_content_metadata.images) {
     const page = PAGE_IMAGE.exec(image.filename ?? "")?.groups?.page;
+
     if (page !== undefined && image.presigned_url !== undefined) {
       addresses.set(Number(page), image.presigned_url);
     }
   }
+
   const asked = started || SPREADSHEET.test(found.value.job.name ?? "");
+
   if (addresses.size === 0 && !asked) {
     throw new FieldworkError(
       "ProviderError",
@@ -245,6 +260,7 @@ const pageImageAddresses = (
       { cause: found.original, provider }
     );
   }
+
   return addresses;
 };
 
@@ -264,22 +280,30 @@ const parsedDocument = async (
       { cause: found.original, provider }
     );
   }
+
   const grounded =
     o.wordBoxes === true ? await groundedPages(found, read) : undefined;
+
   const images =
     o.pageImages === true ? pageImageAddresses(found, id, started) : undefined;
+
   let laidOut;
+
   if (grounded !== undefined) {
     laidOut = grounded.map((row) => z.parse(ItemsPage, row));
   } else if (o.blocks === true) {
     laidOut = found.value.items.pages;
   }
+
   const sizes = laidOut === undefined ? undefined : pageSizes(laidOut);
+
   const pages = found.value.markdown.pages.flatMap((page) => {
     if (page.page_number === undefined) {
       return [];
     }
+
     const image = images?.get(page.page_number);
+
     // Pictures of some pages but not this one is a lost picture, not a format LlamaParse never draws.
     if (images !== undefined && images.size > 0 && image === undefined) {
       throw new FieldworkError(
@@ -288,7 +312,9 @@ const parsedDocument = async (
         { cause: found.original, provider }
       );
     }
+
     const size = sizes?.get(page.page_number);
+
     return [
       compact({
         height: size?.height,
@@ -299,6 +325,7 @@ const parsedDocument = async (
       }),
     ];
   });
+
   return compact({
     blocks: laidOut === undefined ? undefined : documentBlocks(laidOut),
     id,
@@ -323,12 +350,14 @@ const parse = async (
   const blocks = o.blocks === true || o.wordBoxes === true;
   // Set when this call uploads the file, so the job asked for exactly what `o` asks for.
   let started = false;
+
   const expand = [
     "markdown",
     "usage",
     ...(blocks ? ["items"] : []),
     ...(o.pageImages === true ? ["images_content_metadata"] : []),
   ].join(",");
+
   return await runJob(
     provider,
     {
@@ -356,6 +385,7 @@ const parse = async (
         ),
       start: async () => {
         started = true;
+
         return await startParse(raw, document, o, call);
       },
     },

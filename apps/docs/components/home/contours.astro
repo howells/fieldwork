@@ -13,7 +13,10 @@ const { class: className, seed = 0 } = Astro.props;
 
 <canvas
   aria-hidden="true"
-  class:list={["contours pointer-events-none absolute h-[760px] w-[1100px]", className]}
+  class:list={[
+    "contours pointer-events-none absolute h-[760px] w-[1100px]",
+    className,
+  ]}
   data-contours
   data-seed={String(seed)}
 ></canvas>
@@ -28,26 +31,36 @@ const { class: className, seed = 0 } = Astro.props;
 <script>
   import { bindAll } from "../../lib/bind";
   import { reducedMotion } from "../../lib/reveal";
-  import { contourSegments, INTERVAL, landscape, lerpHills, sampleField } from "../../lib/terrain";
+  import {
+    contourSegments,
+    INTERVAL,
+    landscape,
+    lerpHills,
+    sampleField,
+  } from "../../lib/terrain";
   import type { Hill } from "../../lib/terrain";
 
   const LEVELS = 16;
   const POINTER_HEIGHT = 0.5;
   const RESEED_MS = 1400;
 
-  const inOutCubic = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
+  const inOutCubic = (p: number) =>
+    p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
 
   bindAll("[data-contours]", (element) => {
     if (!(element instanceof HTMLCanvasElement)) {
-      throw new Error("the contour map must be a canvas");
+      throw new TypeError("the contour map must be a canvas");
     }
+
     const context = element.getContext("2d");
     // The map sits in a positioned container; the pointer and new seeds
     // arrive there.
     const host = element.parentElement;
+
     if (context === null || host === null) {
       throw new Error("the contour map needs a 2D context and a container");
     }
+
     // Map blue at survey-map strength; every fourth, the index contour, a
     // little firmer.
     const line = "rgb(31 63 209 / 0.14)";
@@ -80,14 +93,21 @@ const { class: className, seed = 0 } = Astro.props;
         time,
         width: width(),
       });
+
       context.clearRect(0, 0, width(), height());
       context.lineWidth = 1;
+
       for (let level = 1; level <= LEVELS; level += 1) {
         context.beginPath();
-        for (const [x1, y1, x2, y2] of contourSegments(field, level * INTERVAL)) {
+
+        for (const [x1, y1, x2, y2] of contourSegments(
+          field,
+          level * INTERVAL
+        )) {
           context.moveTo(x1, y1);
           context.lineTo(x2, y2);
         }
+
         context.strokeStyle = level % 4 === 0 ? index : line;
         context.stroke();
       }
@@ -95,17 +115,21 @@ const { class: className, seed = 0 } = Astro.props;
 
     const tick = (now: number) => {
       frame = 0;
+
       if (reseed !== null) {
         const p = Math.min(1, (now - reseed.began) / RESEED_MS);
         hills = lerpHills(reseed.from, reseed.to, inOutCubic(p));
+
         if (p === 1) {
           reseed = null;
         }
       }
+
       pointer.x += (pointer.tx - pointer.x) * 0.12;
       pointer.y += (pointer.ty - pointer.y) * 0.12;
       pointer.height += (pointer.target - pointer.height) * 0.06;
       draw((now - began) / 1000);
+
       if (visible && !document.hidden) {
         frame = requestAnimationFrame(tick);
       }
@@ -131,16 +155,22 @@ const { class: className, seed = 0 } = Astro.props;
     document.addEventListener("visibilitychange", start);
 
     host.addEventListener("terrain:seed", (event) => {
-      const seed = event instanceof CustomEvent ? Number(event.detail) : Number.NaN;
+      const seed =
+        event instanceof CustomEvent ? Number(event.detail) : Number.NaN;
+
       if (!Number.isInteger(seed)) {
         throw new TypeError("terrain:seed carries the new seed as an integer");
       }
+
       const to = landscape(seed);
+
       if (reducedMotion()) {
         hills = to;
         draw(0);
+
         return;
       }
+
       reseed = { began: performance.now(), from: hills, to };
       start();
     });
@@ -150,10 +180,12 @@ const { class: className, seed = 0 } = Astro.props;
         const box = element.getBoundingClientRect();
         pointer.tx = event.clientX - box.left;
         pointer.ty = event.clientY - box.top;
+
         if (pointer.target === 0) {
           pointer.x = pointer.tx;
           pointer.y = pointer.ty;
         }
+
         pointer.target = POINTER_HEIGHT;
       });
       host.addEventListener("pointerleave", () => {

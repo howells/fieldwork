@@ -41,9 +41,10 @@ const undeclared = SPECS.flatMap((spec) =>
     const offered = new Set(
       offeredFields(spec, provider).map((field) => field.name)
     );
-    return [...new Set(spec.fields.map((field) => field.name))]
-      .filter((name) => !offered.has(name))
-      .map((name) => ({ name, provider, spec }));
+
+    return [...new Set(spec.fields.map((field) => field.name))].flatMap(
+      (name) => (offered.has(name) ? [] : [{ name, provider, spec }])
+    );
   })
 );
 
@@ -54,6 +55,7 @@ describe("the provider lists in the tool specs", () => {
   it("name only providers that have the capability", () => {
     for (const spec of SPECS) {
       const have = providersWith(spec.capability);
+
       for (const field of spec.fields) {
         for (const provider of field.providers ?? []) {
           expect(have, label(spec, field.name, provider)).toContain(provider);
@@ -66,6 +68,7 @@ describe("the provider lists in the tool specs", () => {
     for (const spec of SPECS) {
       for (const provider of providersServing(spec)) {
         const names = offeredFields(spec, provider).map((field) => field.name);
+
         expect(new Set(names).size, `${spec.name} on ${provider}`).toBe(
           names.length
         );
@@ -84,7 +87,9 @@ describe("the provider lists in the tool specs", () => {
         ...baseInput(spec, provider),
         ...companions(spec.name, "maxCharacters", provider),
       };
+
       const base = await requestsFor(provider, spec.name, input);
+
       expect(base.length).toBeGreaterThan(0);
       await expect(
         requestsFor(provider, spec.name, {
@@ -92,9 +97,11 @@ describe("the provider lists in the tool specs", () => {
           maxCharacters: 1000,
         })
       ).resolves.toStrictEqual(base);
+
       const tool = toolsFor(webFor(provider, fakeFetch().fetch), {
         allow: [...EXCLUDED_BY_DEFAULT],
       }).find((candidate) => candidate.name === spec.name);
+
       expect(tool?.inputSchema.properties).toHaveProperty("maxCharacters");
       expect(tool?.outputSchema.properties).toHaveProperty("truncated");
     }
@@ -107,19 +114,24 @@ describe("the provider lists in the tool specs", () => {
         ...baseInput(spec, provider),
         ...companions(spec.name, field.name, provider),
       };
+
       const required =
         isRequired(field, provider) ||
         (spec.capability === "parse" &&
           ["name", "contentBase64"].includes(field.name));
+
       const withField =
         spec.capability === "parse" && field.name === "url"
           ? { url: sample(spec.name, field.name) }
           : { ...base, [field.name]: sample(spec.name, field.name) };
+
       const without = required
         ? { ...base, [field.name]: alternate(spec.name, field.name) }
         : base;
+
       const sent = await requestsFor(provider, spec.name, withField);
       const other = await requestsFor(provider, spec.name, without);
+
       expect(sent.length, `${spec.name} sent nothing`).toBeGreaterThan(0);
       expect(sent, label(spec, field.name, provider)).not.toStrictEqual(other);
     }
@@ -129,9 +141,11 @@ describe("the provider lists in the tool specs", () => {
     "refuse $name on $provider for $spec.name before sending anything",
     async ({ name, provider, spec }) => {
       const { calls, fetch } = fakeFetch();
+
       const tool = toolsFor(webFor(provider, fetch), {
         allow: [...EXCLUDED_BY_DEFAULT],
       }).find((candidate) => candidate.name === spec.name);
+
       expect(tool?.inputSchema.properties).not.toHaveProperty(name);
       await expect(
         tool?.execute({

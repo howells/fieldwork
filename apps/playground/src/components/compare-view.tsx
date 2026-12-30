@@ -21,6 +21,7 @@ import {
 import type { CompareEvent, Fact, ReadOutcome } from "@/lib/events";
 import { FACTS } from "@/lib/events";
 import { count, duration, spendText, usageLabel } from "@/lib/format";
+import { keyed } from "@/lib/keyed";
 import type { ProviderId, ProviderInfo } from "@/lib/providers";
 import { PROVIDER_LABELS, isProviderId, keySource } from "@/lib/providers";
 import type { Task } from "@/lib/tasks";
@@ -82,17 +83,23 @@ const Value = ({
   state: CompareState;
 }) => {
   const read = state.reads.get(provider);
+
   if (read === undefined) {
     return state.done ? <Missing /> : <Pending label="Reading" />;
   }
+
   if (!read.ok) {
     return <Missing />;
   }
+
   const value = factValue(fact, read, state.checked.get(provider));
+
   if (value !== null) {
     return <span>{value}</span>;
   }
+
   const checking = !state.done && state.checked.size === 0;
+
   return checking && fact !== "images" ? (
     <Pending label="Checking" />
   ) : (
@@ -146,25 +153,30 @@ const ColumnHead = ({
   const read = state.reads.get(provider);
   const score = scoreOf(state, provider);
   const checking = !state.done && state.checked.size === 0;
+
   const meta = (() => {
     if (read === undefined) {
       return state.done ? "Didn't finish" : null;
     }
+
     if (!read.ok) {
       return null;
     }
+
     const found =
       score === undefined || checking
         ? undefined
         : `${String(score.caught)} of ${String(score.total)} found`;
+
     return [found, readCost(read)]
       .filter((part) => part !== undefined)
       .join(" · ");
   })();
+
   return (
-    <div
-      className={`${CELL} flex flex-col justify-center gap-0.5 py-2`}
-      role="columnheader"
+    <th
+      className={`${CELL} flex flex-col justify-center gap-0.5 py-2 text-left`}
+      scope="col"
     >
       <div className="flex min-h-6 items-center justify-between gap-2">
         <span className="type-body strong min-w-0 truncate">
@@ -200,12 +212,12 @@ const ColumnHead = ({
           {read.error ?? "The read failed."}
         </span>
       ) : null}
-    </div>
+    </th>
   );
 };
 
 interface AddProviderProps {
-  current: readonly string[];
+  current: ReadonlySet<string>;
   disabled: boolean;
   keys: Readonly<Record<string, string>>;
   onAdd: (provider: ProviderId) => void;
@@ -234,24 +246,28 @@ const AddProvider = ({
         collisionPadding={8}
         sideOffset={6}
       >
-        <Menu.Popup className="rounded-panel border-rule bg-paper shadow-float flex w-[min(260px,calc(100vw-16px))] origin-(--transform-origin) flex-col border p-1 transition-[opacity,scale] duration-150 outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
+        <Menu.Popup className="rounded-panel border-rule bg-paper shadow-float transition-popup flex w-[min(260px,calc(100vw-16px))] origin-(--transform-origin) flex-col border p-1 duration-150 outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
           {providers.map((provider) => {
             const reads = provider.capabilities.read;
-            const keyed = keySource(provider, keys) !== "none";
-            const added = current.includes(provider.id);
+            const hasKey = keySource(provider, keys) !== "none";
+            const added = current.has(provider.id);
+
             const note = (() => {
               if (!reads) {
                 return "Can't read pages";
               }
+
               if (added) {
                 return "Added";
               }
-              return keyed ? "" : "No key";
+
+              return hasKey ? "" : "No key";
             })();
+
             return (
               <Menu.Item
                 className="rounded-control data-disabled:text-muted data-highlighted:bg-wash flex h-11 shrink-0 cursor-default items-center justify-between gap-3 px-2 outline-none sm:h-7"
-                disabled={!reads || !keyed || added}
+                disabled={!reads || !hasKey || added}
                 key={provider.id}
                 onClick={() => {
                   onAdd(provider.id);
@@ -277,7 +293,9 @@ const Returned = ({ read }: { read: ReadOutcome }) => {
       </p>
     );
   }
+
   const excerpts = read.excerpts ?? [];
+
   const blocks =
     (read.markdown ?? "") === ""
       ? excerpts.map((excerpt) => ({
@@ -285,18 +303,20 @@ const Returned = ({ read }: { read: ReadOutcome }) => {
           text: `…${excerpt.trim()}…`,
         }))
       : previewOf(read.markdown ?? "");
+
   if (blocks.length === 0) {
     return <p className="text-muted type-label">No text came back.</p>;
   }
+
   return (
     <div className="flex flex-col gap-2">
-      {blocks.map((block, index) =>
+      {keyed(blocks, (section) => section.text).map(({ item: block, key }) =>
         block.kind === "heading" ? (
-          <h4 className="type-label strong pt-1" key={String(index)}>
+          <h4 className="type-label strong pt-1" key={key}>
             {block.text}
           </h4>
         ) : (
-          <p className="text-graphite type-label" key={String(index)}>
+          <p className="text-graphite type-label" key={key}>
             {block.text}
           </p>
         )
@@ -313,13 +333,16 @@ const ReturnedCell = ({
   state: CompareState;
 }) => {
   const read = state.reads.get(provider);
+
   const content = (() => {
     if (read !== undefined) {
       return <Returned read={read} />;
     }
+
     if (state.done) {
       return <Missing />;
     }
+
     return (
       <div className="flex flex-col gap-2">
         <Pending label="Reading" width="w-full" />
@@ -328,10 +351,11 @@ const ReturnedCell = ({
       </div>
     );
   })();
+
   return (
-    <div className="border-rule min-h-0 min-w-0 overflow-y-auto overscroll-contain border-r px-3 py-2.5">
+    <td className="border-rule min-h-0 min-w-0 overflow-y-auto overscroll-contain border-r px-3 py-2.5">
       {content}
-    </div>
+    </td>
   );
 };
 
@@ -353,93 +377,112 @@ const CompareGrid = ({
   const best = bestOf(state);
   const onPage = factsOnPage(state);
   const canAdd = state.providers.length < MAX_PROVIDERS;
+
   const style: CSSProperties = {
     gridTemplateColumns: `4.5rem repeat(${String(state.providers.length)}, minmax(15rem, 1fr))${canAdd ? " 9.5rem" : ""}`,
     gridTemplateRows: `auto repeat(${String(FACTS.length)}, auto) auto minmax(0, 1fr)`,
   };
+
   const words = (provider: string): string => {
     const read = state.reads.get(provider);
+
     if (read === undefined) {
       return "";
     }
+
     return read.ok ? `${count(read.words)} words` : "Failed";
   };
+
   return (
-    <div
+    <table
       aria-label="Each provider's read of the page"
-      className="grid h-full min-h-0 w-max min-w-full"
-      role="table"
+      className="relative grid h-full min-h-0 w-full min-w-min text-left"
       style={style}
     >
-      <div className={`${RAIL} flex items-end py-2`} role="columnheader">
-        <span className="sr-only">What the page has</span>
-      </div>
-      {state.providers.map((provider) => (
-        <ColumnHead
-          best={provider === best}
-          key={provider}
-          onPrefer={onPrefer}
-          preferred={preferred}
-          provider={provider}
-          state={state}
-        />
-      ))}
-      {canAdd ? (
-        <div
-          className="border-rule flex items-center border-b px-3 py-2"
-          role="columnheader"
-        >
-          <AddProvider
-            current={state.providers}
-            disabled={disabled}
-            keys={keys}
-            onAdd={onAdd}
-            providers={providers}
-          />
-        </div>
-      ) : null}
-      {FACTS.map((fact) => {
-        const nowhere = state.done && !onPage.includes(fact);
-        return (
-          <div className="contents" key={fact} role="row">
-            <div
-              className={`${RAIL} flex items-start py-1.5 ${nowhere ? "text-muted" : ""}`}
-              role="rowheader"
+      <thead className="contents">
+        <tr className="contents">
+          <th className={`${RAIL} flex items-end py-2`} scope="col">
+            <span className="sr-only">What the page has</span>
+          </th>
+          {state.providers.map((provider) => (
+            <ColumnHead
+              best={provider === best}
+              key={provider}
+              onPrefer={onPrefer}
+              preferred={preferred}
+              provider={provider}
+              state={state}
+            />
+          ))}
+          {canAdd ? (
+            <th
+              className="border-rule flex items-center border-b px-3 py-2"
+              scope="col"
             >
-              {FACT_LABELS[fact]}
-            </div>
-            {state.providers.map((provider) => (
-              <div
-                className={`${CELL} figures type-body py-1`}
-                key={provider}
-                role="cell"
+              <AddProvider
+                current={new Set(state.providers)}
+                disabled={disabled}
+                keys={keys}
+                onAdd={onAdd}
+                providers={providers}
+              />
+            </th>
+          ) : null}
+        </tr>
+      </thead>
+      <tbody className="contents">
+        {FACTS.map((fact) => {
+          const nowhere = state.done && !onPage.includes(fact);
+
+          return (
+            <tr className="contents" key={fact}>
+              <th
+                className={`${RAIL} flex items-start py-1.5 text-left ${nowhere ? "text-muted" : ""}`}
+                scope="row"
               >
-                <Value fact={fact} provider={provider} state={state} />
-              </div>
-            ))}
-            {canAdd ? <div className="border-rule border-b" /> : null}
-          </div>
-        );
-      })}
-      <div className={`${RAIL} flex items-center py-1.5`} role="rowheader">
-        Text
-      </div>
-      {state.providers.map((provider) => (
-        <div
-          className={`${CELL} figures text-muted type-label flex items-center py-1.5`}
-          key={provider}
-          role="cell"
-        >
-          {words(provider)}
-        </div>
-      ))}
-      {canAdd ? <div className="border-rule border-b" /> : null}
-      <div className="bg-paper border-rule sticky left-0 z-10 border-r" />
-      {state.providers.map((provider) => (
-        <ReturnedCell key={provider} provider={provider} state={state} />
-      ))}
-      {canAdd ? <div /> : null}
-    </div>
+                {FACT_LABELS[fact]}
+              </th>
+              {state.providers.map((provider) => (
+                <td className={`${CELL} figures type-body py-1`} key={provider}>
+                  <Value fact={fact} provider={provider} state={state} />
+                </td>
+              ))}
+              {canAdd ? (
+                <td aria-hidden="true" className="border-rule border-b" />
+              ) : null}
+            </tr>
+          );
+        })}
+        <tr className="contents">
+          <th className={`${RAIL} flex items-center py-1.5`} scope="row">
+            Text
+          </th>
+          {state.providers.map((provider) => (
+            <td
+              className={`${CELL} figures text-muted type-label flex items-center py-1.5`}
+              key={provider}
+            >
+              {words(provider)}
+            </td>
+          ))}
+          {canAdd ? (
+            <td aria-hidden="true" className="border-rule border-b" />
+          ) : null}
+        </tr>
+        <tr className="contents">
+          <th
+            className="bg-paper border-rule sticky left-0 z-10 border-r"
+            scope="row"
+          >
+            <span className="sr-only">Returned text</span>
+          </th>
+          {state.providers.map((provider) => (
+            <ReturnedCell key={provider} provider={provider} state={state} />
+          ))}
+          {canAdd ? <td aria-hidden="true" /> : null}
+        </tr>
+      </tbody>
+    </table>
   );
 };
 
@@ -458,21 +501,27 @@ interface CompareViewProps {
 /** "Done · 3 reads · 5.0s · $0.003 · 1 credit": the reads and the check, as the providers reported them. */
 const statusOf = (state: CompareState, live: boolean): string => {
   const reads = [...state.reads.values()];
+
   if (state.error !== undefined) {
     return `Failed · ${state.error}`;
   }
+
   if (live) {
     return reads.length < state.providers.length
       ? `Reading · ${String(reads.length)} of ${String(state.providers.length)}`
       : "Checking what each found";
   }
+
   let dollars = state.modelCostUsd;
   let creditsUsed = 0;
+
   for (const read of reads) {
     dollars += read.usage?.costUsd ?? 0;
     creditsUsed += read.usage?.credits ?? 0;
   }
+
   const readWords = `${String(reads.length)} ${reads.length === 1 ? "read" : "reads"}`;
+
   return `Done · ${readWords} · ${duration(state.ms)} · ${spendText(dollars, creditsUsed)}`;
 };
 
@@ -480,6 +529,7 @@ const toneOf = (state: CompareState, live: boolean): Tone => {
   if (state.error !== undefined) {
     return "failed";
   }
+
   return live ? "running" : "done";
 };
 
@@ -498,10 +548,13 @@ export const CompareView = ({
 }: CompareViewProps) => {
   const [showCode, setShowCode] = useState(false);
   const live = liveEvents !== undefined;
+
   const runs = (task.compare ?? []).map((run, index, all) =>
     live && index === all.length - 1 ? { ...run, events: [...liveEvents] } : run
   );
+
   const state = compareStateOf(runs, live);
+
   return (
     <>
       <TaskBar

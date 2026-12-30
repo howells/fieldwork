@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -15,6 +16,7 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
   it("omits a search field of the wrong type and keeps the call working", async () => {
     // An own `toString` of null makes String() throw, so the entry must be read another way.
     const warning: unknown[] = ["slow", 7, { a: 1 }, { toString: null }, null];
+
     const body = {
       creditsUsed: "two",
       data: {
@@ -29,7 +31,9 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
       id: 5,
       warning,
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.results).toStrictEqual([
       { kind: "web", title: "Oak", url: "https://a.test" },
       { kind: "web", url: "" },
@@ -46,6 +50,7 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
 
   it("returns no results for a body that is not an object, and keeps it in raw", async () => {
     const response = await setup({ body: [1, 2] }).search("oak");
+
     expect(response.results).toStrictEqual([]);
     expect(response.raw).toStrictEqual([1, 2]);
   });
@@ -63,7 +68,9 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
         },
       },
     };
+
     const page = await setup({ body }).read("https://a.test");
+
     expect(page).toMatchObject({
       excerpts: ["one"],
       language: "en",
@@ -78,11 +85,13 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
 
   it("keeps each crawled page's own entry in raw", async () => {
     const entry = { markdown: 3, metadata: { sourceURL: "https://a.test/1" } };
+
     const response = await setup(
       { body: { id: 31 } },
       { body: { data: [entry, "bad"], status: "completed", total: "2" } },
       { body: { errors: "none", robotsBlocked: ["https://r.test", 4] } }
     ).crawl("https://a.test");
+
     expect(response.pages.map((page) => page.raw)).toStrictEqual([
       entry,
       "bad",
@@ -107,11 +116,14 @@ describe("firecrawl adapter with a response of the wrong shape", () => {
     const monitor = await setup({
       body: { data: { id: 12, schedule: "daily", targets: ["bad"] } },
     }).monitor.get("m");
+
     expect(monitor.id).toBe("12");
     expect(monitor.watch).toBeUndefined();
+
     const usage = await setup({
       body: { data: { planCredits: "100", remainingCredits: 40 } },
     }).usage();
+
     expect(usage.limit).toBeUndefined();
     expect(usage.remaining).toBe(40);
   });

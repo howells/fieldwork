@@ -13,10 +13,12 @@ import { ACCESS_KEY, request } from "./gateway-helpers.js";
 const fixture = () => {
   const requests: string[] = [];
   const log: GatewayCall[] = [];
+
   const fakeFetch: typeof fetch = async (input, init) => {
     requests.push(
       `${init?.method} ${input instanceof Request ? input.url : new URL(input).href}`
     );
+
     return Response.json(
       init?.method === "POST"
         ? { request_id: "billed-job", status: "pending" }
@@ -32,6 +34,7 @@ const fixture = () => {
           }
     );
   };
+
   const handle = createFieldworkGateway({
     agents: [{ apiKey: ACCESS_KEY, id: "test" }],
     clients: [
@@ -44,6 +47,7 @@ const fixture = () => {
       log.push(entry);
     },
   });
+
   return { handle, log, requests };
 };
 
@@ -55,9 +59,11 @@ const args = {
 describe("oversized completed jobs", () => {
   it("keeps the jobId in HTTP errors and logs, then resumes with a smaller budget", async () => {
     const { handle, log, requests } = fixture();
+
     const refused = await handle(
       request("/api/v1/tools/research_question", args)
     );
+
     expect({
       body: await refused.json(),
       status: refused.status,
@@ -70,6 +76,7 @@ describe("oversized completed jobs", () => {
       jobId: "billed-job",
       outcome: "error",
     });
+
     const resumed = await handle(
       request("/api/v1/tools/research_question", {
         ...args,
@@ -77,6 +84,7 @@ describe("oversized completed jobs", () => {
         resume: "billed-job",
       })
     );
+
     expect(resumed.status).toBe(200);
     await expect(resumed.json()).resolves.toMatchObject({
       result: {
@@ -94,6 +102,7 @@ describe("oversized completed jobs", () => {
   it("keeps the jobId in remote MCP errors and logs, then resumes with a smaller budget", async () => {
     const { handle, log, requests } = fixture();
     const client = new Client({ name: "size-test", version: "1.0.0" });
+
     const transport = new StreamableHTTPClientTransport(
       new URL("https://fieldwork.test/mcp"),
       {
@@ -101,12 +110,15 @@ describe("oversized completed jobs", () => {
         requestInit: { headers: { authorization: `Bearer ${ACCESS_KEY}` } },
       }
     );
+
     try {
       await client.connect(transport);
+
       const refused = await client.callTool({
         arguments: args,
         name: "research_question",
       });
+
       expect(refused).toMatchObject({
         content: [
           {
@@ -121,10 +133,12 @@ describe("oversized completed jobs", () => {
         jobId: "billed-job",
         outcome: "error",
       });
+
       const resumed = await client.callTool({
         arguments: { ...args, maxCharacters: 1000, resume: "billed-job" },
         name: "research_question",
       });
+
       expect(resumed.isError).not.toBe(true);
       expect(resumed.structuredContent).toMatchObject({
         id: "billed-job",

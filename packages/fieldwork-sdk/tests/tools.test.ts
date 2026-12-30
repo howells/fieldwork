@@ -18,15 +18,18 @@ const names = (tools: { name: string }[]) => tools.map((tool) => tool.name);
 
 const specNamed = (name: string): Spec => {
   const found = SPECS.find((spec) => spec.name === name);
+
   if (found === undefined) {
     throw new Error(`no spec named ${name}`);
   }
+
   return found;
 };
 
 /** A firecrawl instance on a fake fetch that answers with the replies in order. */
 const firecrawlWeb = (...replies: Parameters<typeof fakeFetch>) => {
   const { calls, fetch } = fakeFetch(...replies);
+
   return { calls, web: webFor("firecrawl", fetch) };
 };
 
@@ -44,6 +47,7 @@ const ALL_CAPABILITIES = [...EXCLUDED_BY_DEFAULT];
 describe("which tools exist", () => {
   it("makes a tool for each capability the provider offers, leaving out act, browser and monitor", () => {
     const { web } = firecrawlWeb();
+
     expect(EXCLUDED_BY_DEFAULT).toStrictEqual(["act", "browser", "monitor"]);
     expect(names(toolsFor(web))).toStrictEqual([
       "search_web",
@@ -62,6 +66,7 @@ describe("which tools exist", () => {
 
   it("includes the capabilities left out by default when they are allowed", () => {
     const { web } = firecrawlWeb();
+
     expect(names(toolsFor(web, { allow: ALL_CAPABILITIES }))).toStrictEqual([
       "search_web",
       "search_images",
@@ -83,7 +88,9 @@ describe("which tools exist", () => {
       "list_monitor_events",
       "check_usage",
     ]);
+
     const onlyMonitor = names(toolsFor(web, { allow: ["monitor"] }));
+
     expect(onlyMonitor).toContain("create_monitor");
     expect(onlyMonitor).not.toContain("run_browser_script");
     expect(onlyMonitor).not.toContain("open_browser");
@@ -91,6 +98,7 @@ describe("which tools exist", () => {
 
   it("makes only the capabilities named, and adds the allowed ones to them", () => {
     const { web } = firecrawlWeb();
+
     expect(names(toolsFor(web, { capabilities: ["act"] }))).toStrictEqual([
       "run_browser_script",
     ]);
@@ -102,6 +110,7 @@ describe("which tools exist", () => {
   it("makes no tool for a capability the provider lacks, even when it is allowed", () => {
     const web = webFor("tavily", fakeFetch().fetch);
     const allowed = names(toolsFor(web, { allow: ALL_CAPABILITIES }));
+
     expect(allowed).not.toContain("create_monitor");
     expect(allowed).not.toContain("run_browser_script");
     expect(allowed).not.toContain("open_browser");
@@ -109,9 +118,11 @@ describe("which tools exist", () => {
 
   it("names the group method on each group tool", () => {
     const { web } = firecrawlWeb();
+
     const methods = toolsFor(web, { allow: ["browser", "monitor"] })
       .filter((tool) => tool.method !== undefined)
       .map((tool) => `${tool.name}=${tool.capability}.${tool.method}`);
+
     expect(methods).toStrictEqual([
       "open_browser=browser.open",
       "close_browser=browser.close",
@@ -131,6 +142,7 @@ describe("which tools exist", () => {
         search: parallel({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
       }),
     });
+
     expect(
       toolsFor(web, { allow: ["monitor"] }).map((tool) => [
         tool.name,
@@ -149,9 +161,11 @@ describe("which tools exist", () => {
 
   it("has one tool name per spec, in spec order, for a provider with every capability", () => {
     expect(new Set(SPECS.map((spec) => spec.name)).size).toBe(SPECS.length);
+
     const all = toolsFor(fieldwork({ adapter: rich }), {
       allow: ALL_CAPABILITIES,
     });
+
     // find_images runs bestImages, which only named providers serve; see tools/find-images.test.ts.
     expect(names(all)).toStrictEqual(
       SPECS.filter((spec) => spec.operation === undefined).map(
@@ -187,11 +201,13 @@ describe("what each tool says about itself", () => {
       "list_monitor_events",
       "check_usage",
     ];
+
     expect(
       all
         .filter((tool) => tool.annotations.readOnlyHint)
         .map((tool) => tool.name)
     ).toStrictEqual(readOnly);
+
     for (const tool of all.filter((candidate) =>
       readOnly.includes(candidate.name)
     )) {
@@ -237,6 +253,7 @@ describe("what each tool says about itself", () => {
   it("says when to use each tool, and describes every field", () => {
     for (const tool of all) {
       expect(tool.description, tool.name).toMatch(/Use /u);
+
       for (const [field, schema] of Object.entries(
         tool.inputSchema.properties ?? {}
       )) {
@@ -251,12 +268,15 @@ describe("what a tool offers", () => {
     const firecrawlSearch = propertiesOf(
       toolNamed(toolsFor(firecrawlWeb().web), "search_web")
     );
+
     const exaSearch = propertiesOf(
       toolNamed(toolsFor(webFor("exa", fakeFetch().fetch)), "search_web")
     );
+
     const parallelSearch = propertiesOf(
       toolNamed(toolsFor(webFor("parallel", fakeFetch().fetch)), "search_web")
     );
+
     expect(firecrawlSearch).toContain("publishedAfter");
     expect(firecrawlSearch).not.toContain("language");
     expect(exaSearch).toContain("country");
@@ -274,6 +294,7 @@ describe("checking input", () => {
   it("rejects an option the provider does not support before sending anything", async () => {
     const { calls, web } = firecrawlWeb();
     const search = toolNamed(toolsFor(web), "search_web");
+
     await expect(
       search.execute({ language: "en", query: "tiles" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -298,6 +319,7 @@ describe("checking input", () => {
     const { calls, fetch } = fakeFetch();
     const tools = toolsFor(webFor("parallel", fetch));
     const decide = toolNamed(tools, "make_decisions");
+
     await expect(
       decide.execute({
         context: "a quarry",
@@ -328,6 +350,7 @@ describe("checking input", () => {
   it("checks a list of URLs", async () => {
     const { calls, fetch } = fakeFetch();
     const readMany = toolNamed(toolsFor(webFor("exa", fetch)), "read_pages");
+
     await expect(readMany.execute({ urls: [] })).rejects.toMatchObject({
       message: expect.stringContaining("urls needs at least 1 item"),
     });
@@ -341,10 +364,12 @@ describe("checking input", () => {
 
   it("takes the schedule a provider can run, and no other", async () => {
     const { calls, web } = firecrawlWeb({ body: { data: { id: "m1" } } });
+
     const create = toolNamed(
       toolsFor(web, { allow: ["monitor"] }),
       "create_monitor"
     );
+
     await expect(
       create.execute({
         query: "q",
@@ -357,7 +382,9 @@ describe("checking input", () => {
       create.execute({ query: "q", schedule: { every: "fortnight" } })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
     expect(calls).toHaveLength(0);
+
     await create.execute({ query: "q", schedule: { cron: "0 9 * * 1" } });
+
     expect(calls[0]?.body).toMatchObject({
       schedule: { cron: "0 9 * * 1" },
     });
@@ -365,10 +392,12 @@ describe("checking input", () => {
 
   it("refuses a cron schedule where the provider has none", async () => {
     const { calls, fetch } = fakeFetch();
+
     const create = toolNamed(
       toolsFor(webFor("exa", fetch), { allow: ["monitor"] }),
       "create_monitor"
     );
+
     await expect(
       create.execute({
         query: "q",
@@ -385,7 +414,9 @@ describe("calling the capability", () => {
     const { calls, web } = firecrawlWeb({
       body: { id: "b1", success: true },
     });
+
     const readMany = toolNamed(toolsFor(web), "read_pages");
+
     await expect(
       readMany.execute(
         { query: "widths", urls: ["https://a.test/1", "https://a.test/2"] },
@@ -407,15 +438,18 @@ describe("calling the capability", () => {
         decision_id: "d1",
       },
     });
+
     const decide = toolNamed(
       toolsFor(webFor("parallel", fetch)),
       "make_decisions"
     );
+
     const result = await decide.execute({
       context: { stone: "oak" },
       country: "GB",
       questions: { fit: { question: "Is it oak?", type: "yesno" } },
     });
+
     expect(calls[0]?.body).toMatchObject({
       advanced_settings: { location: "GB" },
       questions: { fit: { instructions: "Is it oak?" } },
@@ -428,14 +462,20 @@ describe("calling the capability", () => {
     const { calls, web } = firecrawlWeb({
       body: { data: { markdown: "hello" }, success: true },
     });
+
     const result = await toolNamed(toolsFor(web), "parse_document").execute({
       contentBase64: Buffer.from("hello").toString("base64"),
       name: "sheet.pdf",
     });
+
     expect(result).toMatchObject({ markdown: "hello" });
+
     const form = calls[0]?.body;
+
     expect(form).toBeInstanceOf(FormData);
+
     const file = form instanceof FormData ? form.get("file") : null;
+
     expect(file).toBeInstanceOf(File);
     expect(file instanceof File ? file.name : "").toBe("sheet.pdf");
     expect(file instanceof File ? await file.text() : "").toBe("hello");
@@ -452,7 +492,9 @@ describe("the monitor tools", () => {
       { body: {} },
       { body: { data: { checks: [] } } }
     );
+
     const tools = toolsFor(webFor("firecrawl", fetch), { allow: ["monitor"] });
+
     await expect(
       toolNamed(tools, "get_monitor").execute({ id: "mon_1" })
     ).resolves.toMatchObject({ id: "mon_1" });
@@ -477,10 +519,12 @@ describe("the monitor tools", () => {
 
   it("creates a monitor from the options the provider takes", async () => {
     const { calls, fetch } = fakeFetch({ body: { data: monitor } });
+
     const create = toolNamed(
       toolsFor(webFor("firecrawl", fetch), { allow: ["monitor"] }),
       "create_monitor"
     );
+
     await expect(
       create.execute({
         excludeDomains: ["b.test"],
@@ -497,10 +541,12 @@ describe("the monitor tools", () => {
 describe("the browser and usage tools", () => {
   it("closes a browser by id and confirms it", async () => {
     const { calls, fetch } = fakeFetch({ body: { success: true } });
+
     const close = toolNamed(
       toolsFor(webFor("firecrawl", fetch), { allow: ["browser"] }),
       "close_browser"
     );
+
     await expect(close.execute({ id: "sess_1" })).resolves.toStrictEqual({
       closed: true,
       id: "sess_1",
@@ -513,7 +559,9 @@ describe("the browser and usage tools", () => {
     const { fetch } = fakeFetch({
       body: { account: { plan_credits: 100 }, key: { usage: 10 } },
     });
+
     const usage = toolNamed(toolsFor(webFor("tavily", fetch)), "check_usage");
+
     await expect(usage.execute({})).resolves.not.toHaveProperty("raw");
   });
 
@@ -535,6 +583,7 @@ describe("what a model sees", () => {
     await Promise.all(
       tools.map(async (tool) => {
         const spec = specNamed(tool.name);
+
         return {
           name: tool.name,
           output: spec.output,
@@ -546,6 +595,7 @@ describe("what a model sees", () => {
   it("never includes the provider's response, except as a value the caller or the page owns", async () => {
     for (const { name, result } of await results()) {
       const text = JSON.stringify(result).replaceAll("kept: ", "");
+
       expect(text, name).not.toContain("secret");
       expect(text, name).not.toContain('"raw":{');
     }
@@ -553,9 +603,11 @@ describe("what a model sees", () => {
 
   it("keeps a field called raw inside extracted values, entity data, outputs and script results", async () => {
     const all = await results();
+
     const kept = all
       .filter(({ result }) => JSON.stringify(result).includes('"raw":"kept:'))
       .map(({ name }) => name);
+
     expect(kept).toStrictEqual([
       "extract_values",
       "find_entities",
@@ -608,11 +660,14 @@ describe("what a model sees", () => {
         success: true,
       },
     });
+
     const page = await toolNamed(
       toolsFor(webFor("firecrawl", fetch), { maxCharacters: 1000 }),
       "read_page"
     ).execute({ url: "https://a.test/p" });
+
     const { html, markdown, title } = page;
+
     expect(title).toBe("t".repeat(400));
     expect(isText(markdown) ? markdown : "").toMatch(/^m{800}$/u);
     expect(isText(html) ? html : "").toMatch(

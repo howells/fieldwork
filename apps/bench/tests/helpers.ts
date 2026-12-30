@@ -11,10 +11,12 @@ export const pageResult = (markdown: string): Page => ({
   raw: {},
   url: "https://example.com/story",
 });
+
 export const parseResult = (markdown: string): ParsedDocument => ({
   markdown,
   raw: {},
 });
+
 export const searchResult = (): SearchResponse => ({
   raw: {},
   results: [
@@ -42,9 +44,11 @@ export const requireCase = (
   id: string
 ): BenchCase => {
   const testCase = cases.find((entry) => entry.id === id);
+
   if (testCase === undefined) {
     throw new Error(`Missing test case ${id}`);
   }
+
   return testCase;
 };
 

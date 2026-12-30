@@ -9,6 +9,7 @@ export const ModelSpendSchema = z.object({
   inputTokens: z.number(),
   outputTokens: z.number(),
 });
+
 export type ModelSpend = z.infer<typeof ModelSpendSchema>;
 
 /** Reads the OpenRouter cost out of a response's provider metadata. */

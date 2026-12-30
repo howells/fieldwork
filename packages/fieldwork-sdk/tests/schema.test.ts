@@ -33,8 +33,10 @@ const rejection = async (promise: Promise<unknown>) => {
     if (error instanceof FieldworkError) {
       return error;
     }
+
     throw error;
   }
+
   throw new Error("expected the call to throw");
 };
 
@@ -48,6 +50,7 @@ type Replies = Parameters<typeof fakeFetch>;
 
 const withFirecrawl = (...replies: Replies) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -62,6 +65,7 @@ const firecrawlJson = (json: Fields) => ({
 
 const withExa = (...replies: Replies) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
@@ -97,6 +101,7 @@ const withParallel = (content: Fields) => {
       },
     }
   );
+
   return {
     calls,
     web: fieldwork({
@@ -118,6 +123,7 @@ const withPerplexity = (value: string) => {
       status: "completed",
     },
   });
+
   return {
     calls,
     web: fieldwork({
@@ -153,6 +159,7 @@ describe(checkOutput, () => {
 
   it("returns the schema's own output", async () => {
     const withDefault = z.object({ n: z.number().default(7) });
+
     await expect(
       checkOutput(withDefault, {}, { provider: "p" })
     ).resolves.toStrictEqual({ n: 7 });
@@ -161,6 +168,7 @@ describe(checkOutput, () => {
   it("throws ProviderError, with the job id, when the schema throws instead of reporting issues", async () => {
     // Zod overflows the stack collecting this many issues.
     const output = { a: Array.from({ length: 140_000 }, (_, index) => index) };
+
     await expect(
       checkOutput(z.record(z.string(), z.array(z.string())), output, {
         jobId: "job_1",
@@ -188,6 +196,7 @@ describe(checkOutput, () => {
         { jobId: "job_1", provider: "p" }
       )
     );
+
     expect(error).toMatchObject({
       code: "ProviderError",
       jobId: "job_1",
@@ -205,12 +214,15 @@ describe("firecrawl extract with a Zod schema", () => {
     const { web, calls } = withFirecrawl(
       firecrawlJson({ price: 53.5, title: "Portmore" })
     );
+
     const result = await web.extract(url, { schema: product });
+
     expect(nth(calls, 0).body).toStrictEqual({
       formats: [{ schema: productJson, type: "json" }],
       url,
     });
     expect(result.data).toStrictEqual({ price: 53.5, title: "Portmore" });
+
     expectTypeOf(result.data).toEqualTypeOf<{ price: number; title: string }>();
   });
 
@@ -218,7 +230,9 @@ describe("firecrawl extract with a Zod schema", () => {
     const { web } = withFirecrawl(
       firecrawlJson({ price: "free", title: "Portmore" })
     );
+
     const error = await rejection(web.extract(url, { schema: product }));
+
     expect(error).toMatchObject({
       code: "ProviderError",
       provider: "firecrawl",
@@ -233,23 +247,28 @@ describe("exa research with a Zod schema", () => {
     const { web, calls } = withExa(
       ...exaRun({ price: 53.5, title: "Portmore" })
     );
+
     const run = await web.research("Portmore", {
       interval: 1,
       schema: product,
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       outputSchema: productJson,
       query: "Portmore",
     });
     expect(run.output).toStrictEqual({ price: 53.5, title: "Portmore" });
+
     expectTypeOf(run.output).toEqualTypeOf<{ price: number; title: string }>();
   });
 
   it("throws ProviderError naming the bad path, with the run id", async () => {
     const { web } = withExa(...exaRun({ price: 53.5, title: 9 }));
+
     const error = await rejection(
       web.research("Portmore", { interval: 1, schema: product })
     );
+
     expect(error).toMatchObject({
       code: "ProviderError",
       jobId: "run_1",
@@ -262,9 +281,11 @@ describe("exa research with a Zod schema", () => {
     const answered = withExa({
       body: { answer: { price: "no" }, citations: [] },
     });
+
     const answerError = await rejection(
       answered.web.answer("Price?", { schema: product })
     );
+
     expect(nth(answered.calls, 0).body).toMatchObject({
       outputSchema: productJson,
     });
@@ -278,9 +299,11 @@ describe("exa research with a Zod schema", () => {
         statuses: [],
       },
     });
+
     const extractError = await rejection(
       extracted.web.extract(url, { schema: product })
     );
+
     expect(nth(extracted.calls, 0).body).toMatchObject({
       summary: { schema: productJson },
     });
@@ -292,18 +315,22 @@ describe("parallel extract with a Zod schema", () => {
   it("sends JSON Schema and returns typed data", async () => {
     const { web, calls } = withParallel({ price: 53.5, title: "Portmore" });
     const result = await web.extract(url, { interval: 1, schema: product });
+
     expect(nth(calls, 0).body).toMatchObject({
       task_spec: { output_schema: { json_schema: productJson, type: "json" } },
     });
     expect(result.data).toStrictEqual({ price: 53.5, title: "Portmore" });
+
     expectTypeOf(result.data).toEqualTypeOf<{ price: number; title: string }>();
   });
 
   it("throws ProviderError naming the bad path, with the run id", async () => {
     const { web } = withParallel({ price: [], title: "Portmore" });
+
     const error = await rejection(
       web.extract(url, { interval: 1, schema: product })
     );
+
     expect(error).toMatchObject({
       code: "ProviderError",
       jobId: "trun_1",
@@ -318,28 +345,34 @@ describe("perplexity answer with a Zod schema", () => {
     const { web, calls } = withPerplexity(
       JSON.stringify({ price: 1, title: "Portmore" })
     );
+
     const answer = await web.answer("Price?", { schema: product });
+
     expect(nth(calls, 0).body).toMatchObject({
       response_format: {
         json_schema: { name: "output", schema: productJson },
         type: "json_schema",
       },
     });
+
     expectTypeOf(answer.output).toEqualTypeOf<
       { price: number; title: string } | undefined
     >();
+
     expect(answer.output).toStrictEqual({ price: 1, title: "Portmore" });
   });
 
   it("throws ProviderError naming the bad path", async () => {
     const { web } = withPerplexity(JSON.stringify({ price: 1 }));
     const error = await rejection(web.answer("Price?", { schema: product }));
+
     expect(error.message).toContain("title: ");
   });
 });
 
 describe("inferring T", () => {
   const { fetch } = fakeFetch();
+
   const web = fieldwork({
     adapter: firecrawl({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -347,18 +380,23 @@ describe("inferring T", () => {
   // The calls are never made: the compiler checks the types.
   const infer = async () => {
     const fromZod = await web.extract(url, { schema: product });
+
     expectTypeOf(fromZod.data).toEqualTypeOf<{
       price: number;
       title: string;
     }>();
+
     // A plain JSON Schema checks nothing, so it cannot give the result a type.
     await web.extract<{ price: number }>(url, {
       // @ts-expect-error -- only a Standard Schema types `data`
       schema: plain,
     });
     const fromJson = await web.extract(url, { schema: plain });
+
     expectTypeOf(fromJson.data).toBeUnknown();
+
     const research = await web.research("q", { schema: product });
+
     expectTypeOf(research.output).toEqualTypeOf<{
       price: number;
       title: string;

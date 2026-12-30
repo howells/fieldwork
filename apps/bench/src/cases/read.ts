@@ -17,16 +17,21 @@ const page = (
     text,
     type: "contains",
   }));
+
   for (const text of expected.notContains ?? []) {
     assertions.push({ text, type: "notContains" });
   }
+
   if (expected.hasHeadings === true) {
     assertions.push({ type: "hasHeadings" });
   }
+
   if (expected.minWords !== undefined) {
     assertions.push({ count: expected.minWords, type: "minWords" });
   }
+
   assertions.push({ type: "noBotWall" });
+
   return { archetype, assertions, id, suite: "read", url };
 };
 

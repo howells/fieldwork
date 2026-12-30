@@ -15,11 +15,13 @@ const fields = [
   ["siteName", "Shop"],
   ["sourceUrl", "shop.test/chair"],
 ];
+
 const parsers = [
   ["Reducto", 9],
   ["LlamaParse", 9],
   ["Firecrawl", 2],
 ] as const;
+
 const trains = [
   ["Chur", "09:22", "CHF 42"],
   ["St. Moritz", "11:58", "CHF 78"],
@@ -28,7 +30,10 @@ const trains = [
 ---
 
 {part === "documents" ? (
-  <Band id="images-and-documents" title="Search by image, extract data or parse PDFs">
+  <Band
+    id="images-and-documents"
+    title="Search by image, extract data or parse PDFs"
+  >
     <ol class="list two">
       <Entry
         name="lens"
@@ -38,10 +43,19 @@ const trains = [
         phoneNote="Pass a public image URL to Google Lens through SerpApi."
       >
         <div class="frame lens">
-          <img class="chair" src="/guides/directory-chair.svg" alt="Line drawing of a wooden chair" width="252" height="300" />
+          <img
+            class="chair"
+            src="/guides/directory-chair.svg"
+            alt="Line drawing of a wooden chair"
+            width="252"
+            height="300"
+          />
           <dl class="type-note font-mono">
             {fields.map(([term, value]) => (
-              <div><dt>{term}</dt><dd>{value}</dd></div>
+              <div>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
           </dl>
         </div>
@@ -53,9 +67,20 @@ const trains = [
         note="Look for copies with SerpApi and DataForSEO, then check the pages for a credit."
       >
         <div class="frame photos">
-          <img class="original" src="/guides/directory-photo.svg" alt="Drawing of a lighthouse on a headland above the sea" width="400" height="300" />
+          <img
+            class="original"
+            src="/guides/directory-photo.svg"
+            alt="Drawing of a lighthouse on a headland above the sea"
+            width="400"
+            height="300"
+          />
           <figure>
-            <img src="/guides/directory-photo-crop.svg" alt="The lighthouse cut out of the same drawing" width="144" height="180" />
+            <img
+              src="/guides/directory-photo-crop.svg"
+              alt="The lighthouse cut out of the same drawing"
+              width="144"
+              height="180"
+            />
             <figcaption class="type-note">A cropped copy</figcaption>
           </figure>
         </div>
@@ -68,13 +93,31 @@ const trains = [
         phoneNote="Get named fields from a page, and catch an empty price."
       >
         <table class="fields type-note">
-          <caption class="sr-only">Two fields from one laptop page, by provider</caption>
+          <caption class="sr-only">
+            Two fields from one laptop page, by provider
+          </caption>
           <thead>
-            <tr><td></td><th scope="col" class="font-medium">Exa</th><th scope="col" class="font-medium">Firecrawl</th></tr>
+            <tr>
+              <td></td>
+              <th scope="col" class="font-medium">
+                Exa
+              </th>
+              <th scope="col" class="font-medium">
+                Firecrawl
+              </th>
+            </tr>
           </thead>
           <tbody class="font-mono">
-            <tr><th scope="row">maxMemory</th><td>Up to 96GB DDR5</td><td>Up to 96GB DDR5-5600</td></tr>
-            <tr><th scope="row">startingPrice</th><td class="empty">null</td><td>$849</td></tr>
+            <tr>
+              <th scope="row">maxMemory</th>
+              <td>Up to 96GB DDR5</td>
+              <td>Up to 96GB DDR5-5600</td>
+            </tr>
+            <tr>
+              <th scope="row">startingPrice</th>
+              <td class="empty">null</td>
+              <td>$849</td>
+            </tr>
           </tbody>
         </table>
       </Entry>
@@ -89,7 +132,9 @@ const trains = [
             <li>
               <span class="font-medium">{parser}</span>
               <span class="boxes" aria-hidden="true">
-                {Array.from({ length: 9 }, (_, index) => <i class:list={[index < located && "found"]}></i>)}
+                {Array.from({ length: 9 }, (_, index) => (
+                  <i class:list={[index < located && "found"]}></i>
+                ))}
               </span>
               <span class="count">{located} of 9 located</span>
             </li>
@@ -99,7 +144,12 @@ const trains = [
     </ol>
   </Band>
 ) : (
-  <Band id="results" title="See what one test returned" tone="selected" link={{ href: "/benchmark", label: "See all scores" }}>
+  <Band
+    id="results"
+    title="See what one test returned"
+    tone="selected"
+    link={{ href: "/benchmark", label: "See all scores" }}
+  >
     <ol class="list three">
       <Entry
         name="kew"
@@ -107,7 +157,13 @@ const trains = [
         title="Five links to kew.org from Exa, none from Tavily"
         note="One search on nine providers. Seven put kew.org first."
       >
-        <img class="art" src="/guides/directory-leaves.svg" alt="Drawing of a stem with five leaves" width="384" height="216" />
+        <img
+          class="art"
+          src="/guides/directory-leaves.svg"
+          alt="Drawing of a stem with five leaves"
+          width="384"
+          height="216"
+        />
       </Entry>
       <Entry
         name="bread"
@@ -116,7 +172,13 @@ const trains = [
         note="One page read by six providers. Four had every ingredient."
       >
         <figure class="bread type-note font-medium">
-          <img class="art" src="/guides/directory-bread.svg" alt="Four ingredients drawn to scale: flour, water, salt and yeast" width="384" height="216" />
+          <img
+            class="art"
+            src="/guides/directory-bread.svg"
+            alt="Four ingredients drawn to scale: flour, water, salt and yeast"
+            width="384"
+            height="216"
+          />
           <figcaption aria-hidden="true">
             <span class="flour">flour</span>
             <span class="water">water</span>
@@ -133,15 +195,23 @@ const trains = [
       >
         <div class="timetable">
           <table class="type-prose">
-            <caption class="sr-only">Fictional rail timetable, with 11:58 boxed</caption>
+            <caption class="sr-only">
+              Fictional rail timetable, with 11:58 boxed
+            </caption>
             <thead>
-              <tr><th scope="col">Destination</th><th scope="col">Arrives</th><th scope="col">Fare</th></tr>
+              <tr>
+                <th scope="col">Destination</th>
+                <th scope="col">Arrives</th>
+                <th scope="col">Fare</th>
+              </tr>
             </thead>
             <tbody>
               {trains.map(([destination, arrives, fare]) => (
                 <tr class:list={[arrives === "11:58" && "picked"]}>
                   <td>{destination}</td>
-                  <td><span>{arrives}</span></td>
+                  <td>
+                    <span>{arrives}</span>
+                  </td>
                   <td>{fare}</td>
                 </tr>
               ))}
@@ -275,10 +345,23 @@ const trains = [
     position: absolute;
     translate: -50% -50%;
   }
-  .flour { left: 20.8%; top: 50.9%; }
-  .water { left: 61.5%; top: 50.9%; }
-  .salt { left: 84.4%; top: 37%; color: var(--color-ink); }
-  .yeast { left: 95.3%; top: 37%; }
+  .flour {
+    left: 20.8%;
+    top: 50.9%;
+  }
+  .water {
+    left: 61.5%;
+    top: 50.9%;
+  }
+  .salt {
+    left: 84.4%;
+    top: 37%;
+    color: var(--color-ink);
+  }
+  .yeast {
+    left: 95.3%;
+    top: 37%;
+  }
   .timetable {
     overflow-x: auto;
     aspect-ratio: 384 / 216;

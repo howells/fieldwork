@@ -6,6 +6,7 @@
 import type { Routes } from "./routing";
 
 export const TILE_URL = "https://www.toppstiles.co.uk/metro/metro-white-tile";
+
 export const SOFA_URL =
   "https://www.kinstore.co.uk/products/hay-mags-sofa-3-seater-combination-1";
 

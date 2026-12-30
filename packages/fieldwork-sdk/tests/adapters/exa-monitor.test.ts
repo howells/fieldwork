@@ -9,6 +9,7 @@ const url =
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
@@ -32,6 +33,7 @@ describe("exa monitor", () => {
 
   it("creates a monitor and maps the schedule to an interval", async () => {
     const { web, calls } = client({ body: created, status: 201 });
+
     const info = await web.monitor.create({
       content: true,
       includeDomains: ["a.test"],
@@ -44,6 +46,7 @@ describe("exa monitor", () => {
       webhookEvents: ["monitor.run.completed"],
       webhookUrl: "https://hooks.test/exa",
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/monitors");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -85,6 +88,7 @@ describe("exa monitor", () => {
       schedule,
       webhookUrl: "https://hooks.test/exa",
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       trigger: { period, type: "interval" },
     });
@@ -96,11 +100,13 @@ describe("exa monitor", () => {
       query: "q",
       webhookUrl: "https://hooks.test/exa",
     });
+
     expect(nth(calls, 0).body).not.toHaveProperty("trigger");
   });
 
   it("refuses a schedule Exa cannot express", async () => {
     const { web, calls } = client();
+
     const create = async (schedule: Record<string, string> | string) =>
       await web.monitor.create({
         query: "q",
@@ -108,6 +114,7 @@ describe("exa monitor", () => {
         schedule,
         webhookUrl: "https://hooks.test/exa",
       });
+
     await expect(create({ cron: "0 9 * * *" })).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -127,6 +134,7 @@ describe("exa monitor", () => {
     const { web, calls } = client({ body: created }, { body: created });
     const info = await web.monitor.get("mon_1");
     await web.monitor.delete("mon_1");
+
     expect(info.id).toBe("mon_1");
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
@@ -138,7 +146,9 @@ describe("exa monitor", () => {
       { body: { data: [created], hasMore: true, nextCursor: "c1" } },
       { body: { data: [{ ...created, id: "mon_2" }], hasMore: false } }
     );
+
     const monitors = await web.monitor.list();
+
     expect(monitors.map((item) => item.id)).toStrictEqual(["mon_1", "mon_2"]);
     expect(nth(calls, 0).url.searchParams.get("limit")).toBe("100");
     expect(nth(calls, 0).url.searchParams.has("cursor")).toBe(false);
@@ -182,10 +192,12 @@ describe("exa monitor", () => {
         nextCursor: "c2",
       },
     });
+
     const events = await web.monitor.events("mon_1", {
       cursor: "c1",
       limit: 3,
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/monitors/mon_1/runs");
     expect(nth(calls, 0).url.searchParams.get("cursor")).toBe("c1");
     expect(nth(calls, 0).url.searchParams.get("limit")).toBe("3");
@@ -205,6 +217,7 @@ describe("exa monitor", () => {
   it("has no next cursor on the last page", async () => {
     const { web } = client({ body: { data: [], hasMore: false } });
     const events = await web.monitor.events("mon_1");
+
     expect(events.next).toBeUndefined();
   });
 });

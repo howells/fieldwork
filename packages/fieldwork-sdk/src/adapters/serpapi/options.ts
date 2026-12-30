@@ -387,6 +387,7 @@ export const googleCountry = (
   value: string | undefined
 ): string | undefined => {
   const code = value?.toLowerCase();
+
   return code === "gb" ? "uk" : code;
 };
 
@@ -401,9 +402,11 @@ export const isoDate = (
   if (value === undefined) {
     return undefined;
   }
+
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) {
     throw invalidRequest(provider, `${name} must be YYYY-MM-DD`);
   }
+
   return value;
 };
 
@@ -422,6 +425,7 @@ export const usDate = (
   value: string | undefined
 ): string | undefined => {
   const [year, month, day] = isoDate(name, value)?.split("-") ?? [];
+
   return year === undefined
     ? undefined
     : `${Number(month)}/${Number(day)}/${year}`;
@@ -437,12 +441,14 @@ export const bounded = (
   if (value === undefined) {
     return undefined;
   }
+
   if (!Number.isInteger(value) || value < min || value > max) {
     throw invalidRequest(
       provider,
       `${engine} limit must be a whole number from ${min} to ${max}`
     );
   }
+
   return value;
 };
 
@@ -458,14 +464,18 @@ const recencyCode = (o: SerpApiSearchFields): string | undefined =>
 export const googleTbs = (o: SerpApiSearchFields): string | undefined => {
   refuseTogether(provider, o, "recency", "publishedAfter");
   refuseTogether(provider, o, "recency", "publishedBefore");
+
   if (o.recency !== undefined) {
     return `qdr:${recencyCode(o)}`;
   }
+
   const after = usDate("publishedAfter", o.publishedAfter);
   const before = usDate("publishedBefore", o.publishedBefore);
+
   if (after === undefined && before === undefined) {
     return undefined;
   }
+
   return [
     "cdr:1",
     after === undefined ? undefined : `cd_min:${after}`,
@@ -484,30 +494,36 @@ export const duckDuckGoFilter = (
 ): string | undefined => {
   refuseTogether(provider, o, "recency", "publishedAfter");
   refuseTogether(provider, o, "recency", "publishedBefore");
+
   if (o.recency === "hour") {
     throw invalidRequest(
       provider,
       "duckduckgo has no hour window; use day, week, month or year"
     );
   }
+
   if (o.recency !== undefined) {
     return recencyCode(o);
   }
+
   if (o.publishedAfter === undefined && o.publishedBefore === undefined) {
     return undefined;
   }
+
   if (o.publishedAfter === undefined || o.publishedBefore === undefined) {
     throw invalidRequest(
       provider,
       "duckduckgo filters a date range by both ends: pass publishedAfter and publishedBefore together"
     );
   }
+
   return `${isoDate("publishedAfter", o.publishedAfter)}..${isoDate("publishedBefore", o.publishedBefore)}`;
 };
 
 /** Google Patents' `after` or `before` value: `publication:YYYYMMDD`. */
 export const patentDate = (name: string, value: string | undefined) => {
   const date = compactDate(name, value);
+
   return date === undefined ? undefined : `publication:${date}`;
 };
 
@@ -520,25 +536,30 @@ export const mapsOrigin = (o: SerpApiSearchFields) => {
   refuseTogether(provider, o, "location", "latitude");
   refuseTogether(provider, o, "location", "longitude");
   const coordinates = o.latitude !== undefined || o.longitude !== undefined;
+
   if (coordinates && (o.latitude === undefined || o.longitude === undefined)) {
     throw invalidRequest(
       provider,
       "google_maps needs latitude and longitude together"
     );
   }
+
   const origin = coordinates || o.location !== undefined;
+
   if (origin && o.zoom === undefined) {
     throw invalidRequest(
       provider,
       "google_maps needs zoom with location or latitude and longitude"
     );
   }
+
   if (!origin && o.zoom !== undefined) {
     throw invalidRequest(
       provider,
       "google_maps zoom needs location or latitude and longitude"
     );
   }
+
   return {
     lat: o.latitude,
     location: o.location,

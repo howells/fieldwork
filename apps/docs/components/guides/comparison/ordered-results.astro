@@ -9,17 +9,23 @@ interface Props {
 }
 
 const { study, providers, timeline } = Astro.props;
+
 const results = providers.map((name) => {
   const result = resultFor(study, name);
+
   if (result.ms === null) {
     throw new Error(`No timing for ${name} in ${study.id}`);
   }
+
   return { ...result, ms: result.ms };
 });
-const matches = (host: string) => host === study.host || host.endsWith(`.${study.host}`);
+
+const matches = (host: string) =>
+  host === study.host || host.endsWith(`.${study.host}`);
 ---
+
 <div class:list={[timeline ? "timeline" : "guide-grid recipes"]}>
-  {results.map(result => (
+  {results.map((result) => (
     <section>
       <header>
         <h3 class="type-prose font-medium">{label(result.provider)}</h3>
@@ -28,7 +34,7 @@ const matches = (host: string) => host === study.host || host.endsWith(`.${study
       <ol>
         {result.hits.slice(0, 5).map((hit, rank) => (
           <li class:list={[matches(hit.host) && "match"]}>
-            <span class="type-note font-medium">{rank+1}</span>
+            <span class="type-note font-medium">{rank + 1}</span>
             <span class="host type-legend">{hit.host}</span>
             <span class="title type-note text-graphite">{hit.title}</span>
           </li>
@@ -38,17 +44,39 @@ const matches = (host: string) => host === study.host || host.endsWith(`.${study
   ))}
 </div>
 <div class="guide-grid note type-note">
-  <p class="text-graphite"><slot /></p>
-  <a href={`/benchmark?case=${study.id}`}>See the saved results from all nine providers</a>
+  <p class="text-graphite">
+    <slot />
+  </p>
+  <a href={`/benchmark?case=${study.id}`}>
+    See the saved results from all nine providers
+  </a>
 </div>
 
 <style>
-  header { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 14px; }
-  ol { padding: 0; list-style: none; }
-  .match .host { color: var(--color-map-blue); }
-  .note { margin-top: 36px; gap: 12px; }
-  .note a { justify-self: start; align-self: start; }
-  .recipes header { border-bottom: 1px solid var(--color-ink); }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 14px;
+  }
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  .match .host {
+    color: var(--color-map-blue);
+  }
+  .note {
+    margin-top: 36px;
+    gap: 12px;
+  }
+  .note a {
+    justify-self: start;
+    align-self: start;
+  }
+  .recipes header {
+    border-bottom: 1px solid var(--color-ink);
+  }
   .recipes li {
     display: grid;
     align-items: baseline;
@@ -57,41 +85,117 @@ const matches = (host: string) => host === study.host || host.endsWith(`.${study
     border-bottom: 1px solid var(--color-rule);
     padding-block: 18px;
   }
-  .recipes li:nth-child(3) { border-color: var(--color-map-blue); }
-  .host { --diagram-size: clamp(22px, 2vw, 28px); overflow-wrap: anywhere; }
-  .recipes li:first-child .host { --diagram-size: clamp(30px, 8.4vw, 64px); }
-  .recipes .title { grid-column: 2; overflow-wrap: anywhere; }
-  .timeline { display: grid; gap: 48px; }
-  .timeline header { border-bottom: 1px solid var(--color-ink); margin-bottom: 32px; }
-  .timeline li { position: relative; padding: 0 0 36px 40px; margin-left: 7px; }
+  .recipes li:nth-child(3) {
+    border-color: var(--color-map-blue);
+  }
+  .host {
+    --diagram-size: clamp(22px, 2vw, 28px);
+    overflow-wrap: anywhere;
+  }
+  .recipes li:first-child .host {
+    --diagram-size: clamp(30px, 8.4vw, 64px);
+  }
+  .recipes .title {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+  .timeline {
+    display: grid;
+    gap: 48px;
+  }
+  .timeline header {
+    border-bottom: 1px solid var(--color-ink);
+    margin-bottom: 32px;
+  }
+  .timeline li {
+    position: relative;
+    padding: 0 0 36px 40px;
+    margin-left: 7px;
+  }
   .timeline li:not(:last-child)::before {
-    content: ""; position: absolute; top: 10px; left: 0;
-    width: 1px; height: 100%; background: var(--color-rule-strong);
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 1px;
+    height: 100%;
+    background: var(--color-rule-strong);
   }
-  .timeline li:nth-child(-n+2)::before { background: var(--color-map-blue); }
+  .timeline li:nth-child(-n + 2)::before {
+    background: var(--color-map-blue);
+  }
   .timeline li::after {
-    content: ""; position: absolute; top: 6px; left: -7px;
-    width: 14px; height: 14px; border: 1px solid var(--color-ink); border-radius: 50%; background: white;
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: -7px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    background: white;
   }
-  .timeline .match::after { background: var(--color-map-blue); border-color: var(--color-map-blue); }
-  .timeline li span { display: block; }
-  .timeline .host { margin-block: 6px; }
+  .timeline .match::after {
+    background: var(--color-map-blue);
+    border-color: var(--color-map-blue);
+  }
+  .timeline li span {
+    display: block;
+  }
+  .timeline .host {
+    margin-block: 6px;
+  }
   @media (width >= 48rem) {
-    .note { gap: 64px; }
-    .recipes li:first-child .host { --diagram-size: min(4vw, 64px); }
-    .timeline header { margin: 0; padding-bottom: 28px; border: 0; }
-    .timeline ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .timeline li { padding: 30px clamp(10px, 2vw, 32px) 0 0; margin: 0; }
-    .timeline li:not(:last-child)::before { height: 1px; width: 100%; top: 0; }
-    .timeline li::after { top: -7px; left: 0; }
-    .timeline li:last-child { padding-right: 0; }
-    .timeline .host { --diagram-size: clamp(17px, 1.72vw, 25px); }
-    .timeline { gap: 76px; }
+    .note {
+      gap: 64px;
+    }
+    .recipes li:first-child .host {
+      --diagram-size: min(4vw, 64px);
+    }
+    .timeline header {
+      margin: 0;
+      padding-bottom: 28px;
+      border: 0;
+    }
+    .timeline ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .timeline li {
+      padding: 30px clamp(10px, 2vw, 32px) 0 0;
+      margin: 0;
+    }
+    .timeline li:not(:last-child)::before {
+      height: 1px;
+      width: 100%;
+      top: 0;
+    }
+    .timeline li::after {
+      top: -7px;
+      left: 0;
+    }
+    .timeline li:last-child {
+      padding-right: 0;
+    }
+    .timeline .host {
+      --diagram-size: clamp(17px, 1.72vw, 25px);
+    }
+    .timeline {
+      gap: 76px;
+    }
   }
   @media (width >= 68rem) {
-    .recipes li:not(:first-child) { grid-template-columns: 24px 36% minmax(0, 1fr); }
-    .recipes li:not(:first-child) .title { grid-column: 3; }
-    .recipes li:first-child { padding-block: 28px; }
-    .recipes li:first-child .title { margin-bottom: 12px; }
+    .recipes li:not(:first-child) {
+      grid-template-columns: 24px 36% minmax(0, 1fr);
+    }
+    .recipes li:not(:first-child) .title {
+      grid-column: 3;
+    }
+    .recipes li:first-child {
+      padding-block: 28px;
+    }
+    .recipes li:first-child .title {
+      margin-bottom: 12px;
+    }
   }
 </style>

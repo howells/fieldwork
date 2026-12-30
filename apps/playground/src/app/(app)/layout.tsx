@@ -11,6 +11,7 @@ const AppLayout = async ({ children }: { children: ReactNode }) => {
   // Which provider can do what, and which keys the server holds, are read on
   // the server from the SDK; the keys themselves never leave the server.
   await connection();
+
   return <Playground providers={providerCatalogue()}>{children}</Playground>;
 };
 

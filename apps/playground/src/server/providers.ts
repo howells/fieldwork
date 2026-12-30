@@ -68,11 +68,13 @@ const CAPABILITY_PROBE = { apiKey: "capabilities-only" };
 const hasServerKey = (id: ProviderId): boolean => {
   try {
     FACTORIES[id]({});
+
     return true;
   } catch (error) {
     if (error instanceof FieldworkError && error.code === "Unauthorized") {
       return false;
     }
+
     throw error;
   }
 };
@@ -95,14 +97,17 @@ export const usableKeys = (
   browserKeys: BrowserKeys
 ): Map<ProviderId, string | undefined> => {
   const usable = new Map<ProviderId, string | undefined>();
+
   for (const provider of providerCatalogue()) {
     const key = (browserKeys[provider.id] ?? "").trim();
+
     if (key !== "") {
       usable.set(provider.id, key);
     } else if (provider.serverKey) {
       usable.set(provider.id, undefined);
     }
   }
+
   return usable;
 };
 
@@ -126,16 +131,20 @@ export const routedWeb = (
     new Set(keys.keys()),
     preferences
   );
+
   const adapters = new Map<ProviderId, AnyAdapter>();
   const adapterRoutes: AdapterRoutes = {};
+
   for (const capability of CAPABILITIES) {
     const id = routes[capability];
+
     if (id !== undefined) {
       const adapter = adapters.get(id) ?? adapterFor(id, keys.get(id));
       adapters.set(id, adapter);
       adapterRoutes[capability] = adapter;
     }
   }
+
   return {
     routes,
     web: fieldwork({ adapter: runtimeRouter(adapterRoutes) }),
@@ -150,6 +159,7 @@ export const READ_PROVIDERS = [
   "browserbase",
   "kernel",
 ] as const;
+
 export type ReadProvider = (typeof READ_PROVIDERS)[number];
 
 export const isReadProvider = (id: ProviderId): id is ReadProvider =>
@@ -159,26 +169,32 @@ const READERS: Readonly<Record<ReadProvider, (option: KeyOption) => ReadPage>> =
   {
     browserbase: (option) => {
       const web = fieldwork({ adapter: browserbase(option) });
+
       return async (url, options) => await web.read(url, options);
     },
     exa: (option) => {
       const web = fieldwork({ adapter: exa(option) });
+
       return async (url, options) => await web.read(url, options);
     },
     firecrawl: (option) => {
       const web = fieldwork({ adapter: firecrawl(option) });
+
       return async (url, options) => await web.read(url, options);
     },
     kernel: (option) => {
       const web = fieldwork({ adapter: kernel(option) });
+
       return async (url, options) => await web.read(url, options);
     },
     parallel: (option) => {
       const web = fieldwork({ adapter: parallel(option) });
+
       return async (url, options) => await web.read(url, options);
     },
     tavily: (option) => {
       const web = fieldwork({ adapter: tavily(option) });
+
       return async (url, options) => await web.read(url, options);
     },
   };
@@ -189,6 +205,7 @@ export const readerFor = (
 ): ReadPage => READERS[id](keyOption(key));
 
 export const MONITOR_PROVIDERS = ["exa", "firecrawl", "parallel"] as const;
+
 export type MonitorProvider = (typeof MONITOR_PROVIDERS)[number];
 
 export const isMonitorProvider = (id: ProviderId): id is MonitorProvider =>

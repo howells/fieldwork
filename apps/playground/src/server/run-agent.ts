@@ -20,6 +20,7 @@ import { logSpend } from "./spend-log";
 
 /** Sequential model calls one run may make; each tool round is one. */
 const MAX_STEPS = 10;
+
 /** Per model call. Reasoning models spend part of this thinking, so it leaves room for the answer too. */
 const MAX_OUTPUT_TOKENS = 4000;
 const RUN_TIMEOUT_MS = 300_000;
@@ -59,11 +60,13 @@ interface ToolCallPayload {
 
 const onToolCall = (state: RunState, payload: ToolCallPayload): void => {
   const entry = state.directory.get(payload.toolName);
+
   const call: Call = {
     capability: entry?.capability ?? payload.toolName,
     provider: entry?.provider ?? "unknown",
     started: performance.now(),
   };
+
   state.calls.set(payload.toolCallId, call);
   state.emit({
     capability: call.capability,
@@ -90,6 +93,7 @@ const onToolResult = async (
   const call = state.calls.get(payload.toolCallId);
   const ms = elapsed(call);
   const refused = RefusedSchema.safeParse(payload.result);
+
   if (refused.success) {
     state.emit({
       id: payload.toolCallId,
@@ -97,8 +101,10 @@ const onToolResult = async (
       ms,
       type: "call-error",
     });
+
     return;
   }
+
   if (payload.isError === true) {
     state.emit({
       ...describeError(CaughtSchema.parse(payload.result)),
@@ -106,8 +112,10 @@ const onToolResult = async (
       ms,
       type: "call-error",
     });
+
     return;
   }
+
   const usage = UsageOfSchema.parse(payload.result);
   state.emit({
     id: payload.toolCallId,
@@ -155,6 +163,7 @@ const onStepFinish = async (
     ),
     ...TokenCountsSchema.parse(payload.output.usage),
   };
+
   state.emit({ ...spend, type: "model" });
   await logSpend({ capability: "model", provider: state.model, ...spend });
 };
@@ -165,16 +174,19 @@ export const runAgent = async (
   signal: AbortSignal
 ): Promise<void> => {
   const started = performance.now();
+
   const { routes, web } = routedWeb(
     usableKeys(request.keys),
     request.preferences
   );
+
   const state: RunState = {
     calls: new Map(),
     directory: toolDirectory(web),
     emit,
     model: request.model,
   };
+
   emit({ model: request.model, routes, type: "start" });
 
   const output = await mastra
@@ -190,6 +202,7 @@ export const runAgent = async (
     });
 
   let reason = "stop";
+
   for await (const chunk of output.fullStream) {
     if (chunk.type === "text-delta") {
       emit({ text: chunk.payload.text, type: "text" });
@@ -207,5 +220,6 @@ export const runAgent = async (
       throw CaughtSchema.parse(chunk.payload.error);
     }
   }
+
   emit({ ms: Math.round(performance.now() - started), reason, type: "done" });
 };

@@ -177,8 +177,10 @@ const liveCall = async (
     ...call,
     body: [compact(payload)],
   });
+
   const body = z.parse(EnvelopeResponse, response);
   const { task, warnings } = requireTask(body, response, allowNoResults);
+
   return { body, response, task, warnings };
 };
 
@@ -190,6 +192,7 @@ const searching = (
     const { call, rest: o } = callSettings(options);
     onlyAllowed("google_images", o, IMAGE_ALLOWED);
     checkDeviceOs(o);
+
     const { body, response, task, warnings } = await liveCall(
       raw,
       "/v3/serp/google/images/live/advanced",
@@ -204,7 +207,9 @@ const searching = (
       },
       call
     );
+
     const parsed = imageResults(task.result[0]);
+
     return compact({
       meta: taskMeta(body, task, [...warnings, ...parsed.warnings]),
       raw: response,
@@ -216,13 +221,16 @@ const searching = (
     const { call, rest } = callSettings(options);
     const { engine = "google", ...chosen } = rest;
     const o: DataForSeoSearchFields = chosen;
+
     if (!Object.hasOwn(SEARCH_SPECS, engine)) {
       throw invalidRequest(provider, `does not offer the engine "${engine}"`);
     }
+
     const spec = SEARCH_SPECS[engine];
     onlyAllowed(engine, o, spec.allowed);
     checkDeviceOs(o);
     checkPoisonedResults(o);
+
     const { body, response, task, warnings } = await liveCall(
       raw,
       spec.path,
@@ -241,7 +249,9 @@ const searching = (
       },
       call
     );
+
     const [first] = task.result;
+
     return compact({
       answer: engine === "google" ? aiOverviewText(first) : undefined,
       meta: taskMeta(body, task, warnings),
@@ -269,11 +279,15 @@ const checkReverseImage = async (
     `/v3/serp/google/search_by_image/task_get/advanced/${segment(id)}`,
     request
   );
+
   const body = z.parse(EnvelopeResponse, response);
+
   if (body.status_code !== OK_STATUS) {
     throw statusError(body.status_code, body.status_message, response);
   }
+
   const [task] = body.tasks;
+
   if (task === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -281,20 +295,26 @@ const checkReverseImage = async (
       { cause: response, jobId: id, provider }
     );
   }
+
   const code = task.status_code;
+
   const terminal =
     code === OK_STATUS ||
     code === NO_RESULTS_STATUS ||
     code === PARTIAL_RESULTS_STATUS;
+
   if (!terminal && (code === undefined || !RUNNING_STATUS_CODES.has(code))) {
     throw statusError(code, task.status_message, response);
   }
+
   let warnings: string[] = [];
+
   if (code === NO_RESULTS_STATUS) {
     warnings = [task.status_message ?? "No search results."];
   } else if (code === PARTIAL_RESULTS_STATUS) {
     warnings = [task.status_message ?? "Task completed with partial results."];
   }
+
   return terminal ? { body, response, task, warnings } : undefined;
 };
 
@@ -308,11 +328,15 @@ const startReverseImage = async (
     "/v3/serp/google/search_by_image/task_post",
     { ...call, body: startPayload, creates: true }
   );
+
   const body = z.parse(EnvelopeResponse, response);
+
   if (body.status_code !== OK_STATUS) {
     throw statusError(body.status_code, body.status_message, response);
   }
+
   const [task] = body.tasks;
+
   if (
     task !== undefined &&
     task.status_code !== undefined &&
@@ -321,6 +345,7 @@ const startReverseImage = async (
   ) {
     throw statusError(task.status_code, task.status_message, response);
   }
+
   return requireJobId(
     provider,
     task?.id ?? { original: response, value: undefined }
@@ -334,6 +359,7 @@ const matching = (
   async reverseImage(imageUrl, options = {}) {
     const { call, rest } = callSettings(options);
     const { interval, priority, resume, ...locationAndLanguage } = rest;
+
     if (resume === undefined) {
       if (
         !URL.canParse(imageUrl) ||
@@ -341,6 +367,7 @@ const matching = (
       ) {
         throw invalidRequest(provider, "imageUrl must be an http or https URL");
       }
+
       if (priority !== undefined && priority !== 1 && priority !== 2) {
         throw invalidRequest(provider, "priority must be 1 or 2");
       }
@@ -351,6 +378,7 @@ const matching = (
         []
       );
     }
+
     const startPayload =
       resume === undefined
         ? [
@@ -389,15 +417,18 @@ const answering = (raw: RawClient): Pick<DataForSeoOperations, "answer"> => ({
   async answer(question, options = {}) {
     const { call, rest } = callSettings(options);
     const { engine = "chatgpt", ...chosen } = rest;
+
     if (!Object.hasOwn(ANSWER_SPECS, engine)) {
       throw invalidRequest(
         provider,
         `does not offer the answer engine "${engine}"`
       );
     }
+
     const spec = ANSWER_SPECS[engine];
     const o: DataForSeoAnswerFields = chosen;
     onlyAllowed(engine, o, spec.allowed);
+
     const { body, response, task, warnings } = await liveCall(
       raw,
       spec.path,
@@ -410,8 +441,10 @@ const answering = (raw: RawClient): Pick<DataForSeoOperations, "answer"> => ({
       call,
       false
     );
+
     const [first] = task.result;
     const answer = first?.markdown?.trim();
+
     if (answer === undefined || answer === "") {
       throw new FieldworkError(
         "ProviderError",
@@ -419,6 +452,7 @@ const answering = (raw: RawClient): Pick<DataForSeoOperations, "answer"> => ({
         { cause: response, provider }
       );
     }
+
     return compact({
       answer,
       citations: answerCitations(first?.sources ?? []),
@@ -434,6 +468,7 @@ const accounting = (raw: RawClient): Pick<DataForSeoOperations, "usage"> => ({
     const { call } = callSettings(options);
     const response = await raw.request("GET", "/v3/appendix/user_data", call);
     const body = z.parse(UserDataResponse, response);
+
     return usageFromUserData(body, response);
   },
 });
@@ -448,6 +483,7 @@ const accounting = (raw: RawClient): Pick<DataForSeoOperations, "usage"> => ({
 export const dataforseo = (config: DataForSeoConfig = {}) => {
   const key = requireKey(provider, config.apiKey, "DATAFORSEO_API_KEY");
   const credentials = Buffer.from(key, "utf-8").toString("base64");
+
   const raw = createRawClient({
     baseUrl: config.baseUrl ?? "https://api.dataforseo.com",
     fetch: config.fetch,

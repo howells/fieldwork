@@ -31,11 +31,13 @@ import type { TaskResultBlock, TaskRunBlock } from "./response.js";
 // and src/resources/beta/findall.ts). `action_required` waits on something
 // Fieldwork cannot do, so it never finishes on its own.
 const RUNNING = ["queued", "running", "cancelling"];
+
 const TASK_STATES: JobStates = {
   done: ["completed"],
   failed: ["failed", "cancelled", "action_required"],
   running: RUNNING,
 };
+
 // A failed or cancelled FindAll run still has the candidates it found.
 const FINDALL_STATES: JobStates = {
   done: ["completed", "failed", "cancelled"],
@@ -52,10 +54,13 @@ export const stoppedRun = (id: string, entry: TaskRunBlock): FieldworkError => {
   const run = entry.value;
   const status = run.status ?? "unknown";
   const reason = run.error.message;
+
   const warnings = run.warnings
     .map((item) => item.message)
     .filter((item): item is string => item !== undefined);
+
   let message: string;
+
   if (status === "action_required") {
     message = `parallel task run ${id} stopped with status action_required: it is waiting for an action Fieldwork cannot take, so it will not finish on its own. Open the run in the Parallel console to see what it needs`;
   } else if (status === "cancelled") {
@@ -63,9 +68,11 @@ export const stoppedRun = (id: string, entry: TaskRunBlock): FieldworkError => {
   } else {
     message = `parallel task run ${id} failed: ${reason ?? "no reason given"}`;
   }
+
   if (warnings.length > 0) {
     message += ` (${warnings.join("; ")})`;
   }
+
   return new FieldworkError("JobFailed", message, {
     cause: entry.original,
     provider,
@@ -93,10 +100,12 @@ export const taskResult = async (
         TaskRun,
         await raw.request("GET", `/v1/tasks/runs/${segment(id)}`, request)
       );
+
       if (run.value.status === "failed" || run.value.status === "cancelled") {
         throw stoppedRun(id, run);
       }
     }
+
     throw error;
   }
 };
@@ -121,13 +130,16 @@ export const runTask = async <Result>(
           TaskRun,
           await raw.request("GET", `/v1/tasks/runs/${segment(id)}`, request)
         );
+
         const state = jobState(provider, id, TASK_STATES, {
           original: run.original,
           value: run.value.status,
         });
+
         if (state === "failed") {
           throw stoppedRun(id, run);
         }
+
         return state === "done"
           ? await taskResult(raw, id, request)
           : undefined;
@@ -137,6 +149,7 @@ export const runTask = async <Result>(
           original: result.original,
           value: result.value.output.content,
         });
+
         return await finish(result, id);
       },
       start: async () =>
@@ -183,6 +196,7 @@ export const startFindAll = async <T>(
     FindAllStart,
     (reply) => reply.findall_id
   );
+
   if (o.schema) {
     try {
       await raw.request("POST", `/v1beta/findall/runs/${segment(id)}/enrich`, {
@@ -197,6 +211,7 @@ export const startFindAll = async <T>(
       throw withJob(error, id);
     }
   }
+
   return id;
 };
 
@@ -214,10 +229,12 @@ export const findAllResult = async (
     FindAllRun,
     await raw.request("GET", `/v1beta/findall/runs/${segment(id)}`, request)
   );
+
   const state = jobState(provider, id, FINDALL_STATES, {
     original: run.original,
     value: run.value.status.status,
   });
+
   if (state === "failed") {
     throw new FieldworkError(
       "JobFailed",
@@ -225,6 +242,7 @@ export const findAllResult = async (
       { cause: run.original, provider }
     );
   }
+
   return state === "done"
     ? z.parse(
         FindAllResult,

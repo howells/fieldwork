@@ -71,6 +71,7 @@ export const createMatrix = ({ providers, rows }: MatrixData) => {
       sortFn: "basic",
     }),
   ]);
+
   return constructTable({
     columns,
     data: rows,

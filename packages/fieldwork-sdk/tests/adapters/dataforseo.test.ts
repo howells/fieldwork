@@ -7,6 +7,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -59,6 +60,7 @@ describe("dataforseo adapter: auth & search", () => {
     });
 
     const call = nth(calls, 0);
+
     expect(call.method).toBe("POST");
     expect(call.url.href).toBe(
       "https://api.dataforseo.com/v3/serp/google/organic/live/advanced"
@@ -87,6 +89,7 @@ describe("dataforseo adapter: auth & search", () => {
       publishedAfter: "2026-01-05",
       publishedBefore: "2026-03-31",
     });
+
     expect(nth(calls, 0).body).toStrictEqual([
       {
         keyword: "tile",
@@ -130,6 +133,7 @@ describe("dataforseo adapter: auth & search", () => {
     });
 
     const response = await web.search("terrazzo");
+
     expect(response.answer).toBe("Terrazzo is chips set in cement.");
     expect(response.results).toStrictEqual([
       {
@@ -172,6 +176,7 @@ describe("dataforseo adapter: auth & search", () => {
       engine: "google_news",
       location: "London,England,United Kingdom",
     });
+
     expect(nth(calls, 0).url.pathname).toBe(
       "/v3/serp/google/news/live/advanced"
     );
@@ -214,6 +219,7 @@ describe("dataforseo adapter: auth & search", () => {
       engine: "bing",
       locationCode: 2826,
     });
+
     expect(nth(calls, 0).url.pathname).toBe(
       "/v3/serp/bing/organic/live/advanced"
     );
@@ -235,7 +241,9 @@ describe("dataforseo adapter: auth & search", () => {
         task_status: 40_102,
       }),
     });
+
     const response = await web.search("zzzzqqqq");
+
     expect(response.results).toStrictEqual([]);
     expect(response.meta?.warnings).toStrictEqual(["No Search Results."]);
   });
@@ -262,7 +270,9 @@ describe("dataforseo adapter: auth & search", () => {
         }
       ),
     });
+
     const response = await web.search("tile");
+
     expect(response.results).toHaveLength(1);
     expect(response.meta?.warnings).toStrictEqual([
       "Task completed with partial results.",
@@ -271,6 +281,7 @@ describe("dataforseo adapter: auth & search", () => {
 
   it("refuses conflicting location and date options before sending", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("tile", { country: "US", location: "New York" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -288,6 +299,7 @@ describe("dataforseo adapter: auth & search", () => {
 
   it("refuses mismatched device/os, out-of-range depth and bad engine options", async () => {
     const { web, calls } = client();
+
     await expect(
       web.search("tile", { device: "desktop", os: "ios" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -306,6 +318,7 @@ describe("dataforseo adapter: auth & search", () => {
 
   it("refuses resolvePoisonedResults where DataForSEO has none", async () => {
     const { web, calls } = client();
+
     await expect(
       // @ts-expect-error resolvePoisonedResults is not an option of the bing engine
       web.search("tile", { engine: "bing", resolvePoisonedResults: true })
@@ -357,6 +370,7 @@ describe("dataforseo adapter: images", () => {
       country: "US",
       depth: 5,
     });
+
     expect(nth(calls, 0).url.pathname).toBe(
       "/v3/serp/google/images/live/advanced"
     );
@@ -384,6 +398,7 @@ describe("dataforseo adapter: images", () => {
 
   it("refuses Google Images depth above 200 before sending", async () => {
     const { web, calls } = client();
+
     await expect(web.images("tile", { depth: 201 })).rejects.toMatchObject({
       code: "InvalidRequest",
     });

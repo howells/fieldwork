@@ -98,20 +98,26 @@ export const annotateRawLines = (
   if (rawPreview === undefined || rawPreview === "") {
     return [];
   }
+
   const map = MAPPED_KEYS[capability];
   const allLines = rawPreview.split("\n");
   const clipped = allLines.length > MAX_RAW_PREVIEW_LINES;
   const visible = clipped ? allLines.slice(0, MAX_RAW_PREVIEW_LINES) : allLines;
+
   const annotated = visible.map((line) => {
     const match = /^\s*"(?<key>[^"]+)"\s*:/u.exec(line);
     const key = match?.groups?.key;
     const mappedTo = key === undefined ? undefined : map[key];
+
     return mappedTo === undefined ? { text: line } : { mappedTo, text: line };
   });
+
   const lastText = annotated.at(-1)?.text ?? "";
+
   if (clipped && !lastText.startsWith("…")) {
     const trailer = rawBytesLabel === "" ? "…" : `… (${rawBytesLabel} total)`;
     annotated.push({ text: trailer });
   }
+
   return annotated;
 };

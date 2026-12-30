@@ -15,40 +15,97 @@ const features = [
   ["Read a page", "No", "No"],
 ];
 ---
+
 <section class="home-wrap features">
-  <h2 class="type-section">Both search images. Only DataForSEO answers questions.</h2>
+  <h2 class="type-section">
+    Both search images. Only DataForSEO answers questions.
+  </h2>
   <table role="table" class="type-prose">
     <thead role="rowgroup">
       <tr role="row">
-        <th scope="col" class="type-note text-graphite" role="columnheader">In Fieldwork SDK 0.16.0</th>
-        <th scope="col" class="font-medium" role="columnheader">SerpApi</th>
-        <th scope="col" class="font-medium" role="columnheader">DataForSEO</th>
+        <th scope="col" class="type-note text-graphite" role="columnheader">
+          In Fieldwork SDK 0.16.0
+        </th>
+        <th scope="col" class="font-medium" role="columnheader">
+          SerpApi
+        </th>
+        <th scope="col" class="font-medium" role="columnheader">
+          DataForSEO
+        </th>
       </tr>
     </thead>
     <tbody role="rowgroup">
       {features.map(([what, left, right]) => (
-        <tr role="row"><th scope="row" class="font-medium" role="rowheader">{what}</th>
-          <td role="cell">{left}</td><td role="cell">{right}</td></tr>
+        <tr role="row">
+          <th scope="row" class="font-medium" role="rowheader">
+            {what}
+          </th>
+          <td role="cell">{left}</td>
+          <td role="cell">{right}</td>
+        </tr>
       ))}
     </tbody>
   </table>
-  <p class="type-body text-graphite">To read the pages you find, add Exa, Firecrawl, Parallel or Tavily.</p>
+  <p class="type-body text-graphite">
+    To read the pages you find, add Exa, Firecrawl, Parallel or Tavily.
+  </p>
 </section>
 <style>
-  .features { padding-top: clamp(56px, 7vw, 104px); }
-  h2 { max-width: 24ch; }
-  table { border-collapse: collapse; width: 100%; margin-block: 40px 24px; }
-  th, td { vertical-align: top; text-align: left; }
-  th { width: 40%; }
-  th + th, td { width: 30%; }
-  th:not(:last-child), td:not(:last-child) { padding-right: 32px; }
-  tr { border-bottom: 1px solid var(--color-rule-strong); }
-  thead tr { border-color: var(--color-ink); }
-  td, th { padding-block: 18px; }
+  .features {
+    padding-top: clamp(56px, 7vw, 104px);
+  }
+  h2 {
+    max-width: 24ch;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-block: 40px 24px;
+  }
+  th,
+  td {
+    vertical-align: top;
+    text-align: left;
+  }
+  th {
+    width: 40%;
+  }
+  th + th,
+  td {
+    width: 30%;
+  }
+  th:not(:last-child),
+  td:not(:last-child) {
+    padding-right: 32px;
+  }
+  tr {
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+  thead tr {
+    border-color: var(--color-ink);
+  }
+  td,
+  th {
+    padding-block: 18px;
+  }
   @media (width < 48rem) {
-    table, thead, tbody { display: block; }
-    tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-block: 14px; }
-    tr :is(th, td):nth-child(n) { width: auto; padding: 0; }
-    th:first-child { grid-column: 1 / -1; }
+    table,
+    thead,
+    tbody {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      padding-block: 14px;
+    }
+    tr :is(th, td):nth-child(n) {
+      width: auto;
+      padding: 0;
+    }
+    th:first-child {
+      grid-column: 1 / -1;
+    }
   }
 </style>

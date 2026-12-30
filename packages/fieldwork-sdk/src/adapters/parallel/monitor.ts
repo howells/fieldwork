@@ -31,12 +31,14 @@ const checkMonitor = (o: CreateOptions) => {
       "monitors search the web for a query and cannot watch a list of URLs; restrict a query with includeDomains, which accepts domain/path prefixes"
     );
   }
+
   if (o.taskRunId === undefined && o.query === undefined) {
     throw invalidRequest(
       provider,
       "a parallel monitor needs a query or a taskRunId"
     );
   }
+
   if (o.taskRunId !== undefined) {
     for (const name of [
       "query",
@@ -50,6 +52,7 @@ const checkMonitor = (o: CreateOptions) => {
       refuseTogether(provider, o, "taskRunId", name);
     }
   }
+
   if (o.webhookEvents && (o.webhookUrl === undefined || o.webhookUrl === "")) {
     throw invalidRequest(provider, "webhookEvents needs a webhookUrl");
   }
@@ -101,11 +104,14 @@ const listMonitors = async (
       query: { cursor, limit: 100 },
     })
   );
+
   const monitors = page.monitors.map((entry) => monitorInfo(entry));
   const next = page.next_cursor;
+
   if (next === undefined || seen.has(next)) {
     return monitors;
   }
+
   return [
     ...monitors,
     ...(await listMonitors(raw, call, next, new Set([...seen, next]))),
@@ -119,11 +125,13 @@ export const parallelMonitor = (
   async create(options) {
     const { call, rest: o } = callSettings(options);
     checkMonitor(o);
+
     const response = await raw.request("POST", "/v1/monitors", {
       creates: true,
       ...call,
       body: monitorBody(o),
     });
+
     return monitorInfo(z.parse(MonitorEntry, response));
   },
 
@@ -133,6 +141,7 @@ export const parallelMonitor = (
 
   async events(id, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request(
       "GET",
       `/v1/monitors/${segment(id)}/events`,
@@ -146,7 +155,9 @@ export const parallelMonitor = (
         },
       }
     );
+
     const page = z.parse(EventsPage, response);
+
     return compact({
       events: page.events.map((entry) => monitorEvent(entry)),
       next: page.next_cursor,
@@ -165,6 +176,7 @@ export const parallelMonitor = (
 
   async list(options = {}) {
     const { call } = callSettings(options);
+
     return await listMonitors(raw, call, undefined, new Set());
   },
 });

@@ -241,12 +241,15 @@ export const countryLocationCode = (
   if (country === undefined) {
     return undefined;
   }
+
   const code = COUNTRY_MAP.get(country.toUpperCase());
+
   if (code === undefined) {
     throw invalidRequest(
       provider,
       `does not recognize country "${country}"; pass an ISO 3166-1 alpha-2 code such as "US" or "GB", or use location / locationCode`
     );
   }
+
   return code;
 };

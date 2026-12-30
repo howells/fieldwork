@@ -16,10 +16,12 @@ import { useStored } from "@/lib/storage";
 
 const KeysSchema = z.record(z.string(), z.string());
 const ModelSchema = z.string().refine((id) => MODEL_IDS.includes(id));
+
 const PreferencesSchema = z.partialRecord(
   z.enum(CAPABILITIES),
   z.enum(PROVIDER_IDS)
 );
+
 const StoppedSchema = z.array(z.string());
 
 const NO_KEYS: Record<string, string> = {};
@@ -28,16 +30,19 @@ const NONE_STOPPED: string[] = [];
 
 export const useSettings = (providers: readonly ProviderInfo[]) => {
   const [keys, setKeys] = useStored("fieldwork.keys", KeysSchema, NO_KEYS);
+
   const [model, setModel] = useStored(
     "fieldwork.model",
     ModelSchema,
     DEFAULT_MODEL
   );
+
   const [storedPreferences, setPreferences] = useStored(
     "fieldwork.preferences",
     PreferencesSchema,
     NO_PREFERENCES
   );
+
   const [stopped, setStopped] = useStored(
     "fieldwork.stopped-monitors",
     StoppedSchema,
@@ -47,20 +52,23 @@ export const useSettings = (providers: readonly ProviderInfo[]) => {
   const keyed = useMemo(
     () =>
       new Set<ProviderId>(
-        providers
-          .filter((provider) => keySource(provider, keys) !== "none")
-          .map((provider) => provider.id)
+        providers.flatMap((provider) =>
+          keySource(provider, keys) === "none" ? [] : [provider.id]
+        )
       ),
     [keys, providers]
   );
+
   const preferences = useMemo(
     () => usablePreferences(providers, keyed, storedPreferences),
     [keyed, providers, storedPreferences]
   );
+
   const routes: Routes = useMemo(
     () => routesFor(providers, keyed, preferences),
     [keyed, preferences, providers]
   );
+
   const browserKeys = useMemo(
     () =>
       Object.fromEntries(
@@ -72,8 +80,10 @@ export const useSettings = (providers: readonly ProviderInfo[]) => {
   const setKey = useCallback(
     (provider: ProviderId, value: string) => {
       const others = Object.entries(keys).filter(([id]) => id !== provider);
+
       const next: [string, string][] =
         value.trim() === "" ? others : [...others, [provider, value.trim()]];
+
       setKeys(Object.fromEntries(next));
     },
     [keys, setKeys]

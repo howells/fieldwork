@@ -28,11 +28,14 @@ const listMonitors = async (
       query: { cursor, limit: 100 },
     })
   );
+
   const monitors = page.data.map((entry) => monitorInfo(entry));
   const next = page.nextCursor;
+
   if (page.hasMore !== true || next === undefined || seen.has(next)) {
     return monitors;
   }
+
   return [
     ...monitors,
     ...(await listMonitors(raw, call, next, new Set([...seen, next]))),
@@ -44,6 +47,7 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
   async create(options) {
     const { call, rest: o } = callSettings(options);
     const every = period(o.schedule);
+
     const body = compact({
       metadata: o.metadata,
       name: o.name,
@@ -59,6 +63,7 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
         every === undefined ? undefined : { period: every, type: "interval" },
       webhook: compact({ events: o.webhookEvents, url: o.webhookUrl }),
     });
+
     return monitorInfo(
       z.parse(
         MonitorEntry,
@@ -78,11 +83,14 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
 
   async events(id, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request("GET", `/monitors/${segment(id)}/runs`, {
       ...call,
       query: { cursor: o.cursor, limit: o.limit },
     });
+
     const page = z.parse(RunsPage, response);
+
     return compact({
       events: page.data.map((entry) => monitorEvent(entry)),
       next: page.hasMore === true ? page.nextCursor : undefined,
@@ -92,6 +100,7 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
 
   async get(id, options = {}) {
     const { call } = callSettings(options);
+
     return monitorInfo(
       z.parse(
         MonitorEntry,
@@ -102,6 +111,7 @@ export const exaMonitor = (raw: RawClient): ExaMonitor => ({
 
   async list(options = {}) {
     const { call } = callSettings(options);
+
     return await listMonitors(raw, call, undefined, new Set());
   },
 });

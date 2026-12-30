@@ -14,33 +14,78 @@ const callouts = [
 
 <header class="hero">
   <div class="board">
-    <img class="contours" src="/guides/image-contours.svg" alt="" width="1100" height="760" />
+    <img
+      class="contours"
+      src="/guides/image-contours.svg"
+      alt=""
+      width="1100"
+      height="760"
+    />
     <div class="intro">
-      <h1 class="type-guide" style="--guide-size: min(102px, 7.08vw); --guide-phone: 48px">
-        Google Lens API <br />in TypeScript
+      <h1
+        class="type-guide"
+        style="--guide-size: min(102px, 7.08vw); --guide-phone: 48px"
+      >
+        Google Lens API <br />
+        in TypeScript
       </h1>
-      <p class="lead type-lead">Give SerpApi a public image URL. Google Lens finds pages that show the picture.</p>
-      <a class="jump type-small font-medium" href="#code">Jump to the code</a>
+      <p class="lead type-lead">
+        Give SerpApi a public image URL. Google Lens finds pages that show the
+        picture.
+      </p>
+      <a class="jump type-small font-medium" href="#code">
+        Jump to the code
+      </a>
     </div>
 
     <div class="send">
       <p class="send-title type-diagram font-medium">You send</p>
       <div class="thumb">
-        <img src="/guides/image-chair-small.svg" alt="Line drawing of a wooden chair" width="583" height="694" />
+        <img
+          src="/guides/image-chair-small.svg"
+          alt="Line drawing of a wooden chair"
+          width="583"
+          height="694"
+        />
       </div>
       <pre class="request type-diagram font-mono">https://a.test/chair.jpg
 match: <span>"exact"</span></pre>
     </div>
-    <img class="arrow" src="/guides/image-arrow.svg" alt="" width="244" height="12" />
+    <img
+      class="arrow"
+      src="/guides/image-arrow.svg"
+      alt=""
+      width="244"
+      height="12"
+    />
 
     <figure class="get">
-      <figcaption class="get-title type-diagram font-medium">You get back</figcaption>
+      <figcaption class="get-title type-diagram font-medium">
+        You get back
+      </figcaption>
       <div class="page">
         <picture>
-          <source media="(min-width: 1100px)" srcset="/guides/image-lens-frame.svg" width="1440" height="972" />
-          <img class="frame" src="/guides/image-lens-frame-phone.svg" alt="" width="350" height="492" />
+          <source
+            media="(min-width: 1100px)"
+            srcset="/guides/image-lens-frame.svg"
+            width="1440"
+            height="972"
+          />
+          <img
+            class="frame"
+            src="/guides/image-lens-frame-phone.svg"
+            alt=""
+            width="350"
+            height="492"
+          />
         </picture>
-        <img class="chair" src="/guides/image-chair.svg" alt="The same chair on a shop page, 220 by 262 pixels" width="583" height="694" />
+        <img
+          class="chair"
+          src="/guides/image-chair.svg"
+          alt="The same chair on a shop page, 220 by 262 pixels"
+          width="583"
+          height="694"
+        />
         <p class="address type-diagram">shop.test/chair</p>
         <p class="shop type-diagram">Shop</p>
         <p class="name type-legend">Oak chair</p>
@@ -48,17 +93,21 @@ match: <span>"exact"</span></pre>
         <p class="height type-diagram">262 px</p>
       </div>
       <dl>
-        {
-          callouts.map((callout) => (
-            <div class:list={["callout", "type-diagram", { wide: !callout.phone }]} style={`--y: ${callout.y}`}>
-              <dt>{callout.name}</dt>
-              <dd>{callout.value}</dd>
-            </div>
-          ))
-        }
+        {callouts.map((callout) => (
+          <div
+            class:list={["callout", "type-diagram", { wide: !callout.phone }]}
+            style={`--y: ${callout.y}`}
+          >
+            <dt>{callout.name}</dt>
+            <dd>{callout.value}</dd>
+          </div>
+        ))}
         <div class="callout absent wide type-diagram">
           <dt>url</dt>
-          <dd>Not in this result. For an exact match, Lens gives the page and leaves out the picture file.</dd>
+          <dd>
+            Not in this result. For an exact match, Lens gives the page and
+            leaves out the picture file.
+          </dd>
         </div>
       </dl>
     </figure>
@@ -206,7 +255,19 @@ match: <span>"exact"</span></pre>
     .page picture {
       display: contents;
     }
-    .board :is(h1, .lead, .jump, .contours, .arrow, .thumb, .send-title, .request, .get-title, .callout),
+    .board
+      :is(
+        h1,
+        .lead,
+        .jump,
+        .contours,
+        .arrow,
+        .thumb,
+        .send-title,
+        .request,
+        .get-title,
+        .callout
+      ),
     .page :is(.frame, .chair, p) {
       display: block;
       position: absolute;

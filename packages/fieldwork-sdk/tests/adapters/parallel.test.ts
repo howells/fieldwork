@@ -10,11 +10,13 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
 const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -48,6 +50,7 @@ describe("parallel search", () => {
       queries: ["porcelain tile makers", "porcelain tile brands"],
       sessionId: "session-1",
     });
+
     expect(calls[0]).toMatchObject({
       headers: { "content-type": "application/json", "x-api-key": "k" },
       method: "POST",
@@ -75,6 +78,7 @@ describe("parallel search", () => {
   it("sends only the query when no option is set", async () => {
     const { web, calls } = connect({ body: { results: [], search_id: "s" } });
     await web.search("porcelain tile");
+
     expect(nth(calls, 0).body).toStrictEqual({
       objective: "porcelain tile",
       search_queries: ["porcelain tile"],
@@ -101,7 +105,9 @@ describe("parallel search", () => {
         ],
       },
     });
+
     const response = await web.search("tile");
+
     expect(response.results).toStrictEqual([
       {
         publishedAt: "2026-03-04",
@@ -121,6 +127,7 @@ describe("parallel search", () => {
 
   it("refuses include and exclude domains together, since Parallel ignores the second", async () => {
     const { web, calls } = connect();
+
     await expect(
       web.search("tile", {
         excludeDomains: ["b.test"],
@@ -132,6 +139,7 @@ describe("parallel search", () => {
 
   it("refuses a maxAge below Parallel's 600 second minimum", async () => {
     const { web, calls } = connect();
+
     await expect(web.search("tile", { maxAge: 0 })).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -143,6 +151,7 @@ describe("parallel search", () => {
 
   it("refuses zero or non-integer character caps before sending", async () => {
     const { web, calls } = connect();
+
     await expect(
       web.search("tile", { maxCharsPerResult: 0 })
     ).rejects.toMatchObject({ code: "InvalidRequest", provider: "parallel" });
@@ -182,12 +191,14 @@ describe("parallel images", () => {
         warnings: [{ message: "max_results reduced", type: "warning" }],
       },
     });
+
     const images = await web.images("aqua glazed tile", {
       country: "GB",
       limit: 5,
       mode: "advanced",
       sessionId: "s",
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/images/search");
     expect(nth(calls, 0).body).toStrictEqual({
       advanced_settings: { location: "GB", max_results: 5 },
@@ -226,7 +237,9 @@ describe("parallel read", () => {
         results: [{ full_content: "# Portmore", title: "Portmore", url }],
       },
     });
+
     const page = await web.read(url);
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/extract");
     expect(nth(calls, 0).body).toStrictEqual({
       advanced_settings: { full_content: true },
@@ -239,6 +252,7 @@ describe("parallel read", () => {
     const { web, calls } = connect({
       body: { errors: [], extract_id: "e", results: [{ excerpts: [], url }] },
     });
+
     await web.read(url, {
       maxAge: 600,
       maxCharsPerResult: 700,
@@ -248,6 +262,7 @@ describe("parallel read", () => {
       query: "What is the finish?",
       sessionId: "s",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       advanced_settings: {
         excerpt_settings: { max_chars_per_result: 700 },
@@ -280,7 +295,9 @@ describe("parallel read", () => {
         warnings: [{ message: "page was cached", type: "warning" }],
       },
     });
+
     const page = await web.read(url);
+
     expect(page).toMatchObject({
       excerpts: ["Glazed ceramic"],
       markdown: "# Portmore",
@@ -310,6 +327,7 @@ describe("parallel read", () => {
         results: [],
       },
     });
+
     await expect(web.read(url)).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("fetch_error: HTTP 403: Forbidden"),
@@ -318,6 +336,7 @@ describe("parallel read", () => {
 
   it("refuses a maxAge below the minimum", async () => {
     const { web, calls } = connect();
+
     await expect(web.read(url, { maxAge: 0 })).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -326,6 +345,7 @@ describe("parallel read", () => {
 
   it("refuses zero or non-integer character caps before sending", async () => {
     const { web, calls } = connect();
+
     await expect(web.read(url, { maxContentChars: 0 })).rejects.toMatchObject({
       code: "InvalidRequest",
       provider: "parallel",
@@ -344,6 +364,7 @@ describe("parallel read", () => {
 describe("parallel readMany", () => {
   it("reads several URLs in one call and lists the ones that failed", async () => {
     const other = "https://b.test/page";
+
     const { web, calls } = connect({
       body: {
         errors: [
@@ -361,7 +382,9 @@ describe("parallel readMany", () => {
         usage: [{ count: 2, name: "sku_extract_excerpts" }],
       },
     });
+
     const batch = await web.readMany([url, other], { query: "finish" });
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/extract");
     expect(nth(calls, 0).body).toStrictEqual({
       advanced_settings: { full_content: true },
@@ -382,6 +405,7 @@ describe("parallel readMany", () => {
   it("refuses more than 20 URLs before sending", async () => {
     const { web, calls } = connect();
     const urls = Array.from({ length: 21 }, (_, i) => `https://a.test/${i}`);
+
     await expect(web.readMany(urls)).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -416,12 +440,14 @@ describe("parallel extract", () => {
         },
       }
     );
+
     const result = await web.extract(url, {
       country: "GB",
       interval: 1,
       metadata: { source: "test" },
       schema,
     });
+
     expect(calls.map((call) => call.method)).toStrictEqual([
       "POST",
       "GET",
@@ -478,10 +504,12 @@ describe("parallel extract", () => {
         },
       }
     );
+
     const result = await web.extract<{ title: string }>(url, {
       interval: 1,
       processor: "pro",
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       processor: "pro",
       task_spec: { output_schema: { type: "auto" } },
@@ -498,6 +526,7 @@ describe("parallel extract", () => {
         }),
       }
     );
+
     await expect(
       web.extract(url, { interval: 1, schema })
     ).rejects.toMatchObject({
@@ -513,11 +542,13 @@ describe("parallel extract", () => {
       output: { basis: [], type: "json" },
       run: run("completed"),
     };
+
     const { web } = connect(
       { body: run("queued") },
       { body: run("completed") },
       { body: result }
     );
+
     await expect(
       web.extract(url, { interval: 1, schema })
     ).rejects.toMatchObject({
@@ -529,6 +560,7 @@ describe("parallel extract", () => {
 
   it("refuses a URL it cannot parse as InvalidRequest, before sending", async () => {
     const { web, calls } = connect();
+
     await expect(web.extract("not a url", { schema })).rejects.toMatchObject({
       code: "InvalidRequest",
       message: "parallel cannot extract not a url: it is not a URL",
@@ -541,6 +573,7 @@ describe("parallel extract", () => {
 describe("parallel capabilities", () => {
   it("offers only what Parallel has", () => {
     const { web } = connect();
+
     expect(web.capabilities).toMatchObject({
       act: false,
       answer: true,
@@ -568,6 +601,7 @@ describe("parallel capabilities", () => {
     // @ts-expect-error Parallel has no account usage call for an API key.
     // oxlint-disable-next-line typescript/no-unsafe-call -- calling the missing method is the point of the test
     const attempt = web.usage();
+
     await expect(attempt).rejects.toMatchObject({ code: "Unsupported" });
     expect(calls).toHaveLength(0);
   });

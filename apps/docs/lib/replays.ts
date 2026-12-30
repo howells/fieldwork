@@ -22,6 +22,7 @@ import type {
 import { REPLAY_CAPABILITIES } from "./replay-types";
 
 export { REPLAY_CAPABILITIES } from "./replay-types";
+
 export type {
   ReplayCapability,
   ReplayFixture,
@@ -66,12 +67,15 @@ const toSpeed = (value: number): 1 | 2 | 5 => {
   if (value === 5) {
     return 5;
   }
+
   if (value === 2) {
     return 2;
   }
+
   if (value === 1) {
     return 1;
   }
+
   throw new Error(`Invalid replay defaultSpeed: ${value}`);
 };
 
@@ -80,15 +84,19 @@ export const requireNumberStat = (
   key: string
 ): number => {
   const value = run.stats[key];
+
   if (value === undefined) {
     throw new Error(`Missing stat "${key}" on replay run "${run.id}"`);
   }
+
   const num = Number(value);
+
   if (!Number.isFinite(num)) {
     throw new TypeError(
       `Non-numeric stat "${key}" (${String(value)}) on replay run "${run.id}"`
     );
   }
+
   return num;
 };
 
@@ -97,39 +105,49 @@ export const requireBoolStat = (
   key: string
 ): boolean => {
   const value = run.stats[key];
+
   if (value !== true && value !== false) {
     throw new Error(`Missing boolean stat "${key}" on replay run "${run.id}"`);
   }
+
   return value;
 };
 
 const normalizeUsage = (raw: RawUsageJson): ReplayUsage => {
   const usage: ReplayUsage = {};
+
   if (raw.credits !== undefined) {
     usage.credits = raw.credits;
   }
+
   if (raw.costUsd !== undefined) {
     usage.costUsd = raw.costUsd;
   }
+
   if (raw.units !== undefined) {
     const units: Record<string, number> = {};
+
     for (const [key, val] of Object.entries(raw.units)) {
       if (val !== undefined) {
         units[key] = val;
       }
     }
+
     usage.units = units;
   }
+
   return usage;
 };
 
 const normalizeProvider = (raw: RawProviderJson): ReplayProviderRun => {
   const stats: Record<string, string | number | boolean> = {};
+
   for (const [key, val] of Object.entries(raw.stats)) {
     if (val !== undefined) {
       stats[key] = val;
     }
   }
+
   const run: ReplayProviderRun = {
     durationMs: raw.durationMs,
     httpCalls: raw.httpCalls,
@@ -138,27 +156,35 @@ const normalizeProvider = (raw: RawProviderJson): ReplayProviderRun => {
     ok: raw.ok,
     stats,
   };
+
   if (raw.optionsNote !== undefined) {
     run.optionsNote = raw.optionsNote;
   }
+
   if (raw.error !== undefined) {
     run.error = raw.error;
   }
+
   if (raw.ttfbMs !== undefined) {
     run.ttfbMs = raw.ttfbMs;
   }
+
   if (raw.polls !== undefined) {
     run.polls = [...raw.polls];
   }
+
   if (raw.usage !== undefined) {
     run.usage = normalizeUsage(raw.usage);
   }
+
   if (raw.rawPreview !== undefined) {
     run.rawPreview = raw.rawPreview;
   }
+
   if (raw.rawBytes !== undefined) {
     run.rawBytes = raw.rawBytes;
   }
+
   return run;
 };
 
@@ -205,6 +231,7 @@ export const unsupportedProvidersFor = (
 ): string[] => {
   const row = CAPABILITY_ROWS.find((entry) => entry.name === capability);
   const supported = new Set(row?.providers);
+
   return CANONICAL_PROVIDER_ORDER.filter((label) => !supported.has(label));
 };
 
@@ -220,12 +247,15 @@ const stepForSeconds = (slowest: number): number => {
   if (slowest <= 2500) {
     return 500;
   }
+
   if (slowest <= 5000) {
     return 1000;
   }
+
   if (slowest <= 12_000) {
     return 2000;
   }
+
   return 8000;
 };
 
@@ -234,13 +264,16 @@ export const axisFor = (fixture: ReplayFixture): ReplayAxis => {
     500,
     ...fixture.providers.map((run) => run.durationMs)
   );
+
   const unit = slowest > 60_000 ? "min" : "s";
   const stepMs = unit === "min" ? 30_000 : stepForSeconds(slowest);
   const maxMs = Math.ceil(slowest / stepMs) * stepMs;
   const ticksMs: number[] = [];
+
   for (let ms = 0; ms <= maxMs; ms += stepMs) {
     ticksMs.push(ms);
   }
+
   return { maxMs, stepMs, ticksMs, unit };
 };
 
@@ -254,17 +287,22 @@ export const formatAxisTick = (
     if (ms === 0) {
       return "0:00";
     }
+
     const minutes = Math.floor(ms / 60_000);
     const seconds = Math.round((ms % 60_000) / 1000);
+
     return `${minutes}:${String(seconds).padStart(2, "0")}`;
   }
+
   const seconds = ms / 1000;
   let num = seconds.toFixed(1);
+
   if (ms === 0) {
     num = "0";
   } else if (stepMs >= 5000) {
     num = String(seconds);
   }
+
   return withUnit ? `${num} s` : num;
 };
 
@@ -272,39 +310,51 @@ export const formatBytes = (bytes: number | undefined): string => {
   if (bytes === undefined) {
     return "";
   }
+
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`;
 };
 
 export const formatCost = (run: ReplayProviderRun): string => {
   const { usage } = run;
+
   if (usage === undefined) {
     return "—";
   }
+
   if (usage.costUsd !== undefined) {
     return `$${usage.costUsd.toFixed(3)}`;
   }
+
   if (usage.credits !== undefined) {
     return `${usage.credits} ${usage.credits === 1 ? "credit" : "credits"}`;
   }
+
   const { units } = usage;
+
   if (units === undefined) {
     return "—";
   }
+
   if (units.sku_search !== undefined) {
     return `${units.sku_search} ${units.sku_search === 1 ? "search" : "searches"}`;
   }
+
   if (units.sku_extract_excerpts !== undefined) {
     return `${units.sku_extract_excerpts} extract`;
   }
+
   if (units.uptime_ms !== undefined) {
     return `${(units.uptime_ms / 1000).toFixed(1)} s VM`;
   }
+
   if (units.pages !== undefined) {
     return `${units.pages} ${units.pages === 1 ? "page" : "pages"}`;
   }
+
   if (units.input_tokens !== undefined) {
     return `${units.input_tokens.toLocaleString("en-US")} tok`;
   }
+
   return "—";
 };
 
@@ -313,8 +363,10 @@ export const formatTimeForUnit = (ms: number, unit: "s" | "min"): string => {
     const totalSeconds = Math.round(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
+
     return `${minutes}:${String(seconds).padStart(2, "0")}`;
   }
+
   return `${(ms / 1000).toFixed(2)} s`;
 };
 

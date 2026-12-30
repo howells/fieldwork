@@ -48,14 +48,18 @@ export const findImages = (
   if (!isImageRouter(web)) {
     return undefined;
   }
+
   const router: ImageRouter = web;
+
   return async (...args) => {
     const [url, options] = z.parse(Arguments, args);
+
     const {
       raw: _raw,
       renderError,
       ...found
     } = await bestImages(router, url, options);
+
     return z.parse(jsonValue, {
       ...found,
       ...(renderError && {

@@ -49,27 +49,44 @@ const SURFACES: Surface[] = [
 ];
 ---
 
-<section class="border-t border-rule bg-wash">
+<section class="border-rule bg-wash border-t">
   <div class="home-wrap py-16 md:py-[120px]">
-    <h2 class="type-heading max-w-[780px]">The same methods in code, in agents, <br class="hidden md:inline" />over MCP and over HTTP.</h2>
+    <h2 class="type-heading max-w-[780px]">
+      The same methods in code, in agents, <br class="hidden md:inline" />
+      over MCP and over HTTP.
+    </h2>
     <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-2 lg:gap-8">
       {SURFACES.map((surface) => (
-        <div class="flex min-w-0 flex-col gap-3 border-t border-ink pt-3">
-          <h3 class="type-body m-0 font-medium text-ink">
-            <a class="inline-flex min-h-11 items-center hover:text-map-blue" href={surface.href}>{surface.title}</a>
+        <div class="border-ink flex min-w-0 flex-col gap-3 border-t pt-3">
+          <h3 class="type-body text-ink m-0 font-medium">
+            <a
+              class="hover:text-map-blue inline-flex min-h-11 items-center"
+              href={surface.href}
+            >
+              {surface.title}
+            </a>
           </h3>
           <div
             class:list={[
               "flex min-h-[148px] flex-col justify-center overflow-hidden rounded-[8px] px-3 py-5 sm:px-5",
-              surface.tone === "dark" ? "bg-ink" : "border border-rule bg-paper",
+              surface.tone === "dark"
+                ? "bg-ink"
+                : "border-rule bg-paper border",
             ]}
           >
             <Code code={surface.code} size="sm" tone={surface.tone} />
           </div>
           {surface.captionHref === undefined ? (
-            <p class="type-small m-0 flex min-h-11 items-center font-mono text-graphite">{surface.caption}</p>
+            <p class="type-small text-graphite m-0 flex min-h-11 items-center font-mono">
+              {surface.caption}
+            </p>
           ) : (
-            <a class="type-small inline-flex min-h-11 items-center self-start font-mono text-graphite underline-offset-4 hover:text-map-blue hover:underline" href={surface.captionHref}>{surface.caption}</a>
+            <a
+              class="type-small text-graphite hover:text-map-blue inline-flex min-h-11 items-center self-start font-mono underline-offset-4 hover:underline"
+              href={surface.captionHref}
+            >
+              {surface.caption}
+            </a>
           )}
         </div>
       ))}

@@ -17,6 +17,7 @@ import { fieldworkLight } from "./lib/shiki-theme";
 const blumeRequire = createRequire(
   createRequire(import.meta.url).resolve("blume/package.json")
 );
+
 const blumeRoot = path.dirname(blumeRequire.resolve("blume/package.json"));
 const blumeTypescript = blumeRequire.resolve("typescript");
 
@@ -50,9 +51,11 @@ const fieldworkEndpoints = {
   hooks: {
     "astro:config:setup": ({ injectRoute }) => {
       const entrypoint = new URL("endpoints/gateway.ts", import.meta.url);
+
       for (const pattern of ["/api/v1/[...path]", "/mcp"]) {
         injectRoute({ entrypoint, pattern, prerender: false });
       }
+
       injectRoute({
         entrypoint: new URL("endpoints/downloads.ts", import.meta.url),
         pattern: "/benchmark/[file]",
@@ -66,6 +69,7 @@ const fieldworkEndpoints = {
 >[number];
 
 const site = "https://fieldwork-sdk.dev";
+
 const guideLinks = Object.values(guides)
   .filter((guide) => guide !== guides.mcp)
   .map(({ href, title }) => `- [${title}](${site}${href})`)

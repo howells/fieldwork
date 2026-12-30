@@ -7,6 +7,7 @@ const searches = [
   { name: "Lens, visual", note: "Pictures that look similar" },
   { name: "DataForSEO", note: "Google’s Search by Image" },
 ];
+
 const rows: { field: string; values: (string | undefined)[] }[] = [
   {
     field: "sourceUrl",
@@ -16,11 +17,17 @@ const rows: { field: string; values: (string | undefined)[] }[] = [
       "https://commons.wikimedia.org/wiki/File:Sample.jpg",
     ],
   },
-  { field: "url", values: [undefined, "https://cdn.test/chair-large.jpg", undefined] },
+  {
+    field: "url",
+    values: [undefined, "https://cdn.test/chair-large.jpg", undefined],
+  },
   { field: "width, height", values: ["220, 262", "2216, 1864", undefined] },
   { field: "kind", values: ["exact", "visual", undefined] },
   { field: "siteName", values: ["Shop", undefined, "Wikimedia Commons"] },
-  { field: "publishedAt", values: [undefined, undefined, "2025-05-01 00:00:00 +00:00"] },
+  {
+    field: "publishedAt",
+    values: [undefined, undefined, "2025-05-01 00:00:00 +00:00"],
+  },
 ];
 ---
 
@@ -28,46 +35,50 @@ const rows: { field: string; values: (string | undefined)[] }[] = [
   <div class="heading">
     <h2 class="type-section">Each search gives you different fields.</h2>
     <p class="type-body">
-      One result from each of three separate Fieldwork tests, using sample addresses. Lens was tested with a picture of a chair, DataForSEO with another photo. The tests show the fields and don’t rate the results.
+      One result from each of three separate Fieldwork tests, using sample
+      addresses. Lens was tested with a picture of a chair, DataForSEO with
+      another photo. The tests show the fields and don’t rate the results.
     </p>
   </div>
 
   <table class="type-small">
     <thead>
       <tr>
-        <th scope="col"><span class="sr-only">Field</span></th>
-        {
-          searches.map((search) => (
-            <th scope="col">
-              <span class="type-subhead">{search.name}</span>
-              <span class="about type-body">{search.note}</span>
-            </th>
-          ))
-        }
+        <th scope="col">
+          <span class="sr-only">Field</span>
+        </th>
+        {searches.map((search) => (
+          <th scope="col">
+            <span class="type-subhead">{search.name}</span>
+            <span class="about type-body">{search.note}</span>
+          </th>
+        ))}
       </tr>
     </thead>
     <tbody>
-      {
-        rows.map((row) => (
-          <tr>
-            <th scope="row" class="type-small">{row.field}</th>
-            {row.values.map((value) => <td class:list={{ missing: value === undefined }}>{value ?? "Not given"}</td>)}
-          </tr>
-        ))
-      }
+      {rows.map((row) => (
+        <tr>
+          <th scope="row" class="type-small">
+            {row.field}
+          </th>
+          {row.values.map((value) => (
+            <td class:list={{ missing: value === undefined }}>
+              {value ?? "Not given"}
+            </td>
+          ))}
+        </tr>
+      ))}
     </tbody>
   </table>
 
   <div class="lists">
-    {
-      searches.map((search, index) => (
-        <div>
-          <h3 class="type-subhead">{search.name}</h3>
-          <p class="about type-body">{search.note}</p>
-          <Fields fields={rows.map((row) => [row.field, row.values[index]])} />
-        </div>
-      ))
-    }
+    {searches.map((search, index) => (
+      <div>
+        <h3 class="type-subhead">{search.name}</h3>
+        <p class="about type-body">{search.note}</p>
+        <Fields fields={rows.map((row) => [row.field, row.values[index]])} />
+      </div>
+    ))}
   </div>
 </section>
 

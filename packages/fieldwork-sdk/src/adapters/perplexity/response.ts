@@ -101,6 +101,9 @@ export const DecisionsResponse = looseObject({
 });
 
 export type AgentBody = z.output<typeof Agent>;
+
 export type AgentRunBlock = z.output<typeof AgentRun>;
+
 export type AnnotationBlock = z.output<typeof Annotation>;
+
 export type DecisionAnswerBlock = z.output<typeof DecisionAnswer>;

@@ -7,9 +7,11 @@ interface Scenario {
   result?: BenchResult;
   expected: boolean;
 }
+
 const read = pageResult(
   "# Tōkaidō\nRock **Samphire** is a coastal plant.\n## Habitat\nGlaucium flavum."
 );
+
 export const scenarios: Scenario[] = [
   {
     assertion: { host: "kew.org", k: 3, type: "hostInTopK" },

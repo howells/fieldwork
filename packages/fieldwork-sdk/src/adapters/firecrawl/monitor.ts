@@ -30,11 +30,14 @@ const listMonitors = async (
       query: { limit: PAGE_SIZE, offset },
     })
   );
+
   const page = response.data;
   const monitors = page.map((entry) => monitorInfo(entry));
+
   if (page.length < PAGE_SIZE) {
     return monitors;
   }
+
   return [
     ...monitors,
     ...(await listMonitors(raw, call, offset + monitors.length)),
@@ -47,6 +50,7 @@ export const firecrawlMonitor = (
 ): FirecrawlOperations["monitor"] => ({
   async create(options) {
     const { call, rest: o } = callSettings(options);
+
     const response = z.parse(
       MonitorResponse,
       await raw.request("POST", "/monitor", {
@@ -55,6 +59,7 @@ export const firecrawlMonitor = (
         body: monitorBody(o),
       })
     );
+
     return monitorInfo(response.data);
   },
 
@@ -66,17 +71,20 @@ export const firecrawlMonitor = (
   async events(id, options = {}) {
     const { call, rest: o } = callSettings(options);
     const offset = Number(o.cursor ?? 0);
+
     if (!Number.isInteger(offset) || offset < 0) {
       throw invalidRequest(
         provider,
         `events cursor "${o.cursor}" is not valid`
       );
     }
+
     const response = await raw.request(
       "GET",
       `/monitor/${segment(id)}/checks`,
       { ...call, query: { limit: PAGE_SIZE, offset } }
     );
+
     return {
       ...monitorEvents(z.parse(ChecksResponse, response).data, offset),
       raw: response,
@@ -85,15 +93,18 @@ export const firecrawlMonitor = (
 
   async get(id, options = {}) {
     const { call } = callSettings(options);
+
     const response = z.parse(
       MonitorResponse,
       await raw.request("GET", `/monitor/${segment(id)}`, call)
     );
+
     return monitorInfo(response.data);
   },
 
   async list(options = {}) {
     const { call } = callSettings(options);
+
     return await listMonitors(raw, call, 0);
   },
 });

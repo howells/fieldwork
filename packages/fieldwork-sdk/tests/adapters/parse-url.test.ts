@@ -5,6 +5,7 @@ import { fakeFetch, nth } from "../helpers.js";
 import { toolNamed, webFor } from "../tools/support.js";
 
 const url = "https://example.test/large-spec.pdf";
+
 const cases = [
   {
     body: { source_url: url, tier: "agentic", version: "latest" },
@@ -47,11 +48,14 @@ describe("parsing public document URLs", () => {
     "uses $provider's native URL input without a download or upload",
     async ({ body, endpoint, provider, replies }) => {
       const { calls, fetch } = fakeFetch(...replies);
+
       const parse = toolNamed(
         toolsFor(webFor(provider, fetch)),
         "parse_document"
       );
+
       const result = await parse.execute({ url });
+
       expect(result).toMatchObject({ markdown: "Specification" });
       expect(nth(calls, 0)).toMatchObject({
         body,
@@ -67,6 +71,7 @@ describe("parsing public document URLs", () => {
     "refuses URL plus bytes with %s before sending",
     async (provider) => {
       const { calls, fetch } = fakeFetch();
+
       await expect(
         toolNamed(toolsFor(webFor(provider, fetch)), "parse_document").execute({
           contentBase64: "cGRm",
@@ -88,10 +93,12 @@ describe("parsing public document URLs", () => {
     "refuses a url beside either inline field, in the schema and when run: %o",
     async (input) => {
       const { calls, fetch } = fakeFetch();
+
       const parse = toolNamed(
         toolsFor(webFor("llamaparse", fetch)),
         "parse_document"
       );
+
       expect(parse.inputSchema.oneOf).toStrictEqual([
         {
           not: {
@@ -110,10 +117,12 @@ describe("parsing public document URLs", () => {
 
   it("leaves URL parsing out of Firecrawl, whose description names read_page", async () => {
     const { calls, fetch } = fakeFetch();
+
     const parse = toolNamed(
       toolsFor(webFor("firecrawl", fetch)),
       "parse_document"
     );
+
     expect(parse.inputSchema.properties).not.toHaveProperty("url");
     expect(parse.description).toContain("read_page");
     await expect(parse.execute({ url })).rejects.toMatchObject({

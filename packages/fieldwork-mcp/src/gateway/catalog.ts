@@ -50,9 +50,11 @@ export const gatewayCatalog = (
     providerSelection: "always",
     toolDefaults,
   });
+
   const tools: GatewayTool[] = catalog.tools.map(
     ({ execute: _execute, single: _single, ...tool }) => tool
   );
+
   const select = (name: string, provider?: string) => {
     try {
       return catalog.select(name, provider);
@@ -63,8 +65,10 @@ export const gatewayCatalog = (
           `${name} is not a tool this gateway serves; GET the tool list for the ones it does`
         );
       }
+
       throw error;
     }
   };
+
   return { select, tools };
 };

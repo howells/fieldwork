@@ -11,9 +11,11 @@ const client = (
   config: { projectId?: string } = {}
 ) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   const web = fieldwork({
     adapter: browserbase({ apiKey: "bb-key", fetch, retries: 0, ...config }),
   });
+
   return { calls, web };
 };
 
@@ -22,6 +24,7 @@ describe("browserbase adapter", () => {
     const { web } = client([]);
     const offered = ["search", "read", "browser", "usage"] as const;
     const lacking = ["act", "extract", "research", "crawl"] as const;
+
     expect(offered.map((name) => web.providerFor(name))).toStrictEqual(
       offered.map(() => "browserbase")
     );
@@ -33,11 +36,13 @@ describe("browserbase adapter", () => {
       const { web, calls } = client([
         { body: { query: "q", requestId: "r1", results: [] } },
       ]);
+
       await web.search("browserbase", {
         limit: 5,
         mode: "deep-lite",
         provider: "exa",
       });
+
       expect(calls[0]?.method).toBe("POST");
       expect(calls[0]?.url.pathname).toBe("/v1/search");
       expect(calls[0]?.headers["x-bb-api-key"]).toBe("bb-key");
@@ -53,7 +58,9 @@ describe("browserbase adapter", () => {
       const { web, calls } = client([
         { body: { requestId: "r", results: [] } },
       ]);
+
       await web.search("x");
+
       expect(calls[0]?.body).toStrictEqual({ query: "x" });
     });
 
@@ -78,7 +85,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const response = await web.search("q");
+
       expect(response.results).toStrictEqual([
         {
           author: "Ann",
@@ -96,6 +105,7 @@ describe("browserbase adapter", () => {
 
     it("refuses a mode without a provider before sending", async () => {
       const { web, calls } = client([]);
+
       // @ts-expect-error mode needs provider
       await expect(web.search("q", { mode: "fast" })).rejects.toMatchObject({
         code: "InvalidRequest",
@@ -105,6 +115,7 @@ describe("browserbase adapter", () => {
 
     it("refuses a mode the provider does not offer before sending", async () => {
       const { web, calls } = client([]);
+
       await expect(
         // @ts-expect-error parallel has no deep mode
         web.search("q", { mode: "deep", provider: "parallel" })
@@ -124,6 +135,7 @@ describe("browserbase adapter", () => {
           status: 429,
         },
       ]);
+
       await expect(web.search("q")).rejects.toMatchObject({
         code: "RateLimited",
         retryAfter: 7,
@@ -146,7 +158,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       await web.read("https://example.com");
+
       expect(calls[0]?.method).toBe("POST");
       expect(calls[0]?.url.pathname).toBe("/v1/fetch");
       expect(calls[0]?.body).toStrictEqual({
@@ -169,7 +183,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       await web.read("https://example.com", { allowRedirects: false });
+
       expect(calls[0]?.body).toMatchObject({ allowRedirects: false });
     });
 
@@ -186,9 +202,11 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const page = await web.read("http://example.com", {
         allowRedirects: false,
       });
+
       expect(page.statusCode).toBe(301);
       expect(page.meta?.warnings).toHaveLength(1);
       expect(page.meta?.warnings?.[0]).toContain("301");
@@ -208,7 +226,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const page = await web.read("https://example.com");
+
       expect(page.meta?.warnings).toBeUndefined();
     });
 
@@ -225,6 +245,7 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       await web.read("https://example.com", {
         allowInsecureSsl: true,
         allowRedirects: true,
@@ -233,6 +254,7 @@ describe("browserbase adapter", () => {
           geolocation: { city: "New York", country: "US", state: "NY" },
         },
       });
+
       expect(calls[0]?.body).toStrictEqual({
         allowInsecureSsl: true,
         allowRedirects: true,
@@ -258,7 +280,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       await web.read("https://example.com", { country: "gb" });
+
       expect(calls[0]?.body).toMatchObject({
         proxies: { geolocation: { country: "GB" } },
       });
@@ -266,6 +290,7 @@ describe("browserbase adapter", () => {
 
     it("refuses country with proxies before sending", async () => {
       const { web, calls } = client([]);
+
       await expect(
         web.read("https://example.com", { country: "GB", proxies: true })
       ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -274,6 +299,7 @@ describe("browserbase adapter", () => {
 
     it("refuses a proxy state outside the US before sending", async () => {
       const { web, calls } = client([]);
+
       await expect(
         web.read("https://example.com", {
           proxies: { geolocation: { country: "GB", state: "NY" } },
@@ -295,7 +321,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const page = await web.read("https://example.com");
+
       expect(page).toMatchObject({
         markdown: "# Title",
         meta: { requestId: "fetch-9" },
@@ -318,6 +346,7 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       await expect(web.read("https://example.com/gone")).rejects.toMatchObject({
         code: "NotFound",
         provider: "browserbase",
@@ -338,9 +367,11 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const page = await html.web.read("https://example.com", {
         format: "raw",
       });
+
       expect(html.calls[0]?.body).toMatchObject({ format: "raw" });
       expect(page.rawHtml).toBe("<p>x</p>");
       expect(page.markdown).toBeUndefined();
@@ -357,9 +388,11 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const data = await json.web.read("https://example.com/a.json", {
         format: "raw",
       });
+
       expect(data.rawHtml).toBeUndefined();
       expect(data.raw).toMatchObject({ content: '{"a":1}' });
     });
@@ -377,9 +410,11 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const page = await web.read("https://example.com/i.png", {
         format: "raw",
       });
+
       expect(page.markdown).toBeUndefined();
       expect(page.rawHtml).toBeUndefined();
       expect(page.meta?.warnings).toHaveLength(1);
@@ -398,7 +433,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const page = await web.read("https://example.com/x");
+
       expect(page.statusCode).toBe(500);
     });
 
@@ -414,6 +451,7 @@ describe("browserbase adapter", () => {
           status: 502,
         },
       ]);
+
       await expect(web.read("https://example.com")).rejects.toMatchObject({
         code: "ProviderError",
         retryable: true,
@@ -447,6 +485,7 @@ describe("browserbase adapter", () => {
         ],
         { projectId: "proj-1" }
       );
+
       await web.browser.open({
         allowedDomains: ["example.com"],
         blockAds: true,
@@ -472,6 +511,7 @@ describe("browserbase adapter", () => {
         verified: true,
         viewport: { height: 800, width: 1280 },
       });
+
       expect(calls[0]?.method).toBe("POST");
       expect(calls[0]?.url.pathname).toBe("/v1/sessions");
       expect(calls[0]?.headers["x-bb-api-key"]).toBe("bb-key");
@@ -510,7 +550,9 @@ describe("browserbase adapter", () => {
         { body: created, status: 201 },
         { body: { debuggerFullscreenUrl: "https://live/full", pages: [] } },
       ]);
+
       await web.browser.open();
+
       expect(calls[0]?.body).toStrictEqual({});
     });
 
@@ -526,7 +568,9 @@ describe("browserbase adapter", () => {
           },
         },
       ]);
+
       const session = await web.browser.open();
+
       expect(calls[1]?.method).toBe("GET");
       expect(calls[1]?.url.pathname).toBe("/v1/sessions/sess-1/debug");
       expect(session).toMatchObject({
@@ -544,7 +588,9 @@ describe("browserbase adapter", () => {
         { body: created, status: 201 },
         { body: { message: "boom" }, status: 500 },
       ]);
+
       const session = await web.browser.open();
+
       expect(session.id).toBe("sess-1");
       expect(session.liveViewUrl).toBeUndefined();
       expect(session.meta?.warnings?.[0]).toContain("live view");
@@ -552,6 +598,7 @@ describe("browserbase adapter", () => {
 
     it("fails when the provider returns no session id", async () => {
       const { web } = client([{ body: {}, status: 201 }]);
+
       await expect(web.browser.open()).rejects.toMatchObject({
         code: "ProviderError",
       });
@@ -561,6 +608,7 @@ describe("browserbase adapter", () => {
       const { web, calls } = client([
         { body: { id: "sess-1", status: "COMPLETED" } },
       ]);
+
       await expect(web.browser.close("sess-1")).resolves.toBeUndefined();
       expect(calls[0]?.method).toBe("POST");
       expect(calls[0]?.url.pathname).toBe("/v1/sessions/sess-1");
@@ -571,6 +619,7 @@ describe("browserbase adapter", () => {
       const { web } = client([
         { body: { message: "no session" }, status: 404 },
       ]);
+
       await expect(web.browser.close("nope")).rejects.toMatchObject({
         code: "NotFound",
       });
@@ -583,7 +632,9 @@ describe("browserbase adapter", () => {
         [{ body: { browserMinutes: 42, proxyBytes: 1024 } }],
         { projectId: "proj-1" }
       );
+
       const usage = await web.usage();
+
       expect(calls).toHaveLength(1);
       expect(calls[0]?.method).toBe("GET");
       expect(calls[0]?.url.pathname).toBe("/v1/projects/proj-1/usage");
@@ -599,13 +650,16 @@ describe("browserbase adapter", () => {
         { body: [{ id: "only", name: "p" }] },
         { body: { browserMinutes: 1, proxyBytes: 0 } },
       ]);
+
       await web.usage();
+
       expect(calls[0]?.url.pathname).toBe("/v1/projects");
       expect(calls[1]?.url.pathname).toBe("/v1/projects/only/usage");
     });
 
     it("asks for a project id when the key has several", async () => {
       const { web, calls } = client([{ body: [{ id: "a" }, { id: "b" }] }]);
+
       await expect(web.usage()).rejects.toMatchObject({
         code: "InvalidRequest",
       });
@@ -616,6 +670,7 @@ describe("browserbase adapter", () => {
   it("refuses to build without an API key", () => {
     const saved = env.BROWSERBASE_API_KEY;
     delete env.BROWSERBASE_API_KEY;
+
     try {
       expect(() => browserbase()).toThrow(/BROWSERBASE_API_KEY/u);
     } finally {

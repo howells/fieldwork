@@ -1,7 +1,7 @@
-// The column every guide page sits in, and its heading.
+// The column every guide article sits in, and its heading.
 import type { ReactNode } from "react";
 
-export const GuidePage = ({
+export const GuideArticle = ({
   children,
   lead,
   title,

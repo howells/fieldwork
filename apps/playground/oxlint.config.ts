@@ -1,5 +1,7 @@
-import core from "@howells/lint/oxlint/core";
+import next from "@howells/lint/oxlint/next";
+import owners from "@howells/lint/oxlint/owners";
 
 export default {
-  extends: [core],
+  env: next.env,
+  extends: [next, owners],
 };

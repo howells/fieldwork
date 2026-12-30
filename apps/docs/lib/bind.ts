@@ -16,6 +16,7 @@ export const bindAll = (
       init(element);
     }
   };
+
   bind();
   document.addEventListener("astro:page-load", bind);
 };

@@ -17,14 +17,20 @@ const rows = [
 
 <div class:list={["sheet", { words: byWord }]}>
   <table aria-label={caption}>
-    <colgroup><col class="ingredient" /><col class="percentage" /><col /></colgroup>
+    <colgroup>
+      <col class="ingredient" />
+      <col class="percentage" />
+      <col />
+    </colgroup>
     <tbody>
       {rows.map((row) => (
         <tr>
           {row.map((cell) => (
             <td class="type-diagram">
               {(byWord ? cell.split(" ") : [cell]).map((word) => (
-                <span class:list={["word", { hit: byWord && word === "375g" }]}>{word}</span>
+                <span class:list={["word", { hit: byWord && word === "375g" }]}>
+                  {word}
+                </span>
               ))}
             </td>
           ))}

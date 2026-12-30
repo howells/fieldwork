@@ -63,12 +63,14 @@ export type {
 const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
   async answer(question, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const location = compact({
       city: o.userLocation?.city,
       country: upper(o.userLocation?.country),
       region: o.userLocation?.region,
       timezone: o.userLocation?.timezone,
     });
+
     const searchOptions = compact({
       search_context_size: o.searchContextSize,
       user_location:
@@ -76,6 +78,7 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
           ? { approximate: location, type: "approximate" }
           : undefined,
     });
+
     // Brave returns citations only on a stream, so the answer is always streamed.
     const reply = await raw.request("POST", "/chat/completions", {
       ...call,
@@ -93,12 +96,15 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
       }),
       text: true,
     });
+
     // A text request returns the body as a string.
     const { content, response } = replyContent(z.parse(z.string(), reply));
+
     const answer = content
       .replace(CITATION_TAG, "")
       .replace(USAGE_TAG, "")
       .trim();
+
     if (answer === "") {
       throw new FieldworkError(
         "ProviderError",
@@ -106,7 +112,9 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
         { cause: response, provider }
       );
     }
+
     const usage = tagBodies(content, USAGE_TAG, UsageTag).at(-1);
+
     return compact({
       answer,
       citations: answerCitations(content),
@@ -128,6 +136,7 @@ const answering = (raw: RawClient): Pick<BraveOperations, "answer"> => ({
 const imaging = (raw: RawClient): Pick<BraveOperations, "images"> => ({
   async images(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     const response = await raw.request(
       "GET",
       withQuery("/images/search", {
@@ -140,15 +149,19 @@ const imaging = (raw: RawClient): Pick<BraveOperations, "images"> => ({
       }),
       call
     );
+
     const body = z.parse(ImageSearchResponse, response);
     const results: ImageResult[] = [];
     let withoutImage = 0;
+
     for (const item of body.results) {
       const { url } = item.properties;
+
       if (url === undefined) {
         withoutImage += 1;
         continue;
       }
+
       results.push(
         compact({
           height: item.properties.height,
@@ -160,12 +173,14 @@ const imaging = (raw: RawClient): Pick<BraveOperations, "images"> => ({
         })
       );
     }
+
     const warnings = [
       ...warningsOf(body.query),
       ...(withoutImage > 0
         ? [`${withoutImage} results had no image URL and were left out`]
         : []),
     ];
+
     return compact({
       meta: meta({ warnings }),
       raw: response,
@@ -183,6 +198,7 @@ const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
     refuseUnsupported(mode, o);
     const window = freshness(o);
     const goggles = gogglesOf(o.goggles);
+
     const shared = {
       count: o.limit,
       country: upper(o.country),
@@ -207,6 +223,7 @@ const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
         }),
         call
       );
+
       return compact({
         raw: response,
         results: parseContext(z.parse(ContextResponse, response)),
@@ -225,8 +242,10 @@ const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
         }),
         call
       );
+
       const body = z.parse(VerticalSearchResponse, response);
       const kind = mode === "news" ? "news" : "video";
+
       return compact({
         meta: meta({ warnings: warningsOf(body.query) }),
         raw: response,
@@ -248,7 +267,9 @@ const searching = (raw: RawClient): Pick<BraveOperations, "search"> => ({
       }),
       call
     );
+
     const body = z.parse(WebSearchResponse, response);
+
     return compact({
       meta: meta({ warnings: warningsOf(body.query) }),
       raw: response,

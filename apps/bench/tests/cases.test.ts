@@ -66,21 +66,27 @@ describe("balanced assertion corpora", () => {
           apiKey: "offline-schema-only",
           retries: 0,
         });
+
         expect(Object.hasOwn(adapter.operations, suite)).toBe(true);
       }
     }
+
     for (const provider of SUITE_PROVIDERS.search) {
       const adapter = FACTORIES[provider]({
         apiKey: "offline-schema-only",
         retries: 0,
       });
+
       const tool = toolsFor(fieldwork({ adapter })).find(
         (entry) => entry.name === "search_web"
       );
+
       const properties = tool?.inputSchema.properties;
+
       if (!isObject(properties)) {
         throw new Error(`Missing SDK tool properties: ${provider}`);
       }
+
       for (const [option, supported] of Object.entries(
         SEARCH_FILTER_PROVIDERS
       )) {

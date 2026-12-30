@@ -30,6 +30,7 @@ export const RunRequestSchema = z.object({
   model: Model,
   preferences: z.partialRecord(z.enum(CAPABILITIES), Provider).default({}),
 });
+
 export type RunRequest = z.infer<typeof RunRequestSchema>;
 
 export const CompareRequestSchema = z.object({
@@ -38,6 +39,7 @@ export const CompareRequestSchema = z.object({
   providers: z.array(Provider).min(1).max(5),
   url: z.url({ protocol: /^https?$/u }),
 });
+
 export type CompareRequest = z.infer<typeof CompareRequestSchema>;
 
 export const MonitorRequestSchema = z.object({

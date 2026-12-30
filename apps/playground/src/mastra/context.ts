@@ -34,6 +34,7 @@ export const runContext = (values: RunContext): RequestContext<RunContext> => {
   const context = new RequestContext<RunContext>();
   context.set("model", values.model);
   context.set("web", values.web);
+
   return context;
 };
 
@@ -66,5 +67,6 @@ export const compareContext = (
   const context = new RequestContext<CompareContext>();
   context.set("model", values.model);
   context.set("readers", values.readers);
+
   return context;
 };

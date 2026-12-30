@@ -1,9 +1,9 @@
 ---
 import Entry from "../../components/guides/directory/entry.astro";
+import Install from "../../components/guides/directory/install.astro";
 import Panel from "../../components/guides/directory/panel.astro";
 import Results from "../../components/guides/directory/results.astro";
 import Tools from "../../components/guides/directory/tools.astro";
-import Install from "../../components/guides/directory/install.astro";
 import GuideLayout from "../../components/guides/layout.astro";
 
 const groups = [
@@ -66,12 +66,19 @@ const comparisons = [
   <header class="intro home-wrap">
     <div class="title-row">
       <h1 class="type-guide" style="--guide-size: 88px; --guide-phone: 46px">
-        Guides to web <br class="phone-break" />search, <br class="wide-break" />extraction <br class="phone-break" />and PDF APIs
+        Guides to web <br class="phone-break" />
+        search, <br class="wide-break" />
+        extraction <br class="phone-break" />
+        and PDF APIs
       </h1>
       <p class="type-prose">
         14 guides, with TypeScript examples and dated test results.
-        <span class="wide-only">The numbers in the drawing match the list below.</span>
-        <span class="phone-only">The numbers in each drawing match the list below it.</span>
+        <span class="wide-only">
+          The numbers in the drawing match the list below.
+        </span>
+        <span class="phone-only">
+          The numbers in each drawing match the list below it.
+        </span>
       </p>
     </div>
     <nav aria-label="Guide families">
@@ -79,11 +86,18 @@ const comparisons = [
         {groups.map(({ href, lines, note, range }) => (
           <li>
             <a class="family-name type-body font-medium" href={href}>
-              <span class="type-legend wide-only">{lines[0]}<br />{lines[1]}</span>
+              <span class="type-legend wide-only">
+                {lines[0]}
+                <br />
+                {lines[1]}
+              </span>
               <span class="phone-only">{lines.join(" ")}</span>
             </a>
             <p class="type-note wide-only">{note}</p>
-            <p class="type-small family-range"><span class="wide-only font-medium">Guides </span>{range}</p>
+            <p class="type-small family-range">
+              <span class="wide-only font-medium">Guides </span>
+              {range}
+            </p>
           </li>
         ))}
       </ul>
@@ -107,13 +121,26 @@ const comparisons = [
     <section id="choose" class="band" aria-labelledby="choose-title">
       <div class="home-wrap choose">
         <div class="lead">
-          <h2 id="choose-title" class="type-legend">Choose a search provider</h2>
-          <p class="type-body text-graphite">We ran each test once on 10 December 2026. We compared page reads where both providers could read a URL.</p>
-          <a class="type-small font-medium" href="/benchmark#method">Read the method</a>
+          <h2 id="choose-title" class="type-legend">
+            Choose a search provider
+          </h2>
+          <p class="type-body text-graphite">
+            We ran each test once on 10 December 2026. We compared page reads
+            where both providers could read a URL.
+          </p>
+          <a class="type-small font-medium" href="/benchmark#method">
+            Read the method
+          </a>
         </div>
         <ol class="rows">
           {comparisons.map(([name, title, note], index) => (
-            <Entry name={name} number={index + 1} title={title} note={note} layout="row" />
+            <Entry
+              name={name}
+              number={index + 1}
+              title={title}
+              note={note}
+              layout="row"
+            />
           ))}
         </ol>
       </div>
@@ -273,12 +300,23 @@ const comparisons = [
     }
     /* The four drawings join into one panorama above the lists. */
     .map {
-      grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 360px)) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 360px)) minmax(
+          0,
+          1fr
+        );
     }
-    .map > :global(figure:nth-of-type(1)) { grid-column: 2; }
-    .map > :global(figure:nth-of-type(2)) { grid-column: 3; }
-    .map > :global(figure:nth-of-type(3)) { grid-column: 4; }
-    .map > :global(figure:nth-of-type(4)) { grid-column: 5; }
+    .map > :global(figure:nth-of-type(1)) {
+      grid-column: 2;
+    }
+    .map > :global(figure:nth-of-type(2)) {
+      grid-column: 3;
+    }
+    .map > :global(figure:nth-of-type(3)) {
+      grid-column: 4;
+    }
+    .map > :global(figure:nth-of-type(4)) {
+      grid-column: 5;
+    }
     .map > :global(figure) {
       grid-row: 1;
     }

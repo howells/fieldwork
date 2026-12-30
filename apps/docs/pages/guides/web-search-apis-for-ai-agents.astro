@@ -5,29 +5,36 @@ import Sample from "../../components/guides/sample.astro";
 import ResultsTable from "../../components/guides/search/results-table.astro";
 import SameTitles from "../../components/guides/search/same-titles.astro";
 import ScoreMap from "../../components/guides/search/score-map.astro";
-import { searchPrices } from "../../lib/search-prices";
 import { label, seconds, tasks } from "../../lib/benchmark";
+import { searchPrices } from "../../lib/search-prices";
 
 const search = tasks.find((task) => task.id === "search");
 const read = tasks.find((task) => task.id === "read");
+
 if (!search || !read) {
   throw new Error("Missing benchmark task");
 }
 
 const reads = (name: string) => {
   const row = read.scores.find((score) => score.name === name);
+
   if (!row) {
     throw new Error(`Missing read score for ${name}`);
   }
+
   return row;
 };
+
 const median = (name: string) => {
   const row = search.scores.find((score) => score.name === name);
+
   if (!row) {
     throw new Error(`Missing search score for ${name}`);
   }
+
   return seconds(row.median).replace(" s", "");
 };
+
 const pageReads = ["firecrawl", "parallel", "tavily", "browserbase"].map(
   (name) => `${label(name)} ${reads(name).complete}`
 );
@@ -86,16 +93,20 @@ for (const web of [a, b]) {
   <div class="hero">
     <div class="home-wrap intro">
       <h1 class="type-guide" style="--guide-size: 128px; --guide-phone: 64px">
-        Nine web search APIs <br class="md:block hidden" />for AI agents
+        Nine web search APIs <br class="hidden md:block" />
+        for AI agents
       </h1>
       <div class="guide-grid">
         <div class="verdict">
           <h2 class="type-metric">Four of the nine passed all 15 searches.</h2>
-          <a class="type-prose font-medium" href="#choose">Choose by task</a>
+          <a class="type-prose font-medium" href="#choose">
+            Choose by task
+          </a>
         </div>
         <p class="type-prose text-graphite">
-          We gave each API 15 searches. Five had to put an official site in the top three. Ten had to return at least
-          three results and mention an expected term. A pass doesn’t rate relevance.
+          We gave each API 15 searches. Five had to put an official site in the
+          top three. Ten had to return at least three results and mention an
+          expected term. A pass doesn’t rate relevance.
         </p>
       </div>
     </div>
@@ -105,12 +116,15 @@ for (const web of [a, b]) {
   <div class="guide-wash">
     <div class="home-wrap legend type-note">
       <p class="text-graphite">
-        Each line is a score, from 15 searches passed in the middle to six at the edge. Names on the same line tied.
-        Their place along it means nothing.
+        Each line is a score, from 15 searches passed in the middle to six at
+        the edge. Names on the same line tied. Their place along it means
+        nothing.
       </p>
       <p>
         <span class="text-graphite">Run on 10 Dec 2026</span>
-        <a class="font-medium" href="/benchmark#method">Method and limits</a>
+        <a class="font-medium" href="/benchmark#method">
+          Method and limits
+        </a>
       </p>
     </div>
   </div>
@@ -120,7 +134,10 @@ for (const web of [a, b]) {
       <h2 class="type-section">Choose by what your agent needs to do.</h2>
       <p class="type-prose text-graphite">
         These services can share an index. Browserbase, for example, can
-        <a href="https://www.browserbase.com/search">search through Parallel or Exa</a>.
+        <a href="https://www.browserbase.com/search">
+          search through Parallel or Exa
+        </a>
+        .
       </p>
     </div>
     <dl class="choices">
@@ -134,15 +151,24 @@ for (const web of [a, b]) {
         </div>
       ))}
     </dl>
-    <p><a class="type-prose font-medium" href="#try">Test two on your own query</a></p>
+    <p>
+      <a class="type-prose font-medium" href="#try">
+        Test two on your own query
+      </a>
+    </p>
   </section>
 
   <section class="home-wrap band">
     <div class="head">
-      <h2 class="type-section">Parallel and Browserbase returned the same five titles. Only Parallel passed.</h2>
+      <h2 class="type-section">
+        Parallel and Browserbase returned the same five titles. Only Parallel
+        passed.
+      </h2>
       <p class="type-prose text-graphite">
-        We looked for Dogger or Fisher in what each API returned. Browserbase had the same Met Office forecast first, but
-        no page text, and neither word was in a title. If you choose it, read the page before your agent answers.
+        We looked for Dogger or Fisher in what each API returned. Browserbase
+        had the same Met Office forecast first, but no page text, and neither
+        word was in a title. If you choose it, read the page before your agent
+        answers.
       </p>
     </div>
     <SameTitles />
@@ -150,20 +176,30 @@ for (const web of [a, b]) {
 
   <section class="guide-wash">
     <div class="home-wrap band">
-      <h2 class="type-section">Perplexity was fastest. <br />DataForSEO was slowest and returned five errors.</h2>
+      <h2 class="type-section">
+        Perplexity was fastest. <br />
+        DataForSEO was slowest and returned five errors.
+      </h2>
       <ResultsTable />
       <div class="guide-grid">
-        <p class="type-subhead">We ran each search once. Test two APIs on your own searches before you choose.</p>
+        <p class="type-subhead">
+          We ran each search once. Test two APIs on your own searches before you
+          choose.
+        </p>
         <div class="limits">
           <p class="type-body text-graphite">
-            Fifteen searches can’t show which API suits your agent. We checked the first five results from each. The
-            searches ran at different times on a shared machine, so the timings are rough. Errors count as misses and are
-            included in the medians. All 50 DataForSEO links we checked were Google redirects, so it couldn’t pass an
-            official-site check.
+            Fifteen searches can’t show which API suits your agent. We checked
+            the first five results from each. The searches ran at different
+            times on a shared machine, so the timings are rough. Errors count as
+            misses and are included in the medians. All 50 DataForSEO links we
+            checked were Google redirects, so it couldn’t pass an official-site
+            check.
           </p>
           <p class="actions type-body font-medium">
             <a href="/benchmark#method">Read the method</a>
-            <a href="/benchmark/results.json" download>Download results (JSON)</a>
+            <a href="/benchmark/results.json" download>
+              Download results (JSON)
+            </a>
           </p>
         </div>
       </div>
@@ -171,16 +207,23 @@ for (const web of [a, b]) {
   </section>
 
   <section class="home-wrap band">
-    <h2 class="type-section">Check what each price includes <br />before you compare them.</h2>
+    <h2 class="type-section">
+      Check what each price includes <br />
+      before you compare them.
+    </h2>
     <div>
-      <p class="published type-body font-medium">Published prices on 29 Dec 2026</p>
+      <p class="published type-body font-medium">
+        Published prices on 29 Dec 2026
+      </p>
       <ul class="prices">
         {Object.values(searchPrices).map((price) => (
           <li>
             <h3 class="type-prose font-medium">{price.name}</h3>
             <p class="value type-metric">{price.value}</p>
             <p class="unit type-body text-graphite">{price.unit}</p>
-            <a class="type-body" href={price.href}>{price.link}</a>
+            <a class="type-body" href={price.href}>
+              {price.link}
+            </a>
           </li>
         ))}
       </ul>
@@ -191,17 +234,28 @@ for (const web of [a, b]) {
     <div class="setup">
       <h2 class="type-section">Run your own query through two of them.</h2>
       <p class="type-body text-graphite">
-        Set <code class="font-mono">PARALLEL_API_KEY</code> and <code class="font-mono">BROWSERBASE_API_KEY</code> first.
-        Then change <code class="font-mono">query</code> to your own search.
-        <a href="/compare?cap=search">To try another provider</a>, change its import, its adapter and its key.
+        Set <code class="font-mono">PARALLEL_API_KEY</code> and{" "}
+        <code class="font-mono">BROWSERBASE_API_KEY</code> first. Then change{" "}
+        <code class="font-mono">query</code> to your own search.
+        <a href="/compare?cap=search">To try another provider</a>, change its
+        import, its adapter and its key.
       </p>
-      <p class="type-body text-graphite">Each run makes two billable searches.</p>
+      <p class="type-body text-graphite">
+        Each run makes two billable searches.
+      </p>
       <Sample code="npm i @howells/fieldwork-sdk" action="Copy command" dark />
-      <p><a class="type-body font-medium" href="/docs/keys">Read how to set API keys</a></p>
+      <p>
+        <a class="type-body font-medium" href="/docs/keys">
+          Read how to set API keys
+        </a>
+      </p>
     </div>
     <Sample code={program} label="compare.mts">
       <div class="run type-note text-graphite">
-        <p>Save it as <code class="font-mono">compare.mts</code>, then run <code class="font-mono">node compare.mts</code></p>
+        <p>
+          Save it as <code class="font-mono">compare.mts</code>, then run{" "}
+          <code class="font-mono">node compare.mts</code>
+        </p>
         <p>Node 22.18 or later</p>
       </div>
     </Sample>
@@ -209,17 +263,39 @@ for (const web of [a, b]) {
 
   <Related
     links={[
-      { href: "/compare/exa-vs-tavily", label: "Exa vs Tavily", note: "Exa put four of five official sites in its top three. Tavily was faster." },
-      { href: "/compare/firecrawl-vs-tavily", label: "Firecrawl vs Tavily", note: "Firecrawl passed all 15 searches. Tavily passed 11." },
-      { href: "/compare/firecrawl-vs-exa", label: "Firecrawl vs Exa", note: "Firecrawl passed more searches. Exa passed more page reads." },
-      { href: "/compare/serpapi-vs-dataforseo", label: "SerpApi vs DataForSEO", note: "SerpApi linked to sites directly. DataForSEO linked through Google." },
-      { href: "/docs/mcp-server", label: "Add web search to a coding agent", note: "Set up the MCP server in Claude Code, Codex or Cursor." },
+      {
+        href: "/compare/exa-vs-tavily",
+        label: "Exa vs Tavily",
+        note: "Exa put four of five official sites in its top three. Tavily was faster.",
+      },
+      {
+        href: "/compare/firecrawl-vs-tavily",
+        label: "Firecrawl vs Tavily",
+        note: "Firecrawl passed all 15 searches. Tavily passed 11.",
+      },
+      {
+        href: "/compare/firecrawl-vs-exa",
+        label: "Firecrawl vs Exa",
+        note: "Firecrawl passed more searches. Exa passed more page reads.",
+      },
+      {
+        href: "/compare/serpapi-vs-dataforseo",
+        label: "SerpApi vs DataForSEO",
+        note: "SerpApi linked to sites directly. DataForSEO linked through Google.",
+      },
+      {
+        href: "/docs/mcp-server",
+        label: "Add web search to a coding agent",
+        note: "Set up the MCP server in Claude Code, Codex or Cursor.",
+      },
     ]}
   />
 </GuideLayout>
 
 <style>
-  h1 { text-wrap: balance; }
+  h1 {
+    text-wrap: balance;
+  }
   .hero {
     overflow: clip;
   }
@@ -342,7 +418,10 @@ for (const web of [a, b]) {
       grid-template-columns: minmax(0, 432fr) minmax(0, 752fr);
     }
     .prices li {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 6fr) minmax(0, 2fr);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(
+          0,
+          6fr
+        ) minmax(0, 2fr);
       align-items: baseline;
     }
     .prices li > *,

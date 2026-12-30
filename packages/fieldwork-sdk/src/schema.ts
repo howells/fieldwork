@@ -194,14 +194,18 @@ export const jsonSchemaOf = (
   if (!isStandard(schema)) {
     return subset === undefined ? schema : checkSchemaSubset(schema, subset);
   }
+
   let result: JsonSchema;
+
   try {
     const converted = schema["~standard"].jsonSchema.input({ target });
+
     if (!isJsonObject(converted)) {
       throw new TypeError(
         "the library returned a JSON Schema that is not an object"
       );
     }
+
     result = Object.fromEntries(
       Object.entries(converted).filter(([key]) => key !== "$schema")
     );
@@ -212,6 +216,7 @@ export const jsonSchemaOf = (
       { cause: error }
     );
   }
+
   return subset === undefined ? result : checkSchemaSubset(result, subset);
 };
 
@@ -221,6 +226,7 @@ const pathOf = (issue: StandardSchemaIssue): string => {
   const segments = (issue.path ?? []).map((segment) =>
     String(segment instanceof Object ? segment.key : segment)
   );
+
   return segments.length > 0 ? segments.join(".") : "(root)";
 };
 
@@ -228,7 +234,9 @@ const describeIssues = (issues: readonly StandardSchemaIssue[]): string => {
   const shown = issues
     .slice(0, MAX_ISSUES)
     .map((issue) => `${pathOf(issue)}: ${issue.message}`);
+
   const more = issues.length - shown.length;
+
   return `${shown.join("; ")}${more > 0 ? `; and ${more} more` : ""}`;
 };
 
@@ -257,12 +265,15 @@ export const checkOutput = async <
   if (isUnchecked(schema, value)) {
     return value;
   }
+
   if (schema === undefined || !isStandard(schema)) {
     throw new TypeError(
       "a schema that is not a Standard Schema leaves output unchecked"
     );
   }
+
   let result: Awaited<ReturnType<(typeof schema)["~standard"]["validate"]>>;
+
   try {
     result = await schema["~standard"].validate(value);
   } catch (error) {
@@ -279,6 +290,7 @@ export const checkOutput = async <
       }
     );
   }
+
   if (result.issues !== undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -291,5 +303,6 @@ export const checkOutput = async <
       }
     );
   }
+
   return result.value;
 };

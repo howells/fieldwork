@@ -43,18 +43,22 @@ export const tableRowPair = (
   pair: readonly [string, string]
 ): boolean => {
   const texts = [resultText(result)];
+
   for (const block of blocksOf(result)) {
     texts.push(block.text);
     const rows = new Map<number, string[]>();
+
     for (const cell of block.cells ?? []) {
       const row = rows.get(cell.row) ?? [];
       row.push(cell.text);
       rows.set(cell.row, row);
     }
+
     if ([...rows.values()].some((cells) => containsPair(cells, pair))) {
       return true;
     }
   }
+
   return texts.some((text) =>
     [...markdownRows(text), ...htmlRows(text)].some((cells) =>
       containsPair(cells, pair)

@@ -19,15 +19,19 @@ const ReadsSchema = z.array(ReadOutcomeSchema);
 const readersFor = (request: CompareRequest): Map<string, Reader> => {
   const keys = usableKeys(request.keys);
   const readers = new Map<string, Reader>();
+
   for (const provider of request.providers) {
     if (!isReadProvider(provider)) {
       throw new Error(`${provider} doesn't read pages`);
     }
+
     if (!keys.has(provider)) {
       throw new Error(`Add a key for ${provider} first`);
     }
+
     readers.set(provider, new Reader(readerFor(provider, keys.get(provider))));
   }
+
   return readers;
 };
 
@@ -37,6 +41,7 @@ const collectReads = async (
   emit: Emit<CompareEvent>
 ): Promise<ReadOutcome[]> => {
   const run = await mastra.getWorkflow("compareReads").createRun();
+
   const output = run.stream({
     inputData: request.providers.map((provider) => ({
       provider,
@@ -44,9 +49,11 @@ const collectReads = async (
     })),
     requestContext: context,
   });
+
   for await (const chunk of output.fullStream) {
     if (chunk.type === "workflow-step-progress") {
       const read = ReadOutcomeSchema.safeParse(chunk.payload.iterationOutput);
+
       if (read.success) {
         emit({ read: read.data, type: "read" });
         await logSpend({
@@ -57,7 +64,9 @@ const collectReads = async (
       }
     }
   }
+
   const result = await output.result;
+
   if (result.status !== "success") {
     throw new Error(
       result.status === "failed"
@@ -65,6 +74,7 @@ const collectReads = async (
         : `The comparison ${result.status}`
     );
   }
+
   return ReadsSchema.parse(result.result);
 };
 
@@ -74,10 +84,12 @@ export const runCompare = async (
   signal: AbortSignal
 ): Promise<void> => {
   const started = performance.now();
+
   const context = compareContext({
     model: request.model,
     readers: readersFor(request),
   });
+
   emit({ providers: request.providers, type: "start", url: request.url });
   const reads = await collectReads(request, context, emit);
   const { checked, spend } = await checkReads(reads, context, signal);

@@ -12,7 +12,9 @@ const bestOf = async (img: string) => {
     page,
     `<html><body><main><img src="${img}" alt="A photo"></main></body></html>`
   );
+
   const { images } = await bestImages(web, page, { render: "never" });
+
   return nth(images, 0);
 };
 
@@ -264,6 +266,7 @@ describe("each image at its largest original", () => {
     "https://site.test/cdn-cgi/image/width=800/http://[bad",
   ])("does not crash or escape http(s) on %s", (malformed) => {
     const resolved = resolveOriginal(malformed);
+
     expect(resolved.url).toBe(malformed);
     expect(resolved.verified).toBe(true);
   });

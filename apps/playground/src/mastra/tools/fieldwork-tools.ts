@@ -61,6 +61,7 @@ const wrap = (tool: FieldworkTool) => {
   if (!isJsonSchema(tool.inputSchema)) {
     throw new Error(`${tool.name} has an input schema that is not an object`);
   }
+
   return createTool({
     description: tool.description,
     execute: async (input, context) =>

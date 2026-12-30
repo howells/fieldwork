@@ -24,30 +24,38 @@ const applyEvent = (state: CompareState, event: CompareEvent): CompareState => {
         reads: new Map(state.reads).set(event.read.provider, event.read),
       };
     }
+
     case "checked": {
       const checked = new Map(state.checked);
+
       for (const read of event.checked) {
         checked.set(read.provider, read.facts);
       }
+
       return { ...state, checked };
     }
+
     case "model": {
       return {
         ...state,
         modelCostUsd: state.modelCostUsd + (event.costUsd ?? 0),
       };
     }
+
     case "done": {
       return { ...state, ms: Math.max(state.ms, event.ms) };
     }
+
     case "error": {
       return { ...state, error: event.message };
     }
+
     case "start": {
       // The providers are already known from the request.
       return state;
     }
   }
+
   return state;
 };
 
@@ -63,11 +71,13 @@ export const compareStateOf = (
     providers: runs.flatMap((run) => run.providers),
     reads: new Map(),
   };
+
   for (const run of runs) {
     for (const event of run.events) {
       state = applyEvent(state, event);
     }
   }
+
   return state;
 };
 
@@ -80,6 +90,7 @@ export const factValue = (
   if (fact === "images") {
     return read.images > 0 ? String(read.images) : null;
   }
+
   return facts?.[fact] ?? null;
 };
 
@@ -106,11 +117,14 @@ export const scoreOf = (
 ): Score | undefined => {
   const read = state.reads.get(provider);
   const facts = state.checked.get(provider);
+
   if (read?.ok !== true || (facts === undefined && state.checked.size > 0)) {
     return undefined;
   }
+
   const onPage = factsOnPage(state);
   const missed = onPage.filter((fact) => factValue(fact, read, facts) === null);
+
   return {
     caught: onPage.length - missed.length,
     missed,
@@ -124,6 +138,7 @@ export const bestOf = (state: CompareState): string | undefined =>
   state.providers
     .flatMap((provider) => {
       const score = scoreOf(state, provider);
+
       return score === undefined ? [] : [score];
     })
     .toSorted((a, b) => b.caught - a.caught)[0]?.provider;
@@ -137,9 +152,11 @@ export interface Block {
 const TARGET = String.raw`\((?:[^()\s]|\([^()]*\))*\)`;
 const IMAGE = new RegExp(String.raw`!\[[^\]]*\]${TARGET}`, "gu");
 const LINK = new RegExp(String.raw`\[(?<text>[^\]]*)\]${TARGET}`, "gu");
+
 // A link whose text ran over a blank line leaves its halves behind.
 const LINK_ENDS = new RegExp(String.raw`\]${TARGET}|^\[|(?<=\s)\[`, "gu");
 const EMPHASIS = /\*\*|__|`/gu;
+
 // Markdown escapes ("\[", "\(", a trailing "\" for a hard break) are not text.
 const ESCAPE = /\\+(?=[^\p{L}\p{N}]|$)/gu;
 const HEADING = /^#{1,6}\s+/u;
@@ -165,23 +182,31 @@ const plain = (line: string): string =>
  */
 export const previewOf = (markdown: string, limit = 80): Block[] => {
   const blocks: Block[] = [];
+
   for (const paragraph of markdown.split(/\n\s*\n/u)) {
     let text: string[] = [];
+
     const flush = () => {
       const joined = text.join(" ").trim();
+
       if (/[\p{L}\p{N}]/u.test(joined)) {
         blocks.push({ kind: "text", text: joined });
       }
+
       text = [];
     };
+
     for (const raw of paragraph.split("\n")) {
       const line = raw.trim();
+
       if (TABLE_RULE.test(line) && line.includes("-")) {
         continue;
       }
+
       if (HEADING.test(line)) {
         flush();
         const heading = plain(line.replace(HEADING, ""));
+
         if (heading !== "") {
           blocks.push({ kind: "heading", text: heading });
         }
@@ -193,8 +218,10 @@ export const previewOf = (markdown: string, limit = 80): Block[] => {
         text.push(plain(line));
       }
     }
+
     flush();
   }
+
   return blocks
     .filter((block, index) => block.text !== blocks[index - 1]?.text)
     .slice(0, limit);

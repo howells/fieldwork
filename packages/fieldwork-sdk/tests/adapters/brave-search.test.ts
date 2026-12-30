@@ -6,9 +6,11 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   const web = fieldwork({
     adapter: brave({ apiKey: "k", fetch, retries: 0 }),
   });
+
   return { calls, web };
 };
 
@@ -100,6 +102,7 @@ describe("brave adapter", () => {
         units: "metric",
       });
       const call = nth(calls, 0);
+
       expect(call.method).toBe("GET");
       expect(call.url.pathname).toBe("/res/v1/web/search");
       expect(call.headers["x-subscription-token"]).toBe("k");
@@ -126,6 +129,7 @@ describe("brave adapter", () => {
       const { web, calls } = setup({ body: webBody }, { body: webBody });
       await web.search("oak");
       await web.search("oak", { textDecorations: true });
+
       expect(nth(calls, 0).url.searchParams.get("text_decorations")).toBe(
         "false"
       );
@@ -136,9 +140,11 @@ describe("brave adapter", () => {
 
     it("normalizes web, news, discussion, video and place results", async () => {
       const { web } = setup({ body: webBody });
+
       const response = await web.search("oak flooring", {
         extraSnippets: true,
       });
+
       expect(response.results).toStrictEqual([
         {
           favicon: "https://imgs.test/a.ico",
@@ -193,7 +199,9 @@ describe("brave adapter", () => {
       const { web } = setup({
         body: { query: { original: "x" }, web: { results: [] } },
       });
+
       const response = await web.search("x");
+
       expect(response.results).toStrictEqual([]);
       expect(response.meta).toBeUndefined();
     });
@@ -204,6 +212,7 @@ describe("brave adapter", () => {
         publishedAfter: "2026-01-01",
         publishedBefore: "2026-03-31",
       });
+
       expect(nth(calls, 0).url.searchParams.get("freshness")).toBe(
         "2026-01-01to2026-03-31"
       );
@@ -214,6 +223,7 @@ describe("brave adapter", () => {
       vi.setSystemTime(new Date("2026-11-01T12:00:00Z"));
       const { web, calls } = setup({ body: webBody });
       await web.search("oak", { publishedAfter: "2026-10-01" });
+
       expect(nth(calls, 0).url.searchParams.get("freshness")).toBe(
         "2026-10-01to2026-11-01"
       );
@@ -225,9 +235,11 @@ describe("brave adapter", () => {
         { body: webBody },
         { body: webBody }
       );
+
       await web.search("a", { recency: "day" });
       await web.search("a", { recency: "week" });
       await web.search("a", { recency: "year" });
+
       expect(
         calls.map((c) => c.url.searchParams.get("freshness"))
       ).toStrictEqual(["pd", "pw", "py"]);
@@ -239,6 +251,7 @@ describe("brave adapter", () => {
 
     it("refuses date options Brave cannot combine, before sending", async () => {
       const { web, calls } = setup();
+
       await expect(
         web.search("a", { publishedAfter: "2026-01-01", recency: "week" })
       ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -259,6 +272,7 @@ describe("brave adapter", () => {
       await web.search("oak", {
         goggles: ["https://gist.github.com/x/1", "$boost=3,site=dev.to"],
       });
+
       expect(nth(calls, 0).url.searchParams.getAll("goggles")).toStrictEqual([
         "https://gist.github.com/x/1",
         "$boost=3,site=dev.to",
@@ -287,6 +301,7 @@ describe("brave adapter", () => {
           type: "news",
         },
       });
+
       const response = await web.search("oak", {
         extraSnippets: true,
         goggles: "$boost=2,site=bbc.co.uk",
@@ -294,6 +309,7 @@ describe("brave adapter", () => {
         recency: "day",
         vertical: "news",
       });
+
       expect(nth(calls, 0).url.pathname).toBe("/res/v1/news/search");
       expect(Object.fromEntries(nth(calls, 0).url.searchParams)).toStrictEqual({
         count: "30",
@@ -329,11 +345,13 @@ describe("brave adapter", () => {
           ],
         },
       });
+
       const response = await web.search("oak", {
         country: "us",
         offset: 2,
         vertical: "videos",
       });
+
       expect(nth(calls, 0).url.pathname).toBe("/res/v1/videos/search");
       expect(nth(calls, 0).url.searchParams.get("offset")).toBe("2");
       expect(nth(calls, 0).url.searchParams.get("country")).toBe("US");
@@ -355,8 +373,10 @@ describe("brave adapter", () => {
         { body: { results: [] } },
         { body: { results: [] } }
       );
+
       await web.search("oak", { content: false, vertical: "news" });
       await web.search("oak", { content: false, vertical: "videos" });
+
       expect(nth(calls, 0).url.pathname).toBe("/res/v1/news/search");
       expect(nth(calls, 1).url.pathname).toBe("/res/v1/videos/search");
       expect(Object.fromEntries(nth(calls, 0).url.searchParams)).toStrictEqual({
@@ -369,6 +389,7 @@ describe("brave adapter", () => {
 
     it("refuses content: true on news and videos, before sending", async () => {
       const { web, calls } = setup();
+
       await expect(
         // @ts-expect-error the types refuse this combination
         web.search("oak", { content: true, vertical: "news" })
@@ -382,6 +403,7 @@ describe("brave adapter", () => {
 
     it("refuses options an endpoint does not take, before sending", async () => {
       const { web, calls } = setup();
+
       await expect(
         // @ts-expect-error the types refuse this combination
         web.search("oak", { goggles: "x", vertical: "videos" })
@@ -430,6 +452,7 @@ describe("brave adapter", () => {
           },
         },
       });
+
       const response = await web.search("oak flooring", {
         content: true,
         country: "gb",
@@ -443,6 +466,7 @@ describe("brave adapter", () => {
         safesearch: "off",
         sourceMetadata: true,
       });
+
       expect(nth(calls, 0).method).toBe("GET");
       expect(nth(calls, 0).url.pathname).toBe("/res/v1/llm/context");
       expect(nth(calls, 0).headers["x-subscription-token"]).toBe("k");
@@ -481,6 +505,7 @@ describe("brave adapter", () => {
 
     it("refuses web-only options on a content search, before sending", async () => {
       const { web, calls } = setup();
+
       await expect(
         // @ts-expect-error the types refuse this combination
         web.search("oak", { content: true, offset: 1 })
@@ -498,6 +523,7 @@ describe("brave adapter", () => {
         headers: { "retry-after": "2" },
         status: 429,
       });
+
       await expect(web.search("oak")).rejects.toMatchObject({
         code: "RateLimited",
         provider: "brave",
@@ -511,6 +537,7 @@ describe("brave adapter", () => {
         body: { error: { detail: "count must be at most 20", status: 422 } },
         status: 422,
       });
+
       await expect(web.search("oak", { limit: 99 })).rejects.toMatchObject({
         code: "InvalidRequest",
       });

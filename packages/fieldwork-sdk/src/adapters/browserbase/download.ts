@@ -49,12 +49,15 @@ const contentOf = (
   body: FetchBody
 ): Fetched["body"] => {
   const content = body.content ?? "";
+
   if (body.encoding === "base64") {
     return { base64: content };
   }
+
   if (body.encoding?.toLowerCase() === "utf-8") {
     return { utf8: content };
   }
+
   throw new FieldworkError(
     "ProviderError",
     `browserbase downloaded ${url} as ${body.encoding ?? "an unknown encoding"} text, which cannot be turned back into the exact bytes`,
@@ -80,6 +83,7 @@ const hop = async (
 ): Promise<DownloadedFile> => {
   const { raw, url, limit, call } = download;
   const { provider } = raw;
+
   if (hops.length > MAX_HOPS) {
     throw new FieldworkError(
       "ProviderError",
@@ -87,8 +91,10 @@ const hop = async (
       { cause: hops, provider }
     );
   }
+
   const { options: o, proxies } = download;
   let response: unknown;
+
   try {
     // Fieldwork never requests the file itself: every hop is a Fetch call.
     response = await raw.request("POST", "/v1/fetch", {
@@ -107,11 +113,14 @@ const hop = async (
       ? tooLarge(provider, url, undefined, limit)
       : error;
   }
+
   const seen = [...hops, response];
   const body = z.parse(FetchResponse, response);
   const status = body.statusCode;
+
   if (status !== undefined && status >= 300 && status < 400) {
     const location = header(body.headers, "location");
+
     if (location === undefined) {
       throw new FieldworkError(
         "ProviderError",
@@ -119,7 +128,9 @@ const hop = async (
         { cause: response, provider, status }
       );
     }
+
     const target = URL.parse(location, current);
+
     if (target === null) {
       throw new FieldworkError(
         "ProviderError",
@@ -127,8 +138,10 @@ const hop = async (
         { cause: response, provider, status }
       );
     }
+
     return await hop(download, target.href, seen);
   }
+
   return presentFile(
     provider,
     {
@@ -155,5 +168,6 @@ export const downloadFile = async (
 ): Promise<DownloadedFile> => {
   checkFileUrl(raw.provider, url);
   const limit = byteLimit(raw.provider, DOWNLOAD_CEILING, o.maxBytes);
+
   return await hop({ call, limit, options: o, proxies, raw, url }, url, []);
 };

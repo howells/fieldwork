@@ -11,21 +11,26 @@ import { createFieldworkGateway } from "../src/gateway/http.js";
 import { ACCESS_KEY, request } from "./gateway-helpers.js";
 
 const url = "https://example.test/multi-megabyte.pdf";
+
 const fixture = () => {
   const requests: string[] = [];
+
   const fakeFetch: typeof fetch = async (input, init) => {
     const target = new URL(input instanceof Request ? input.url : input);
     requests.push(`${init?.method} ${target.pathname}`);
     const llama = target.hostname.includes("llamaindex");
+
     if (init?.method === "POST") {
       return Response.json(llama ? { id: "job" } : { job_id: "job" });
     }
+
     if (llama) {
       return Response.json({
         job: { id: "job", status: "COMPLETED" },
         markdown: { pages: [{ markdown: "Specification", page_number: 1 }] },
       });
     }
+
     return Response.json({
       result: {
         job_id: "job",
@@ -37,6 +42,7 @@ const fixture = () => {
       status: "Completed",
     });
   };
+
   const handle = createFieldworkGateway({
     agents: [{ apiKey: ACCESS_KEY, id: "test" }],
     clients: [
@@ -49,6 +55,7 @@ const fixture = () => {
     ],
     defaults: { parse: "llamaparse" },
   });
+
   return { handle, requests };
 };
 
@@ -57,9 +64,11 @@ describe("gateway document URLs and inline body limits", () => {
     "parses a URL through HTTP with %s",
     async (provider) => {
       const { handle, requests } = fixture();
+
       const response = await handle(
         request("/api/v1/tools/parse_document", { provider, url })
       );
+
       expect({
         body: await response.json(),
         status: response.status,
@@ -76,6 +85,7 @@ describe("gateway document URLs and inline body limits", () => {
     async (provider) => {
       const { handle, requests } = fixture();
       const client = new Client({ name: "parse-url", version: "1.0.0" });
+
       try {
         await client.connect(
           new StreamableHTTPClientTransport(
@@ -89,10 +99,12 @@ describe("gateway document URLs and inline body limits", () => {
             }
           )
         );
+
         const result = await client.callTool({
           arguments: { provider, url },
           name: "parse_document",
         });
+
         expect(result).toMatchObject({
           structuredContent: { markdown: "Specification" },
         });
@@ -108,6 +120,7 @@ describe("gateway document URLs and inline body limits", () => {
     "refuses an inline 1.8 MB PDF with an actionable InvalidRequest: %j",
     async (headers) => {
       const { handle, requests } = fixture();
+
       const response = await handle(
         request(
           "/api/v1/tools/parse_document",
@@ -118,6 +131,7 @@ describe("gateway document URLs and inline body limits", () => {
           headers
         )
       );
+
       expect({
         body: await response.json(),
         status: response.status,

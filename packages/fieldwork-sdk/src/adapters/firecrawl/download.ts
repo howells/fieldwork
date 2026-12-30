@@ -42,6 +42,7 @@ export const downloadFile = async (
   checkFileUrl(provider, url);
   const limit = byteLimit(provider, DOWNLOAD_CEILING, o.maxBytes);
   let response: unknown;
+
   try {
     response = await raw.request("POST", "/scrape", {
       ...call,
@@ -65,9 +66,11 @@ export const downloadFile = async (
       ? tooLarge(provider, url, undefined, limit)
       : error;
   }
+
   const { data, warning } = z.parse(ScrapeResponse, response);
   const { metadata } = data;
   const meta = pageMeta(data, warning.notes);
+
   if (data.rawBase64 === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -75,6 +78,7 @@ export const downloadFile = async (
       { cause: response, meta, provider }
     );
   }
+
   return presentFile(
     provider,
     {

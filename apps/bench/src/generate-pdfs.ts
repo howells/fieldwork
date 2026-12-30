@@ -24,6 +24,7 @@ export const generatePdfs = async (
 ): Promise<PdfManifest> => {
   await mkdir(directory, { recursive: true });
   const fixtures = createPdfFixtures();
+
   const manifest: PdfManifest = {
     coordinates:
       "Normalized [left, top, width, height], top-left origin; text advance width and Helvetica ascender/descender rectangle (718/-207 units). Pages start at 1.",
@@ -37,17 +38,20 @@ export const generatePdfs = async (
       "CC0-1.0: original fictional fixture text, layout and raster glyphs dedicated to the public domain.",
     version: 1,
   };
+
   await Promise.all(
     fixtures.map(async (fixture) => {
       await writeFile(path.join(directory, fixture.file), fixture.bytes);
     })
   );
+
   const formatter = fileURLToPath(
     new URL(
       "bin/howells-oxfmt.mjs",
       import.meta.resolve("@howells/lint/package.json")
     )
   );
+
   const formatted = execFileSync(
     process.execPath,
     [formatter, "--stdin-filepath", "manifest.json"],
@@ -57,7 +61,9 @@ export const generatePdfs = async (
       input: `${JSON.stringify(manifest, null, 2)}\n`,
     }
   );
+
   await writeFile(path.join(directory, "manifest.json"), formatted);
+
   return manifest;
 };
 

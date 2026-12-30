@@ -47,6 +47,7 @@ export const refuseLarger = (
     document.data instanceof Blob
       ? document.data.size
       : document.data.byteLength;
+
   if (size > maxMegabytes * 1024 * 1024) {
     throw new FieldworkError(
       "InvalidRequest",
@@ -65,10 +66,12 @@ export const documentPart = (document: DocumentInput): Blob => {
   // A Blob cannot take bytes on a SharedArrayBuffer, so only those are copied
   // onto an ArrayBuffer; the Blob copies everything else once itself.
   const { data } = document;
+
   const part =
     data instanceof Uint8Array && !onArrayBuffer(data)
       ? new Uint8Array(data)
       : data;
+
   return new Blob([part], {
     type: mediaTypeOf(document.name) ?? "application/octet-stream",
   });
@@ -79,10 +82,12 @@ export const enclosing = (boxes: readonly Box[]): Box | undefined => {
   if (boxes.length <= 1) {
     return boxes[0];
   }
+
   const left = least(boxes.map((box) => box.left));
   const top = least(boxes.map((box) => box.top));
   const right = greatest(boxes.map((box) => box.left + box.width));
   const bottom = greatest(boxes.map((box) => box.top + box.height));
+
   return { height: bottom - top, left, top, width: right - left };
 };
 
@@ -94,11 +99,13 @@ export const documentUrl = (
   refuseTogether(provider, document, "url", "data");
   refuseTogether(provider, document, "url", "name");
   const parsed = z.safeParse(z.url({ protocol: /^https?$/u }), document.url);
+
   if (!parsed.success) {
     throw invalidRequest(
       provider,
       "document url must be a public HTTP or HTTPS URL"
     );
   }
+
   return parsed.data;
 };

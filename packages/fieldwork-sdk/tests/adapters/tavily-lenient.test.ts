@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -29,7 +30,9 @@ describe("tavily adapter with a response of the wrong shape", () => {
       ],
       usage: "none",
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.answer).toBeUndefined();
     expect(response.results).toStrictEqual([
       { url: "https://a.test/oak" },
@@ -42,15 +45,18 @@ describe("tavily adapter with a response of the wrong shape", () => {
 
   it("returns no results for a body that is not an object, and keeps it in raw", async () => {
     const response = await setup({ body: [1, 2] }).search("oak");
+
     expect(response.results).toStrictEqual([]);
     expect(response.raw).toStrictEqual([1, 2]);
   });
 
   it("keeps each crawled page's own entry in raw", async () => {
     const entry = { images: ["a", 2], raw_content: 7, url: "https://a.test" };
+
     const response = await setup({
       body: { results: [entry, "bad"] },
     }).readMany(["https://a.test", "https://b.test"]);
+
     expect(response.pages).toStrictEqual([
       { images: ["a"], raw: entry, url: "https://a.test" },
       { raw: "bad", url: "" },
@@ -62,7 +68,9 @@ describe("tavily adapter with a response of the wrong shape", () => {
       account: { plan_limit: "1000", plan_usage: 12, search_usage: "x" },
       key: "none",
     };
+
     const usage = await setup({ body }).usage();
+
     expect(usage.limit).toBeUndefined();
     expect(usage.used).toBe(12);
     expect(usage.breakdown).toBeUndefined();

@@ -19,7 +19,12 @@ const { action = "Copy code", code, dark, fault, label } = Astro.props;
     <Copy text={code} label={action} />
   </div>
   <div class="sample-code">
-    <Code code={code} label={label ?? action} tone={dark ? "dark" : "light"} fault={fault} />
+    <Code
+      code={code}
+      label={label ?? action}
+      tone={dark ? "dark" : "light"}
+      fault={fault}
+    />
   </div>
   <slot />
 </div>

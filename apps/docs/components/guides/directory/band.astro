@@ -12,8 +12,14 @@ const { id, link, title, tone } = Astro.props;
 <section id={id} class:list={["band", tone]} aria-labelledby={`${id}-title`}>
   <div class="home-wrap inner">
     <div class="band-head">
-      <h2 id={`${id}-title`} class="type-legend">{title}</h2>
-      {link && <a class="type-small font-medium" href={link.href}>{link.label}</a>}
+      <h2 id={`${id}-title`} class="type-legend">
+        {title}
+      </h2>
+      {link && (
+        <a class="type-small font-medium" href={link.href}>
+          {link.label}
+        </a>
+      )}
     </div>
     <slot />
   </div>

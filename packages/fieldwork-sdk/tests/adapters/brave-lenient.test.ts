@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: brave({ apiKey: "k", fetch, retries: 0 }),
   });
@@ -45,7 +46,9 @@ describe("brave adapter with a response of the wrong shape", () => {
         ],
       },
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.results).toStrictEqual([
       { kind: "web", snippet: "kept", url: "https://a.test/oak" },
       {
@@ -62,6 +65,7 @@ describe("brave adapter with a response of the wrong shape", () => {
 
   it("returns no results for a body that is not an object, and keeps it in raw", async () => {
     const response = await setup({ body: [1, 2] }).search("oak");
+
     expect(response.results).toStrictEqual([]);
     expect(response.raw).toStrictEqual([1, 2]);
   });
@@ -75,7 +79,9 @@ describe("brave adapter with a response of the wrong shape", () => {
         7,
       ],
     };
+
     const response = await setup({ body }).images("oak");
+
     expect(response.results).toStrictEqual([{ url: "https://a.test/o.jpg" }]);
     expect(response.meta?.warnings).toStrictEqual([
       "2 results had no image URL and were left out",
@@ -97,7 +103,9 @@ describe("brave adapter with a response of the wrong shape", () => {
       },
       sources: { "https://a.test": "bad" },
     };
+
     const response = await setup({ body }).search("oak", { content: true });
+
     expect(response.results).toStrictEqual([
       {
         content: "one\n\nthree",
@@ -117,7 +125,9 @@ describe("brave adapter with a response of the wrong shape", () => {
       ),
       "data: [DONE]",
     ].join("\n\n");
+
     const response = await setup({ text: body }).answer("q");
+
     expect(response.answer).toBe("Yes.");
     expect(response.meta).toStrictEqual({ usage: { units: { queries: 2 } } });
   });

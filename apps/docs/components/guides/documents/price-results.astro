@@ -22,7 +22,10 @@ const fields = [
     description: "“Official product name”",
     name: "productName",
     returned: [
-      { tone: "text-ink", value: '"Framework Laptop 13 with AMD Ryzen™ AI 300 Series"' },
+      {
+        tone: "text-ink",
+        value: '"Framework Laptop 13 with AMD Ryzen™ AI 300 Series"',
+      },
       { tone: "text-ink", value: '"Framework Laptop 13"' },
       { tone: "text-ink", value: '"Framework Laptop 13 DIY Edition"' },
     ],
@@ -34,32 +37,57 @@ const fields = [
   <div class="on-page md:hidden">
     <h3 class="type-small font-medium">On the page</h3>
     <dl>
-      <div><dt class="type-small text-graphite">Laptop 13</dt><dd class="type-subhead">$1,049.00</dd></div>
-      <div><dt class="type-small text-graphite">Laptop 13 DIY Edition</dt><dd class="type-subhead text-map-blue">$849.00</dd></div>
+      <div>
+        <dt class="type-small text-graphite">Laptop 13</dt>
+        <dd class="type-subhead">$1,049.00</dd>
+      </div>
+      <div>
+        <dt class="type-small text-graphite">Laptop 13 DIY Edition</dt>
+        <dd class="type-subhead text-map-blue">$849.00</dd>
+      </div>
     </dl>
   </div>
 
   <div>
     <table role="table" class="results price">
-      <caption class="sr-only">What each provider returned for startingPrice</caption>
+      <caption class="sr-only">
+        What each provider returned for startingPrice
+      </caption>
       <thead role="rowgroup">
         <tr role="row">
-          <th role="columnheader" scope="col" class="type-note font-medium">What we asked for</th>
-          {providers.map((provider) => <th role="columnheader" scope="col" class="type-note font-medium">{provider} returned</th>)}
+          <th role="columnheader" scope="col" class="type-note font-medium">
+            What we asked for
+          </th>
+          {providers.map((provider) => (
+            <th role="columnheader" scope="col" class="type-note font-medium">
+              {provider} returned
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody role="rowgroup">
         <tr role="row">
           <th role="rowheader" scope="row">
-            <span class="type-small font-medium asked block md:hidden">What we asked for</span>
+            <span class="type-small asked block font-medium md:hidden">
+              What we asked for
+            </span>
             <p class="type-metric font-mono">startingPrice</p>
-            <p class="type-note text-graphite">One string, described as “Starting price shown on the page with currency”</p>
-            <span class="type-small font-medium came block md:hidden">What came back</span>
+            <p class="type-note text-graphite">
+              One string, described as “Starting price shown on the page with
+              currency”
+            </p>
+            <span class="type-small came block font-medium md:hidden">
+              What came back
+            </span>
           </th>
           {price.map((cell, index) => (
             <td role="cell">
-              <span class:list={["type-metric font-mono", cell.tone]}>{cell.value}</span>
-              <span class="provider type-small text-graphite">{providers[index]}</span>
+              <span class:list={["type-metric font-mono", cell.tone]}>
+                {cell.value}
+              </span>
+              <span class="provider type-small text-graphite">
+                {providers[index]}
+              </span>
             </td>
           ))}
         </tr>
@@ -68,10 +96,14 @@ const fields = [
     <div class="next bg-selected-wash">
       <p class="type-metric">Ask for a list of variants</p>
       <div>
-        <p class="type-prose font-mono text-map-blue">variants: z.array(variant)</p>
+        <p class="type-prose text-map-blue font-mono">
+          variants: z.array(variant)
+        </p>
         <p class="type-body">Each variant has its own name and price.</p>
       </div>
-      <a class="type-body font-medium jump" href="#prices">Go to prices.mts</a>
+      <a class="type-body jump font-medium" href="#prices">
+        Go to prices.mts
+      </a>
     </div>
   </div>
 
@@ -85,24 +117,37 @@ const fields = [
   </div>
 
   <table role="table" class="results fields">
-    <caption class="sr-only">Card slots and product name returned by each provider</caption>
+    <caption class="sr-only">
+      Card slots and product name returned by each provider
+    </caption>
     <thead role="rowgroup">
       <tr role="row">
-        <th role="columnheader" scope="col" class="type-note font-medium">What we asked for</th>
-        {providers.map((provider) => <th role="columnheader" scope="col" class="type-note font-medium">{provider} returned</th>)}
+        <th role="columnheader" scope="col" class="type-note font-medium">
+          What we asked for
+        </th>
+        {providers.map((provider) => (
+          <th role="columnheader" scope="col" class="type-note font-medium">
+            {provider} returned
+          </th>
+        ))}
       </tr>
     </thead>
     <tbody role="rowgroup">
       {fields.map((field) => (
         <tr role="row">
           <th role="rowheader" scope="row" class="type-note">
-            <span class="font-mono font-medium">{field.name}</span><br />
+            <span class="font-mono font-medium">{field.name}</span>
+            <br />
             <span class="text-graphite">{field.description}</span>
           </th>
           {field.returned.map((cell, index) => (
             <td role="cell">
-              <span class="provider type-small text-graphite">{providers[index]}</span>
-              <span class:list={["type-note font-mono", cell.tone]}>{cell.value}</span>
+              <span class="provider type-small text-graphite">
+                {providers[index]}
+              </span>
+              <span class:list={["type-note font-mono", cell.tone]}>
+                {cell.value}
+              </span>
             </td>
           ))}
         </tr>

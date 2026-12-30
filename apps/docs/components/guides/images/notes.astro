@@ -8,14 +8,12 @@ const { notes } = Astro.props;
 ---
 
 <dl class="type-small">
-  {
-    notes.map((note) => (
-      <div>
-        <dt>{note.term}</dt>
-        <dd>{note.text}</dd>
-      </div>
-    ))
-  }
+  {notes.map((note) => (
+    <div>
+      <dt>{note.term}</dt>
+      <dd>{note.text}</dd>
+    </div>
+  ))}
 </dl>
 
 <style>

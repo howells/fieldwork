@@ -20,12 +20,15 @@ describe("running an asynchronous job", () => {
   it("starts the job, checks it until it finishes, then builds the result", async () => {
     const start = vi.fn<() => Promise<string>>(async () => "job-1");
     let checks = 0;
+
     const result = await runJob(
       "test",
       {
         check: async (id) => {
           checks += 1;
+
           expect(id).toBe("job-1");
+
           return checks === 2 ? done : undefined;
         },
         finish: (found, id) => ({ found, id }),
@@ -33,6 +36,7 @@ describe("running an asynchronous job", () => {
       },
       { interval: 1 }
     );
+
     expect(result).toStrictEqual({ found: done, id: "job-1" });
     expect(start).toHaveBeenCalledOnce();
     expect(checks).toBe(2);
@@ -41,6 +45,7 @@ describe("running an asynchronous job", () => {
   it("stops at once when cancelled during a check, keeping the job id", async () => {
     const controller = new AbortController();
     const started = Date.now();
+
     await expect(
       runJob(
         "test",
@@ -59,11 +64,13 @@ describe("running an asynchronous job", () => {
 
   it("waits for the resumed job without starting another", async () => {
     const start = vi.fn<() => Promise<string>>(async () => "new-job");
+
     const result = await runJob(
       "test",
       { check: async () => done, finish: (_found, id) => id, start },
       { resume: "old-job" }
     );
+
     expect(result).toBe("old-job");
     expect(start).not.toHaveBeenCalled();
   });
@@ -106,6 +113,7 @@ describe("running an asynchronous job", () => {
 
   it("turns a plain error from a check or the result into a ProviderError with the job id", async () => {
     const thrown = new TypeError("Invalid URL");
+
     await expect(
       runJob(
         "test",
@@ -144,18 +152,22 @@ describe("running an asynchronous job", () => {
   it("keeps the job id when cancellation arrives during the polling interval", async () => {
     vi.useFakeTimers();
     const controller = new AbortController();
+
     const check = vi.fn<typeof running>(async () => {
       expect(controller.signal.aborted).toBe(false);
     });
+
     const pending = runJob(
       "test",
       { check, finish: () => done, start: async () => "job-4" },
       { interval: 1000, signal: controller.signal, timeout: 10_000 }
     );
+
     const abort = async () => {
       await vi.advanceTimersByTimeAsync(1);
       controller.abort();
     };
+
     await expect(Promise.all([pending, abort()])).rejects.toMatchObject({
       code: "Aborted",
       jobId: "job-4",
@@ -182,11 +194,13 @@ describe("running an asynchronous job", () => {
     vi.useFakeTimers();
     const started = Date.now();
     const checkedAt: number[] = [];
+
     const work = runJob(
       "test",
       {
         check: async () => {
           checkedAt.push(Date.now() - started);
+
           return checkedAt.length === 6 ? done : undefined;
         },
         finish: (found) => found,
@@ -194,7 +208,9 @@ describe("running an asynchronous job", () => {
       },
       {}
     );
+
     await vi.runAllTimersAsync();
+
     await expect(work).resolves.toBe(done);
     expect(checkedAt).toStrictEqual([0, 500, 1500, 3500, 5500, 7500]);
   });
@@ -203,11 +219,13 @@ describe("running an asynchronous job", () => {
     vi.useFakeTimers();
     const started = Date.now();
     const checkedAt: number[] = [];
+
     const work = runJob(
       "test",
       {
         check: async () => {
           checkedAt.push(Date.now() - started);
+
           return checkedAt.length === 4 ? done : undefined;
         },
         finish: (found) => found,
@@ -215,7 +233,9 @@ describe("running an asynchronous job", () => {
       },
       { interval: 300 }
     );
+
     await vi.runAllTimersAsync();
+
     await expect(work).resolves.toBe(done);
     expect(checkedAt).toStrictEqual([0, 300, 600, 900]);
   });
@@ -224,6 +244,7 @@ describe("running an asynchronous job", () => {
 /** A raw client on a fake fetch that answers with `replies`. */
 const rawWith = (...replies: Parameters<typeof fakeFetch>) => {
   const { calls, fetch } = fakeFetch(...replies);
+
   return {
     calls,
     raw: createRawClient({
@@ -243,6 +264,7 @@ describe("starting a job", () => {
 
   it("posts the request and returns the id it reads from the reply", async () => {
     const { calls, raw } = rawWith({ body: { id: "job-8" } });
+
     await expect(
       startJob(raw, "/jobs", { body: { q: 1 } }, Reply, (reply) => reply.id)
     ).resolves.toBe("job-8");
@@ -254,6 +276,7 @@ describe("starting a job", () => {
       { body: {}, status: 500 },
       { body: { id: "job-9" } }
     );
+
     await expect(
       startJob(raw, "/jobs", { retries: 1 }, Reply, (reply) => reply.id)
     ).rejects.toMatchObject({ code: "ProviderError", retryable: false });
@@ -262,6 +285,7 @@ describe("starting a job", () => {
 
   it("throws ProviderError when the reply has no id", async () => {
     const { raw } = rawWith({ body: {} });
+
     await expect(
       startJob(raw, "/jobs", {}, Reply, (reply) => reply.id)
     ).rejects.toMatchObject({ code: "ProviderError", provider: "test" });

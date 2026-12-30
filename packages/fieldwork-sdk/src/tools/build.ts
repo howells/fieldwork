@@ -131,7 +131,9 @@ const readInput = (
   if (!isJsonObject(input)) {
     throw invalid(tool, provider, "input must be an object");
   }
+
   const known = new Set(fields.map((field) => field.name));
+
   for (const key of Object.keys(input)) {
     if (!known.has(key)) {
       throw invalid(
@@ -141,19 +143,25 @@ const readInput = (
       );
     }
   }
+
   for (const field of fields) {
     const value = input[field.name];
+
     if (value === undefined) {
       if (needs(field, provider)) {
         throw invalid(tool, provider, `${field.name} is required`);
       }
+
       continue;
     }
+
     const found = problem(field.schema, value, field.name);
+
     if (found !== undefined) {
       throw invalid(tool, provider, found);
     }
   }
+
   return input;
 };
 
@@ -170,12 +178,15 @@ const resultObject = (
   if (spec.wrapAs !== undefined) {
     return { [spec.wrapAs]: result };
   }
+
   if (spec.confirmAs !== undefined) {
     return { [spec.confirmAs]: true, id: values.id };
   }
+
   if (isJsonObject(result)) {
     return result;
   }
+
   throw new FieldworkError(
     "ProviderError",
     `${spec.name} got a result that is not an object`
@@ -207,11 +218,12 @@ const inputSchema = (
         ),
       ],
     ]),
-    required: fields
-      .filter((field) => needs(field, provider))
-      .map((field) => field.name),
+    required: fields.flatMap((field) =>
+      needs(field, provider) ? [field.name] : []
+    ),
     type: "object",
   };
+
   if (
     fields.some((field) => field.name === "contentBase64") &&
     fields.some((field) => field.name === "url")
@@ -226,6 +238,7 @@ const inputSchema = (
       { not: { required: ["url"] }, required: ["name", "contentBase64"] },
     ];
   }
+
   return schema;
 };
 
@@ -237,6 +250,7 @@ const toolFor = (
   limit?: number
 ): FieldworkTool => {
   const fields = spec.fields.filter((field) => offers(field, provider));
+
   return {
     annotations: {
       destructiveHint: spec.destructive,
@@ -251,15 +265,19 @@ const toolFor = (
       if (!isJsonObject(input)) {
         throw invalid(spec.name, provider, "input must be an object");
       }
+
       const { maxCharacters, ...args } = input;
       const values = readInput(spec.name, provider, fields, args);
+
       const callBudget =
         maxCharacters === undefined
           ? budget
           : checkMaxCharacters(maxCharacters, limit);
+
       const result = await operation(
         ...argumentsFor(spec, values, call, provider)
       );
+
       return forModel(resultObject(spec, values, result), callBudget);
     },
     inputSchema: inputSchema(fields, provider, budget, limit),
@@ -302,21 +320,27 @@ export const toolsFor = (
       )),
     ...(options.allow ?? []),
   ]);
+
   const limit =
     options.maxCharactersLimit === undefined
       ? undefined
       : checkMaxCharacters(options.maxCharactersLimit);
+
   const budget = checkMaxCharacters(
     options.maxCharacters ?? DEFAULT_MAX_CHARACTERS,
     limit
   );
+
   const dispatcher: Dispatcher = web;
+
   return SPECS.flatMap((spec) => {
     const provider = web.providerFor(spec.capability);
+
     const operation =
       spec.operation === undefined
         ? operationFor(dispatcher, spec)
         : spec.operation(web);
+
     return wanted.has(spec.capability) &&
       provider !== undefined &&
       operation !== undefined
@@ -335,6 +359,7 @@ export const toolError = (cause: unknown) => {
   if (cause instanceof FieldworkError) {
     return cause.toJSON();
   }
+
   return {
     code: "ProviderError" as const,
     message: cause instanceof Error ? cause.message : String(cause),

@@ -167,6 +167,7 @@ describe("best images on a page", () => {
 
   it("throws, with the read's usage, when the page answers with an error status", async () => {
     const url = "https://shop.test/blocked";
+
     const { web } = kernelReading(
       url,
       "<html><body><h1>Access denied</h1></body></html>",
@@ -186,6 +187,7 @@ describe("best images on a page", () => {
   it("throws a FieldworkError, with the read's usage, for a page nested too deeply to look through", async () => {
     const url = "https://shop.test/deep";
     const depth = 20_000;
+
     const { web } = kernelReading(
       url,
       `<html><body><h1>${"<span>".repeat(depth)}x${"</span>".repeat(depth)}</h1></body></html>`
@@ -213,6 +215,7 @@ describe("best images on a page", () => {
 
   it("leaves out SVG images and 1×1 tracking pixels", async () => {
     const url = "https://shop.test/journal";
+
     const { web } = kernelReading(
       url,
       `<html><body><main>
@@ -265,6 +268,7 @@ describe("best images on a page", () => {
 
   it("leaves out the site's header, navigation, footer and pop-up dialogs, including articles nested inside them, but keeps a hero also shown in main", async () => {
     const url = "https://shop.test/products/lamp";
+
     const { web } = kernelReading(
       url,
       `<html><body>
@@ -286,6 +290,7 @@ describe("best images on a page", () => {
 
   it("prefers og:image:secure_url over http og:image even when dimensions come between them", async () => {
     const url = "https://shop.test/";
+
     const { web } = kernelReading(
       url,
       `<html><head>
@@ -307,6 +312,7 @@ describe("best images on a page", () => {
 
   it("lets a picture's source inherit its img's aspect ratio so a wider source beats a smaller fallback img", async () => {
     const url = "https://shop.test/story";
+
     const { web } = kernelReading(
       url,
       `<html><body><main><picture>
@@ -326,6 +332,7 @@ describe("best images on a page", () => {
 
   it("reads JSON-LD scripts with a charset parameter and every url() in a multi-layer inline background", async () => {
     const url = "https://shop.test/studio";
+
     const { web } = kernelReading(
       url,
       `<html><head>
@@ -358,6 +365,7 @@ describe("best images on a page", () => {
 
   it("returns an image once when the page names it at http and https, and at sizes of one original", async () => {
     const url = "https://shop.test/";
+
     const { web } = kernelReading(
       url,
       `<html><head>
@@ -377,6 +385,7 @@ describe("best images on a page", () => {
 
   it("returns no images, without throwing, for a page whose only captcha guards a form", async () => {
     const url = "https://shop.test/contact";
+
     const { web } = kernelReading(
       url,
       `<html><head><title>Contact us</title></head><body><main><p>Write to us.</p><form><div class="g-recaptcha" data-sitekey="x"></div></form></main></body></html>`
@@ -389,10 +398,12 @@ describe("best images on a page", () => {
 
   it("returns a page's images even when it shows a cookie banner", async () => {
     const url = "https://shop.test/products/linen-shirt";
+
     const html = fixture("shop.html").replace(
       "</body>",
       '<div id="onetrust-consent-sdk" class="sp_veil"></div></body>'
     );
+
     const { web } = kernelReading(url, html);
 
     const { images } = await bestImages(web, url, { render: "never" });
@@ -402,6 +413,7 @@ describe("best images on a page", () => {
 
   it("returns no images, without throwing, for a page that has none", async () => {
     const url = "https://shop.test/about";
+
     const { web } = kernelReading(
       url,
       "<html><body><p>About us.</p></body></html>"
@@ -415,6 +427,7 @@ describe("best images on a page", () => {
   it("refuses, before any call, a router whose act does not run the page script", async () => {
     const url = "https://shop.test/products/linen-shirt";
     const { calls, fetch } = fakeFetch();
+
     const web = fieldwork({
       adapter: router({
         act: firecrawl({ apiKey: "f", fetch, retries: 0 }),
@@ -435,6 +448,7 @@ describe("best images on a page", () => {
     const searchOnly = fieldwork({ adapter: brave({ apiKey: "k" }) });
     const markdownOnly = fieldwork({ adapter: firecrawl({ apiKey: "k" }) });
     const readOnly = fieldwork({ adapter: browserbase({ apiKey: "k" }) });
+
     const call = () => {
       // @ts-expect-error Browserbase reads raw HTML but has no act.
       void bestImages(readOnly, "https://shop.test/");
@@ -443,6 +457,7 @@ describe("best images on a page", () => {
       // @ts-expect-error Firecrawl's read has no format "raw".
       void bestImages(markdownOnly, "https://shop.test/");
     };
+
     expect(call).toBeTypeOf("function");
   });
 });

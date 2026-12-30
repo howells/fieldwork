@@ -39,20 +39,42 @@ const diagrams = [
         <figure>
           <div class:list={["diagram", id]}>
             <picture>
-              <source media="(max-width: 1023px)" srcset={`/guides/mcp-${id}-phone.svg`} width="350" height={id === "local" ? 324 : 340} />
-              <img src={`/guides/mcp-${id}.svg`} alt="" width="600" height="320" />
+              <source
+                media="(max-width: 1023px)"
+                srcset={`/guides/mcp-${id}-phone.svg`}
+                width="350"
+                height={id === "local" ? 324 : 340}
+              />
+              <img
+                src={`/guides/mcp-${id}.svg`}
+                alt=""
+                width="600"
+                height="320"
+              />
             </picture>
             {labels.map(([name, x, y, phone]) => (
               <span
-                class:list={["type-diagram", y === 226 && "text-map-blue", y === 200 && "node", y < 200 && "text-graphite", (name === "stdio" || name === "EXA_API_KEY") && "font-mono"]}
+                class:list={[
+                  "type-diagram",
+                  y === 226 && "text-map-blue",
+                  y === 200 && "node",
+                  y < 200 && "text-graphite",
+                  (name === "stdio" || name === "EXA_API_KEY") && "font-mono",
+                ]}
                 style={`--left: ${x / 6}%; --top: ${y / 3.2}%; --phone: ${phone / (id === "local" ? 3.24 : 3.4)}%`}
-              >{name}</span>
+              >
+                {name}
+              </span>
             ))}
           </div>
           <figcaption>
             <h3 class="type-prose font-medium">{title}</h3>
             <p class="type-prose text-graphite">{note}</p>
-            {id === "hosted" && <a class="type-body" href="/docs/http-gateway">Set up the HTTP gateway</a>}
+            {id === "hosted" && (
+              <a class="type-body" href="/docs/http-gateway">
+                Set up the HTTP gateway
+              </a>
+            )}
           </figcaption>
         </figure>
       ))}
@@ -60,14 +82,19 @@ const diagrams = [
   </div>
 </section>
 <style>
-  h2 { margin-bottom: 44px; }
+  h2 {
+    margin-bottom: 44px;
+  }
   .diagram {
     container-type: inline-size;
     position: relative;
     margin: auto;
     max-width: 390px;
   }
-  img { width: 100%; height: auto; }
+  img {
+    width: 100%;
+    height: auto;
+  }
   .diagram span {
     position: absolute;
     top: var(--phone);
@@ -75,7 +102,9 @@ const diagrams = [
     --diagram-size: 4cqw;
     white-space: nowrap;
   }
-  .diagram .node { --diagram-size: 4.56cqw; }
+  .diagram .node {
+    --diagram-size: 4.56cqw;
+  }
   figcaption {
     border-top: 1px solid var(--color-ink);
     padding-top: 18px;
@@ -84,13 +113,17 @@ const diagrams = [
     gap: 8px;
   }
   @media (width >= 64rem) {
-    .diagram { max-width: none; }
+    .diagram {
+      max-width: none;
+    }
     .diagram span {
       left: var(--left);
       top: var(--top);
       transform: translateX(-50%);
       --diagram-size: 2.4cqw;
     }
-    .diagram .node { --diagram-size: 2.7cqw; }
+    .diagram .node {
+      --diagram-size: 2.7cqw;
+    }
   }
 </style>

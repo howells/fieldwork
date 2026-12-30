@@ -74,6 +74,7 @@ export const ENGINES: Record<SerpApiEngine, EngineSpec> = {
     ],
     params: (o) => {
       refuseTogether(provider, o, "country", "market");
+
       return {
         cc: o.country?.toLowerCase(),
         device: o.device,
@@ -268,18 +269,22 @@ const lensType = (o: SerpApiReverseImageFields): string | undefined => {
   if (o.match === undefined) {
     return undefined;
   }
+
   if (o.match === "visual") {
     return "visual_matches";
   }
+
   if (o.match !== "exact") {
     throw invalidRequest(provider, 'match must be "exact" or "visual"');
   }
+
   if (o.query !== undefined) {
     throw invalidRequest(
       provider,
       'google_lens does not accept query with match "exact"; Lens applies q only to all and visual matches'
     );
   }
+
   return "exact_matches";
 };
 
@@ -358,6 +363,7 @@ export const onlyAllowed = (
   const refused = Object.entries(options)
     .filter(([name, value]) => value !== undefined && !allowed.includes(name))
     .map(([name]) => name);
+
   if (refused.length > 0) {
     throw invalidRequest(
       provider,

@@ -84,12 +84,15 @@ export const sleep = async (ms: number, signal?: AbortSignal) => {
   if (signal?.aborted === true) {
     return;
   }
+
   // Aborting `cleanup` removes the listener from `signal`.
   const cleanup = new AbortController();
   const { promise, resolve } = Promise.withResolvers<"elapsed" | "aborted">();
+
   const timer = setTimeout(() => {
     resolve("elapsed");
   }, ms);
+
   signal?.addEventListener(
     "abort",
     () => {
@@ -132,12 +135,16 @@ const retryDelay = (
   ) {
     return undefined;
   }
+
   if (error.retryAfter !== undefined) {
     const asked = error.retryAfter * 1000;
+
     return asked > MAX_RETRY_WAIT ? undefined : asked;
   }
+
   // Exponential backoff with jitter, so clients that failed together spread out.
   const ceiling = Math.min(MAX_RETRY_WAIT, FIRST_RETRY_WAIT * 2 ** state.count);
+
   return ceiling / 2 + Math.random() * (ceiling / 2);
 };
 
@@ -172,6 +179,7 @@ const createFailure = (error: FieldworkError): FieldworkError => {
   if (!error.retryable || error.code === "RateLimited") {
     return error;
   }
+
   return new FieldworkError(
     error.code,
     `${error.message}; ${error.provider ?? "the provider"} may already have created it, so check before repeating the call`,
@@ -201,12 +209,14 @@ const transportError = (
       }
     );
   }
+
   if (cause instanceof DOMException && cause.name === "TimeoutError") {
     return new FieldworkError("Timeout", `${provider} request timed out`, {
       cause,
       provider,
     });
   }
+
   // The request never reached a response, so repeating it can succeed.
   return new FieldworkError(
     "ProviderError",
@@ -252,9 +262,11 @@ const followRedirects = async (
   first: Hop
 ): Promise<Response> => {
   let hop = first;
+
   for (let count = 0; count <= MAX_REDIRECTS; count += 1) {
     // oxlint-disable-next-line no-await-in-loop -- each hop depends on the previous response
     const response = await send(hop);
+
     if (response.type === "opaqueredirect") {
       throw new FieldworkError(
         "ProviderError",
@@ -262,11 +274,15 @@ const followRedirects = async (
         { provider }
       );
     }
+
     const location = response.headers.get("location");
+
     if (!REDIRECTS.has(response.status) || location === null) {
       return response;
     }
+
     const target = URL.parse(location, hop.url);
+
     if (target === null) {
       throw new FieldworkError(
         "ProviderError",
@@ -274,6 +290,7 @@ const followRedirects = async (
         { provider, status: response.status }
       );
     }
+
     if (target.origin !== first.url.origin) {
       throw new FieldworkError(
         "ProviderError",
@@ -281,15 +298,18 @@ const followRedirects = async (
         { provider, status: response.status }
       );
     }
+
     // As fetch does: 303, and 301 or 302 after a POST, become a GET without a body.
     const toGet =
       response.status === 303 ||
       ((response.status === 301 || response.status === 302) &&
         hop.method === "POST");
+
     hop = toGet
       ? { body: undefined, method: "GET", url: target }
       : { ...hop, url: target };
   }
+
   throw new FieldworkError(
     "ProviderError",
     `${provider} redirected the request more than ${MAX_REDIRECTS} times`,
@@ -305,6 +325,7 @@ const combineSignals = (
     signal,
     timeout === undefined ? undefined : AbortSignal.timeout(timeout),
   ].filter((value): value is AbortSignal => value !== undefined);
+
   return signals.length <= 1 ? signals[0] : AbortSignal.any(signals);
 };
 
@@ -313,6 +334,7 @@ const jsonOf = (text: string): { value: JsonValue | undefined } | undefined => {
   if (text === "") {
     return { value: undefined };
   }
+
   try {
     return { value: parseJsonText(text) };
   } catch {
@@ -353,11 +375,15 @@ export const retryAfterSeconds = (
   if (header === null || header === "") {
     return undefined;
   }
+
   const seconds = Number(header);
+
   if (Number.isFinite(seconds)) {
     return seconds;
   }
+
   const date = Date.parse(header);
+
   return Number.isNaN(date)
     ? undefined
     : Math.max(0, Math.ceil((date - now) / 1000));
@@ -373,6 +399,7 @@ export const retryAfterSeconds = (
  */
 export const createRawClient = (config: ClientConfig): RawClient => {
   const doFetch = config.fetch ?? globalThis.fetch;
+
   return {
     baseUrl: config.baseUrl,
     provider: config.provider,
@@ -384,23 +411,29 @@ export const createRawClient = (config: ClientConfig): RawClient => {
       const retries = options.retries ?? config.retries ?? DEFAULT_RETRIES;
       checkCallSettings({ retries, timeout: options.timeout });
       const url = new URL(config.baseUrl.replace(/\/$/u, "") + path);
+
       for (const [key, value] of Object.entries(options.query ?? {})) {
         if (value !== undefined) {
           url.searchParams.set(key, String(value));
         }
       }
+
       const headers = new Headers({
         accept: "application/json",
         ...config.headers,
       });
+
       let body: string | FormData | undefined;
+
       if (options.form) {
         body = options.form;
       } else if (options.body !== undefined) {
         headers.set("content-type", "application/json");
         body = JSON.stringify(options.body);
       }
+
       const signal = combineSignals(options.signal, options.timeout);
+
       const send = async (request: Hop) => {
         try {
           return await doFetch(request.url, {
@@ -416,15 +449,18 @@ export const createRawClient = (config: ClientConfig): RawClient => {
           throw transportError(config.provider, error, options.signal);
         }
       };
+
       const once = async () => {
         const response = await followRedirects(config.provider, send, {
           body,
           method,
           url,
         });
+
         const text = await readText(config.provider, response, signal);
         const json = jsonOf(text);
         const parsed = json === undefined ? text : json.value;
+
         if (response.ok) {
           if (options.text !== true && json === undefined) {
             throw new FieldworkError(
@@ -437,8 +473,10 @@ export const createRawClient = (config: ClientConfig): RawClient => {
               }
             );
           }
+
           return options.text === true ? text : parsed;
         }
+
         throw new FieldworkError(
           codeForStatus(response.status),
           `${config.provider} ${method} ${path} returned ${response.status}: ${z.parse(ErrorBody, parsed) ?? text.slice(0, 300)}`,
@@ -450,11 +488,13 @@ export const createRawClient = (config: ClientConfig): RawClient => {
           }
         );
       };
+
       // A wait that would outlast the call's timeout only delays the same error.
       const deadline =
         options.timeout === undefined
           ? undefined
           : Date.now() + options.timeout;
+
       const attempt = async (count: number): Promise<JsonValue | undefined> => {
         try {
           return await once();
@@ -462,19 +502,23 @@ export const createRawClient = (config: ClientConfig): RawClient => {
           if (!(error instanceof FieldworkError)) {
             throw error;
           }
+
           const wait = retryDelay(error, {
             count,
             creates: options.creates === true,
             retries,
             signal,
           });
+
           if (
             wait === undefined ||
             (deadline !== undefined && Date.now() + wait >= deadline)
           ) {
             throw options.creates === true ? createFailure(error) : error;
           }
+
           await sleep(wait, signal);
+
           if (options.signal?.aborted === true) {
             throw stopped(
               options.signal,
@@ -482,9 +526,11 @@ export const createRawClient = (config: ClientConfig): RawClient => {
               { cause: error, provider: config.provider }
             );
           }
+
           return await attempt(count + 1);
         }
       };
+
       return await attempt(0);
     },
   };
@@ -505,6 +551,7 @@ export const segment = (id: string): string => {
       `${JSON.stringify(id)} is not an id: pass the id the provider returned`
     );
   }
+
   return encodeURIComponent(id);
 };
 
@@ -520,6 +567,7 @@ export const requireKey = (
   envName: string
 ): string => {
   const key = given ?? env[envName];
+
   if (key === undefined || key === "") {
     throw new FieldworkError(
       "Unauthorized",
@@ -529,6 +577,7 @@ export const requireKey = (
       }
     );
   }
+
   return key;
 };
 
@@ -545,12 +594,15 @@ export const readSigned = async (
 ): Promise<string> => {
   const doFetch = options.fetch ?? globalThis.fetch;
   let response: Response;
+
   try {
     response = await doFetch(url, { signal: options.signal });
   } catch (error) {
     throw transportError(provider, error, options.signal);
   }
+
   const text = await readText(provider, response, options.signal);
+
   if (!response.ok) {
     throw new FieldworkError(
       codeForStatus(response.status),
@@ -558,5 +610,6 @@ export const readSigned = async (
       { provider, status: response.status }
     );
   }
+
   return text;
 };

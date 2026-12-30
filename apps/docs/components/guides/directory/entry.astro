@@ -16,17 +16,23 @@ const { layout = "stack", name, note, number, phoneNote, title } = Astro.props;
 ---
 
 <li class:list={["entry", layout]}>
-  <div class="preview"><slot /></div>
+  <div class="preview">
+    <slot />
+  </div>
   <div class="entry-text">
     <span class="badge type-small font-medium">{number}</span>
-    <h3 class="type-legend"><a href={guides[name].href}>{title}</a></h3>
+    <h3 class="type-legend">
+      <a href={guides[name].href}>{title}</a>
+    </h3>
     <p class:list={["note", layout === "row" ? "type-note" : "type-prose"]}>
       {phoneNote ? (
         <>
           <span class="wide-only">{note}</span>
           <span class="phone-only">{phoneNote}</span>
         </>
-      ) : note}
+      ) : (
+        note
+      )}
     </p>
   </div>
 </li>

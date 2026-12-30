@@ -16,9 +16,11 @@ const need = <T extends Element>(
   type: abstract new () => T
 ): T => {
   const element = root.querySelector(selector);
+
   if (!(element instanceof type)) {
     throw new TypeError(`the capability matrix is missing ${selector}`);
   }
+
   return element;
 };
 
@@ -57,19 +59,24 @@ const dataOf = (
 
 const viewOf = (root: HTMLElement): View => {
   const body = need(root, "[data-matrix-body]", HTMLTableSectionElement);
+
   const rowList = [
     ...body.querySelectorAll<HTMLTableRowElement>("tr[data-row]"),
   ];
+
   const chips = [
     ...root.querySelectorAll<HTMLButtonElement>("[data-matrix-provider]"),
   ];
+
   const data = dataOf(rowList, chips);
+
   const columns = new Map(
     [METHOD, COUNT, ...data.providers].map((column) => [
       column,
       [...root.querySelectorAll<HTMLElement>(`[data-col="${column}"]`)],
     ])
   );
+
   return {
     body,
     chips,
@@ -112,20 +119,27 @@ const renderRows = ({
 }: View) => {
   const model = table.getRowModel().rows;
   const shown = new Set(model.map((row) => row.id));
+
   for (const row of model) {
     const element = rows.get(row.id);
+
     if (element !== undefined) {
       empty.before(element);
+
       const offered = row.original.providers.some(
         (label) => compared.size === 0 || compared.has(label)
       );
+
       element.toggleAttribute("data-none", !offered);
     }
   }
+
   for (const [id, element] of rows) {
     element.hidden = !shown.has(id);
   }
+
   empty.hidden = model.length > 0;
+
   if (model.length === 0) {
     const query = filter.value.trim();
     emptyMessage.textContent =
@@ -138,6 +152,7 @@ const renderRows = ({
 const renderColumns = ({ columns, data, table }: View) => {
   for (const label of data.providers) {
     const visible = table.getColumn(label)?.getIsVisible() ?? true;
+
     for (const cell of columns.get(label) ?? []) {
       cell.hidden = !visible;
     }
@@ -157,7 +172,9 @@ const renderControls = ({
   for (const button of sorts) {
     const sorted =
       table.getColumn(button.dataset.sort ?? "")?.getIsSorted() ?? false;
+
     const th = button.closest("th");
+
     if (sorted === false) {
       th?.removeAttribute("aria-sort");
     } else {
@@ -166,14 +183,17 @@ const renderControls = ({
         sorted === "asc" ? "ascending" : "descending"
       );
     }
+
     button.setAttribute("aria-pressed", String(sorted !== false));
   }
+
   for (const chip of chips) {
     chip.setAttribute(
       "aria-pressed",
       String(compared.has(chip.dataset.matrixProvider ?? ""))
     );
   }
+
   const shown = table.getRowModel().rows.length;
   const total = data.rows.length;
   status.textContent =
@@ -206,11 +226,13 @@ const bindSorting = (view: View) => {
   for (const button of view.sorts) {
     button.addEventListener("click", () => {
       const column = view.table.getColumn(button.dataset.sort ?? "");
+
       if (column === undefined) {
         throw new Error(
           `the capability matrix has no column ${button.dataset.sort ?? ""}`
         );
       }
+
       const next = column.getNextSortingOrder();
       view.table.setSorting(
         next === false ? [] : [{ desc: next === "desc", id: column.id }]
@@ -225,16 +247,20 @@ const bindFiltering = (view: View) => {
     view.table.setGlobalFilter(view.filter.value.trim());
     render(view);
   });
+
   for (const chip of view.chips) {
     chip.addEventListener("click", () => {
       const label = chip.dataset.matrixProvider ?? "";
+
       if (!view.compared.delete(label)) {
         view.compared.add(label);
       }
+
       applyCompared(view);
       render(view);
     });
   }
+
   for (const button of view.resets) {
     button.addEventListener("click", () => {
       view.compared.clear();
@@ -251,24 +277,31 @@ const bindFiltering = (view: View) => {
 /** The column under the pointer lights up with its row, so a cell reads as a pair. */
 const bindCrosshair = (root: HTMLElement, { columns }: View) => {
   let hot: string | null = null;
+
   const heat = (column: string | null) => {
     const next = column === METHOD || column === COUNT ? null : column;
+
     if (next === hot) {
       return;
     }
+
     for (const cell of columns.get(hot ?? "") ?? []) {
       cell.classList.remove("is-hot");
     }
+
     hot = next;
+
     for (const cell of columns.get(hot ?? "") ?? []) {
       cell.classList.add("is-hot");
     }
   };
+
   root.addEventListener("pointerover", (event) => {
     const cell =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>("tbody [data-col]")
         : null;
+
     heat(cell?.dataset.col ?? null);
   });
   root.addEventListener("pointerleave", () => {
@@ -288,6 +321,7 @@ const bindScrolling = (view: View) => {
   new ResizeObserver(() => {
     fit(view);
   }).observe(scroll);
+
   // Once the header sticks, it hides the rows passing above it.
   const stick = () => {
     scroll.toggleAttribute(
@@ -296,6 +330,7 @@ const bindScrolling = (view: View) => {
         body.getBoundingClientRect().top < HEADER
     );
   };
+
   addEventListener("scroll", stick, { passive: true });
   stick();
 };

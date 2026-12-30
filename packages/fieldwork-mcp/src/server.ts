@@ -35,11 +35,13 @@ export const createFieldworkServer = (
 ): McpServer => {
   const clients = Array.isArray(web) ? web : [web];
   const catalog = toolCatalog(clients, options);
+
   const server = new McpServer({
     name: "fieldwork",
     title: "Fieldwork",
     version: VERSION,
   });
+
   for (const tool of catalog.tools) {
     registerTool(
       server,
@@ -66,15 +68,19 @@ export const createFieldworkServer = (
         if (tool.single) {
           return { result: await tool.execute(input, { signal }) };
         }
+
         const { provider, ...args } = input;
         const parsed = z.safeParse(OptionalProvider, provider);
+
         if (!parsed.success) {
           throw new FieldworkError(
             "InvalidRequest",
             `${tool.name}: provider must be a string`
           );
         }
+
         const selected = catalog.select(tool.name, parsed.data);
+
         return {
           meta: { "fieldwork/provider": selected.provider },
           result: await selected.execute(args, { signal }),
@@ -82,5 +88,6 @@ export const createFieldworkServer = (
       }
     );
   }
+
   return server;
 };

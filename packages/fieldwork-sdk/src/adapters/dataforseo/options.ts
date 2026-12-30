@@ -208,9 +208,11 @@ const isoDate = (
   if (value === undefined) {
     return undefined;
   }
+
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) {
     throw invalidRequest(provider, `${name} must be YYYY-MM-DD`);
   }
+
   return value;
 };
 
@@ -219,6 +221,7 @@ const usDate = (
   value: string | undefined
 ): string | undefined => {
   const [year, month, day] = isoDate(name, value)?.split("-") ?? [];
+
   return year === undefined
     ? undefined
     : `${Number(month)}/${Number(day)}/${year}`;
@@ -245,18 +248,23 @@ export const locationFields = (
   o: DataForSeoLocationOptions
 ): LocationPayload => {
   refuseTogether(provider, o, "country", "location", "locationCode");
+
   if (o.locationCode !== undefined) {
     return {
       location_code: positiveWhole(provider, "locationCode", o.locationCode),
     };
   }
+
   if (o.location !== undefined) {
     if (o.location.trim() === "") {
       throw invalidRequest(provider, "location must not be empty");
     }
+
     return { location_name: o.location };
   }
+
   const code = countryLocationCode(provider, o.country);
+
   return { location_code: code ?? DEFAULT_LOCATION_CODE };
 };
 
@@ -265,9 +273,11 @@ export const languageField = (
   o: Pick<DataForSeoLocationOptions, "language">
 ): LanguagePayload => {
   const trimmed = o.language?.trim();
+
   if (o.language !== undefined && trimmed === "") {
     throw invalidRequest(provider, "language must not be empty");
   }
+
   return {
     language_code: trimmed ?? DEFAULT_LANGUAGE_CODE,
   };
@@ -278,12 +288,14 @@ export const checkDeviceOs = (
   o: Pick<DataForSeoSerpBase, "device" | "os">
 ): void => {
   const effectiveDevice = o.device ?? "desktop";
+
   if (effectiveDevice === "desktop" && (o.os === "android" || o.os === "ios")) {
     throw invalidRequest(
       provider,
       `os "${o.os}" requires device "mobile", not "${effectiveDevice}"`
     );
   }
+
   if (
     effectiveDevice === "mobile" &&
     (o.os === "windows" || o.os === "macos")
@@ -304,12 +316,14 @@ export const boundedDepth = (
   if (value === undefined) {
     return undefined;
   }
+
   if (!Number.isInteger(value) || value < 1 || value > max) {
     throw invalidRequest(
       provider,
       `${engine} depth must be a whole number from 1 to ${max}`
     );
   }
+
   return value;
 };
 
@@ -320,6 +334,7 @@ export const checkPoisonedResults = (
   o: Pick<DataForSeoSearchFields, "resolvePoisonedResults" | "searchParam">
 ): void => {
   const udm = new URLSearchParams(o.searchParam).get("udm");
+
   if (o.resolvePoisonedResults === true && WEB_RESULTS.has(udm)) {
     throw invalidRequest(
       provider,
@@ -340,31 +355,39 @@ export const googleSearchParam = (
   refuseTogether(provider, o, "searchParam", "publishedBefore");
   refuseTogether(provider, o, "recency", "publishedAfter");
   refuseTogether(provider, o, "recency", "publishedBefore");
+
   if (o.searchParam !== undefined) {
     return o.searchParam;
   }
+
   if (o.recency !== undefined) {
     const code = Object.hasOwn(RECENCY_CODE, o.recency)
       ? RECENCY_CODE[o.recency]
       : undefined;
+
     if (code === undefined) {
       throw invalidRequest(
         provider,
         `recency must be one of hour, day, week, month or year`
       );
     }
+
     return `&tbs=qdr:${code}`;
   }
+
   const after = usDate("publishedAfter", o.publishedAfter);
   const before = usDate("publishedBefore", o.publishedBefore);
+
   if (after === undefined && before === undefined) {
     return undefined;
   }
+
   const parts = [
     "cdr:1",
     after === undefined ? undefined : `cd_min:${after}`,
     before === undefined ? undefined : `cd_max:${before}`,
   ].filter((part) => part !== undefined);
+
   return `&tbs=${parts.join(",")}`;
 };
 
@@ -381,6 +404,7 @@ export const onlyAllowed = (
   const refused = Object.entries(options)
     .filter(([name, value]) => value !== undefined && !allowed.includes(name))
     .map(([name]) => name);
+
   if (refused.length > 0) {
     throw invalidRequest(
       provider,

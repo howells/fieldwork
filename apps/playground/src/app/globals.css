@@ -91,11 +91,13 @@
 
   --shadow-*: initial;
   --shadow-hairline: 0 1px 2px #1214170a;
+  --shadow-selected: 0 0 0 1px var(--color-rule);
   --shadow-control: 0 0 0 1px var(--color-rule), 0 1px 2px #1214170a;
   --shadow-float: 0 1px 2px #1214170a, 0 24px 48px -24px #1214172e;
   --shadow-dock: 0 1px 2px #1214170a, 0 16px 32px -20px #1214171f;
   --shadow-pulse: 0 0 0 4px #1f3fd133;
 
+  --spacing-prompt-inset: 18vh;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-spin-slow: spin 1.1s linear infinite;
   --animate-rise: rise 320ms var(--ease-out-quint) both;
@@ -106,6 +108,10 @@
       transform: translateY(4px);
     }
   }
+}
+
+@utility transition-popup {
+  transition-property: opacity, scale;
 }
 
 /* The type case as classes. Components set type only through these. */

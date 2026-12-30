@@ -49,12 +49,15 @@ const unsupported = (
       { provider }
     );
   };
+
   if (!GROUP_CAPABILITIES.includes(capability)) {
     return refuse;
   }
+
   // Every method of a group the provider lacks refuses the same way. `then`
   // and symbol keys are absent, so awaiting or inspecting the group is inert.
   const group: Readonly<Record<string, Refusal>> = {};
+
   return new Proxy(group, {
     get: (_target, key) =>
       // oxlint-disable-next-line anti-slop/no-runtime-typeof -- a property key is a string or a symbol; only a string names a method
@@ -75,8 +78,10 @@ export const fieldwork = <A extends Adapter<string, Operations, unknown>>(
 ): Fieldwork<A> => {
   const { adapter } = options;
   const providers = adapter.providers ?? {};
+
   const has = (capability: Capability) =>
     adapter.operations[capability] !== undefined;
+
   // Listing every capability makes the compiler refuse a new one left out.
   const capabilities = Object.freeze({
     act: has("act"),
@@ -99,11 +104,13 @@ export const fieldwork = <A extends Adapter<string, Operations, unknown>>(
     search: has("search"),
     usage: has("usage"),
   });
+
   const refusals = Object.fromEntries(
     CAPABILITIES.filter((capability) => !capabilities[capability]).map(
       (capability) => [capability, unsupported(adapter.name, capability)]
     )
   );
+
   const base: FieldworkBase<A> = {
     capabilities,
     provider: adapter.name,
@@ -114,6 +121,8 @@ export const fieldwork = <A extends Adapter<string, Operations, unknown>>(
     raw: adapter.raw,
     supports: (capability) => capabilities[capability],
   };
+
   const operations: A["operations"] = adapter.operations;
+
   return { ...refusals, ...operations, ...base };
 };

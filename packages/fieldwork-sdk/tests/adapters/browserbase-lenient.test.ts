@@ -6,6 +6,7 @@ import { fakeFetch } from "../helpers.js";
 
 const setup = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch } = fakeFetch(...replies);
+
   return fieldwork({
     adapter: browserbase({ apiKey: "k", fetch, projectId: "p1", retries: 0 }),
   });
@@ -20,7 +21,9 @@ describe("browserbase adapter with a response of the wrong shape", () => {
         "not an object",
       ],
     };
+
     const response = await setup({ body }).search("oak");
+
     expect(response.results).toStrictEqual([
       { url: "https://a.test/oak" },
       { url: "" },
@@ -38,6 +41,7 @@ describe("browserbase adapter with a response of the wrong shape", () => {
   it("reads a fetch whose content and status are of the wrong type", async () => {
     const body = { content: 5, contentType: ["text/html"], statusCode: "200" };
     const page = await setup({ body }).read("https://a.test");
+
     expect(page.markdown).toBeUndefined();
     expect(page.statusCode).toBeUndefined();
     expect(page.url).toBe("https://a.test");
@@ -46,10 +50,12 @@ describe("browserbase adapter with a response of the wrong shape", () => {
 
   it("opens a session whose id is a number and whose links are of the wrong type", async () => {
     const created = { connectUrl: 7, id: 99 };
+
     const session = await setup(
       { body: created },
       { body: { debuggerUrl: false } }
     ).browser.open();
+
     expect(session.id).toBe("99");
     expect(session.cdpUrl).toBeUndefined();
     expect(session.liveViewUrl).toBeUndefined();
@@ -69,6 +75,7 @@ describe("browserbase adapter with a response of the wrong shape", () => {
     const usage = await setup({
       body: { browserMinutes: "9", proxyBytes: 4 },
     }).usage();
+
     expect(usage.breakdown).toStrictEqual({ proxyBytes: 4 });
   });
 });

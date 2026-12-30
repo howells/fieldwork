@@ -25,6 +25,7 @@ export const contextOf = (
   // The site's header, navigation and footer, and its pop-ups (newsletter
   // and promotion dialogs), unless they sit in the page's main content.
   const chromeTags = new Set(["header", "nav", "footer", "dialog"]);
+
   const chromeRoles = new Set([
     "banner",
     "navigation",
@@ -32,14 +33,17 @@ export const contextOf = (
     "dialog",
     "alertdialog",
   ]);
+
   const context: ImageContext = {
     alt: (node.getAttribute("alt") ?? "").trim(),
     chrome: false,
     figure: false,
   };
+
   for (let parent = from; parent !== null; parent = parent.parentNode) {
     const tag = parent.nodeName.toLowerCase();
     context.figure ||= tag === "figure";
+
     if (tag === "main" || tag === "article") {
       // Any chrome tag seen so far sits inside the page's content, such as an
       // article's own header or a lightbox dialog inside main.
@@ -52,6 +56,7 @@ export const contextOf = (
       context.chrome = true;
     }
   }
+
   return context;
 };
 
@@ -73,12 +78,15 @@ export const addSrcset = (
   if (srcset === null) {
     return;
   }
+
   for (const entry of parseSrcset(srcset)) {
     const descriptor =
       /^(?<value>\d+(?:\.\d+)?)(?<unit>[wx])$/iu.exec(entry.descriptor)
         ?.groups ?? {};
+
     const value = Number(descriptor.value);
     let entryWidth: number | undefined;
+
     if (descriptor.unit?.toLowerCase() === "w" && value > 0) {
       entryWidth = value;
     } else if (
@@ -90,10 +98,12 @@ export const addSrcset = (
     } else if (entry.descriptor === "") {
       entryWidth = width;
     }
+
     const entryHeight =
       entryWidth !== undefined && width !== undefined && height !== undefined
         ? Math.round((entryWidth * height) / width)
         : undefined;
+
     sink.add(entry.url, source, element, entryWidth, entryHeight, context);
   }
 };
@@ -110,6 +120,7 @@ export const addImg = (
     height: pixels(img.getAttribute("height")),
     width: pixels(img.getAttribute("width")),
   };
+
   sink.add(
     img.getAttribute("src"),
     noscript ? "noscript" : "img",
@@ -128,6 +139,7 @@ export const addImg = (
   );
   const lazy = noscript ? "noscript" : "data-attribute";
   const attributes = lazyAttributes();
+
   for (const name of attributes.src) {
     sink.add(
       img.getAttribute(name),
@@ -138,6 +150,7 @@ export const addImg = (
       context
     );
   }
+
   for (const name of attributes.srcset) {
     addSrcset(sink, img.getAttribute(name), lazy, element, declared, context);
   }
@@ -153,13 +166,16 @@ export const collectImgs = (document: CollectDocument, sink: CandidateSink) => {
     CollectElement,
     { context: ImageContext; declared: Declared; element: number }
   >();
+
   for (const img of nodeList(document.querySelectorAll("img"))) {
     if (isInside(img, "noscript")) {
       continue;
     }
+
     const element = sink.next();
     const context = sink.placed(img, img.parentNode);
     const picture = img.parentNode;
+
     if (picture !== null && picture.nodeName.toLowerCase() === "picture") {
       pictures.set(picture, {
         context,
@@ -170,14 +186,17 @@ export const collectImgs = (document: CollectDocument, sink: CandidateSink) => {
         element,
       });
     }
+
     addImg(sink, img, element, context, false);
   }
+
   for (const [picture, { context, declared: fallback, element }] of pictures) {
     for (const source of nodeList(picture.querySelectorAll("source"))) {
       const declared = {
         height: pixels(source.getAttribute("height")) ?? fallback.height,
         width: pixels(source.getAttribute("width")) ?? fallback.width,
       };
+
       for (const name of ["srcset", ...lazyAttributes().srcset]) {
         addSrcset(
           sink,
@@ -202,10 +221,13 @@ export const collectNoscript = (
 ) => {
   for (const noscript of nodeList(document.querySelectorAll("noscript"))) {
     const inert = document.implementation.createHTMLDocument("");
+
     if (inert.body === null) {
       continue;
     }
+
     inert.body.innerHTML = noscript.innerHTML;
+
     for (const img of nodeList(inert.body.querySelectorAll("img"))) {
       addImg(sink, img, sink.next(), contextOf(img, noscript.parentNode), true);
     }
@@ -219,10 +241,12 @@ export const collectBackgrounds = (
 ) => {
   for (const styled of nodeList(document.querySelectorAll("[style]"))) {
     const style = styled.getAttribute("style") ?? "";
+
     for (const declaration of style.matchAll(
       /background(?:-image)?\s*:(?<value>[^;]*)/giu
     )) {
       const value = declaration.groups?.value ?? "";
+
       for (const match of value.matchAll(
         /url\(\s*(?<quote>['"]?)(?<url>.*?)\k<quote>\s*\)/giu
       )) {

@@ -2,17 +2,22 @@
 import { label, resultFor, seconds, tasks } from "../../../lib/benchmark";
 
 const search = tasks.find((task) => task.id === "search");
+
 if (!search) {
   throw new Error("Missing search task");
 }
 
 const sites = search.shared.filter((item) => item.host);
 const topics = search.shared.filter((item) => !item.host);
+
 const passes = (items: typeof sites, name: string) =>
   items.filter((item) => resultFor(item, name).passed).length;
 
 const rows = search.scores
-  .toSorted((a, b) => b.complete - a.complete || label(a.name).localeCompare(label(b.name)))
+  .toSorted(
+    (a, b) =>
+      b.complete - a.complete || label(a.name).localeCompare(label(b.name))
+  )
   .map((row) => ({
     ...row,
     label: label(row.name),
@@ -21,9 +26,21 @@ const rows = search.scores
   }));
 
 const columns = [
-  { name: "Passed", note: "every check met", of: `, of ${search.shared.length}` },
-  { name: "Official sites", note: "in the top three", of: `, of ${sites.length}` },
-  { name: "Topics", note: "with an expected term", of: `, of ${topics.length}` },
+  {
+    name: "Passed",
+    note: "every check met",
+    of: `, of ${search.shared.length}`,
+  },
+  {
+    name: "Official sites",
+    note: "in the top three",
+    of: `, of ${sites.length}`,
+  },
+  {
+    name: "Topics",
+    note: "with an expected term",
+    of: `, of ${topics.length}`,
+  },
   { name: "Errors", note: "counted as misses", of: "" },
   { name: "Median time", note: "rough, errors included", of: "" },
 ];
@@ -33,10 +50,19 @@ const columns = [
   <caption class="type-note text-graphite">Run on 10 Dec 2026</caption>
   <thead role="rowgroup">
     <tr role="row">
-      <th role="columnheader" scope="col" class="type-note provider">Provider</th>
+      <th role="columnheader" scope="col" class="type-note provider">
+        Provider
+      </th>
       {columns.map((column, index) => (
-        <th role="columnheader" scope="col" class:list={["type-note", index > 0 && index < 4 && "detail"]}>
-          <span class="font-medium">{column.name}<span class="wide">{column.of}</span></span>
+        <th
+          role="columnheader"
+          scope="col"
+          class:list={["type-note", index > 0 && index < 4 && "detail"]}
+        >
+          <span class="font-medium">
+            {column.name}
+            <span class="wide">{column.of}</span>
+          </span>
           <span class="wide text-graphite">{column.note}</span>
         </th>
       ))}
@@ -45,14 +71,29 @@ const columns = [
   <tbody role="rowgroup">
     {rows.map((row) => (
       <tr role="row">
-        <th role="rowheader" scope="row" class="type-body font-medium">{row.label}</th>
-        <td role="cell" class="type-metric tabular-nums">{row.complete}<span class="narrow"> of {row.total}</span></td>
-        <td role="cell" class="type-metric tabular-nums detail">{row.sites}</td>
-        <td role="cell" class="type-metric tabular-nums detail">{row.topics}</td>
-        <td role="cell" class="type-metric tabular-nums detail">{row.errors}</td>
-        <td role="cell" class="type-metric tabular-nums">{seconds(row.median)}</td>
+        <th role="rowheader" scope="row" class="type-body font-medium">
+          {row.label}
+        </th>
+        <td role="cell" class="type-metric tabular-nums">
+          {row.complete}
+          <span class="narrow"> of {row.total}</span>
+        </td>
+        <td role="cell" class="type-metric detail tabular-nums">
+          {row.sites}
+        </td>
+        <td role="cell" class="type-metric detail tabular-nums">
+          {row.topics}
+        </td>
+        <td role="cell" class="type-metric detail tabular-nums">
+          {row.errors}
+        </td>
+        <td role="cell" class="type-metric tabular-nums">
+          {seconds(row.median)}
+        </td>
         <td role="cell" class="sub type-note text-graphite">
-          {`${row.sites} of ${sites.length} official sites, ${row.topics} of ${topics.length} topics`}{row.errors > 0 && `. ${row.errors === 5 ? "Five" : row.errors} errors.`}
+          {`${row.sites} of ${sites.length} official sites, ${row.topics} of ${topics.length} topics`}
+          {row.errors > 0 &&
+            `. ${row.errors === 5 ? "Five" : row.errors} errors.`}
         </td>
       </tr>
     ))}

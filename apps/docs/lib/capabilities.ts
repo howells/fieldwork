@@ -43,6 +43,7 @@ export interface Provider {
 
 export const PROVIDERS: Provider[] = adapters.map(({ adapter, label }) => {
   const web = fieldwork({ adapter });
+
   return { label, name: web.provider, supports: web.capabilities };
 });
 
@@ -76,8 +77,8 @@ export interface CapabilityRow {
 
 export const CAPABILITY_ROWS: CapabilityRow[] = CAPABILITIES.map((name) => ({
   name,
-  providers: PROVIDERS.filter((provider) => provider.supports[name]).map(
-    (provider) => provider.label
+  providers: PROVIDERS.flatMap((provider) =>
+    provider.supports[name] ? [provider.label] : []
   ),
   summary: SUMMARIES[name],
 }));

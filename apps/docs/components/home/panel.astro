@@ -13,14 +13,22 @@ interface Props {
   fault?: string;
 }
 
-const { caption, class: className, code, fault, file, tone = "light" } = Astro.props;
+const {
+  caption,
+  class: className,
+  code,
+  fault,
+  file,
+  tone = "light",
+} = Astro.props;
+
 const dark = tone === "dark";
 ---
 
 <figure
   class:list={[
     "m-0 min-w-0 overflow-clip rounded-[8px]",
-    dark ? "bg-ink" : "border border-rule bg-paper",
+    dark ? "bg-ink" : "border-rule bg-paper border",
     className,
   ]}
 >
@@ -30,9 +38,20 @@ const dark = tone === "dark";
       dark ? "border-[#2A2D32]" : "border-rule bg-wash",
     ]}
   >
-    <span class:list={["type-small font-mono", dark ? "text-[#E9EAE6]" : "text-ink"]}>{file}</span>
+    <span
+      class:list={[
+        "type-small font-mono",
+        dark ? "text-[#E9EAE6]" : "text-ink",
+      ]}
+    >
+      {file}
+    </span>
     {caption !== undefined && (
-      <span class:list={["type-small", dark ? "text-[#A9ADB3]" : "text-graphite"]}>{caption}</span>
+      <span
+        class:list={["type-small", dark ? "text-[#A9ADB3]" : "text-graphite"]}
+      >
+        {caption}
+      </span>
     )}
   </figcaption>
   <div class="px-6 pt-5 pb-6">

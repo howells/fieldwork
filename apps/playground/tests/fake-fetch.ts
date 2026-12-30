@@ -15,6 +15,7 @@ export interface Sent {
 export const fakeFetch = (...replies: object[]) => {
   const sent: Sent[] = [];
   const queue = [...replies];
+
   const fetch = async (
     input: string | URL | Request,
     init: RequestInit = {}
@@ -26,10 +27,13 @@ export const fakeFetch = (...replies: object[]) => {
       url,
     });
     const reply = queue.shift();
+
     if (reply === undefined) {
       throw new Error(`Unexpected request to ${url.href}`);
     }
+
     return await Promise.resolve(Response.json(reply));
   };
+
   return { fetch, sent };
 };

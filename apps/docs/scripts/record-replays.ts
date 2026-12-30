@@ -59,11 +59,15 @@ import {
 
 const SEARCH_QUERY = "Framework Laptop 13 AMD Ryzen AI 300 USB4 ports";
 const READ_URL = "https://frame.work/laptop13";
+
 const ANSWER_QUESTION =
   "Which ports on the Framework Laptop 13 (AMD Ryzen AI 300) support USB4 and DisplayPort?";
+
 const RESEARCH_QUESTION =
   "Compare the Framework Laptop 13 (AMD Ryzen AI 300) and ThinkPad X1 Carbon Gen 13 on port selection, repairability, and battery replacement cost.";
+
 const IMAGES_QUERY = "Framework Laptop 13 mainboard";
+
 const TEST_PDF = path.join(
   REPO_ROOT,
   "packages/fieldwork-sdk/tests/live/fixtures/test-document.pdf"
@@ -502,6 +506,7 @@ const recordMap = async () =>
 const recordParse = async () => {
   const pdfBytes = readFileSync(TEST_PDF);
   const doc = { data: pdfBytes, name: "test-document.pdf" };
+
   return await runCapability<ParsedDocument>({
     allProviders: ["firecrawl", "llamaparse", "reducto"],
     capability: "parse",
@@ -593,11 +598,13 @@ const isReplayCapability = (arg: string): arg is ReplayCapability =>
   REPLAY_CAPABILITIES.some((cap) => cap === arg);
 
 const rawArgs = process.argv.slice(2);
+
 for (const arg of rawArgs) {
   if (!isReplayCapability(arg)) {
     throw new Error(`Unknown capability: ${arg}`);
   }
 }
+
 const targets: readonly ReplayCapability[] =
   rawArgs.length > 0 ? rawArgs.filter(isReplayCapability) : REPLAY_CAPABILITIES;
 
@@ -608,9 +615,11 @@ const recordSequential = async (
   index: number
 ): Promise<void> => {
   const capability = capabilities[index];
+
   if (capability === undefined) {
     return;
   }
+
   const fixture = await RECORDERS[capability]();
   const json = `${JSON.stringify(fixture, null, 2)}\n`;
   assertNoSecrets(json, capability);

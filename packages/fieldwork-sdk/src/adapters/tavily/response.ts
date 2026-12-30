@@ -118,9 +118,15 @@ export const UsageResponse = looseObject({
 });
 
 export type SearchBody = z.output<typeof SearchResponse>;
+
 export type SearchResultBlock = z.output<typeof SearchResult>;
+
 export type PageBlock = z.output<typeof PageResult>;
+
 export type PagesBody = z.output<typeof PagesResponse>;
+
 export type PageEntry = PagesBody["results"][number];
+
 export type FailedBlock = z.output<typeof FailedResult>;
+
 export type MeteredBody = z.output<typeof Metered>;

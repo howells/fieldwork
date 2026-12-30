@@ -57,9 +57,11 @@ export const estimateCall = (
   pages = 1
 ): number => {
   const estimate = COST_ESTIMATES[suite][provider];
+
   if (estimate === undefined) {
     throw new Error(`No cost estimate for ${suite}/${provider}`);
   }
+
   return roundUsd(estimate * pages);
 };
 
@@ -69,6 +71,7 @@ export const estimatePlan = (plan: readonly PlanEntry[]): PlanEstimate => {
   ).map((provider) => {
     const entries = plan.filter((entry) => entry.provider === provider);
     const calls = entries.filter((entry) => entry.status === "ready");
+
     return {
       calls: calls.length,
       maxEstimatedUsd: roundUsd(
@@ -81,6 +84,7 @@ export const estimatePlan = (plan: readonly PlanEntry[]): PlanEstimate => {
       skipped: entries.length - calls.length,
     };
   });
+
   return {
     maxEstimatedUsd: roundUsd(
       providers.reduce((sum, provider) => sum + provider.maxEstimatedUsd, 0)
@@ -99,9 +103,11 @@ export const assertBudget = (
   if (!Number.isFinite(budgetUsd) || budgetUsd <= 0) {
     throw new Error("--budget-usd must be positive and finite");
   }
+
   if (budgetUsd > 5 && !allowOverCap) {
     throw new Error("The USD 5.00 cap requires --allow-over-cap");
   }
+
   if (estimate.maxEstimatedUsd > budgetUsd) {
     throw new Error(
       `Refusing live run: estimated USD ${estimate.maxEstimatedUsd.toFixed(6)} exceeds budget USD ${budgetUsd.toFixed(6)}`

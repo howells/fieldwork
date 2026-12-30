@@ -19,28 +19,34 @@ import type { Citation, CallOptions, Meta, Page } from "./types.js";
  */
 export const least = (values: Iterable<number>): number => {
   let smallest = Number.POSITIVE_INFINITY;
+
   for (const value of values) {
     smallest = Math.min(smallest, value);
   }
+
   return smallest;
 };
 
 /** The largest of `values`, -Infinity for none, as `Math.max` gives; see `least`. */
 export const greatest = (values: Iterable<number>): number => {
   let largest = Number.NEGATIVE_INFINITY;
+
   for (const value of values) {
     largest = Math.max(largest, value);
   }
+
   return largest;
 };
 
 export const compact = <T extends object>(value: T): T => {
   const result = { ...value };
+
   for (const [key, item] of Object.entries(result)) {
     if (item === undefined) {
       Reflect.deleteProperty(result, key);
     }
   }
+
   return result;
 };
 
@@ -57,6 +63,7 @@ export const checkCallSettings = (
   settings: Pick<CallOptions, "retries" | "timeout">
 ): void => {
   const { retries, timeout } = settings;
+
   if (
     timeout !== undefined &&
     !(Number.isInteger(timeout) && timeout >= 0 && timeout <= MAX_TIMEOUT)
@@ -66,6 +73,7 @@ export const checkCallSettings = (
       `timeout is ${timeout}: pass a whole number of milliseconds from 0 to ${MAX_TIMEOUT}`
     );
   }
+
   if (retries !== undefined && !(Number.isInteger(retries) && retries >= 0)) {
     throw new FieldworkError(
       "InvalidRequest",
@@ -87,13 +95,16 @@ export const checkCallSettings = (
  */
 export const callSettings = <T extends CallOptions>(options: T, grace = 0) => {
   const { retries, signal, timeout, ...rest } = options;
+
   if ("resume" in rest && rest.resume === "") {
     throw new FieldworkError(
       "InvalidRequest",
       "resume is empty: pass the jobId an earlier call returned, or leave resume out to start a job"
     );
   }
+
   checkCallSettings({ retries, timeout });
+
   const deadline =
     timeout === undefined
       ? signal
@@ -102,6 +113,7 @@ export const callSettings = <T extends CallOptions>(options: T, grace = 0) => {
           // The grace past the longest timeout is dropped rather than overflowing the timer.
           AbortSignal.timeout(Math.min(timeout + grace, MAX_TIMEOUT)),
         ]);
+
   return { call: { retries, signal: deadline, timeout }, rest };
 };
 
@@ -119,6 +131,7 @@ export const parseJson = (
   if (!isText(value)) {
     return value;
   }
+
   try {
     return parseJsonText(value);
   } catch (error) {
@@ -136,11 +149,13 @@ export const parseJson = (
 /** The citations with repeated URLs removed: the first of each URL stays, in order. */
 export const uniqueCitations = (all: Citation[]): Citation[] => {
   const seen = new Map<string, Citation>();
+
   for (const item of all) {
     if (!seen.has(item.url)) {
       seen.set(item.url, item);
     }
   }
+
   return [...seen.values()];
 };
 
@@ -156,9 +171,7 @@ export const citationOf = (source: SourceBlock): Citation | undefined =>
 
 /** The citations the parsed sources amount to; a source without a URL is left out. */
 export const citationsOf = (sources: readonly SourceBlock[]): Citation[] =>
-  sources
-    .map((source) => citationOf(source))
-    .filter((item): item is Citation => item !== undefined);
+  sources.flatMap((source) => citationOf(source) ?? []);
 
 /**
  * The job id a start call returned, or a ProviderError carrying the value as it
@@ -175,6 +188,7 @@ export const requireJobId = (
       { cause: id.original, provider }
     );
   }
+
   if (!id.value.isWellFormed()) {
     throw new FieldworkError(
       "ProviderError",
@@ -182,6 +196,7 @@ export const requireJobId = (
       { cause: id.original, provider }
     );
   }
+
   return id.value;
 };
 
@@ -203,17 +218,21 @@ export const meta = (parts: {
       (entry): entry is [string, number] => entry[1] !== undefined
     )
   );
+
   const usage = compact({
     costUsd: parts.costUsd,
     credits: parts.credits,
     units: Object.keys(units).length > 0 ? units : undefined,
   });
+
   const warnings = [parts.warnings ?? []].flat();
+
   const result = compact({
     requestId: parts.requestId,
     usage: Object.keys(usage).length > 0 ? usage : undefined,
     warnings: warnings.length > 0 ? warnings : undefined,
   });
+
   return Object.keys(result).length > 0 ? result : undefined;
 };
 
@@ -233,6 +252,7 @@ export const positiveWhole = (
       { provider }
     );
   }
+
   return value;
 };
 
@@ -249,6 +269,7 @@ export const refuseTogether = <T>(
   ...names: (keyof T & string)[]
 ): void => {
   const set = names.filter((name) => options[name] !== undefined);
+
   if (set.length > 1) {
     throw new FieldworkError(
       "InvalidRequest",
@@ -267,6 +288,7 @@ export const hours = (seconds: number | undefined): number | undefined => {
   if (seconds === undefined) {
     return undefined;
   }
+
   return seconds < 0 ? -1 : Math.ceil(seconds / 3600);
 };
 
@@ -286,19 +308,17 @@ export const presentPage = (provider: string, page: Page): Page => {
       { provider, status: page.statusCode }
     );
   }
+
   return page;
 };
 
 /** Splits a batch's pages into those present and those that answered 404 or 410. */
 export const presentPages = (pages: Page[]) => ({
-  gone: pages
-    .filter(
-      (page) => page.statusCode !== undefined && GONE.has(page.statusCode)
-    )
-    .map((page) => ({
-      error: `the page returned ${page.statusCode}`,
-      url: page.url,
-    })),
+  gone: pages.flatMap((page) =>
+    page.statusCode !== undefined && GONE.has(page.statusCode)
+      ? [{ error: `the page returned ${page.statusCode}`, url: page.url }]
+      : []
+  ),
   pages: pages.filter(
     (page) => page.statusCode === undefined || !GONE.has(page.statusCode)
   ),

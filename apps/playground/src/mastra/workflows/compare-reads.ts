@@ -21,6 +21,7 @@ const readPage = createStep({
     "Reads the page with one provider and measures the read (readOnce).",
   execute: async ({ abortSignal, inputData, requestContext }) => {
     const read = requestContext.get("readers").get(inputData.provider);
+
     if (read === undefined) {
       return {
         error: `No key for ${inputData.provider}`,
@@ -31,6 +32,7 @@ const readPage = createStep({
         words: 0,
       };
     }
+
     return await readOnce(
       inputData.provider,
       read.read,

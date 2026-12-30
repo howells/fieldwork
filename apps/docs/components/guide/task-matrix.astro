@@ -1,9 +1,14 @@
 ---
 import { REPLAY_CAPABILITIES } from "../../lib/replays";
-import { GUIDE_PROVIDERS, GUIDE_TASKS, TASK_GROUPS } from "../../lib/tool-guide";
+import {
+  GUIDE_PROVIDERS,
+  GUIDE_TASKS,
+  TASK_GROUPS,
+} from "../../lib/tool-guide";
 import Chevron from "../chevron.astro";
 
 const REPLAY_SET = new Set<string>(REPLAY_CAPABILITIES);
+
 const replayCapFor = (capabilities: readonly string[]): string | undefined =>
   capabilities.find((cap) => REPLAY_SET.has(cap));
 
@@ -12,7 +17,11 @@ const searchText = (task: (typeof GUIDE_TASKS)[number]) =>
   [
     task.title,
     ...task.capabilities,
-    ...task.choices.flatMap((choice) => [choice.name, choice.product ?? "", choice.mode ?? ""]),
+    ...task.choices.flatMap((choice) => [
+      choice.name,
+      choice.product ?? "",
+      choice.mode ?? "",
+    ]),
     task.why,
   ]
     .join(" ")
@@ -20,23 +29,30 @@ const searchText = (task: (typeof GUIDE_TASKS)[number]) =>
 
 const control =
   "type-small h-11 w-full rounded-[6px] border border-rule bg-paper text-ink transition-colors hover:border-rule-strong md:h-9";
+
 const blueLink =
   "type-small inline-flex min-h-11 cursor-pointer items-center font-medium text-map-blue underline-offset-4 hover:underline md:min-h-8";
 ---
 
 <section aria-label="Tasks" class="pb-16 md:pb-24" data-guide-matrix>
-  <div class="border-b border-rule">
+  <div class="border-rule border-b">
     <div class="home-wrap">
       <div class="guide-scroll-fade relative md:after:hidden">
-        <div aria-label="Task type" class="tab-strip flex items-center gap-6 pr-14 md:gap-8 md:pr-0" role="group">
+        <div
+          aria-label="Task type"
+          class="tab-strip flex items-center gap-6 pr-14 md:gap-8 md:pr-0"
+          role="group"
+        >
           {TASK_GROUPS.map((group) => (
             <button
               aria-controls="task-list"
               aria-pressed={group.id === "all" ? "true" : "false"}
-              class="guide-group type-small inline-flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap text-graphite transition-colors hover:text-ink"
+              class="guide-group type-small text-graphite hover:text-ink inline-flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors"
               data-task-group={group.id}
               type="button"
-            >{group.label}</button>
+            >
+              {group.label}
+            </button>
           ))}
         </div>
       </div>
@@ -47,13 +63,31 @@ const blueLink =
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex">
       <label class="relative col-span-2 block sm:w-[300px]">
         <span class="sr-only">Search tasks</span>
-        <svg aria-hidden="true" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-graphite" fill="none" height="16" viewBox="0 0 16 16" width="16">
-          <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
-          <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.4" />
+        <svg
+          aria-hidden="true"
+          class="text-graphite pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+          fill="none"
+          height="16"
+          viewBox="0 0 16 16"
+          width="16"
+        >
+          <circle
+            cx="7"
+            cy="7"
+            r="4.75"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+          <path
+            d="M10.5 10.5L13.5 13.5"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1.4"
+          />
         </svg>
         <input
           autocomplete="off"
-          class:list={[control, "pr-3 pl-9 placeholder:text-graphite"]}
+          class:list={[control, "placeholder:text-graphite pr-3 pl-9"]}
           data-task-search
           placeholder="Search tasks"
           spellcheck="false"
@@ -62,22 +96,60 @@ const blueLink =
       </label>
       <label class="relative flex items-center sm:w-[200px]">
         <span class="sr-only">Starting provider</span>
-        <select class:list={[control, "cursor-pointer appearance-none pr-8 pl-3 font-medium"]} data-task-provider>
+        <select
+          class:list={[
+            control,
+            "cursor-pointer appearance-none pr-8 pl-3 font-medium",
+          ]}
+          data-task-provider
+        >
           <option value="">All providers</option>
-          {GUIDE_PROVIDERS.map((provider) => <option value={provider}>{provider}</option>)}
+          {GUIDE_PROVIDERS.map((provider) => (
+            <option value={provider}>{provider}</option>
+          ))}
         </select>
-        <svg aria-hidden="true" class="pointer-events-none absolute right-2.5 text-graphite" fill="none" height="14" viewBox="0 0 16 16" width="14">
-          <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+        <svg
+          aria-hidden="true"
+          class="text-graphite pointer-events-none absolute right-2.5"
+          fill="none"
+          height="14"
+          viewBox="0 0 16 16"
+          width="14"
+        >
+          <path
+            d="M4.5 6.5L8 10L11.5 6.5"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+          />
         </svg>
       </label>
       <div class="flex items-center justify-end gap-4 sm:ml-auto">
-        <button class:list={[blueLink, "px-1"]} data-clear-filters hidden type="button">Clear filters</button>
-        <p aria-live="polite" class="type-small m-0 whitespace-nowrap text-graphite tabular-nums" data-task-count role="status">{GUIDE_TASKS.length} tasks</p>
+        <button
+          class:list={[blueLink, "px-1"]}
+          data-clear-filters
+          hidden
+          type="button"
+        >
+          Clear filters
+        </button>
+        <p
+          aria-live="polite"
+          class="type-small text-graphite m-0 whitespace-nowrap tabular-nums"
+          data-task-count
+          role="status"
+        >
+          {GUIDE_TASKS.length} tasks
+        </p>
       </div>
     </div>
 
-    <div class="-mx-3 mt-6 border-t border-ink">
-      <div aria-hidden="true" class="guide-cols guide-head h-11 items-center border-b border-rule px-3">
+    <div class="border-ink -mx-3 mt-6 border-t">
+      <div
+        aria-hidden="true"
+        class="guide-cols guide-head border-rule h-11 items-center border-b px-3"
+      >
         <span class="type-small text-graphite">Task</span>
         <span class="type-small text-graphite">Method</span>
         <span class="type-small text-graphite">Start with</span>
@@ -87,7 +159,7 @@ const blueLink =
           const replayCap = replayCapFor(task.capabilities);
           return (
             <details
-              class="guide-task border-b border-rule"
+              class="guide-task border-rule border-b"
               data-group={task.group}
               data-providers={task.providers.join("|")}
               data-search={searchText(task)}
@@ -95,38 +167,62 @@ const blueLink =
               id={`task-${task.id}`}
             >
               <summary class="guide-task-summary guide-cols px-3">
-                <span class="guide-task-title type-body font-medium text-ink">{task.title}</span>
+                <span class="guide-task-title type-body text-ink font-medium">
+                  {task.title}
+                </span>
                 <span class="guide-task-method flex flex-wrap gap-x-3">
                   {task.capabilities.map((cap) => (
-                    <span class="type-small font-mono text-graphite">{cap}</span>
+                    <span class="type-small text-graphite font-mono">
+                      {cap}
+                    </span>
                   ))}
                 </span>
                 <span class="guide-task-choices flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
                   {task.choices.map((choice) => (
-                    <span class="type-small inline-flex items-baseline gap-x-1.5 whitespace-nowrap text-ink">
+                    <span class="type-small text-ink inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
                       <span>{choice.name}</span>
-                      {choice.product !== undefined && <span class="text-graphite">{choice.product}</span>}
-                      {choice.mode !== undefined && <span class="font-mono text-graphite">{choice.mode}</span>}
+                      {choice.product !== undefined && (
+                        <span class="text-graphite">{choice.product}</span>
+                      )}
+                      {choice.mode !== undefined && (
+                        <span class="text-graphite font-mono">
+                          {choice.mode}
+                        </span>
+                      )}
                     </span>
                   ))}
                 </span>
                 <Chevron />
               </summary>
               <div class="guide-task-detail guide-cols px-3 pb-5">
-                <p class="guide-task-why type-body m-0 max-w-[62ch] text-graphite">{task.why}</p>
+                <p class="guide-task-why type-body text-graphite m-0 max-w-[62ch]">
+                  {task.why}
+                </p>
                 <div class="guide-task-links flex flex-wrap items-center gap-x-6">
                   {replayCap !== undefined && (
-                    <a class={blueLink} href={`/compare?cap=${replayCap}`}>Compare providers</a>
+                    <a class={blueLink} href={`/compare?cap=${replayCap}`}>
+                      Compare providers
+                    </a>
                   )}
-                  <a class={blueLink} href={task.docs}>Read the docs</a>
+                  <a class={blueLink} href={task.docs}>
+                    Read the docs
+                  </a>
                 </div>
               </div>
             </details>
           );
         })}
-        <div class="flex flex-wrap items-center gap-x-3 border-b border-rule px-3 py-6" data-no-tasks hidden>
-          <p class="type-small m-0 text-graphite">No tasks match these filters.</p>
-          <button class={blueLink} data-clear-filters type="button">Clear filters</button>
+        <div
+          class="border-rule flex flex-wrap items-center gap-x-3 border-b px-3 py-6"
+          data-no-tasks
+          hidden
+        >
+          <p class="type-small text-graphite m-0">
+            No tasks match these filters.
+          </p>
+          <button class={blueLink} data-clear-filters type="button">
+            Clear filters
+          </button>
         </div>
       </div>
     </div>
@@ -136,54 +232,98 @@ const blueLink =
 <script>
   import { bindAll } from "../../lib/bind";
 
-  const matchesTask = (row: HTMLDetailsElement, group: string, query: string, provider: string) => {
+  const matchesTask = (
+    row: HTMLDetailsElement,
+    group: string,
+    query: string,
+    provider: string
+  ) => {
     if (row.dataset.search === undefined) {
       throw new Error(`the task row ${row.id} has no data-search`);
     }
+
     const matchesGroup = group === "all" || row.dataset.group === group;
-    const matchesProvider = provider === "" || (row.dataset.providers ?? "").split("|").includes(provider);
-    return matchesGroup && matchesProvider && row.dataset.search.includes(query);
+
+    const matchesProvider =
+      provider === "" ||
+      (row.dataset.providers ?? "").split("|").includes(provider);
+
+    return (
+      matchesGroup && matchesProvider && row.dataset.search.includes(query)
+    );
   };
 
   const bindRoot = (root: HTMLElement) => {
     const search = root.querySelector<HTMLInputElement>("[data-task-search]");
-    const provider = root.querySelector<HTMLSelectElement>("[data-task-provider]");
+
+    const provider = root.querySelector<HTMLSelectElement>(
+      "[data-task-provider]"
+    );
+
     const count = root.querySelector<HTMLElement>("[data-task-count]");
     const empty = root.querySelector<HTMLElement>("[data-no-tasks]");
-    const toolbarClear = root.querySelector<HTMLButtonElement>("[data-clear-filters][hidden]");
+
+    const toolbarClear = root.querySelector<HTMLButtonElement>(
+      "[data-clear-filters][hidden]"
+    );
+
     if (!search || !provider || !count || !empty || !toolbarClear) {
-      throw new Error("the task matrix is missing its search, provider, count, clear button or empty state");
+      throw new Error(
+        "the task matrix is missing its search, provider, count, clear button or empty state"
+      );
     }
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-task-group]")];
-    const rows = [...root.querySelectorAll<HTMLDetailsElement>("[data-task-row]")];
+
+    const buttons = [
+      ...root.querySelectorAll<HTMLButtonElement>("[data-task-group]"),
+    ];
+
+    const rows = [
+      ...root.querySelectorAll<HTMLDetailsElement>("[data-task-row]"),
+    ];
+
     let group = "all";
+
     const update = () => {
       const query = search.value.trim().toLowerCase();
       let visible = 0;
+
       for (const row of rows) {
         row.hidden = !matchesTask(row, group, query, provider.value);
+
         if (!row.hidden) {
           visible += 1;
         }
       }
+
       for (const button of buttons) {
-        button.setAttribute("aria-pressed", String(button.dataset.taskGroup === group));
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.taskGroup === group)
+        );
       }
+
       count.textContent = `${visible} ${visible === 1 ? "task" : "tasks"}`;
       empty.hidden = visible !== 0;
-      toolbarClear.hidden = visible === 0 || (group === "all" && query === "" && provider.value === "");
+      toolbarClear.hidden =
+        visible === 0 ||
+        (group === "all" && query === "" && provider.value === "");
     };
+
     search.addEventListener("input", update);
     provider.addEventListener("change", update);
     root.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) {
         return;
       }
-      const button = event.target.closest<HTMLButtonElement>("[data-task-group]");
+
+      const button =
+        event.target.closest<HTMLButtonElement>("[data-task-group]");
+
       if (button) {
         group = button.dataset.taskGroup ?? "all";
         update();
       }
+
       if (event.target.closest("[data-clear-filters]")) {
         search.value = "";
         provider.value = "";
@@ -200,36 +340,113 @@ const blueLink =
 
 <style>
   /* The current task type: ink text and an ink edge on the strip's rule, as on Compare. */
-  .guide-group[aria-pressed="true"] { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-ink); }
-  .guide-scroll-fade::after { pointer-events: none; position: absolute; top: 0; right: 0; bottom: 1px; width: 56px; background: linear-gradient(90deg, transparent 0%, var(--color-paper) 75%); content: ""; }
+  .guide-group[aria-pressed="true"] {
+    color: var(--color-ink);
+    box-shadow: inset 0 -2px 0 var(--color-ink);
+  }
+  .guide-scroll-fade::after {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 1px;
+    width: 56px;
+    background: linear-gradient(90deg, transparent 0%, var(--color-paper) 75%);
+    content: "";
+  }
 
   /* Phone: the task and its chevron, then who to start with, then the method. */
-  .guide-cols { display: grid; grid-template-columns: minmax(0, 1fr) 16px; column-gap: 16px; }
-  .guide-task-summary { align-items: center; row-gap: 4px; min-height: 60px; padding-block: 16px; cursor: pointer; list-style: none; transition: background-color 150ms ease; }
-  .guide-task-summary::-webkit-details-marker { display: none; }
-  .guide-task-title { grid-column: 1; grid-row: 1; }
-  .guide-task-choices { grid-column: 1; grid-row: 2; }
-  .guide-task-method { grid-column: 1; grid-row: 3; }
-  .guide-task-summary > :global(.disclosure-chevron) { grid-column: 2; grid-row: 1; }
-  .guide-task-why, .guide-task-links { grid-column: 1 / -1; }
-  .guide-task-links { margin-top: 4px; }
-
-  .guide-task[open] { background: var(--color-selected-wash); }
-  .guide-task[open] .guide-task-title { color: var(--color-map-blue); }
-  @media (hover: hover) and (pointer: fine) {
-    .guide-task:not([open]) .guide-task-summary:hover { background: var(--color-wash); }
+  .guide-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    column-gap: 16px;
   }
-  .guide-head, [data-task-row][hidden], [data-no-tasks][hidden] { display: none; }
+  .guide-task-summary {
+    align-items: center;
+    row-gap: 4px;
+    min-height: 60px;
+    padding-block: 16px;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 150ms ease;
+  }
+  .guide-task-summary::-webkit-details-marker {
+    display: none;
+  }
+  .guide-task-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .guide-task-choices {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .guide-task-method {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .guide-task-summary > :global(.disclosure-chevron) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .guide-task-why,
+  .guide-task-links {
+    grid-column: 1 / -1;
+  }
+  .guide-task-links {
+    margin-top: 4px;
+  }
+
+  .guide-task[open] {
+    background: var(--color-selected-wash);
+  }
+  .guide-task[open] .guide-task-title {
+    color: var(--color-map-blue);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .guide-task:not([open]) .guide-task-summary:hover {
+      background: var(--color-wash);
+    }
+  }
+  .guide-head,
+  [data-task-row][hidden],
+  [data-no-tasks][hidden] {
+    display: none;
+  }
 
   @media (min-width: 1024px) {
-    .guide-cols { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.6fr) 16px; column-gap: 24px; }
-    .guide-head { display: grid; }
-    .guide-task-summary { align-items: baseline; }
-    .guide-task-title, .guide-task-method, .guide-task-choices { grid-row: 1; }
-    .guide-task-method { grid-column: 2; }
-    .guide-task-choices { grid-column: 3; }
-    .guide-task-summary > :global(.disclosure-chevron) { grid-column: 4; align-self: center; }
-    .guide-task-why { grid-column: 1 / 3; }
-    .guide-task-links { grid-column: 3 / -1; align-self: start; margin-top: -10px; }
+    .guide-cols {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.6fr) 16px;
+      column-gap: 24px;
+    }
+    .guide-head {
+      display: grid;
+    }
+    .guide-task-summary {
+      align-items: baseline;
+    }
+    .guide-task-title,
+    .guide-task-method,
+    .guide-task-choices {
+      grid-row: 1;
+    }
+    .guide-task-method {
+      grid-column: 2;
+    }
+    .guide-task-choices {
+      grid-column: 3;
+    }
+    .guide-task-summary > :global(.disclosure-chevron) {
+      grid-column: 4;
+      align-self: center;
+    }
+    .guide-task-why {
+      grid-column: 1 / 3;
+    }
+    .guide-task-links {
+      grid-column: 3 / -1;
+      align-self: start;
+      margin-top: -10px;
+    }
   }
 </style>

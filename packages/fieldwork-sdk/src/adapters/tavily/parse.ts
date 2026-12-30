@@ -28,10 +28,12 @@ export const chunks = (content: string | undefined): string[] | undefined => {
   if (content === undefined) {
     return undefined;
   }
+
   const parts = content
     .split(/\s*\[\.\.\.\]\s*/u)
     .map((part) => part.trim())
     .filter((part) => part !== "");
+
   return parts.length > 0 ? parts : undefined;
 };
 
@@ -43,13 +45,16 @@ const countryName = (code: string, topic: string | undefined): string => {
       `country only works with topic "general", not "${topic}"`
     );
   }
+
   const name = COUNTRIES.get(code.toUpperCase());
+
   if (name === undefined) {
     throw invalidRequest(
       provider,
       `has no country for "${code}"; pass an ISO 3166-1 alpha-2 code from its supported list`
     );
   }
+
   return name;
 };
 
@@ -58,6 +63,7 @@ export const imageResults = (
   images: SearchBody["images"]
 ): ImageResult[] | undefined => {
   const items = images.filter((item) => item !== undefined);
+
   return items.length > 0 ? items : undefined;
 };
 
@@ -77,9 +83,11 @@ const checkFilters = (o: TavilySearchOptions): void => {
   ) {
     throw invalidRequest(provider, "includeDomainsMode needs includeDomains");
   }
+
   if (o.filterByLanguage === true && o.language === undefined) {
     throw invalidRequest(provider, "filterByLanguage needs language");
   }
+
   if (
     o.safeSearch === true &&
     (o.searchDepth === "fast" || o.searchDepth === "ultra-fast")
@@ -94,22 +102,27 @@ const checkFilters = (o: TavilySearchOptions): void => {
 /** Refuses option combinations Tavily does not accept, and returns `maxAge` in whole hours. */
 const checkSearch = (o: TavilySearchOptions): number | undefined => {
   checkFilters(o);
+
   if (o.chunksPerSource !== undefined && o.searchDepth === "ultra-fast") {
     throw invalidRequest(
       provider,
       'chunksPerSource is not available with searchDepth "ultra-fast"'
     );
   }
+
   if (o.imageDescriptions === true && o.includeImages !== true) {
     throw invalidRequest(provider, "imageDescriptions needs includeImages");
   }
+
   const maxAgeHours = hours(o.maxAge);
+
   if (maxAgeHours !== undefined && maxAgeHours > 720) {
     throw invalidRequest(
       provider,
       "keeps cached copies for at most 30 days (2,592,000 seconds)"
     );
   }
+
   return maxAgeHours;
 };
 
@@ -118,6 +131,7 @@ const rawContent = (content: TavilySearchOptions["content"]) => {
   if (content === true) {
     return "markdown";
   }
+
   return content === false ? undefined : content;
 };
 
@@ -127,10 +141,12 @@ const rawContent = (content: TavilySearchOptions["content"]) => {
  */
 export const searchBody = (query: string, o: TavilySearchOptions) => {
   const maxAgeHours = checkSearch(o);
+
   const dated =
     o.recency !== undefined ||
     o.publishedAfter !== undefined ||
     o.publishedBefore !== undefined;
+
   return compact({
     auto_parameters: o.autoParameters,
     chunks_per_source: o.chunksPerSource,
@@ -190,6 +206,7 @@ export const failures = (failed: readonly FailedBlock[]): FailedUrl[] =>
  */
 export const page = (entry: PageEntry, query: boolean): Page => {
   const result = entry.value;
+
   return compact({
     excerpts: query ? chunks(result.raw_content) : undefined,
     favicon: result.favicon,
@@ -205,6 +222,7 @@ export const extractBody = (urls: string[], o: TavilyExtractOptions) => {
   if (o.chunksPerSource !== undefined && o.query === undefined) {
     throw invalidRequest(provider, "chunksPerSource needs query");
   }
+
   return compact({
     chunks_per_source: o.chunksPerSource,
     extract_depth: o.extractDepth,
@@ -237,9 +255,11 @@ export const traversal = (o: TavilyTraversal) =>
 /** Base64 of the bytes, encoded in 32 KiB steps so a large file does not exceed the argument limit of `fromCodePoint`. */
 export const base64 = (bytes: Uint8Array): string => {
   let binary = "";
+
   for (let index = 0; index < bytes.length; index += 0x80_00) {
     binary += String.fromCodePoint(...bytes.subarray(index, index + 0x80_00));
   }
+
   return btoa(binary);
 };
 
@@ -252,6 +272,7 @@ export const researchFiles = (input: TavilyResearchOptions["files"]) => {
         `reads .txt, .md and .json files, not ${file.name}`
       );
     }
+
     return {
       data: base64(
         file.data instanceof Uint8Array
@@ -262,8 +283,10 @@ export const researchFiles = (input: TavilyResearchOptions["files"]) => {
       type: "base64",
     };
   });
+
   if (files && files.length > 5) {
     throw invalidRequest(provider, "research takes up to 5 files");
   }
+
   return files;
 };

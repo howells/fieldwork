@@ -4,6 +4,7 @@ import type { RasterImage } from "./pdf-writer.ts";
 interface GlyphTable {
   [character: string]: readonly string[];
 }
+
 const GLYPHS: GlyphTable = {
   " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
   "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
@@ -66,9 +67,11 @@ const drawText = (
 ) => {
   for (const [index, character] of text.split("").entries()) {
     const glyph = GLYPHS[character];
+
     if (glyph === undefined) {
       throw new Error(`No raster glyph for ${character}`);
     }
+
     for (const [row, pixels] of glyph.entries()) {
       for (const [column, pixel] of pixels.split("").entries()) {
         if (pixel === "1") {
@@ -88,11 +91,13 @@ const drawText = (
 export const jazzPoster = (): RasterImage => {
   const width = 1200;
   const height = 1698;
+
   const image = {
     height,
     pixels: new Uint8Array(width * height).fill(255),
     width,
   };
+
   rectangle(image, 90, 120, 1020, 5);
   drawText(image, "MONTREUX AUTUMN JAZZ 1974", 90, 190, 7);
   rectangle(image, 90, 290, 1020, 3);
@@ -100,5 +105,6 @@ export const jazzPoster = (): RasterImage => {
   drawText(image, "STAGE B: BILL EVANS TRIO 21:45", 90, 640, 6);
   rectangle(image, 90, 840, 1020, 3);
   drawText(image, "ADMISSION CHF 24", 90, 940, 7);
+
   return image;
 };

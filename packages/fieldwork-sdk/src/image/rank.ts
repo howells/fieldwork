@@ -59,9 +59,11 @@ const imageKey = (url: string) =>
 /** Candidates in groups: one per element, merged where two elements name the same image. */
 const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
   const parent = new Map<number, number>();
+
   // A loop, not recursion: a page can chain more images than the stack holds.
   const find = (element: number): number => {
     let root = element;
+
     for (
       let up = parent.get(root);
       up !== undefined && up !== root;
@@ -69,36 +71,46 @@ const group = (candidates: ImageCandidate[]): ImageCandidate[][] => {
     ) {
       root = up;
     }
+
     for (let at = element; at !== root;) {
       const next = parent.get(at) ?? root;
       parent.set(at, root);
       at = next;
     }
+
     return root;
   };
+
   const byUrl = new Map<string, number>();
+
   for (const { element, url } of candidates) {
     const key = imageKey(url);
     const earlier = byUrl.get(key);
+
     if (earlier === undefined) {
       byUrl.set(key, element);
     } else {
       const [a, b] = [find(earlier), find(element)];
+
       if (a !== b) {
         parent.set(Math.max(a, b), Math.min(a, b));
       }
     }
   }
+
   const groups = new Map<number, ImageCandidate[]>();
+
   for (const candidate of candidates) {
     const root = find(candidate.element);
     const existing = groups.get(root);
+
     if (existing === undefined) {
       groups.set(root, [candidate]);
     } else {
       existing.push(candidate);
     }
   }
+
   return [...groups.values()];
 };
 
@@ -129,9 +141,11 @@ const renderedPlace = (
 ) => {
   const loaded = measured.get(original.url);
   const own = measured.get(shown.url);
+
   if (loaded === null && (original.verified || own === null)) {
     return "failed";
   }
+
   if (
     loaded !== undefined &&
     loaded !== null &&
@@ -139,9 +153,11 @@ const renderedPlace = (
   ) {
     return { measured: true, url: original.url, verified: true, ...loaded };
   }
+
   if (loaded === undefined && original.verified) {
     return null;
   }
+
   return {
     measured: own !== undefined && own !== null,
     url: shown.url,
@@ -158,6 +174,7 @@ const cheapSize = (
   if (original.width !== undefined && original.height !== undefined) {
     return original;
   }
+
   return shown.width === undefined || shown.height === undefined
     ? original
     : shown;
@@ -170,11 +187,14 @@ const cheapSize = (
  */
 const placeOf = (shown: ImageCandidate, measured: Measured | undefined) => {
   const original = resolveOriginal(shown.url);
+
   const rendered =
     measured === undefined ? null : renderedPlace(shown, original, measured);
+
   if (rendered !== null) {
     return rendered;
   }
+
   return {
     measured: false,
     url: original.url,
@@ -192,17 +212,23 @@ const pickPlace = (
   measured: Measured | undefined
 ) => {
   const remaining = [...candidates];
+
   while (remaining.length > 0) {
     const shown = shownCandidate(remaining);
+
     if (shown === undefined) {
       break;
     }
+
     const place = placeOf(shown, measured);
+
     if (place !== "failed") {
       return { place, shown };
     }
+
     remaining.splice(remaining.indexOf(shown), 1);
   }
+
   return null;
 };
 
@@ -217,11 +243,15 @@ const toImage = (
   if (candidates.length === 0) {
     throw new Error("an image group has no candidates");
   }
+
   const picked = pickPlace(candidates, measured);
+
   if (picked === null) {
     return undefined;
   }
+
   const { place, shown } = picked;
+
   const score = judge(
     candidates,
     {
@@ -231,9 +261,11 @@ const toImage = (
     },
     measured !== undefined
   );
+
   if (score === undefined) {
     return undefined;
   }
+
   return {
     ...place,
     score,
@@ -249,9 +281,9 @@ const toImage = (
     ],
     variants: [
       ...new Set(
-        [shown, ...candidates]
-          .map((candidate) => candidate.url)
-          .filter((url) => url !== place.url)
+        [shown, ...candidates].flatMap((candidate) =>
+          candidate.url === place.url ? [] : [candidate.url]
+        )
       ),
     ],
   };

@@ -18,12 +18,14 @@ interface ComposerProps {
 const Composer = ({ disabled, onRun }: ComposerProps) => {
   const [text, setText] = useState("");
   const ready = text.trim() !== "" && !disabled;
+
   const submit = () => {
     if (ready) {
       onRun(text.trim());
       setText("");
     }
   };
+
   return (
     <form
       className="rounded-panel border-rule bg-paper shadow-dock focus-within:border-rule-strong flex w-full flex-col border transition-colors duration-150"
@@ -113,7 +115,7 @@ export const StartView = ({
 }: StartViewProps) => (
   <div className="relative flex min-w-0 grow basis-0 flex-col overflow-hidden">
     <Contours />
-    <div className="relative mx-auto flex w-full max-w-[720px] flex-col gap-4 overflow-y-auto px-4 pt-10 pb-12 sm:px-6 sm:pt-[18vh]">
+    <div className="sm:pt-prompt-inset relative mx-auto flex w-full max-w-[720px] flex-col gap-4 overflow-y-auto px-4 pt-10 pb-12 sm:px-6">
       <h1 className="animate-rise type-prompt text-balance">
         What do you want to find out?
       </h1>

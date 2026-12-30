@@ -5,36 +5,61 @@
 // (lib/capabilities.ts), so the bay never offers a route the router would
 // refuse.
 import { CAPABILITY_ROWS, PROVIDERS } from "../../lib/capabilities";
-import { INITIAL_FOCUS, INITIAL_ROUTES, routerCode } from "../../lib/router-code";
+import {
+  INITIAL_FOCUS,
+  INITIAL_ROUTES,
+  routerCode,
+} from "../../lib/router-code";
 import Panel from "./panel.astro";
 
 const capabilities = CAPABILITY_ROWS.map((row) => row.name);
 const routes = new Map(INITIAL_ROUTES);
+
 const offers = Object.fromEntries(
   capabilities.map((capability) => [
     capability,
-    PROVIDERS.filter((provider) => provider.supports[capability]).map((provider) => provider.name),
+    PROVIDERS.filter((provider) => provider.supports[capability]).map(
+      (provider) => provider.name
+    ),
   ])
 );
 ---
 
-<section class="border-t border-rule">
+<section class="border-rule border-t">
   <div class="home-wrap py-16 md:py-[120px]">
     <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-      <h2 class="type-heading md:max-w-[540px]">One provider for each capability.</h2>
-      <p class="type-lead m-0 text-graphite lg:max-w-[460px]">
-        Route each capability to a provider that offers it. Anything without a route is unsupported, and failed calls never fall back.
+      <h2 class="type-heading md:max-w-[540px]">
+        One provider for each capability.
+      </h2>
+      <p class="type-lead text-graphite m-0 lg:max-w-[460px]">
+        Route each capability to a provider that offers it. Anything without a
+        route is unsupported, and failed calls never fall back.
       </p>
     </div>
 
-    <div class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14" data-bay>
+    <div
+      class="mt-10 grid gap-10 md:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
+      data-bay
+    >
       <div class="min-w-0 lg:sticky lg:top-24 lg:self-start" data-bay-code>
-        <Panel code={routerCode(routes, INITIAL_FOCUS)} file="router.ts" tone="light" />
+        <Panel
+          code={routerCode(routes, INITIAL_FOCUS)}
+          file="router.ts"
+          tone="light"
+        />
       </div>
 
       <figure class="m-0 min-w-0">
-        <div class="bay relative flex justify-between gap-4" role="group" aria-label="Routes">
-          <svg aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible" data-bay-wires></svg>
+        <div
+          class="bay relative flex justify-between gap-4"
+          role="group"
+          aria-label="Routes"
+        >
+          <svg
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 size-full overflow-visible"
+            data-bay-wires
+          ></svg>
 
           <ul class="m-0 flex list-none flex-col p-0" aria-label="Capabilities">
             {capabilities.map((capability) => {
@@ -43,7 +68,7 @@ const offers = Object.fromEntries(
                 <li>
                   <button
                     aria-pressed="false"
-                    class="bay-capability type-small group flex w-full items-center justify-end gap-2.5 rounded-[6px] pr-1 pl-2 font-mono text-graphite transition-colors"
+                    class="bay-capability type-small group text-graphite flex w-full items-center justify-end gap-2.5 rounded-[6px] pr-1 pl-2 font-mono transition-colors"
                     data-capability={capability}
                     data-initial={target}
                     data-offers={offers[capability]?.join(" ")}
@@ -58,18 +83,29 @@ const offers = Object.fromEntries(
             })}
           </ul>
 
-          <ul class="m-0 flex list-none flex-col justify-between p-0 py-1" aria-label="Providers">
+          <ul
+            class="m-0 flex list-none flex-col justify-between p-0 py-1"
+            aria-label="Providers"
+          >
             {PROVIDERS.map((provider) => (
               <li>
                 <button
                   aria-disabled="false"
                   aria-pressed="false"
-                  class="bay-provider type-small relative flex h-10 w-[112px] items-center rounded-[6px] border border-rule bg-paper pr-2 pl-4 text-graphite transition-[color,border-color,background-color,opacity] sm:w-[132px]"
+                  class="bay-provider type-small border-rule bg-paper text-graphite relative flex h-10 w-[112px] items-center rounded-[6px] border pr-2 pl-4 transition-[color,border-color,background-color,opacity] sm:w-[132px]"
                   data-provider={provider.name}
-                  data-used={[...routes.values()].includes(provider.name) ? "" : undefined}
+                  data-used={
+                    [...routes.values()].includes(provider.name)
+                      ? ""
+                      : undefined
+                  }
                   type="button"
                 >
-                  <span aria-hidden="true" class="bay-port absolute top-1/2 -left-[4px] -translate-y-1/2" data-port></span>
+                  <span
+                    aria-hidden="true"
+                    class="bay-port absolute top-1/2 -left-[4px] -translate-y-1/2"
+                    data-port
+                  ></span>
                   {provider.label}
                 </button>
               </li>
@@ -77,15 +113,33 @@ const offers = Object.fromEntries(
           </ul>
         </div>
 
-        <figcaption class="mt-6 flex min-h-11 items-center justify-between gap-4 border-t border-rule pt-4">
-          <p aria-live="polite" class="type-small m-0 text-graphite" data-bay-caption>Choose a capability, then a provider that offers it.</p>
-          <button class="type-small inline-flex h-11 shrink-0 items-center px-2 font-medium text-map-blue hover:underline md:h-8" data-bay-reset hidden type="button">Reset routes</button>
+        <figcaption class="border-rule mt-6 flex min-h-11 items-center justify-between gap-4 border-t pt-4">
+          <p
+            aria-live="polite"
+            class="type-small text-graphite m-0"
+            data-bay-caption
+          >
+            Choose a capability, then a provider that offers it.
+          </p>
+          <button
+            class="type-small text-map-blue inline-flex h-11 shrink-0 items-center px-2 font-medium hover:underline md:h-8"
+            data-bay-reset
+            hidden
+            type="button"
+          >
+            Reset routes
+          </button>
         </figcaption>
       </figure>
     </div>
 
     <div class="mt-6 flex justify-start md:justify-end">
-      <a class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline" href="/docs/router">How the router checks routes</a>
+      <a
+        class="type-small text-map-blue inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+        href="/docs/router"
+      >
+        How the router checks routes
+      </a>
     </div>
   </div>
 </section>

@@ -15,13 +15,17 @@ export const scoreCli = async (args: string[]): Promise<void> => {
     },
     strict: true,
   });
+
   const [path] = positionals;
+
   if (path === undefined || positionals.length !== 1) {
     throw new Error(
       "Usage: bench:score <capture.jsonl> [--out <prefix>] [--json]"
     );
   }
+
   const { cases, ...aggregates } = scoreRecords(await readRecords(path));
+
   const summary = {
     ...aggregates,
     cases: cases.map(({ record, ...score }) => ({
@@ -30,12 +34,15 @@ export const scoreCli = async (args: string[]): Promise<void> => {
       ...score,
     })),
   };
+
   const markdown = renderMarkdown({ ...aggregates, cases });
   const json = `${JSON.stringify(summary, null, 2)}\n`;
+
   if (values.out !== undefined) {
     await writeFile(`${values.out}.json`, json);
     await writeFile(`${values.out}.md`, markdown);
   }
+
   process.stdout.write(values.json ? json : markdown);
 };
 

@@ -116,6 +116,7 @@ const decide = (
       url: () => request.url,
     }),
   });
+
   return { action, url: request.url };
 };
 
@@ -127,6 +128,7 @@ const markLoaded = (
   for (const image of nodeList(document.querySelectorAll("img"))) {
     const src = image.getAttribute("src") ?? "";
     const size = loaded[src];
+
     if (size !== undefined) {
       Object.assign(image, {
         complete: true,
@@ -147,18 +149,21 @@ const runInStubPage = async (
   const hangs =
     stub.hangs === true ||
     (stub.hangsUntilBlocking === true && !code.includes("page.route"));
+
   const document = createDocument(html);
   Object.assign(document.querySelector("html") ?? {}, { scrollHeight: 2000 });
   markLoaded(document, stub.loaded ?? {});
   let currentUrl = "about:blank";
   let lcpObserver: StubObserver | undefined;
   const routes: ((route: StubRoute) => void)[] = [];
+
   const page = {
     evaluate: async <A>(run: (arg: A) => Promise<object> | object, arg: A) => {
       if (hangs) {
         // A promise nothing resolves: the page never answers.
         return await Promise.withResolvers<object>().promise;
       }
+
       return await run(arg);
     },
     goto: async (target: string) => {
@@ -168,6 +173,7 @@ const runInStubPage = async (
           routes.map((handler) => decide(handler, request))
         )
       );
+
       return await Promise.resolve({ status: () => 200 });
     },
     route: async (_pattern: string, handler: (route: StubRoute) => void) => {
@@ -179,6 +185,7 @@ const runInStubPage = async (
       await Promise.resolve();
     },
   };
+
   const sandbox = createContext({
     URL,
     clearTimeout,
@@ -204,6 +211,7 @@ const runInStubPage = async (
       stub.observerDisconnectedAtScroll?.push(
         lcpObserver?.disconnected === true
       );
+
       return 0;
     },
     scrollY: 0,
@@ -212,7 +220,9 @@ const runInStubPage = async (
       : setTimeout,
     window: {},
   });
+
   runInContext(BROWSER, sandbox);
+
   return z
     .object({})
     .loose()
@@ -224,8 +234,10 @@ const kernelRunningScripts =
   (html: string, stub: Stub): typeof fetch =>
   async (input, init = {}) => {
     const url = new URL(input instanceof Request ? input.url : input);
+
     if (url.pathname.endsWith("/playwright/execute")) {
       const { code } = Execute.parse(JSON.parse(z.string().parse(init.body)));
+
       try {
         return Response.json({
           result: await runInStubPage(code, html, stub),
@@ -235,9 +247,11 @@ const kernelRunningScripts =
         return Response.json({ error: String(error), success: false });
       }
     }
+
     if (init.method === "DELETE") {
       return new Response("");
     }
+
     return Response.json(
       init.method === "POST"
         ? { cdp_ws_url: "wss://cdp.test", session_id: "s1" }
@@ -254,9 +268,11 @@ const renderInStub = async (
   if (!existsSync(dist("image"))) {
     throw new Error("dist/image.js is missing; run `pnpm build` first");
   }
+
   const { bestImages }: typeof Image = await import(dist("image"));
   const { kernel }: typeof Kernel = await import(dist("kernel"));
   const { fieldwork }: typeof Index = await import(dist("index"));
+
   const web = fieldwork({
     adapter: kernel({
       apiKey: "k",
@@ -264,6 +280,7 @@ const renderInStub = async (
       retries: 0,
     }),
   });
+
   return await bestImages(web, url, { render: "always" });
 };
 
@@ -311,6 +328,7 @@ describe("the render script", () => {
       (_, n) =>
         `<img src="https://shop.test/img/related-${n}.jpg" width="3000" height="3000">`
     ).join("");
+
     const { images } = await renderInStub(
       PAGE.replace("</main>", `</main><section>${related}</section>`)
     );
@@ -331,6 +349,7 @@ describe("the render script", () => {
 
   it("disconnects the LCP observer before scrolling, and keeps the sizes of images the page already loaded", async () => {
     const observerDisconnectedAtScroll: boolean[] = [];
+
     const { images } = await renderInStub(PAGE, {
       loaded: { "https://shop.test/img/detail.jpg": [1400, 900] },
       observerDisconnectedAtScroll,
@@ -345,6 +364,7 @@ describe("the render script", () => {
 
   it("renders a page that stops responding again, blocking scripts from sites other than the one it redirected to", async () => {
     const decisions: RouteDecision[] = [];
+
     const { rendered } = await renderInStub(
       PAGE,
       {

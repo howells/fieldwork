@@ -41,17 +41,22 @@ export const OK_STATUS = 20_000;
 const UNAUTHORIZED_CODES = new Set([
   40_100, 40_104, 40_201, 40_204, 40_207, 40_208,
 ]);
+
 // 40202 per-minute rate limit, 40205/40206 duplicate task limits, 40209 simultaneous query limit.
 const RATE_LIMIT_RETRYABLE = new Set([40_202, 40_205, 40_206, 40_209]);
+
 // 40200 payment required, 40203 cost limit exceeded, 40210 insufficient funds.
 const RATE_LIMIT_ACCOUNT = new Set([40_200, 40_203, 40_210]);
+
 // 40105 task deleted, 40400-40408 not found / expired / invalid target.
 const NOT_FOUND_CODES = new Set([
   40_105, 40_400, 40_401, 40_402, 40_403, 40_404, 40_405, 40_406, 40_407,
   40_408,
 ]);
+
 // 40107 model response timeout, 50401 internal timeout, 50402 target page timeout.
 const TIMEOUT_CODES = new Set([40_107, 50_401, 50_402]);
+
 // 40101 internal SE server error, 40103 task execution failed (resubmit).
 const RETRYABLE_PROVIDER_CODES = new Set([40_101, 40_103]);
 
@@ -72,8 +77,10 @@ export const statusError = (
 ): FieldworkError => {
   const detail =
     message ?? (code === undefined ? "unexpected response" : `status ${code}`);
+
   let errorCode: FieldworkErrorCode = "ProviderError";
   let retryable = false;
+
   if (code !== undefined) {
     if (UNAUTHORIZED_CODES.has(code)) {
       errorCode = "Unauthorized";
@@ -94,6 +101,7 @@ export const statusError = (
       errorCode = "InvalidRequest";
     }
   }
+
   return new FieldworkError(
     errorCode,
     `${provider} error${code === undefined ? "" : ` (${code})`}: ${detail}`,
@@ -110,7 +118,9 @@ export const requireTask = (
   if (body.status_code !== OK_STATUS) {
     throw statusError(body.status_code, body.status_message, raw);
   }
+
   const [task] = body.tasks;
+
   if (task === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -118,21 +128,25 @@ export const requireTask = (
       { cause: raw, provider }
     );
   }
+
   if (allowNoResults && task.status_code === NO_RESULTS_STATUS) {
     return {
       task,
       warnings: [task.status_message ?? "No search results."],
     };
   }
+
   if (task.status_code === PARTIAL_RESULTS_STATUS) {
     return {
       task,
       warnings: [task.status_message ?? "Task completed with partial results."],
     };
   }
+
   if (task.status_code !== OK_STATUS) {
     throw statusError(task.status_code, task.status_message, raw);
   }
+
   return { task, warnings: [] };
 };
 
@@ -143,6 +157,7 @@ export const taskMeta = (
   warnings: readonly string[] = []
 ): Meta | undefined => {
   const cost = task?.cost ?? body.cost;
+
   return meta({
     costUsd: cost !== undefined && cost > 0 ? cost : undefined,
     requestId: task?.id.value,
@@ -154,11 +169,13 @@ const priceOf = (item: SerpItemBlock): Price | undefined => {
   if (item.price === undefined) {
     return undefined;
   }
+
   const built = compact({
     amount: item.price.current,
     currency: item.price.currency,
     formatted: item.price.displayed_price,
   });
+
   return Object.keys(built).length > 0 ? built : undefined;
 };
 
@@ -170,6 +187,7 @@ export const organicResults = (
     if (item.type !== "organic" || item.url === undefined) {
       return [];
     }
+
     return [
       compact({
         kind: "web",
@@ -198,6 +216,7 @@ export const newsResults = (
     if (item.type !== "news_search" || item.url === undefined) {
       return [];
     }
+
     return [
       compact({
         image: item.image_url,
@@ -226,14 +245,17 @@ export const imageResults = (
 ): ParsedImages => {
   const results: ImageResult[] = [];
   let withoutImage = 0;
+
   for (const item of result?.items ?? []) {
     if (item.type !== "images_search") {
       continue;
     }
+
     if (item.source_url === undefined) {
       withoutImage += 1;
       continue;
     }
+
     results.push(
       compact({
         description:
@@ -247,10 +269,12 @@ export const imageResults = (
       })
     );
   }
+
   const warnings =
     withoutImage > 0
       ? [`${withoutImage} image results had no image URL and were left out`]
       : [];
+
   return { results, warnings };
 };
 
@@ -262,10 +286,12 @@ export const reverseImageResults = (
   result: TaskResultBlock | undefined
 ): ImageMatch[] => {
   const items = result?.items ?? [];
+
   const organic: ImageMatch[] = items.flatMap((item) => {
     if (item.type !== "organic" || item.url === undefined) {
       return [];
     }
+
     return [
       compact({
         description: item.description ?? item.snippet,
@@ -277,10 +303,12 @@ export const reverseImageResults = (
       }),
     ];
   });
+
   const images: ImageMatch[] = items.flatMap((item) => {
     if (item.type !== "images") {
       return [];
     }
+
     return item.items.flatMap((entry) =>
       entry.url === undefined
         ? []
@@ -293,6 +321,7 @@ export const reverseImageResults = (
           ]
     );
   });
+
   return [...organic, ...images];
 };
 
@@ -323,7 +352,9 @@ export const usageFromUserData = (
   if (body.status_code !== OK_STATUS) {
     throw statusError(body.status_code, body.status_message, raw);
   }
+
   const [task] = body.tasks;
+
   if (task === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -331,14 +362,17 @@ export const usageFromUserData = (
       { cause: raw, provider }
     );
   }
+
   if (task.status_code !== OK_STATUS) {
     throw statusError(task.status_code, task.status_message, raw);
   }
+
   const [first] = task.result;
   const money = first?.money;
   const balance = money?.balance;
   const day = money?.statistics.day;
   const breakdown: Record<string, number> = {};
+
   if (day !== undefined) {
     const metrics: [string, number | undefined][] = [
       ["total", day.total],
@@ -354,12 +388,14 @@ export const usageFromUserData = (
       ["total_on_page", day.total_on_page],
       ["total_serp", day.total_serp],
     ];
+
     for (const [key, value] of metrics) {
       if (value !== undefined && value > 0) {
         breakdown[key] = value;
       }
     }
   }
+
   // DataForSEO is prepaid pay-as-you-go (money.total is lifetime deposits, not a
   // period allowance), so limit and used are left unset; remaining is USD balance
   // and breakdown carries today's USD spend by API.

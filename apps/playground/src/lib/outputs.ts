@@ -8,6 +8,7 @@ const PriceSchema = z.object({
   currency: z.string().optional(),
   formatted: z.string().optional(),
 });
+
 export type Price = z.infer<typeof PriceSchema>;
 
 const CitationSchema = z.object({
@@ -15,6 +16,7 @@ const CitationSchema = z.object({
   title: z.string().optional(),
   url: z.string(),
 });
+
 export type Citation = z.infer<typeof CitationSchema>;
 
 export const SearchOutputSchema = z.object({
@@ -59,6 +61,7 @@ const VariantSchema = z.object({
   title: z.string().optional(),
   values: z.record(z.string(), z.string()).optional(),
 });
+
 export type Variant = z.infer<typeof VariantSchema>;
 
 export const ProductOutputSchema = z.object({
@@ -70,6 +73,7 @@ export const ProductOutputSchema = z.object({
   url: z.string().optional(),
   variants: z.array(VariantSchema),
 });
+
 export type ProductOutput = z.infer<typeof ProductOutputSchema>;
 
 export const AnswerOutputSchema = z.object({
@@ -89,6 +93,7 @@ export const MonitorOutputSchema = z.object({
   status: z.string().optional(),
   watch: z.string().optional(),
 });
+
 export type MonitorOutput = z.infer<typeof MonitorOutputSchema>;
 
 export const MapOutputSchema = z.object({

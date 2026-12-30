@@ -137,6 +137,7 @@ export interface TavilyExtractOptions extends CallOptions {
 
 /** Options for `read`. The same as `TavilyExtractOptions`. */
 export type TavilyReadOptions = TavilyExtractOptions;
+
 /** Options for `readMany`, which reads 1 to 20 URLs in one call. The same as `TavilyExtractOptions`. */
 export type TavilyReadManyOptions = TavilyExtractOptions;
 

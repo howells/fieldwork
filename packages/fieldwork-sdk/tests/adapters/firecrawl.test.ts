@@ -10,6 +10,7 @@ const url =
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -23,7 +24,9 @@ const scrapeBody = async (timeout?: number) => {
   const { web, calls } = client({
     body: { data: { markdown: "# Portmore" }, success: true },
   });
+
   await web.read(url, { timeout });
+
   return nth(calls, 0).body;
 };
 
@@ -60,6 +63,7 @@ describe("firecrawl search", () => {
       safe: true,
       sources: ["web", "news", "papers"],
     });
+
     expect(calls[0]).toMatchObject({
       headers: { authorization: "Bearer k" },
       method: "POST",
@@ -140,7 +144,9 @@ describe("firecrawl search", () => {
         warnings: ["research changes on 2026-11-16"],
       },
     });
+
     const response = await web.search("tile");
+
     expect(response.results).toStrictEqual([
       {
         content: "# Spec",
@@ -212,7 +218,9 @@ describe("firecrawl search", () => {
         success: true,
       },
     });
+
     const response = await web.search("tile", { sources: ["web", "images"] });
+
     expect(nth(calls, 0).body).toMatchObject({
       sources: [{ type: "web" }, { type: "images" }],
     });
@@ -232,11 +240,13 @@ describe("firecrawl search", () => {
       { body: { data: {}, success: true } },
       { body: { data: {}, success: true } }
     );
+
     await web.search("tile", {
       publishedAfter: "2026-01-05",
       publishedBefore: "2026-03-31",
     });
     await web.search("tile", { publishedAfter: "2026-01-05" });
+
     expect(nth(calls, 0).body).toHaveProperty(
       "tbs",
       "cdr:1,cd_min:01/05/2026,cd_max:03/31/2026"
@@ -266,6 +276,7 @@ describe("firecrawl search", () => {
     "refuses %s before sending anything",
     async (_name, options) => {
       const { web, calls } = client();
+
       await expect(web.search("tile", options)).rejects.toMatchObject({
         code: "InvalidRequest",
       });
@@ -296,11 +307,13 @@ describe("firecrawl images", () => {
         success: true,
       },
     });
+
     const response = await web.images("terrazzo", {
       country: "us",
       limit: 3,
       safe: true,
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/v2/search");
     expect(nth(calls, 0).body).toStrictEqual({
       country: "US",
@@ -338,10 +351,12 @@ describe("firecrawl read", () => {
         success: true,
       },
     });
+
     const page = await web.read(url, {
       include: ["rawHtml", "links"],
       maxAge: 0,
     });
+
     expect(nth(calls, 0).headers.authorization).toBe("Bearer k");
     expect(nth(calls, 0).body).toStrictEqual({
       formats: ["markdown", "rawHtml", "links"],
@@ -375,6 +390,7 @@ describe("firecrawl read", () => {
       proxy: "enhanced",
       waitFor: 1500,
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       actions: [
         { selector: "#more", type: "click" },
@@ -421,7 +437,9 @@ describe("firecrawl read", () => {
         success: true,
       },
     });
+
     const page = await web.read(url);
+
     expect(page).toMatchObject({
       author: "TileBar",
       description: "Glazed ceramic",
@@ -455,11 +473,14 @@ describe("firecrawl read", () => {
         body: { data: { answer: "3x8 inches", markdown: "x" }, success: true },
       }
     );
+
     const highlighted = await web.read(url, { query: "What size?" });
+
     const answered = await web.read(url, {
       query: "What size?",
       queryFormat: "question",
     });
+
     expect(nth(calls, 0).body).toHaveProperty("formats", [
       "markdown",
       { query: "What size?", type: "highlights" },
@@ -490,6 +511,7 @@ describe("firecrawl read", () => {
         },
       }
     );
+
     await expect(web.read(url)).rejects.toMatchObject({
       code: "NotFound",
       provider: "firecrawl",
@@ -513,6 +535,7 @@ describe("firecrawl map", () => {
         success: true,
       },
     });
+
     const map = await web.map("https://s.test", {
       ignoreCache: true,
       ignoreQueryParameters: false,
@@ -522,6 +545,7 @@ describe("firecrawl map", () => {
       search: "tile",
       sitemap: "only",
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/v2/map");
     expect(nth(calls, 0).body).toStrictEqual({
       ignoreCache: true,
@@ -553,7 +577,9 @@ describe("firecrawl usage", () => {
         success: true,
       },
     });
+
     const usage = await web.usage();
+
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.pathname).toBe("/v2/team/credit-usage");
     expect(usage).toMatchObject({

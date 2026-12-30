@@ -33,6 +33,7 @@ const ValuesSchema = z.record(z.string(), z.json());
 
 const inputOf = (input: Json) => {
   const parsed = InputSchema.safeParse(input);
+
   return parsed.success ? parsed.data : {};
 };
 
@@ -42,6 +43,7 @@ const scheduleWords = (
   if (schedule?.every !== undefined) {
     return schedule.every === "day" ? "every day" : `every ${schedule.every}`;
   }
+
   return schedule?.cron === undefined
     ? "on a schedule"
     : `on cron ${schedule.cron}`;
@@ -52,6 +54,7 @@ const TITLE_FOR = {
     `Ask: ${clip(input.question ?? "a question", 70)}`,
   create_monitor: (input) => {
     const target = input.urls?.[0];
+
     return `Check ${target === undefined ? "the results" : domainOf(target)} ${scheduleWords(input.schedule)}`;
   },
   extract_values: (input) =>
@@ -88,6 +91,7 @@ export const priceRange = (variants: readonly Variant[]): PriceRange => {
   const priced = variants
     .flatMap((variant) => {
       const amount = Number(variant.price?.amount);
+
       return Number.isFinite(amount) && variant.price !== undefined
         ? [
             {
@@ -98,6 +102,7 @@ export const priceRange = (variants: readonly Variant[]): PriceRange => {
         : [];
     })
     .toSorted((a, b) => a.amount - b.amount);
+
   return { high: priced.at(-1)?.label, low: priced[0]?.label };
 };
 
@@ -111,21 +116,26 @@ const rangeWords = (
   if (low === undefined) {
     return "";
   }
+
   return low === high ? `, at ${low}` : `, from ${low} to ${high ?? low}`;
 };
 
 const productSummary = (output: Json): string | null => {
   const product = ProductOutputSchema.safeParse(output);
+
   if (!product.success) {
     return null;
   }
+
   const { variants } = product.data;
   const { high, low } = priceRange(variants);
   const range = rangeWords(low, high);
   const stocked = inStockCount(variants);
+
   const stock = variants.some((variant) => variant.inStock !== undefined)
     ? ` ${count(stocked)} in stock.`
     : "";
+
   return `Found ${plural(variants.length, "variant", "variants")}${range}.${stock}`;
 };
 
@@ -135,44 +145,54 @@ const words = (text: string): number =>
 const SUMMARY_FOR = {
   answer_question: (output) => {
     const parsed = AnswerOutputSchema.safeParse(output);
+
     return parsed.success
       ? `Answered, citing ${plural(parsed.data.citations.length, "source", "sources")}.`
       : null;
   },
   create_monitor: (output) => {
     const parsed = MonitorOutputSchema.safeParse(output);
+
     return parsed.success
       ? `Watching, as monitor ${clip(parsed.data.id, 24)}.`
       : null;
   },
   extract_values: (output) => {
     const parsed = ExtractOutputSchema.safeParse(output);
+
     if (!parsed.success) {
       return null;
     }
+
     const values = ValuesSchema.safeParse(parsed.data.data);
     const size = values.success ? Object.keys(values.data).length : 0;
+
     return `Pulled out ${plural(size, "value", "values")}.`;
   },
   map_site: (output) => {
     const parsed = MapOutputSchema.safeParse(output);
+
     return parsed.success
       ? `Found ${plural(parsed.data.links.length, "URL", "URLs")}.`
       : null;
   },
   read_page: (output) => {
     const parsed = PageOutputSchema.safeParse(output);
+
     if (!parsed.success) {
       return null;
     }
+
     const passages = parsed.data.excerpts?.length ?? 0;
     const read = `Read ${plural(words(parsed.data.markdown ?? ""), "word", "words")}`;
+
     return passages > 0
       ? `${read}, ${plural(passages, "passage", "passages")} on the question.`
       : `${read}.`;
   },
   read_pages: (output) => {
     const parsed = PagesOutputSchema.safeParse(output);
+
     return parsed.success
       ? `Read ${count(parsed.data.pages.length)} of ${count(parsed.data.pages.length + parsed.data.failed.length)}.`
       : null;
@@ -180,14 +200,18 @@ const SUMMARY_FOR = {
   read_product: productSummary,
   research_question: (output) => {
     const parsed = ResearchOutputSchema.safeParse(output);
+
     if (!parsed.success) {
       return null;
     }
+
     const partial = parsed.data.status === "partial" ? " Stopped early." : "";
+
     return `A report citing ${plural(parsed.data.sources.length, "source", "sources")}.${partial}`;
   },
   search_web: (output) => {
     const parsed = SearchOutputSchema.safeParse(output);
+
     return parsed.success
       ? `${plural(parsed.data.results.length, "result", "results")}.`
       : null;
@@ -210,16 +234,20 @@ export interface PageRow {
 /** The per-page rows under a batch read: each page read, and each that failed. */
 export const pageRows = (call: CallState): PageRow[] => {
   const input = inputOf(call.input);
+
   if (call.tool !== "read_pages") {
     return [];
   }
+
   const parsed =
     call.output === undefined
       ? undefined
       : PagesOutputSchema.safeParse(call.output);
+
   if (parsed?.success !== true) {
     return (input.urls ?? []).map((url) => ({ ok: false, url }));
   }
+
   return [
     ...parsed.data.pages.map((page) => ({ ok: true, url: page.url })),
     ...parsed.data.failed.map((failure) => ({

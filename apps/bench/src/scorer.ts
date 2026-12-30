@@ -59,7 +59,9 @@ export const percentile = (
   if (values.length === 0) {
     return null;
   }
+
   const sorted = values.toSorted((a, b) => a - b);
+
   return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)] ?? null;
 };
 
@@ -68,17 +70,21 @@ const scoreCase = (
   cases: readonly BenchCase[]
 ): CaseScore => {
   const testCase = cases.find((entry) => entry.id === record.caseId);
+
   if (testCase === undefined) {
     throw new Error(`Unknown benchmark case ${record.caseId}`);
   }
+
   if (
     record.suite !== testCase.suite ||
     record.archetype !== testCase.archetype
   ) {
     throw new Error(`Case metadata mismatch: ${record.caseId}`);
   }
+
   const skipped =
     record.status === "unsupported" || record.status === "missing-key";
+
   const assertions = skipped
     ? []
     : testCase.assertions.map((assertion) =>
@@ -86,9 +92,11 @@ const scoreCase = (
           ? evaluateAssertion(assertion, record.result)
           : { assertion, passed: false }
       );
+
   const blocked =
     record.status === "blocked" ||
     (record.status === "ok" && hasBotWall(record.result));
+
   return {
     assertions,
     blocked,
@@ -105,26 +113,34 @@ const scoreCase = (
 const metrics = (scores: CaseScore[], provider: Provider): Metrics => {
   const attempted = scores.filter((score) => !score.skipped);
   const assertions = attempted.flatMap((score) => score.assertions);
+
   const assertionsPassed = assertions.filter(
     (assertion) => assertion.passed
   ).length;
+
   const casesPassed = attempted.filter((score) => score.passed).length;
+
   const errors = attempted.filter(
     (score) => score.record.status === "error"
   ).length;
+
   const blocked = attempted.filter((score) => score.blocked).length;
+
   const estimatedCostUsd = roundUsd(
     attempted.reduce((sum, score) => sum + score.record.estimatedCostUsd, 0)
   );
+
   const reported = attempted.filter(
     (score) => score.record.reportedCostUsd !== undefined
   );
+
   const reportedCostUsd = roundUsd(
     reported.reduce(
       (sum, score) => sum + (score.record.reportedCostUsd ?? 0),
       0
     )
   );
+
   const costUsd = roundUsd(
     attempted.reduce(
       (sum, score) =>
@@ -132,7 +148,9 @@ const metrics = (scores: CaseScore[], provider: Provider): Metrics => {
       0
     )
   );
+
   const latencies = attempted.map((score) => score.record.latencyMs);
+
   return {
     assertionPassRate: percent(assertionsPassed, assertions.length),
     assertionsPassed,
@@ -173,6 +191,7 @@ const dominates = (other: Metrics, current: Metrics): boolean => {
   if (other.p50Ms === null || current.p50Ms === null) {
     return false;
   }
+
   return (
     other.assertionPassRate >= current.assertionPassRate &&
     other.p50Ms <= current.p50Ms &&
@@ -196,14 +215,19 @@ export const scoreRecords = (
   cases: readonly BenchCase[] = CASES
 ): ScoreSummary => {
   const seen = new Set<string>();
+
   const scores = records.map((record) => {
     const key = recordKey(record.caseId, record.provider);
+
     if (seen.has(key)) {
       throw new Error(`Duplicate benchmark pair: ${key}`);
     }
+
     seen.add(key);
+
     return scoreCase(record, cases);
   });
+
   const providers = [...new Set(records.map((record) => record.provider))].map(
     (provider) =>
       metrics(
@@ -211,23 +235,30 @@ export const scoreRecords = (
         provider
       )
   );
+
   markPareto(providers);
   const groups: Metrics[] = [];
+
   for (const provider of providers) {
     const own = scores.filter(
       (score) => score.record.provider === provider.provider
     );
+
     const keys = new Set(
       own.map((score) => `${score.record.suite}/${score.record.archetype}`)
     );
+
     for (const key of keys) {
       const members = own.filter(
         (score) => `${score.record.suite}/${score.record.archetype}` === key
       );
+
       const record = members[0]?.record;
+
       if (record === undefined) {
         throw new Error(`Empty score group ${key}`);
       }
+
       groups.push({
         ...metrics(members, provider.provider),
         archetype: record.archetype,
@@ -235,6 +266,7 @@ export const scoreRecords = (
       });
     }
   }
+
   for (const key of new Set(
     groups.map((group) => `${group.suite}/${group.archetype}`)
   )) {
@@ -242,6 +274,7 @@ export const scoreRecords = (
       groups.filter((group) => `${group.suite}/${group.archetype}` === key)
     );
   }
+
   return {
     cases: scores,
     groups,

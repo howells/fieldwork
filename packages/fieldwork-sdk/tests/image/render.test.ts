@@ -205,6 +205,7 @@ describe("render: auto", () => {
   it("keeps the page's own URL when only the CDN original failed to load", async () => {
     const own = "https://app.test/cdn/shop/files/dunes_large.jpg";
     const original = "https://app.test/cdn/shop/files/dunes.jpg";
+
     const { web } = kernelRendering({
       rendered: {
         candidates: [shown(own, 1, { height: 600, width: 900 })],
@@ -387,6 +388,7 @@ describe("render: never and always", () => {
     await bestImages(web, URL_APP, { render: "always" });
 
     const { code } = z.object({ code: z.string() }).parse(nth(calls, 1).body);
+
     expect(code).toContain(
       'waitUntil: "domcontentloaded", timeout: caps.document'
     );
@@ -418,6 +420,7 @@ describe("render: never and always", () => {
     const forbidden = kernelRendering({
       rendered: { ...RENDER_ONE, status: 403 },
     });
+
     await expect(
       bestImages(forbidden.web, URL_APP, { render: "always" })
     ).rejects.toMatchObject({
@@ -429,6 +432,7 @@ describe("render: never and always", () => {
     const missing = kernelRendering({
       rendered: { ...RENDER_ONE, status: 404 },
     });
+
     await expect(
       bestImages(missing.web, URL_APP, { render: "always" })
     ).rejects.toMatchObject({
@@ -451,15 +455,19 @@ describe("render: never and always", () => {
       read: { html: page(), url: URL_APP },
       rendered: [{ error: "Error: the page stopped responding" }],
     });
+
     // The first render stops responding; Kernel refuses the second.
     let acts = 0;
+
     const wrapped = {
       ...web,
       act: async (code: string, options: { timeout: number }) => {
         acts += 1;
+
         if (acts === 1) {
           return await web.act(code, options);
         }
+
         throw new FieldworkError("RateLimited", "rate limited", {
           meta: { usage: { units: { uptime_ms: 1000 } } },
           provider: "kernel",

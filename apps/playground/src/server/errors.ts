@@ -16,7 +16,9 @@ const findFieldworkError = (
   if (error instanceof FieldworkError) {
     return error;
   }
+
   const { cause } = error;
+
   return depth < MAX_DEPTH && cause instanceof Error
     ? findFieldworkError(cause, depth + 1)
     : undefined;
@@ -25,6 +27,7 @@ const findFieldworkError = (
 /** An error as the page shows it. */
 export const describeError = (error: Error): Described => {
   const fieldwork = findFieldworkError(error);
+
   return fieldwork === undefined
     ? { message: error.message }
     : { code: fieldwork.code, message: fieldwork.message };

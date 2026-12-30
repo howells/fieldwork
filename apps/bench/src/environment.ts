@@ -13,23 +13,29 @@ export const loadKeys = async (
   root = REPO_ROOT
 ): Promise<Map<Provider, string>> => {
   let text: string;
+
   try {
     text = await readFile(path.join(root, ".env.local"), "utf-8");
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       return new Map();
     }
+
     throw new Error("Unable to read the repository credential file", {
       cause: error,
     });
   }
+
   const environment = parseEnv(text);
   const keys = new Map<Provider, string>();
+
   for (const provider of PROVIDERS) {
     const value = environment[KEY_NAMES[provider]];
+
     if (value !== undefined && value.trim().length > 0) {
       keys.set(provider, value.trim());
     }
   }
+
   return keys;
 };

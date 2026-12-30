@@ -14,11 +14,14 @@ export const createPlan = (
   const seen = new Set(
     previous.map((record) => recordKey(record.caseId, record.provider))
   );
+
   const selected = CASES.filter(
     (testCase) => options.suite === "all" || testCase.suite === options.suite
   );
+
   const cases =
     options.limit === undefined ? selected : selected.slice(0, options.limit);
+
   return cases.flatMap((testCase) =>
     SUITE_PROVIDERS[testCase.suite]
       .filter(
@@ -36,6 +39,7 @@ export const createPlan = (
           provider,
           testCase,
         };
+
         if (seen.has(recordKey(testCase.id, provider))) {
           return {
             ...base,
@@ -43,10 +47,12 @@ export const createPlan = (
             status: "resumed",
           };
         }
+
         const missing =
           testCase.suite === "search"
             ? unsupportedFilters(provider, testCase.options)
             : [];
+
         if (missing.length > 0) {
           return {
             ...base,
@@ -54,9 +60,11 @@ export const createPlan = (
             status: "unsupported",
           };
         }
+
         if (available !== undefined && !available.has(provider)) {
           return { ...base, reason: "No API key", status: "missing-key" };
         }
+
         return { ...base, status: "ready" };
       })
   );
@@ -64,6 +72,7 @@ export const createPlan = (
 
 export const renderPlan = (plan: readonly PlanEntry[]): string => {
   const estimate = estimatePlan(plan);
+
   const lines = [
     "# Fieldwork benchmark plan",
     "",
@@ -86,5 +95,6 @@ export const renderPlan = (plan: readonly PlanEntry[]): string => {
         `| ${entry.testCase.id} | ${entry.provider} | ${entry.status} | ${(entry.status === "ready" ? entry.estimatedCostUsd : 0).toFixed(6)} | ${entry.reason ?? ""} |`
     ),
   ];
+
   return `${lines.join("\n")}\n`;
 };

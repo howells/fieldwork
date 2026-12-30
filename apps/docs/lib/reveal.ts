@@ -18,6 +18,7 @@ export const onReveal = (element: Element, reveal: () => void) => {
   if (reducedMotion()) {
     return false;
   }
+
   const observer = new IntersectionObserver(
     (entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
@@ -27,7 +28,9 @@ export const onReveal = (element: Element, reveal: () => void) => {
     },
     { threshold: 0.4 }
   );
+
   observer.observe(element);
+
   return true;
 };
 
@@ -35,6 +38,7 @@ bindAll('[data-reveal=""]', (element) => {
   const waiting = onReveal(element, () => {
     element.dataset.reveal = "shown";
   });
+
   if (waiting) {
     element.dataset.reveal = "waiting";
   }

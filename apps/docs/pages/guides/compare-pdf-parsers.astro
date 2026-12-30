@@ -108,9 +108,18 @@ for (const block of doc.blocks ?? []) {
 
 <GuideLayout name="pdf">
   <header class="hero">
-    <img class="contours" src="/guides/doc-contours.svg" alt="" width="1440" height="460" />
+    <img
+      class="contours"
+      src="/guides/doc-contours.svg"
+      alt=""
+      width="1440"
+      height="460"
+    />
     <div class="home-wrap guide-space intro">
-      <h1 class="type-guide">Compare PDF parsers <br class="max-md:hidden" />on six documents</h1>
+      <h1 class="type-guide">
+        Compare PDF parsers <br class="max-md:hidden" />
+        on six documents
+      </h1>
       <p class="type-lead text-graphite">
         On 10 December 2026, Firecrawl, Reducto and LlamaParse passed all 41
         checks on what the PDFs say. They differed on where a word sits on the
@@ -125,43 +134,72 @@ for (const block of doc.blocks ?? []) {
       <ul class="documents">
         {documents.map((doc) => (
           <li>
-            <div class="page"><img src={`/guides/doc-${doc.art}.svg`} alt={doc.alt} width="188" height={doc.art === "catalogue" ? 133 : 266} /></div>
+            <div class="page">
+              <img
+                src={`/guides/doc-${doc.art}.svg`}
+                alt={doc.alt}
+                width="188"
+                height={doc.art === "catalogue" ? 133 : 266}
+              />
+            </div>
             <h3 class="type-body font-medium">
-              <a href={`/benchmark/${doc.file}.pdf`} download>{doc.title}</a>
+              <a href={`/benchmark/${doc.file}.pdf`} download>
+                {doc.title}
+              </a>
             </h3>
             <p class="type-note text-graphite">{doc.kind}</p>
             <p class="type-note checks">{doc.checks} text checks</p>
-            <p class:list={["type-note", doc.positions ? "text-map-blue" : "text-graphite"]}>
+            <p
+              class:list={[
+                "type-note",
+                doc.positions ? "text-map-blue" : "text-graphite",
+              ]}
+            >
               {doc.positions ?? "No positions checked"}
             </p>
           </li>
         ))}
       </ul>
       <p class="type-note text-graphite">
-        Bars stand in for the printed text. We made the PDFs for this test, seven
-        pages in all, and they’re free to reuse under CC0.
+        Bars stand in for the printed text. We made the PDFs for this test,
+        seven pages in all, and they’re free to reuse under CC0.
       </p>
     </div>
   </section>
 
   <section class="home-wrap guide-space stack">
-    <h2 class="type-section">All three read the text, <br class="max-md:hidden" />and two found every position</h2>
+    <h2 class="type-section">
+      All three read the text, <br class="max-md:hidden" />
+      and two found every position
+    </h2>
     <div class="guide-grid">
       <figure class="boxes">
         <div>
-          <p class="type-note text-graphite">We asked Reducto and LlamaParse for</p>
+          <p class="type-note text-graphite">
+            We asked Reducto and LlamaParse for
+          </p>
           <h3 class="type-subhead">One box for each word</h3>
         </div>
-        <WordBoxes byWord={true} caption="Sourdough rows with a box around each word" />
-        <figcaption class="type-prose">375g has its own box, so you can highlight it.</figcaption>
+        <WordBoxes
+          byWord={true}
+          caption="Sourdough rows with a box around each word"
+        />
+        <figcaption class="type-prose">
+          375g has its own box, so you can highlight it.
+        </figcaption>
       </figure>
       <figure class="boxes">
         <div>
           <p class="type-note text-graphite">We asked Firecrawl for</p>
           <h3 class="type-subhead">One box for each block</h3>
         </div>
-        <WordBoxes byWord={false} caption="Sourdough rows with one box around the whole table" />
-        <figcaption class="type-prose">375g shares the table’s box, so a highlight covers every cell.</figcaption>
+        <WordBoxes
+          byWord={false}
+          caption="Sourdough rows with one box around the whole table"
+        />
+        <figcaption class="type-prose">
+          375g shares the table’s box, so a highlight covers every cell.
+        </figcaption>
       </figure>
     </div>
     <p class="type-note text-graphite">
@@ -173,19 +211,45 @@ for (const block of doc.blocks ?? []) {
       <caption class="sr-only">Results for each parser</caption>
       <thead role="rowgroup">
         <tr role="row">
-          {["Provider", "Text checks", "Positions", "Boxes we asked for", "Median time"].map((heading) => (
-            <th role="columnheader" scope="col" class="type-note font-medium">{heading}</th>
+          {[
+            "Provider",
+            "Text checks",
+            "Positions",
+            "Boxes we asked for",
+            "Median time",
+          ].map((heading) => (
+            <th role="columnheader" scope="col" class="type-note font-medium">
+              {heading}
+            </th>
           ))}
         </tr>
       </thead>
       <tbody role="rowgroup">
         {results.map((result) => (
           <tr role="row">
-            <th role="rowheader" scope="row" class="type-subhead">{result.provider}</th>
-            <td role="cell"><span class="label type-small text-graphite">Text checks</span><span class="type-subhead">41 of 41</span></td>
-            <td role="cell"><span class="label type-small text-graphite">Positions</span><span class:list={["type-subhead", result.tone]}>{result.positions}</span></td>
-            <td role="cell"><span class="label type-small text-graphite">Boxes we asked for</span><span class="type-prose">{result.boxes}</span></td>
-            <td role="cell"><span class="label type-small text-graphite">Median time</span><span class="type-prose">{result.time}</span></td>
+            <th role="rowheader" scope="row" class="type-subhead">
+              {result.provider}
+            </th>
+            <td role="cell">
+              <span class="label type-small text-graphite">Text checks</span>
+              <span class="type-subhead">41 of 41</span>
+            </td>
+            <td role="cell">
+              <span class="label type-small text-graphite">Positions</span>
+              <span class:list={["type-subhead", result.tone]}>
+                {result.positions}
+              </span>
+            </td>
+            <td role="cell">
+              <span class="label type-small text-graphite">
+                Boxes we asked for
+              </span>
+              <span class="type-prose">{result.boxes}</span>
+            </td>
+            <td role="cell">
+              <span class="label type-small text-graphite">Median time</span>
+              <span class="type-prose">{result.time}</span>
+            </td>
           </tr>
         ))}
       </tbody>
@@ -206,7 +270,9 @@ for (const block of doc.blocks ?? []) {
 
   <section class="rule">
     <div class="home-wrap guide-space stack">
-      <h2 class="type-section">Firecrawl’s boxes fitted two headings and missed seven table cells</h2>
+      <h2 class="type-section">
+        Firecrawl’s boxes fitted two headings and missed seven table cells
+      </h2>
       <p class="type-prose text-graphite measure">
         Each dot shows how closely a parser’s best box fitted the printed text.
         100% is a perfect fit, and 45% was enough to pass.
@@ -222,7 +288,10 @@ for (const block of doc.blocks ?? []) {
   <section class="guide-wash">
     <div class="home-wrap guide-space stack">
       <div class="guide-grid">
-        <h2 class="type-section">375g is printed at <br />left 0.783, top 0.273</h2>
+        <h2 class="type-section">
+          375g is printed at <br />
+          left 0.783, top 0.273
+        </h2>
         <p class="type-prose text-graphite">
           Run the code below and compare its box with these two numbers. In our
           run Reducto’s box overlapped the printed 375g by 75%, and LlamaParse’s
@@ -230,7 +299,12 @@ for (const block of doc.blocks ?? []) {
         </p>
       </div>
       <PrintedPosition />
-      <a class="type-body font-medium jump inline-flex items-center lg:hidden" href="#locate">Go to locate.mts</a>
+      <a
+        class="type-body jump inline-flex items-center font-medium lg:hidden"
+        href="#locate"
+      >
+        Go to locate.mts
+      </a>
     </div>
   </section>
 
@@ -241,44 +315,58 @@ for (const block of doc.blocks ?? []) {
         <ol>
           <li>
             <p class="type-prose text-graphite">Install the SDK.</p>
-            <Sample code="npm i @howells/fieldwork-sdk" action="Copy command" dark={true} />
+            <Sample
+              code="npm i @howells/fieldwork-sdk"
+              action="Copy command"
+              dark={true}
+            />
           </li>
           <li>
             <p class="type-prose text-graphite">
-              Set <code class="type-note font-mono text-ink">REDUCTO_API_KEY</code> in your
-              terminal. The adapter reads it from there, so it stays out of the file.
+              Set{" "}
+              <code class="type-note text-ink font-mono">REDUCTO_API_KEY</code>{" "}
+              in your terminal. The adapter reads it from there, so it stays out
+              of the file.
             </p>
-            <a class="type-note font-medium" href="/docs/keys">Key names for every provider</a>
+            <a class="type-note font-medium" href="/docs/keys">
+              Key names for every provider
+            </a>
             <p class="type-body cost">
-              Each run is one parse, billed to your Reducto account. This PDF has
-              one page.
+              Each run is one parse, billed to your Reducto account. This PDF
+              has one page.
             </p>
           </li>
           <li>
             <p class="type-prose text-graphite">
-              Save the code as <code class="type-note font-mono text-ink">locate.mts</code>. With
-              Node 22.18 or later, run<br />
-              <code class="type-note font-mono text-ink">node locate.mts</code>
+              Save the code as{" "}
+              <code class="type-note text-ink font-mono">locate.mts</code>. With
+              Node 22.18 or later, run
+              <br />
+              <code class="type-note text-ink font-mono">node locate.mts</code>
             </p>
           </li>
         </ol>
         <p class="type-body text-graphite">
-          To try LlamaParse, change <code class="type-note font-mono text-ink">reducto</code> to
-          <code class="type-note font-mono text-ink">llamaparse</code> throughout and set
-          <code class="type-note font-mono text-ink">LLAMA_CLOUD_API_KEY</code>.
+          To try LlamaParse, change{" "}
+          <code class="type-note text-ink font-mono">reducto</code> to
+          <code class="type-note text-ink font-mono">llamaparse</code>{" "}
+          throughout and set
+          <code class="type-note text-ink font-mono">LLAMA_CLOUD_API_KEY</code>.
         </p>
       </div>
       <div class="sample">
         <Sample code={code} label="locate.mts">
-        <div class="prints bg-selected-wash">
-          <p class="type-note font-medium">What it prints</p>
-          <p class="type-note">
-            The page number and a box for each match. <code class="font-mono">left</code>,
-            <code class="font-mono">top</code>, <code class="font-mono">width</code> and
-            <code class="font-mono">height</code> are fractions of the page, measured
-            from its top left corner.
-          </p>
-        </div>
+          <div class="prints bg-selected-wash">
+            <p class="type-note font-medium">What it prints</p>
+            <p class="type-note">
+              The page number and a box for each match.{" "}
+              <code class="font-mono">left</code>,
+              <code class="font-mono">top</code>,{" "}
+              <code class="font-mono">width</code> and
+              <code class="font-mono">height</code> are fractions of the page,
+              measured from its top left corner.
+            </p>
+          </div>
         </Sample>
       </div>
     </div>
@@ -288,10 +376,26 @@ for (const block of doc.blocks ?? []) {
     title="Read next"
     wide={true}
     links={[
-      { href: "/benchmark/pdf/alpine-rail", label: "Three PDF parsers read 11:58", note: "One arrival time in the Alpine rail timetable, checked closely" },
-      { href: "/benchmark#method", label: "Read the method", note: "The checks and the 45% pass mark" },
-      { href: "/benchmark/results.json", label: "Download results (JSON)", note: "The full public scored run, 46 cases" },
-      { href: "/guides/extract-structured-data", label: "Extract structured data from a website", note: "Values from a web page, with a check for empty prices" },
+      {
+        href: "/benchmark/pdf/alpine-rail",
+        label: "Three PDF parsers read 11:58",
+        note: "One arrival time in the Alpine rail timetable, checked closely",
+      },
+      {
+        href: "/benchmark#method",
+        label: "Read the method",
+        note: "The checks and the 45% pass mark",
+      },
+      {
+        href: "/benchmark/results.json",
+        label: "Download results (JSON)",
+        note: "The full public scored run, 46 cases",
+      },
+      {
+        href: "/guides/extract-structured-data",
+        label: "Extract structured data from a website",
+        note: "Values from a web page, with a check for empty prices",
+      },
     ]}
   />
 </GuideLayout>

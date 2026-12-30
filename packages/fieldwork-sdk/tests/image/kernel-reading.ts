@@ -3,6 +3,7 @@ import { fieldwork } from "../../src/index.js";
 import { fakeFetch } from "../helpers.js";
 
 const created = { body: { cdp_ws_url: "wss://cdp.test", session_id: "s1" } };
+
 // Kernel answers 204; the fake cannot build a 204 with a body, so an empty 200 stands in.
 const deleted = { text: "" };
 const billed = { body: { usage: { uptime_ms: 4200 }, usage_status: "ready" } };
@@ -27,9 +28,11 @@ export const kernelReading = (url: string, html: string, status = 200) => {
   const { calls, fetch } = fakeFetch(
     ...session({ result: { html, status, title: "", url }, success: true })
   );
+
   const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
   });
+
   return { calls, web };
 };
 
@@ -58,6 +61,7 @@ export const kernelRendering = (options: {
   rendered: Render | Render[];
 }) => {
   const { read, rendered } = options;
+
   const { calls, fetch } = fakeFetch(
     ...(read === undefined
       ? []
@@ -80,9 +84,11 @@ export const kernelRendering = (options: {
         )
       )
   );
+
   const web = fieldwork({
     adapter: kernel({ apiKey: "kernel-key", fetch, retries: 0 }),
   });
+
   return { calls, web };
 };
 

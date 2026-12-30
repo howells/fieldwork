@@ -1,15 +1,24 @@
 ---
 import GuideLayout from "../../../components/guides/layout.astro";
-import Cite from "../../../components/guides/stories/cite.astro";
 import Next from "../../../components/guides/next.astro";
+import Cite from "../../../components/guides/stories/cite.astro";
 import Run from "../../../components/guides/stories/run.astro";
 import { caseById } from "../../../lib/benchmark";
 
 const study = caseById("p-table-01");
 
 // From, destination, departs, arrives, platform, fare. From, platform and fare are dropped on a phone.
-const columns = ["From", "Destination", "Departs", "Arrives", "Platform", "Fare"];
+const columns = [
+  "From",
+  "Destination",
+  "Departs",
+  "Arrives",
+  "Platform",
+  "Fare",
+];
+
 const phoneHidden = new Set([0, 4, 5]);
+
 const rows = [
   ["Zurich HB", "Chur", "08:07", "09:22", "8", "CHF 42"],
   ["Zurich HB", "St. Moritz", "08:07", "11:58", "8", "CHF 78"],
@@ -40,6 +49,7 @@ const overlaps = [
 ];
 
 const title = "Three PDF parsers read 11:58. Two could point to it";
+
 const code = `import { fieldwork } from "@howells/fieldwork-sdk";
 import { reducto } from "@howells/fieldwork-sdk/reducto";
 
@@ -54,18 +64,34 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
 <GuideLayout name="train">
   <header class="intro">
     <picture class="contours">
-      <source media="(min-width: 768px)" srcset="/guides/story-train-contours.svg" width="1440" height="420" />
-      <img src="/guides/story-train-contours-phone.svg" alt="" width="390" height="340" />
+      <source
+        media="(min-width: 768px)"
+        srcset="/guides/story-train-contours.svg"
+        width="1440"
+        height="420"
+      />
+      <img
+        src="/guides/story-train-contours-phone.svg"
+        alt=""
+        width="390"
+        height="340"
+      />
     </picture>
     <div class="home-wrap">
       <p class="type-note">
-        <span class="font-medium text-map-blue">PDF benchmark</span>{" "}
-        <span class="text-graphite">Firecrawl, Reducto and LlamaParse, one parse each on 10 December 2026</span>
+        <span class="text-map-blue font-medium">PDF benchmark</span>{" "}
+        <span class="text-graphite">
+          Firecrawl, Reducto and LlamaParse, one parse each on 10 December 2026
+        </span>
       </p>
-      <h1 class="type-guide" style="--guide-phone: 46px">Three PDF parsers read 11:58. <br />Two could point to it.</h1>
+      <h1 class="type-guide" style="--guide-phone: 46px">
+        Three PDF parsers read 11:58. <br />
+        Two could point to it.
+      </h1>
       <p class="type-prose lede text-graphite">
-        We asked Reducto and LlamaParse for a box around each word. With Firecrawl we could only ask for blocks, so one
-        box covered the whole table.
+        We asked Reducto and LlamaParse for a box around each word. With
+        Firecrawl we could only ask for blocks, so one box covered the whole
+        table.
       </p>
     </div>
   </header>
@@ -73,17 +99,28 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
   <figure class="sheet">
     <div class="board">
       <p class="type-legend name">ALPINE RAIL / SUMMER</p>
-      <p class="type-diagram strap">A fictional Swiss rail timetable - all times local - second class fares</p>
+      <p class="type-diagram strap">
+        A fictional Swiss rail timetable - all times local - second class fares
+      </p>
       <div class="callout">
-        <p class="type-prose font-medium text-map-blue">Where 11:58 is printed</p>
-        <p class="type-note text-graphite">Reducto’s word box overlapped it by 70%, and LlamaParse’s by 74%.</p>
+        <p class="type-prose text-map-blue font-medium">
+          Where 11:58 is printed
+        </p>
+        <p class="type-note text-graphite">
+          Reducto’s word box overlapped it by 70%, and LlamaParse’s by 74%.
+        </p>
       </div>
       <table class="type-diagram">
         <caption class="sr-only">Alpine Rail summer timetable</caption>
         <thead>
           <tr>
             {columns.map((column, index) => (
-              <th scope="col" class={phoneHidden.has(index) ? "extra" : undefined}>{column}</th>
+              <th
+                scope="col"
+                class={phoneHidden.has(index) ? "extra" : undefined}
+              >
+                {column}
+              </th>
             ))}
           </tr>
         </thead>
@@ -92,7 +129,11 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
             <tr class={rowIndex === 1 ? undefined : "text-graphite"}>
               {row.map((cell, index) => (
                 <td class={phoneHidden.has(index) ? "extra" : undefined}>
-                  {cell === "11:58" ? <mark class="text-map-blue">{cell}</mark> : cell}
+                  {cell === "11:58" ? (
+                    <mark class="text-map-blue">{cell}</mark>
+                  ) : (
+                    cell
+                  )}
                 </td>
               ))}
             </tr>
@@ -100,12 +141,24 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
         </tbody>
       </table>
       <picture class="leader">
-        <source media="(min-width: 768px)" srcset="/guides/story-train-leader.svg" width="140" height="280" />
-        <img src="/guides/story-train-leader-phone.svg" alt="" width="180" height="196" />
+        <source
+          media="(min-width: 768px)"
+          srcset="/guides/story-train-leader.svg"
+          width="140"
+          height="280"
+        />
+        <img
+          src="/guides/story-train-leader-phone.svg"
+          alt=""
+          width="180"
+          height="196"
+        />
       </picture>
       <figcaption>
         <span class="type-prose font-medium">Firecrawl’s table block</span>{" "}
-        <span class="type-note text-graphite">covers the whole table and overlaps 11:58 by less than 1%.</span>
+        <span class="type-note text-graphite">
+          covers the whole table and overlaps 11:58 by less than 1%.
+        </span>
       </figcaption>
     </div>
   </figure>
@@ -113,23 +166,31 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
   <div class="guide-wash">
     <div class="home-wrap method type-note">
       <p class="text-graphite">
-        Redrawn to scale from the original PDF. Blue marks where 11:58 is printed, and black outlines the table.
-        Reducto’s and LlamaParse’s own boxes aren’t drawn.
+        Redrawn to scale from the original PDF. Blue marks where 11:58 is
+        printed, and black outlines the table. Reducto’s and LlamaParse’s own
+        boxes aren’t drawn.
       </p>
-      <a class="font-medium" href="/benchmark#method">Read the method</a>
+      <a class="font-medium" href="/benchmark#method">
+        Read the method
+      </a>
     </div>
   </div>
 
   <section class="home-wrap guide-grid finding">
-    <h2 class="type-section">A box passes <br />at 45% overlap</h2>
+    <h2 class="type-section">
+      A box passes <br />
+      at 45% overlap
+    </h2>
     <div class="type-prose">
       <p>
-        We marked the arrival time of the 08:07 from Zurich to St. Moritz. The score is the area a parser’s box shares
-        with our mark, divided by the area the two cover together.
+        We marked the arrival time of the 08:07 from Zurich to St. Moritz. The
+        score is the area a parser’s box shares with our mark, divided by the
+        area the two cover together.
       </p>
       <p class="text-graphite">
-        All three passed the ten checks on text and table rows. The overlap score measures position in one fictional
-        timetable. It can’t tell you whether an agent would cite the right cell.
+        All three passed the ten checks on text and table rows. The overlap
+        score measures position in one fictional timetable. It can’t tell you
+        whether an agent would cite the right cell.
       </p>
     </div>
   </section>
@@ -137,10 +198,20 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
   <figure class="home-wrap overlap">
     <div class="chart">
       <picture>
-        <source media="(min-width: 768px)" srcset="/guides/story-train-overlap.svg" width="1056" height="330" />
-        <img src="/guides/story-train-overlap-phone.svg" alt="" width="390" height="300" />
+        <source
+          media="(min-width: 768px)"
+          srcset="/guides/story-train-overlap.svg"
+          width="1056"
+          height="330"
+        />
+        <img
+          src="/guides/story-train-overlap-phone.svg"
+          alt=""
+          width="390"
+          height="300"
+        />
       </picture>
-      <p class="type-diagram pass font-medium text-map-blue">Passes at 45%</p>
+      <p class="type-diagram pass text-map-blue font-medium">Passes at 45%</p>
       <ul>
         {overlaps.map((item) => (
           <li style={item.place}>
@@ -154,20 +225,45 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
     </div>
   </figure>
 
-  <Run title="Parse the same PDF" file="alpine.ts" code={code} keyName="REDUCTO_API_KEY" keyOwner="Reducto">
-    Run <code class="font-mono text-ink">node alpine.ts</code> with Node 24 and find 11:58 in the output. Reducto may
-    charge for this parse. To try LlamaParse, change reducto to llamaparse throughout and set
-    <code class="font-mono text-ink">LLAMA_CLOUD_API_KEY</code>.
+  <Run
+    title="Parse the same PDF"
+    file="alpine.ts"
+    code={code}
+    keyName="REDUCTO_API_KEY"
+    keyOwner="Reducto"
+  >
+    Run <code class="text-ink font-mono">node alpine.ts</code> with Node 24 and
+    find 11:58 in the output. Reducto may charge for this parse. To try
+    LlamaParse, change reducto to llamaparse throughout and set
+    <code class="text-ink font-mono">LLAMA_CLOUD_API_KEY</code>.
   </Run>
 
   <Cite title={title} />
 
   <Next
     links={[
-      { href: "/benchmark?case=p-table-01", title: "See this PDF on all three parsers", note: `All ${study.checks.length} checks, with times` },
-      { href: "/benchmark/alpine-rail-timetable.pdf", title: "Download the timetable (PDF)", note: "The original one-page file, free to reuse under CC0", download: true },
-      { href: "/benchmark/results.json", title: "Download results (JSON)", note: "The full public scored run, 46 cases", download: true },
-      { href: "/guides/compare-pdf-parsers", title: "Compare PDF parsers", note: "The same three parsers on six documents" },
+      {
+        href: "/benchmark?case=p-table-01",
+        title: "See this PDF on all three parsers",
+        note: `All ${study.checks.length} checks, with times`,
+      },
+      {
+        href: "/benchmark/alpine-rail-timetable.pdf",
+        title: "Download the timetable (PDF)",
+        note: "The original one-page file, free to reuse under CC0",
+        download: true,
+      },
+      {
+        href: "/benchmark/results.json",
+        title: "Download results (JSON)",
+        note: "The full public scored run, 46 cases",
+        download: true,
+      },
+      {
+        href: "/guides/compare-pdf-parsers",
+        title: "Compare PDF parsers",
+        note: "The same three parsers on six documents",
+      },
     ]}
   />
 </GuideLayout>
@@ -195,8 +291,12 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
     display: block;
   }
   @media (width < 64rem) {
-    h1 { text-wrap: balance; }
-    h1 br { display: none; }
+    h1 {
+      text-wrap: balance;
+    }
+    h1 br {
+      display: none;
+    }
   }
   .lede {
     max-width: 620px;
@@ -354,8 +454,12 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
     bottom: 0;
     --diagram-size: 3.59cqw;
   }
-  .zero { left: 5.128cqw; }
-  .full { right: 5.128cqw; }
+  .zero {
+    left: 5.128cqw;
+  }
+  .full {
+    right: 5.128cqw;
+  }
 
   @media (min-width: 768px) {
     .intro {
@@ -485,7 +589,11 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
     .full {
       --diagram-size: clamp(11px, 1.2cqw, 15px);
     }
-    .zero { left: 15.385%; }
-    .full { right: 0; }
+    .zero {
+      left: 15.385%;
+    }
+    .full {
+      right: 0;
+    }
   }
 </style>

@@ -18,6 +18,7 @@ export const ALL = async ({
         `${JSON.stringify({ event: "fieldwork.call", ...entry })}\n`
       );
     });
+
     return await handle(request);
   } catch (error) {
     // The message only: never the environment, which holds the API keys.
@@ -25,6 +26,7 @@ export const ALL = async ({
       "fieldwork gateway:",
       error instanceof Error ? error.message : String(error)
     );
+
     return Response.json(
       {
         error: {

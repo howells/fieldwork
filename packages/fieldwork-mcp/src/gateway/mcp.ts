@@ -24,12 +24,14 @@ const serverFor = (
     title: "Fieldwork",
     version: VERSION,
   });
+
   for (const tool of tools) {
     registerTool(server, tool, async (input, signal) => {
       const { provider, result, resultText } = await execute(tool.name, input, {
         ...context,
         signal: AbortSignal.any([context.signal, signal]),
       });
+
       return {
         meta: {
           "fieldwork/provider": provider,
@@ -40,6 +42,7 @@ const serverFor = (
       };
     });
   }
+
   return server;
 };
 

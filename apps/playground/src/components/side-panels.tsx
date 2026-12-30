@@ -2,18 +2,15 @@
 
 // The pane beside a run: what has turned up so far while it runs, and once
 // it is done, the sources, any monitor it set up, and the code.
+import Image from "next/image";
 import { useState } from "react";
 
 import type { Line } from "@/lib/code";
 import { lineText } from "@/lib/code";
 import { clip, count, domainOf, priceText, scheduleText } from "@/lib/format";
+import { keyed } from "@/lib/keyed";
 import type { MonitorOutput, ProductOutput } from "@/lib/outputs";
-import type { ProviderInfo } from "@/lib/providers";
-import {
-  CAPABILITY_PHRASES,
-  PROVIDER_LABELS,
-  isProviderId,
-} from "@/lib/providers";
+import { PROVIDER_LABELS, isProviderId } from "@/lib/providers";
 import { priceRange } from "@/lib/steps";
 
 import { Eye } from "./icons";
@@ -27,12 +24,16 @@ export const PaneHeading = ({ children }: { children: string }) => (
 
 const productFacts = (product: ProductOutput): string[] => {
   const { high, low } = priceRange(product.variants);
+
   const range =
     low === undefined || low === high ? low : `${low} to ${high ?? low}`;
+
   const where =
     product.brand ??
     (product.url === undefined ? undefined : domainOf(product.url));
+
   const size = `${count(product.variants.length)} ${product.variants.length === 1 ? "variant" : "variants"}`;
+
   return [where, size, range].filter((fact) => fact !== undefined);
 };
 
@@ -41,6 +42,7 @@ const variantImages = (product: ProductOutput): string[] => [
   ...new Set(
     product.variants.flatMap((variant) => {
       const [first] = variant.images ?? [];
+
       return first === undefined ? [] : [first.url];
     })
   ),
@@ -55,15 +57,21 @@ export const ProductCard = ({ product }: { product: ProductOutput }) => {
   const cover = image?.url ?? photos[0];
   const facts = productFacts(product);
   const more = photos.length - PHOTOS;
+
   return (
     <section className="animate-rise flex flex-col gap-2">
       {cover === undefined ? null : (
-        <img
-          alt={image?.alt ?? product.title ?? ""}
-          className="rounded-group bg-wash h-36 w-full object-contain"
-          referrerPolicy="no-referrer"
-          src={cover}
-        />
+        <div className="relative h-36 w-full">
+          <Image
+            alt={image?.alt ?? product.title ?? ""}
+            className="rounded-group bg-wash object-contain"
+            fill
+            loading="eager"
+            referrerPolicy="no-referrer"
+            src={cover}
+            unoptimized
+          />
+        </div>
       )}
       <div className="flex flex-col gap-0.5">
         <h3 className="type-body strong">{product.title ?? "The product"}</h3>
@@ -72,13 +80,16 @@ export const ProductCard = ({ product }: { product: ProductOutput }) => {
       {photos.length <= 1 ? null : (
         <div className="flex flex-wrap items-center gap-1">
           {photos.slice(0, PHOTOS).map((url) => (
-            <img
+            <Image
               alt=""
-              className="rounded-swatch bg-wash aspect-[4/3] w-11 shrink-0 object-cover"
+              className="rounded-swatch bg-wash aspect-[4/3] h-auto w-11 shrink-0 object-cover"
+              height={33}
               key={url}
               loading="lazy"
               referrerPolicy="no-referrer"
               src={url}
+              unoptimized
+              width={44}
             />
           ))}
           {more > 0 ? (
@@ -94,16 +105,20 @@ export const ProductCard = ({ product }: { product: ProductOutput }) => {
 
 export const LowestPrice = ({ product }: { product: ProductOutput }) => {
   const { low } = priceRange(product.variants);
+
   const cheapest = product.variants.find(
     (variant) => priceText(variant.price) === low
   );
+
   if (low === undefined) {
     return null;
   }
+
   const label =
     cheapest === undefined
       ? undefined
       : Object.values(cheapest.values ?? {}).join(", ") || cheapest.title;
+
   return (
     <div className="animate-rise border-rule flex items-baseline justify-between gap-4 border-t pt-2">
       <p className="text-graphite type-label">
@@ -160,42 +175,6 @@ export const SourcesCard = ({
   </section>
 );
 
-const NUMBER_WORDS = [
-  "none",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-];
-
-/** "Firecrawl, one of four that read many pages at once". */
-export const capabilityNote = (
-  provider: string,
-  capability: string,
-  providers: readonly ProviderInfo[]
-): string | undefined => {
-  const known = providers.find((info) => info.id === provider);
-  const capable = providers.filter((info) =>
-    Object.entries(info.capabilities).some(
-      ([name, has]) => name === capability && has
-    )
-  );
-  const phrase = Object.entries(CAPABILITY_PHRASES).find(
-    ([name]) => name === capability
-  )?.[1];
-  if (known === undefined || phrase === undefined) {
-    return undefined;
-  }
-  if (capable.length === 1) {
-    return `${known.label}, the only one here that can ${phrase}`;
-  }
-  return `${known.label}, one of ${NUMBER_WORDS[capable.length] ?? count(capable.length)} that ${phrase}`;
-};
-
 interface MonitorCardProps {
   monitor: MonitorOutput;
   onStop: () => Promise<void>;
@@ -212,8 +191,10 @@ export const MonitorCard = ({
   target,
 }: MonitorCardProps) => {
   const [state, setState] = useState<"idle" | "stopping" | "failed">("idle");
+
   const stop = async () => {
     setState("stopping");
+
     try {
       await onStop();
       setState("idle");
@@ -221,9 +202,12 @@ export const MonitorCard = ({
       setState("failed");
     }
   };
+
   const where = target === undefined ? "the page" : domainOf(target);
+
   const schedule =
     monitor.schedule === undefined ? "" : ` ${scheduleText(monitor.schedule)}`;
+
   return (
     <div className="rounded-group border-rule animate-rise flex items-start gap-2.5 border px-3 py-2">
       <Eye />
@@ -239,7 +223,9 @@ export const MonitorCard = ({
             : `${providerLabel(provider)} checks it and keeps each change.`}
         </p>
         {state === "failed" ? (
-          <p className="text-error type-label">It didn't stop. Try again.</p>
+          <p className="text-error type-label">
+            It didn&apos;t stop. Try again.
+          </p>
         ) : null}
       </div>
       {stopped ? null : (
@@ -273,6 +259,7 @@ export const CodePanel = ({ lines, raw }: CodePanelProps) => {
   const [showRaw, setShowRaw] = useState(false);
   const [copied, setCopied] = useState(false);
   const text = showRaw ? raw : lines.map((line) => lineText(line)).join("\n");
+
   const copy = async () => {
     await navigator.clipboard.writeText(text);
     setCopied(true);
@@ -280,6 +267,7 @@ export const CodePanel = ({ lines, raw }: CodePanelProps) => {
       setCopied(false);
     }, 1200);
   };
+
   return (
     <section className="rounded-group bg-ink flex min-h-0 flex-col overflow-hidden">
       <div className="border-code-rule flex h-9 shrink-0 items-center justify-between border-b px-3">
@@ -313,13 +301,15 @@ export const CodePanel = ({ lines, raw }: CodePanelProps) => {
           <code className="text-code-text">{raw}</code>
         ) : (
           <code>
-            {lines.map((line, index) => (
-              <span className="block min-h-4.5" key={String(index)}>
-                {line.map((token, at) => (
-                  <span className={TOKEN_TONE[token.kind]} key={String(at)}>
-                    {token.text}
-                  </span>
-                ))}
+            {keyed(lines, lineText).map(({ item: line, key }) => (
+              <span className="block min-h-4.5" key={key}>
+                {keyed(line, (word) => word.text).map(
+                  ({ item: token, key: tokenKey }) => (
+                    <span className={TOKEN_TONE[token.kind]} key={tokenKey}>
+                      {token.text}
+                    </span>
+                  )
+                )}
               </span>
             ))}
           </code>

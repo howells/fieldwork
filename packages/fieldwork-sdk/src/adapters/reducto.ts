@@ -79,6 +79,7 @@ export interface ReductoOperations {
 }
 
 const provider = "reducto";
+
 /** The largest file `/upload` takes, in megabytes. */
 const MAX_UPLOAD_MB = 100;
 
@@ -90,18 +91,22 @@ const startParse = async (
   call: CallOptions
 ) => {
   let input: string;
+
   if (document.url === undefined) {
     refuseLarger(provider, document, MAX_UPLOAD_MB);
     const form = new FormData();
     form.set("file", documentPart(document), document.name);
+
     const uploaded = z.parse(
       UploadResponse,
       await raw.request("POST", "/upload", { creates: true, ...call, form })
     );
+
     input = requireJobId(provider, uploaded.file_id);
   } else {
     input = documentUrl(provider, document);
   }
+
   return await startJob(
     raw,
     "/parse_async",
@@ -128,10 +133,12 @@ const JOB_STATES: JobStates = {
 /** The result once the job has completed, undefined while it runs; throws `JobFailed` when Reducto reports a failure. */
 const finished = (id: string, found: JobResponseBlock) => {
   const { error, reason, status } = found.value;
+
   const state = jobState(provider, id, JOB_STATES, {
     original: found.original,
     value: status,
   });
+
   if (state === "failed") {
     const why = reason ?? error.message;
     throw new FieldworkError(
@@ -140,6 +147,7 @@ const finished = (id: string, found: JobResponseBlock) => {
       { cause: found.original, provider }
     );
   }
+
   return state === "done" ? found : undefined;
 };
 
@@ -149,9 +157,11 @@ const outputOf = async (
   options: { fetch?: typeof fetch; signal?: AbortSignal }
 ) => {
   const output = found.value.result.result;
+
   if (output.type === "full") {
     return { output, stored: undefined };
   }
+
   if (output.type !== "url") {
     throw new FieldworkError(
       "ProviderError",
@@ -159,6 +169,7 @@ const outputOf = async (
       { cause: found.original, provider }
     );
   }
+
   if (output.url === undefined) {
     throw new FieldworkError(
       "ProviderError",
@@ -166,10 +177,12 @@ const outputOf = async (
       { cause: found.original, provider }
     );
   }
+
   const stored = parseJson(
     provider,
     await readSigned(provider, output.url, options)
   );
+
   return { output: z.parse(ParseOutput, stored), stored };
 };
 
@@ -180,6 +193,7 @@ const parse = async (
   fetchImpl: typeof fetch | undefined
 ): Promise<ParsedDocument> => {
   const { call, rest: o } = callSettings(options);
+
   return await runJob(
     provider,
     {
@@ -196,6 +210,7 @@ const parse = async (
           fetch: fetchImpl,
           signal: call.signal,
         });
+
         // A blank page still arrives as a chunk; a finished job with none lost its output.
         if (output.chunks.length === 0) {
           throw new FieldworkError(
@@ -204,7 +219,9 @@ const parse = async (
             { cause: stored ?? found.original, provider }
           );
         }
+
         const { usage } = found.value.result;
+
         return compact({
           blocks:
             o.blocks === true || o.wordBoxes === true
@@ -233,6 +250,7 @@ const parse = async (
             { provider }
           );
         }
+
         return await startParse(raw, document, o, call);
       },
     },

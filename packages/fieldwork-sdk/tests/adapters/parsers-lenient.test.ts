@@ -28,11 +28,15 @@ describe("document parsers with a response of the wrong shape", () => {
       job: { status: "COMPLETED", usage: { credits: "ten" } },
       markdown: { pages: [{ markdown: 5, page_number: 1 }, "x"] },
     };
+
     const { fetch } = fakeFetch({ body: { id: "pjb-1" } }, { body });
+
     const web = fieldwork({
       adapter: llamaparse({ apiKey: "k", fetch, retries: 0 }),
     });
+
     const document = await web.parse(sheet, { blocks: true });
+
     expect(document).toStrictEqual({
       blocks: [
         { page: 1, text: "", type: "text" },
@@ -72,15 +76,19 @@ describe("document parsers with a response of the wrong shape", () => {
       },
       status: "Completed",
     };
+
     const { fetch } = fakeFetch(
       { body: { file_id: "reducto://f" } },
       { body: { job_id: 7 } },
       { body }
     );
+
     const web = fieldwork({
       adapter: reducto({ apiKey: "k", fetch, retries: 0 }),
     });
+
     const document = await web.parse(sheet, { wordBoxes: true });
+
     expect(document).toStrictEqual({
       blocks: [
         { page: 2, text: "", type: "Text" },

@@ -14,7 +14,12 @@ const { alt, art, dot, marks } = Astro.props;
 ---
 
 <figure class="panel">
-  <img src={`/guides/directory-${art}.svg`} alt={alt} width="360" height="440" />
+  <img
+    src={`/guides/directory-${art}.svg`}
+    alt={alt}
+    width="360"
+    height="440"
+  />
   {dot && <span class="dot" aria-hidden="true"></span>}
   {marks.map(({ name, number, x, y }) => (
     <a
@@ -22,7 +27,9 @@ const { alt, art, dot, marks } = Astro.props;
       href={guides[name].href}
       aria-label={`Guide ${number}: ${guides[name].title}`}
       style={`left: ${x / 3.6}%; top: ${y / 4.4}%`}
-    >{number}</a>
+    >
+      {number}
+    </a>
   ))}
 </figure>
 

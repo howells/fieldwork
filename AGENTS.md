@@ -17,7 +17,7 @@ pnpm test:live                                            # real provider calls;
 
 Every provider key, and the OpenRouter key, lives in the git-ignored `.env.local` at the repo root, which `pnpm test:live` loads. Production uses the same keys, set on the Vercel project. A provider with no key is skipped.
 
-Lint is the bare `@howells/lint/oxlint/core` preset in every package; no config switches a rule off.
+Lint extends Howells core, or its Next.js preset in the playground. Add the owners overlay everywhere except the SDK, which implements the provider calls. No config switches a rule off.
 
 `pnpm test` uses a fake `fetch` and costs nothing. Adapter changes should have a test in `packages/fieldwork-sdk/tests/` that checks the request the provider receives and the normalized result.
 

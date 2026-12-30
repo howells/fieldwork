@@ -2,16 +2,17 @@
 import PageLayout from "blume/components/layout/PageLayout.astro";
 import data from "blume:data";
 
-import Cases from "../components/benchmark/cases.astro";
 import CaseDetail from "../components/benchmark/case-detail.astro";
+import Cases from "../components/benchmark/cases.astro";
 import Scorecard from "../components/benchmark/scorecard.astro";
-import { tasks } from "../lib/benchmark";
-
 import Contours from "../components/home/contours.astro";
 import SiteFooter from "../components/site-footer.astro";
+import { tasks } from "../lib/benchmark";
 
 const { config } = data;
-const lead = "Compare results, timings and reported costs for 46 web searches, page reads and PDF tests. Inspect each request and download the scored results.";
+
+const lead =
+  "Compare results, timings and reported costs for 46 web searches, page reads and PDF tests. Inspect each request and download the scored results.";
 ---
 
 <PageLayout
@@ -24,7 +25,11 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
   logo={config.logo}
   navigation={data.navigation}
   ogEnabled={config.og.enabled}
-  page={{ description: lead, route: "/benchmark", title: "Benchmark · Fieldwork" }}
+  page={{
+    description: lead,
+    route: "/benchmark",
+    title: "Benchmark · Fieldwork",
+  }}
   searchEnabled={config.search.enabled}
   site={{ description: config.description, title: config.title }}
   siteUrl={config.site}
@@ -37,45 +42,149 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
         <Contours class="top-[-170px] left-[58%] hidden md:block" seed={4} />
         <div class="home-wrap relative py-10 md:pt-16 md:pb-14">
           <h1 class="type-heading m-0">Provider benchmarks</h1>
-          <p class="type-lead mt-4 mb-0 max-w-[60ch] text-graphite">46 test cases across search, page reading and PDF parsing. Each result is scored against fixed checks.</p>
+          <p class="type-lead text-graphite mt-4 mb-0 max-w-[60ch]">
+            46 test cases across search, page reading and PDF parsing. Each
+            result is scored against fixed checks.
+          </p>
         </div>
       </header>
-      <div class="border-y border-rule bg-wash">
+      <div class="border-rule bg-wash border-y">
         <div class="home-wrap flex flex-wrap items-center justify-between gap-x-5 gap-y-1 py-2">
           <nav class="flex items-center gap-1" aria-label="Benchmark task">
-            {tasks.map(task=><a href={`?task=${task.id}`} class="type-small inline-flex min-h-11 items-center gap-2 rounded-[6px] px-3 aria-[current=page]:font-medium" data-task={task.id}>
-              {task.title}<span class="hidden text-graphite sm:inline">{task.items.length} {task.id==="pdf"?"files":"cases"}</span>
-            </a>)}
+            {tasks.map((task) => (
+              <a
+                href={`?task=${task.id}`}
+                class="type-small inline-flex min-h-11 items-center gap-2 rounded-[6px] px-3 aria-[current=page]:font-medium"
+                data-task={task.id}
+              >
+                {task.title}
+                <span class="text-graphite hidden sm:inline">
+                  {task.items.length} {task.id === "pdf" ? "files" : "cases"}
+                </span>
+              </a>
+            ))}
           </nav>
-          <div class="type-small flex items-center gap-4 text-graphite"><span>10 Dec 2026</span><a href="#method" class="inline-flex min-h-11 items-center font-medium text-map-blue">Method and limits</a></div>
+          <div class="type-small text-graphite flex items-center gap-4">
+            <span>10 Dec 2026</span>
+            <a
+              href="#method"
+              class="text-map-blue inline-flex min-h-11 items-center font-medium"
+            >
+              Method and limits
+            </a>
+          </div>
         </div>
       </div>
-      {tasks.map(task=><div hidden={task.id!=="search"} data-suite={task.id} class="home-wrap py-8 md:py-12">
-        <Scorecard task={task} />
-        <p class="type-body mt-5 mb-0">
-          {task.id === "search" && <a class="text-map-blue" href="/benchmark/search/kew-gardens">How Exa and Tavily answered a search for Kew Gardens</a>}
-          {task.id === "read" && <a class="text-map-blue" href="/benchmark/read/no-knead-bread">Which readers missed the salt in a bread recipe?</a>}
-          {task.id === "pdf" && <a class="text-map-blue" href="/benchmark/pdf/alpine-rail">How three parsers located a time in a rail timetable</a>}
-        </p>
-        <Cases task={task} />
-        {task.filtered.length>0 && <Cases task={task} filtered />}
-      </div>)}
-      <section id="method" class="scroll-mt-20 border-t border-rule bg-wash">
+      {tasks.map((task) => (
+        <div
+          hidden={task.id !== "search"}
+          data-suite={task.id}
+          class="home-wrap py-8 md:py-12"
+        >
+          <Scorecard task={task} />
+          <p class="type-body mt-5 mb-0">
+            {task.id === "search" && (
+              <a class="text-map-blue" href="/benchmark/search/kew-gardens">
+                How Exa and Tavily answered a search for Kew Gardens
+              </a>
+            )}
+            {task.id === "read" && (
+              <a class="text-map-blue" href="/benchmark/read/no-knead-bread">
+                Which readers missed the salt in a bread recipe?
+              </a>
+            )}
+            {task.id === "pdf" && (
+              <a class="text-map-blue" href="/benchmark/pdf/alpine-rail">
+                How three parsers located a time in a rail timetable
+              </a>
+            )}
+          </p>
+          <Cases task={task} />
+          {task.filtered.length > 0 && <Cases task={task} filtered />}
+        </div>
+      ))}
+      <section id="method" class="border-rule bg-wash scroll-mt-20 border-t">
         <div class="home-wrap py-12 md:py-16">
           <h2 class="type-title m-0">Method and limits</h2>
           <dl class="type-small mt-6 mb-0">
-            <div><dt class="font-medium">Benchmark and Compare</dt><dd><a href="/compare" class="text-map-blue">Compare</a> replays one request. Benchmark shows a saved run of 20 searches, 20 pages and six test PDFs. Each provider ran the tasks it supports.</dd></div>
-            <div><dt class="font-medium">Downloads</dt><dd><a class="text-map-blue" href="/benchmark/results.json" download>Scored results (JSON)</a> and <a class="text-map-blue" href="/guides/compare-pdf-parsers">the six test PDFs</a>.</dd></div>
-            <div><dt class="font-medium">Scoring</dt><dd>Code checks sites, terms, counts, tables, reading order and layout. Search checks don’t measure overall relevance. Country and language tests check terms and counts only. We scored redirect URLs as returned.</dd></div>
-            <div><dt class="font-medium">Coverage</dt><dd>We attempted 304 provider and case combinations. We skipped 14 unsupported filters. “Not run” means a supported call was missing. Perplexity’s missing results and SerpApi’s rejected requests were replaced by 38 successful calls later that day, bringing the total to 322 attempts.</dd></div>
-            <div><dt class="font-medium">Timing</dt><dd>We used one observation per provider and case. The calls ran at different times on a shared machine, so treat the medians as a rough guide.</dd></div>
-            <div><dt class="font-medium">Cost</dt><dd>52 calls reported $0.179 in total. Perplexity billed $0.10 for all 20 searches. SerpApi used 18 included searches. We reserved $4.42 of a $5 budget. The total bill is unknown.</dd></div>
-            <div><dt class="font-medium">Exclusions</dt><dd>One film link pointed to a different film. We excluded it for all six readers. Errors, empty responses and block pages count as failures.</dd></div>
+            <div>
+              <dt class="font-medium">Benchmark and Compare</dt>
+              <dd>
+                <a href="/compare" class="text-map-blue">
+                  Compare
+                </a>{" "}
+                replays one request. Benchmark shows a saved run of 20 searches,
+                20 pages and six test PDFs. Each provider ran the tasks it
+                supports.
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium">Downloads</dt>
+              <dd>
+                <a
+                  class="text-map-blue"
+                  href="/benchmark/results.json"
+                  download
+                >
+                  Scored results (JSON)
+                </a>{" "}
+                and{" "}
+                <a class="text-map-blue" href="/guides/compare-pdf-parsers">
+                  the six test PDFs
+                </a>
+                .
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium">Scoring</dt>
+              <dd>
+                Code checks sites, terms, counts, tables, reading order and
+                layout. Search checks don’t measure overall relevance. Country
+                and language tests check terms and counts only. We scored
+                redirect URLs as returned.
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium">Coverage</dt>
+              <dd>
+                We attempted 304 provider and case combinations. We skipped 14
+                unsupported filters. “Not run” means a supported call was
+                missing. Perplexity’s missing results and SerpApi’s rejected
+                requests were replaced by 38 successful calls later that day,
+                bringing the total to 322 attempts.
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium">Timing</dt>
+              <dd>
+                We used one observation per provider and case. The calls ran at
+                different times on a shared machine, so treat the medians as a
+                rough guide.
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium">Cost</dt>
+              <dd>
+                52 calls reported $0.179 in total. Perplexity billed $0.10 for
+                all 20 searches. SerpApi used 18 included searches. We reserved
+                $4.42 of a $5 budget. The total bill is unknown.
+              </dd>
+            </div>
+            <div>
+              <dt class="font-medium">Exclusions</dt>
+              <dd>
+                One film link pointed to a different film. We excluded it for
+                all six readers. Errors, empty responses and block pages count
+                as failures.
+              </dd>
+            </div>
           </dl>
         </div>
       </section>
     </div>
-    {tasks.map(task=>task.items.map(item=><CaseDetail task={task} item={item} />))}
+    {tasks.map((task) =>
+      task.items.map((item) => <CaseDetail task={task} item={item} />)
+    )}
   </div>
   <SiteFooter slot="footer" />
 </PageLayout>
@@ -85,9 +194,11 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
   const showCase = (overview: HTMLElement, detail: HTMLElement) => {
     const heading = overview.querySelector("h1");
     const title = detail.querySelector("[data-case-title]");
+
     if (!heading || !title) {
       throw new Error("Missing benchmark title");
     }
+
     heading.textContent = title.textContent;
     heading.className = title.className;
     title.replaceWith(heading);
@@ -96,44 +207,101 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
     document.title = `${heading.textContent} · Benchmark · Fieldwork`;
   };
 
-  bindAll("[data-benchmark]", root => {
-    const params=new URLSearchParams(location.search);
-    const detail=[...root.querySelectorAll<HTMLElement>("[data-case]")].find(el=>el.dataset.case===params.get("case"));
-    const suites=[...root.querySelectorAll<HTMLElement>("[data-suite]")];
-    const selected=suites.find(el=>el.dataset.suite===params.get("task"))??suites[0];
-    const overview=root.querySelector<HTMLElement>("[data-overview]");
-    if (!overview || !selected) {throw new Error("Missing benchmark overview");}
+  bindAll("[data-benchmark]", (root) => {
+    const params = new URLSearchParams(location.search);
+
+    const detail = [...root.querySelectorAll<HTMLElement>("[data-case]")].find(
+      (el) => el.dataset.case === params.get("case")
+    );
+
+    const suites = [...root.querySelectorAll<HTMLElement>("[data-suite]")];
+
+    const selected =
+      suites.find((el) => el.dataset.suite === params.get("task")) ?? suites[0];
+
+    const overview = root.querySelector<HTMLElement>("[data-overview]");
+
+    if (!overview || !selected) {
+      throw new Error("Missing benchmark overview");
+    }
+
     if (detail) {
       showCase(overview, detail);
+
       return;
     }
-    for(const suite of suites) {suite.hidden=suite!==selected;}
-    for(const link of root.querySelectorAll<HTMLElement>("[data-task]")){
-      if(link.dataset.task===selected.dataset.suite){link.setAttribute("aria-current","page");}
+
+    for (const suite of suites) {
+      suite.hidden = suite !== selected;
     }
-    for(const button of root.querySelectorAll<HTMLButtonElement>("[data-more]")){
-      button.addEventListener("click",()=>{
-        const expanded=button.getAttribute("aria-expanded")==="true";
-        button.setAttribute("aria-expanded",String(!expanded));
-        button.textContent=expanded?`Show all ${button.dataset.total} cases`:"Show fewer cases";
+
+    for (const link of root.querySelectorAll<HTMLElement>("[data-task]")) {
+      if (link.dataset.task === selected.dataset.suite) {
+        link.setAttribute("aria-current", "page");
+      }
+    }
+
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      "[data-more]"
+    )) {
+      button.addEventListener("click", () => {
+        const expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        button.textContent = expanded
+          ? `Show all ${button.dataset.total} cases`
+          : "Show fewer cases";
       });
     }
-    const target = [...selected.querySelectorAll<HTMLElement>("[data-case-link]")].find(link=>link.id===location.hash.slice(1));
+
+    const target = [
+      ...selected.querySelectorAll<HTMLElement>("[data-case-link]"),
+    ].find((link) => link.id === location.hash.slice(1));
+
     if (target) {
       if (!target.getClientRects().length) {
-        target.closest("section")?.querySelector<HTMLButtonElement>("[data-more]")?.click();
+        target
+          .closest("section")
+          ?.querySelector<HTMLButtonElement>("[data-more]")
+          ?.click();
       }
+
       target.focus({ preventScroll: true });
-      target.scrollIntoView({block:"center"});
+      target.scrollIntoView({ block: "center" });
     }
   });
 </script>
 <style>
-  .benchmark :is(a,button,summary):focus-visible {outline:2px solid var(--color-map-blue);outline-offset:-2px}
-  .benchmark a:hover {text-decoration:underline;text-underline-offset:4px}
-  [data-task] {color:var(--color-graphite)}
-  [data-task][aria-current] {color:var(--color-ink);background:var(--color-paper);box-shadow:0 0 0 1px var(--color-rule)}
-  dl div {display:grid;gap:6px;border-top:1px solid var(--color-rule);padding:14px 0}
-  dd {color:var(--color-graphite);margin:0;max-width:100ch}
-  @media(min-width:768px){dl div{grid-template-columns:180px 1fr;gap:28px}}
+  .benchmark :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--color-map-blue);
+    outline-offset: -2px;
+  }
+  .benchmark a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  [data-task] {
+    color: var(--color-graphite);
+  }
+  [data-task][aria-current] {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px var(--color-rule);
+  }
+  dl div {
+    display: grid;
+    gap: 6px;
+    border-top: 1px solid var(--color-rule);
+    padding: 14px 0;
+  }
+  dd {
+    color: var(--color-graphite);
+    margin: 0;
+    max-width: 100ch;
+  }
+  @media (min-width: 768px) {
+    dl div {
+      grid-template-columns: 180px 1fr;
+      gap: 28px;
+    }
+  }
 </style>

@@ -15,7 +15,9 @@ const { title, as: Heading = "h2", half = false, id } = Astro.props;
     <Heading class="type-lead font-medium">{title}</Heading>
     <slot name="text" />
   </div>
-  <div class="code"><slot /></div>
+  <div class="code">
+    <slot />
+  </div>
 </section>
 
 <style>

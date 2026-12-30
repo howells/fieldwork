@@ -14,6 +14,7 @@ const signed = "https://files.s3.test/grounded.jsonl?X-Amz-Signature=s";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -25,9 +26,11 @@ const client = (...replies: Parameters<typeof fakeFetch>) => {
 /** The multipart body of the upload, the first request. */
 const upload = (calls: RecordedCall[]): FormData => {
   const form = calls[0]?.body;
+
   if (!(form instanceof FormData)) {
     throw new TypeError("the first request was not multipart");
   }
+
   return form;
 };
 
@@ -123,11 +126,13 @@ const recordedParse = async () => {
     new URL("fixtures/llamaparse-grounded.jsonl", import.meta.url),
     "utf-8"
   );
+
   const { web } = client(
     { body: { id: "pjb-1" } },
     { body: job("COMPLETED", { groundedUrl: signed }) },
     { text: recorded }
   );
+
   return await web.parse(sheet, { wordBoxes: true });
 };
 
@@ -137,11 +142,13 @@ const footerParse = async () => {
     new URL("fixtures/llamaparse-grounded-footer.jsonl", import.meta.url),
     "utf-8"
   );
+
   const { web } = client(
     { body: { id: "pjb-1" } },
     { body: job("COMPLETED", { groundedUrl: signed }) },
     { text: recorded }
   );
+
   return await web.parse(sheet, { wordBoxes: true });
 };
 
@@ -180,6 +187,7 @@ const options = {
   tier: "cost_effective",
   version: "2026-09-28",
 } as const;
+
 const polled = () =>
   client(
     { body: { id: "pjb-1", status: "PENDING" } },
@@ -191,6 +199,7 @@ describe("llamaparse parse", () => {
   it("uploads the file with its configuration and waits for the job", async () => {
     const { web, calls } = polled();
     await web.parse(sheet, options);
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual([
@@ -213,6 +222,7 @@ describe("llamaparse parse", () => {
   it("returns the Markdown of each page, the job id and the credits", async () => {
     const { web, calls } = polled();
     const document = await web.parse(sheet, options);
+
     expect(calls[1]?.url.searchParams.get("expand")).toBe("markdown,usage");
     expect(document).toStrictEqual({
       id: "pjb-1",
@@ -231,7 +241,9 @@ describe("llamaparse parse", () => {
       { body: { id: "pjb-1" } },
       { body: job("COMPLETED") }
     );
+
     await web.parse(sheet);
+
     await expect(configurationOf(calls).json()).resolves.toStrictEqual({
       tier: "agentic",
       version: "latest",
@@ -252,7 +264,9 @@ describe("llamaparse parse", () => {
         }),
       }
     );
+
     const document = await web.parse(sheet, { blocks: true });
+
     expect(calls[1]?.url.searchParams.get("expand")).toBe(
       "markdown,usage,items"
     );
@@ -271,6 +285,7 @@ describe("llamaparse parse", () => {
   it("asks for word boxes and downloads them without sending the key there", async () => {
     const { web, calls } = groundedClient();
     await web.parse(sheet, { wordBoxes: true });
+
     await expect(configurationOf(calls).json()).resolves.toMatchObject({
       output_options: { granular_bboxes: ["word", "line", "cell"] },
     });
@@ -284,6 +299,7 @@ describe("llamaparse parse", () => {
   it("reads word and cell boxes from the grounded items", async () => {
     const { web } = groundedClient();
     const document = await web.parse(sheet, { wordBoxes: true });
+
     expect(document.blocks).toStrictEqual([
       {
         box: { height: 0.02, left: 0.1, top: 0.1, width: 0.5 },
@@ -333,6 +349,7 @@ describe("llamaparse parse", () => {
   it("reads each block's line boxes from recorded grounded items", async () => {
     const document = await recordedParse();
     const [title, paragraph] = document.blocks ?? [];
+
     // The span skips the heading's "## ".
     expect(title?.lines).toStrictEqual([
       {
@@ -351,10 +368,12 @@ describe("llamaparse parse", () => {
   it("reads a table cell's lines from recorded grounded items", async () => {
     const document = await recordedParse();
     const specs = document.blocks?.[2];
+
     // A cell's spans count bytes of the cell's own text, not the table's.
     const finish = specs?.cells?.find(
       (cell) => cell.row === 2 && cell.column === 1
     );
+
     expect(finish?.lines).toStrictEqual([
       {
         box: points(148.1, 186.03, 204.98, 10.5),
@@ -379,6 +398,7 @@ describe("llamaparse parse", () => {
 
   it("gives each page its size in points from the grounded items", async () => {
     const document = await recordedParse();
+
     // The job's second page has no grounded row, so no size.
     expect(document.pages).toStrictEqual([
       {
@@ -393,6 +413,7 @@ describe("llamaparse parse", () => {
 
   it("marks blocks read out of a page footer, from an MG-2988 sidecar", async () => {
     const document = await footerParse();
+
     expect(document.pages?.[0]).toMatchObject({
       height: 595.32,
       width: 841.92,
@@ -412,10 +433,13 @@ describe("llamaparse parse", () => {
 
   it("keeps every box of a cell that sits in several, from an MG-2988 sidecar", async () => {
     const document = await footerParse();
+
     const cell = document.blocks?.[2]?.cells?.find(
       (each) => each.row === 1 && each.column === 1
     );
+
     const sheetSize = { height: 595.32, width: 841.92 };
+
     expect(cell?.boxes).toHaveLength(9);
     expect(cell?.boxes?.[0]).toStrictEqual({
       height: 9.5 / sheetSize.height,
@@ -434,13 +458,16 @@ describe("llamaparse parse", () => {
         grounding: { rows: [[{ bbox: { h: 8, w: 40, x: 40, y: 200 } }]] },
       },
     ]);
+
     const { web } = client(
       { body: { id: "pjb-1" } },
       { body: job("COMPLETED", { groundedUrl: signed }) },
       { text: `${JSON.stringify(one)}\n` }
     );
+
     const document = await web.parse(sheet, { wordBoxes: true });
     const size = { height: 0.01, left: 0.1, top: 0.25, width: 0.1 };
+
     expect(document.blocks?.[0]?.cells?.[0]).toStrictEqual({
       box: size,
       boxes: [size],
@@ -455,6 +482,7 @@ describe("llamaparse parse", () => {
       { body: { id: "pjb-1" } },
       { body: job("COMPLETED") }
     );
+
     await expect(web.parse(sheet, { wordBoxes: true })).rejects.toMatchObject({
       code: "ProviderError",
       jobId: "pjb-1",
@@ -466,6 +494,7 @@ describe("llamaparse parse", () => {
       { body: { id: "pjb-1" } },
       { body: { job: { id: "pjb-1", status: "COMPLETED" } } }
     );
+
     await expect(web.parse(sheet)).rejects.toMatchObject({
       code: "ProviderError",
       jobId: "pjb-1",
@@ -481,6 +510,7 @@ describe("llamaparse parse", () => {
         },
       }
     );
+
     await expect(web.parse(sheet)).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "pjb-1",
@@ -495,6 +525,7 @@ describe("llamaparse parse", () => {
     "fails at once, with the job id, on a missing or undocumented status: %j",
     async (reply) => {
       const { web, calls } = client({ body: { id: "pjb-1" } }, { body: reply });
+
       await expect(web.parse(sheet, { interval: 1 })).rejects.toMatchObject({
         cause: reply,
         code: "ProviderError",
@@ -509,7 +540,9 @@ describe("llamaparse parse", () => {
       { body: { id: "pjb-1" } },
       { body: { ...job("COMPLETED"), images_content_metadata: pictures } }
     );
+
     const document = await web.parse(sheet, { pageImages: true });
+
     await expect(configurationOf(calls).json()).resolves.toMatchObject({
       output_options: { images_to_save: ["screenshot"] },
     });
@@ -533,7 +566,9 @@ describe("llamaparse parse", () => {
       },
       { text: `${JSON.stringify(grounded)}\n` }
     );
+
     await web.parse(sheet, { pageImages: true, wordBoxes: true });
+
     await expect(configurationOf(calls).json()).resolves.toMatchObject({
       output_options: {
         granular_bboxes: ["word", "line", "cell"],
@@ -546,7 +581,9 @@ describe("llamaparse parse", () => {
     const { web, calls } = client({
       body: { ...job("COMPLETED"), images_content_metadata: pictures },
     });
+
     const document = await web.parse({ pageImages: true, resume: "pjb-9" });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual(["GET /api/v2/parse/pjb-9"]);
@@ -561,6 +598,7 @@ describe("llamaparse parse", () => {
     const { web } = client({
       ...recordedJob("llamaparse-pdf-no-pictures.json"),
     });
+
     await expect(
       web.parse({
         pageImages: true,
@@ -583,10 +621,12 @@ describe("llamaparse parse", () => {
     "returns the pages of %s without pictures, which LlamaParse draws none of",
     async (name, fixture) => {
       const { web } = client({ body: { id: "pjb-1" } }, recordedJob(fixture));
+
       const document = await web.parse(
         { data: new Uint8Array([80, 75]), name },
         { pageImages: true }
       );
+
       expect(document.pages?.map((each) => each.pageNumber)).toStrictEqual([
         1, 2,
       ]);
@@ -597,6 +637,7 @@ describe("llamaparse parse", () => {
   it("collects a spreadsheet's pages by resuming with pageImages", async () => {
     const { web } = client(recordedJob("llamaparse-xlsx.json"));
     const document = await web.parse({ pageImages: true, resume: "pjb-9" });
+
     expect(document.pages).toHaveLength(2);
     expect(document.pages?.some((each) => "image" in each)).toBe(false);
   });
@@ -606,7 +647,9 @@ describe("llamaparse parse", () => {
       { body: { id: "pjb-1" } },
       { body: job("COMPLETED") }
     );
+
     const document = await web.parse(sheet, { pageImages: true });
+
     expect(document.pages).toStrictEqual([
       { markdown: "## 600°C rating", pageNumber: 1 },
       { markdown: "page two", pageNumber: 2 },
@@ -622,6 +665,7 @@ describe("llamaparse parse", () => {
         },
       },
     });
+
     await expect(
       web.parse({ pageImages: true, resume: "pjb-9" })
     ).rejects.toMatchObject({
@@ -634,6 +678,7 @@ describe("llamaparse parse", () => {
   it("resumes a job without uploading the file again", async () => {
     const { web, calls } = client({ body: job("COMPLETED") });
     const document = await web.parse(sheet, { resume: "pjb-9" });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual(["GET /api/v2/parse/pjb-9"]);

@@ -11,6 +11,7 @@ const listeners = new Set<() => void>();
 const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
   window.addEventListener("storage", listener);
+
   return () => {
     listeners.delete(listener);
     window.removeEventListener("storage", listener);
@@ -40,18 +41,22 @@ export const useStored = <T>(
     () => readRaw(key),
     () => null
   );
+
   const value = useMemo(() => {
     if (raw === null) {
       return fallback;
     }
+
     try {
       const stored: unknown = JSON.parse(raw);
       const parsed = schema.safeParse(stored);
+
       return parsed.success ? parsed.data : fallback;
     } catch {
       return fallback;
     }
   }, [fallback, raw, schema]);
+
   const set = useCallback(
     (next: T) => {
       window.localStorage.setItem(key, JSON.stringify(next));
@@ -59,5 +64,6 @@ export const useStored = <T>(
     },
     [key]
   );
+
   return [value, set];
 };

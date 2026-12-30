@@ -28,6 +28,7 @@ interface BatchJob {
 const pathOf = (baseUrl: string, link: string): string => {
   const base = new URL(`${baseUrl.replace(/\/$/u, "")}/`);
   const next = new URL(link, base);
+
   return next.pathname.slice(base.pathname.length - 1) + next.search;
 };
 
@@ -42,13 +43,16 @@ const readBatches = async (
   request: CallOptions
 ): Promise<BatchBlock[]> => {
   const { next } = batch.value;
+
   if (next === undefined) {
     return [batch];
   }
+
   const following = z.parse(
     Batch,
     await raw.request("GET", pathOf(baseUrl, next), request)
   );
+
   return [batch, ...(await readBatches(raw, baseUrl, following, request))];
 };
 
@@ -78,16 +82,20 @@ const batchJob = async <Result>(
         ),
       finish: async (first, id) => {
         const path = `/${kind}/${segment(id)}`;
+
         const request = {
           retries: settings.retries,
           signal: settings.signal,
         };
+
         const batches = await readBatches(raw, baseUrl, first, request);
+
         // Pages that failed show up only here, and robots.txt blocks with them.
         const errors = z.parse(
           BatchErrors,
           await raw.request("GET", `${path}/errors`, request)
         );
+
         return finish(
           { batches, errors, failed: failedPages(errors), first },
           id
@@ -105,6 +113,7 @@ export const batching = (
 ): Pick<FirecrawlOperations, "crawl" | "readMany"> => ({
   async crawl(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     return await batchJob(
       raw,
       baseUrl,
@@ -120,6 +129,7 @@ export const batching = (
       { ...call, interval: o.interval, resume: o.resume },
       (job, id) => {
         const { robotsBlocked } = job.errors.value;
+
         const { pages, gone } = presentPages(
           job.batches.flatMap((batch) =>
             batch.value.data.map((item) => ({
@@ -128,6 +138,7 @@ export const batching = (
             }))
           )
         );
+
         return compact({
           failed: [...job.failed, ...gone],
           id,
@@ -149,6 +160,7 @@ export const batching = (
     const { interval, resume, maxConcurrency, ignoreInvalidURLs, ...read } = o;
     // A resumed batch has no start response: no URLs were rejected at the start.
     let started = z.parse(RunStart, {});
+
     return await batchJob(
       raw,
       baseUrl,
@@ -169,6 +181,7 @@ export const batching = (
           RunStart,
           (reply) => {
             started = reply;
+
             return reply.value.id;
           }
         ),
@@ -178,6 +191,7 @@ export const batching = (
           error: "invalid URL",
           url,
         }));
+
         const { pages, gone } = presentPages(
           job.batches.flatMap((batch) =>
             batch.value.data.map((item) => ({
@@ -186,6 +200,7 @@ export const batching = (
             }))
           )
         );
+
         return compact({
           failed: [...job.failed, ...rejected, ...gone],
           id,

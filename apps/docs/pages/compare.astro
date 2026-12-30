@@ -18,23 +18,23 @@ const comparisons = [
 ];
 
 const { config } = data;
+
 if (COMPARE_VIEWS.length === 0) {
   throw new Error("compare page requires at least one replay fixture");
 }
 
-const fullSnippet = (
-  capability: string,
-  providerId: string,
-  snippet: string
-) =>
+const fullSnippet = (capability: string, providerId: string, snippet: string) =>
   `import { fieldwork } from "@howells/fieldwork-sdk";
 import { ${providerId} } from "@howells/fieldwork-sdk/${providerId}";
 
 const web = fieldwork({ adapter: ${providerId}() });
 ${snippet}
 // Swap ${providerId}() for any provider that offers ${capability}.`;
+
 const capLabel = (label: string) =>
-  label.length === 0 ? label : `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
+  label.length === 0
+    ? label
+    : `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
 ---
 
 <PageLayout
@@ -63,15 +63,21 @@ const capLabel = (label: string) =>
     <header class="relative overflow-clip">
       <Contours class="top-[-170px] left-[58%] hidden md:block" />
       <div class="home-wrap relative pt-10 pb-10 md:pt-16 md:pb-14">
-        <h1 class="type-heading m-0 max-w-3xl text-ink">Compare providers</h1>
-        <p class="type-lead mt-4 mb-0 max-w-[60ch] text-graphite">
-          Replay one request to see what each provider returned and how long it took.
-          <a href="/benchmark" class="text-map-blue underline-offset-4 hover:underline">See all 46 benchmark cases</a>
+        <h1 class="type-heading text-ink m-0 max-w-3xl">Compare providers</h1>
+        <p class="type-lead text-graphite mt-4 mb-0 max-w-[60ch]">
+          Replay one request to see what each provider returned and how long it
+          took.
+          <a
+            href="/benchmark"
+            class="text-map-blue underline-offset-4 hover:underline"
+          >
+            See all 46 benchmark cases
+          </a>
         </p>
       </div>
     </header>
 
-    <div class="border-b border-rule">
+    <div class="border-rule border-b">
       <div class="home-wrap">
         <div class="compare-scroll-fade relative md:after:hidden">
           <div
@@ -83,13 +89,15 @@ const capLabel = (label: string) =>
               <button
                 aria-controls={`cap-panel-${view.capability}`}
                 aria-selected={idx === 0 ? "true" : "false"}
-                class="compare-cap-tab type-small inline-flex h-12 shrink-0 cursor-pointer items-center text-graphite transition-colors hover:text-ink"
+                class="compare-cap-tab type-small text-graphite hover:text-ink inline-flex h-12 shrink-0 cursor-pointer items-center transition-colors"
                 data-cap-tab={view.capability}
                 id={`cap-tab-${view.capability}`}
                 role="tab"
                 tabindex={idx === 0 ? 0 : -1}
                 type="button"
-              >{capLabel(view.label)}</button>
+              >
+                {capLabel(view.label)}
+              </button>
             ))}
           </div>
         </div>
@@ -111,29 +119,46 @@ const capLabel = (label: string) =>
         <CompareRace view={view} />
         <CompareResults view={view} />
 
-        <section aria-label={`${view.label} SDK example`} class="border-t border-rule">
+        <section
+          aria-label={`${view.label} SDK example`}
+          class="border-rule border-t"
+        >
           <div class="home-wrap pt-12 pb-16 md:pt-16 md:pb-24">
             <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 class="type-title m-0 text-ink">The call</h2>
+              <h2 class="type-title text-ink m-0">The call</h2>
               <a
-                class="type-small inline-flex min-h-11 items-center font-medium text-map-blue underline-offset-4 hover:underline"
+                class="type-small text-map-blue inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
                 href={view.docsHref}
-              >{capLabel(view.label)} docs</a>
+              >
+                {capLabel(view.label)} docs
+              </a>
             </div>
             <Panel
               caption={view.exampleProvider.label}
               class="mt-5"
-              code={fullSnippet(view.capability, view.exampleProvider.id, view.codeSnippet)}
+              code={fullSnippet(
+                view.capability,
+                view.exampleProvider.id,
+                view.codeSnippet
+              )}
               file={`${view.capability}.ts`}
             />
           </div>
         </section>
       </div>
     ))}
-    <nav aria-label="Provider comparisons" class="home-wrap flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-rule py-8">
+    <nav
+      aria-label="Provider comparisons"
+      class="home-wrap border-rule flex flex-wrap items-center gap-x-7 gap-y-1 border-t py-8"
+    >
       <h2 class="type-body m-0 font-medium">Compare two providers</h2>
       {comparisons.map(({ href, label }) => (
-        <a class="type-body inline-flex min-h-11 items-center text-map-blue underline-offset-4 hover:underline" href={href}>{label}</a>
+        <a
+          class="type-body text-map-blue inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+          href={href}
+        >
+          {label}
+        </a>
       ))}
     </nav>
   </div>

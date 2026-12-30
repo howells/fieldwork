@@ -9,11 +9,13 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
 const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -37,6 +39,7 @@ describe("parallel monitor", () => {
 
   it("creates an event stream monitor", async () => {
     const { web, calls } = connect({ body: monitor, status: 201 });
+
     const info = await web.monitor.create({
       country: "GB",
       includeBackfill: true,
@@ -50,6 +53,7 @@ describe("parallel monitor", () => {
       webhookEvents: ["monitor.event.detected"],
       webhookUrl: "https://hooks.test/p",
     });
+
     expect(calls[0]).toMatchObject({ method: "POST" });
     expect(nth(calls, 0).url.pathname).toBe("/v1/monitors");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -94,10 +98,12 @@ describe("parallel monitor", () => {
       },
       status: 201,
     });
+
     const info = await web.monitor.create({
       schedule: { every: "12h" },
       taskRunId: "trun_1",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       frequency: "12h",
       settings: { task_run_id: "trun_1" },
@@ -117,12 +123,15 @@ describe("parallel monitor", () => {
       [{ every: "30d" }, "30d"],
       [{ every: "720h" }, "720h"],
     ];
+
     const { web, calls } = connect(
       ...frequencies.map(() => ({ body: monitor, status: 201 }))
     );
+
     await inSequence(frequencies, async ([schedule]) => {
       await web.monitor.create({ query: "q", schedule });
     });
+
     expect(calls.map((call) => call.body)).toMatchObject(
       frequencies.map(([, frequency]) => ({ frequency }))
     );
@@ -146,12 +155,14 @@ describe("parallel monitor", () => {
         });
       }
     );
+
     expect(calls).toHaveLength(0);
   });
 
   it("refuses options a monitor cannot take, before sending", async () => {
     const { web, calls } = connect();
     const schedule = { every: "day" } as const;
+
     const refused: unknown[] = [
       // Parallel monitors cannot watch a list of URLs.
       { query: "q", schedule, urls: ["https://a.test"] },
@@ -165,6 +176,7 @@ describe("parallel monitor", () => {
       },
       { query: "q", schedule, webhookEvents: ["monitor.event.detected"] },
     ];
+
     const codes: unknown[] = [];
     await inSequence(refused, async (options) => {
       try {
@@ -175,6 +187,7 @@ describe("parallel monitor", () => {
         codes.push(error instanceof FieldworkError ? error.code : error);
       }
     });
+
     expect(codes).toStrictEqual(refused.map(() => "InvalidRequest"));
     expect(calls).toHaveLength(0);
   });
@@ -182,6 +195,7 @@ describe("parallel monitor", () => {
   it("gets one monitor", async () => {
     const { web, calls } = connect({ body: monitor });
     const info = await web.monitor.get("monitor_1");
+
     expect(calls[0]).toMatchObject({ method: "GET" });
     expect(nth(calls, 0).url.pathname).toBe("/v1/monitors/monitor_1");
     expect(info.id).toBe("monitor_1");
@@ -192,7 +206,9 @@ describe("parallel monitor", () => {
       { body: { monitors: [monitor], next_cursor: "cursor_2" } },
       { body: { monitors: [{ ...monitor, monitor_id: "monitor_2" }] } }
     );
+
     const monitors = await web.monitor.list();
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/monitors");
     expect(nth(calls, 0).url.searchParams.get("limit")).toBe("100");
     expect(nth(calls, 1).url.searchParams.get("cursor")).toBe("cursor_2");
@@ -207,7 +223,9 @@ describe("parallel monitor", () => {
       { body: { monitors: [monitor], next_cursor: "same" } },
       { body: { monitors: [], next_cursor: "same" } }
     );
+
     await web.monitor.list();
+
     expect(calls).toHaveLength(2);
   });
 
@@ -215,6 +233,7 @@ describe("parallel monitor", () => {
     const { web, calls } = connect({
       body: { ...monitor, status: "cancelled" },
     });
+
     await expect(web.monitor.delete("monitor_1")).resolves.toBeUndefined();
     expect(calls[0]).toMatchObject({ method: "POST" });
     expect(nth(calls, 0).url.pathname).toBe("/v1/monitors/monitor_1/cancel");
@@ -274,12 +293,14 @@ describe("parallel monitor", () => {
         next_cursor: "cursor_2",
       },
     });
+
     const events = await web.monitor.events("monitor_1", {
       cursor: "cursor_1",
       eventGroupId: "grp_1",
       includeCompletions: true,
       limit: 20,
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/monitors/monitor_1/events");
     expect(Object.fromEntries(nth(calls, 0).url.searchParams)).toStrictEqual({
       cursor: "cursor_1",

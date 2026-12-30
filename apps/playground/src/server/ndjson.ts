@@ -9,11 +9,13 @@ export const ndjsonResponse = <E>(
   failure: (message: string) => E
 ): Response => {
   const encoder = new TextEncoder();
+
   const body = new ReadableStream<Uint8Array>({
     start: async (controller) => {
       const emit: Emit<E> = (event) => {
         controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       };
+
       try {
         await produce(emit);
       } catch (error) {
@@ -23,6 +25,7 @@ export const ndjsonResponse = <E>(
       }
     },
   });
+
   return new Response(body, {
     headers: {
       "Cache-Control": "no-store",

@@ -217,14 +217,18 @@ const provider = "browserbase";
 /** The `proxies` value to send: as given, or built from `country`. Refuses both together, and a state outside the US. */
 const fetchProxies = (o: BrowserbaseDownloadOptions) => {
   refuseTogether(provider, o, "proxies", "country");
+
   const geolocation: BrowserbaseGeolocation | undefined =
     o.country === undefined ? undefined : { country: o.country.toUpperCase() };
+
   const proxies: BrowserbaseReadOptions["proxies"] =
     o.proxies ?? (geolocation ? { geolocation } : undefined);
+
   const place =
     proxies === undefined || proxies === true || proxies === false
       ? undefined
       : proxies.geolocation;
+
   if (
     place !== undefined &&
     place.state !== undefined &&
@@ -236,6 +240,7 @@ const fetchProxies = (o: BrowserbaseDownloadOptions) => {
       "accepts a proxy state only with country US"
     );
   }
+
   return proxies;
 };
 
@@ -246,6 +251,7 @@ const liveView = async (raw: RawClient, id: string, call: CallOptions) => {
       DebugResponse,
       await raw.request("GET", `/v1/sessions/${segment(id)}/debug`, call)
     );
+
     return { url: urls.debuggerFullscreenUrl ?? urls.debuggerUrl };
   } catch (error) {
     // The session already exists and bills, so a missing watch link must
@@ -265,12 +271,14 @@ const onlyProject = async (
     ProjectsResponse,
     await raw.request("GET", "/v1/projects", call)
   );
+
   if (projects.length !== 1) {
     throw invalidRequest(
       provider,
       `usage needs a project: pass projectId (this key has ${projects.length} projects)`
     );
   }
+
   return requireJobId(
     provider,
     projects[0]?.id ?? { original: undefined, value: undefined }
@@ -293,6 +301,7 @@ const browsing = (
 
     async open(options = {}) {
       const { call, rest: o } = callSettings(options);
+
       const browserSettings = compact({
         allowedDomains: o.allowedDomains,
         blockAds: o.blockAds,
@@ -311,6 +320,7 @@ const browsing = (
         verified: o.verified,
         viewport: o.viewport,
       });
+
       const response = await raw.request("POST", "/v1/sessions", {
         creates: true,
         ...call,
@@ -327,9 +337,11 @@ const browsing = (
           userMetadata: o.userMetadata,
         }),
       });
+
       const session = z.parse(SessionResponse, response);
       const id = requireJobId(provider, session.id);
       const view = await liveView(raw, id, call);
+
       return compact({
         cdpUrl: session.connectUrl,
         expiresAt: session.expiresAt,
@@ -352,6 +364,7 @@ const fetchWarnings = (
     body.statusCode !== undefined &&
     body.statusCode >= 300 &&
     body.statusCode < 400;
+
   return [
     ...(body.encoding === "base64"
       ? ["the response is binary; its Base64 content is in raw"]
@@ -370,12 +383,14 @@ const fetching = (
 ): Pick<BrowserbaseOperations, "download" | "read"> => ({
   async download(url, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     return await downloadFile(raw, url, o, fetchProxies(o), call);
   },
 
   async read(url, options = {}) {
     const { call, rest: o } = callSettings(options);
     const format = o.format ?? "markdown";
+
     const response = await raw.request("POST", "/v1/fetch", {
       ...call,
       body: compact({
@@ -387,11 +402,13 @@ const fetching = (
         url,
       }),
     });
+
     const body = z.parse(FetchResponse, response);
     const { content } = body;
     const binary = body.encoding === "base64";
     const contentType = body.contentType ?? "";
     const warnings = fetchWarnings(body, o.allowRedirects);
+
     return presentPage(
       provider,
       compact({
@@ -416,6 +433,7 @@ const fetching = (
 const searching = (raw: RawClient): Pick<BrowserbaseOperations, "search"> => ({
   async search(query, options = {}) {
     const { call, rest: o } = callSettings(options);
+
     if (o.mode !== undefined) {
       if (o.provider === undefined) {
         throw invalidRequest(
@@ -423,7 +441,9 @@ const searching = (raw: RawClient): Pick<BrowserbaseOperations, "search"> => ({
           "accepts a search mode only together with provider"
         );
       }
+
       const allowed: readonly string[] = SEARCH_MODES[o.provider];
+
       if (!allowed.includes(o.mode)) {
         throw invalidRequest(
           provider,
@@ -431,6 +451,7 @@ const searching = (raw: RawClient): Pick<BrowserbaseOperations, "search"> => ({
         );
       }
     }
+
     const response = await raw.request("POST", "/v1/search", {
       ...call,
       body: compact({
@@ -440,7 +461,9 @@ const searching = (raw: RawClient): Pick<BrowserbaseOperations, "search"> => ({
         query,
       }),
     });
+
     const body = z.parse(SearchBodySchema, response);
+
     return compact({
       meta: meta({ requestId: body.requestId }),
       raw: response,
@@ -466,12 +489,15 @@ const accounting = (
   async usage(options = {}) {
     const { call } = callSettings(options);
     const id = projectId ?? (await onlyProject(raw, call));
+
     const response = await raw.request(
       "GET",
       `/v1/projects/${segment(id)}/usage`,
       call
     );
+
     const body = z.parse(UsageResponse, response);
+
     return compact({
       breakdown: Object.fromEntries(
         Object.entries({
@@ -503,6 +529,7 @@ export const browserbase = (config: BrowserbaseConfig = {}) => {
     provider,
     retries: config.retries,
   });
+
   const { projectId } = config;
 
   const operations: BrowserbaseOperations = {

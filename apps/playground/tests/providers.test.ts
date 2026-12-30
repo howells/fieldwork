@@ -24,19 +24,27 @@ describe("the agent's tools", () => {
       costDollars: { total: 0.005 },
       results: [{ title: "Metro", url: PAGE }],
     });
+
     const web = fieldwork({
       adapter: exa({ apiKey: "test", fetch, retries: 0 }),
     });
+
     const tools = fieldworkTools(web);
     const search = tools.search_web;
+
     expect(search).toBeDefined();
+
     const result = await search?.execute?.(
       { country: undefined, limit: 3, query: "metro white tile" },
       {}
     );
+
     const [request] = sent;
+
     expect(request?.url.pathname).toBe("/search");
+
     const body = BodySchema.parse(JSON.parse(request?.body ?? "{}"));
+
     expect(body).toMatchObject({ numResults: 3, query: "metro white tile" });
     expect(body).not.toHaveProperty("userLocation");
     expect(JSON.stringify(result)).toContain(PAGE);
@@ -45,6 +53,7 @@ describe("the agent's tools", () => {
   it("offer only the capabilities the provider has", () => {
     const web = fieldwork({ adapter: exa({ apiKey: "test" }) });
     const names = Object.keys(fieldworkTools(web));
+
     expect(names).toContain("search_web");
     expect(names).not.toContain("read_product");
   });
@@ -63,14 +72,17 @@ describe("a compare read", () => {
       ],
       statuses: [{ id: PAGE, status: "success" }],
     });
+
     const web = fieldwork({
       adapter: exa({ apiKey: "test", fetch, retries: 0 }),
     });
+
     const outcome = await readOnce(
       "exa",
       async (url, options) => await web.read(url, options),
       PAGE
     );
+
     expect(sent[0]?.url.pathname).toBe("/contents");
     expect(outcome).toMatchObject({
       images: 1,
@@ -85,11 +97,13 @@ describe("a compare read", () => {
     const web = fieldwork({
       adapter: exa({ apiKey: "test", fetch: refuseKey, retries: 0 }),
     });
+
     const outcome = await readOnce(
       "exa",
       async (url, options) => await web.read(url, options),
       PAGE
     );
+
     expect(outcome.ok).toBe(false);
     expect(outcome.error).toMatch(/^Unauthorized/u);
   });

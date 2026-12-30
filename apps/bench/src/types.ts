@@ -5,6 +5,7 @@ import type {
 } from "@howells/fieldwork-sdk";
 
 export type Suite = "search" | "read" | "parse";
+
 export type Provider =
   | "exa"
   | "firecrawl"
@@ -78,7 +79,9 @@ export interface ParseCase extends CaseBase {
 }
 
 export type BenchCase = SearchCase | ReadCase | ParseCase;
+
 export type BenchResult = SearchResponse | Page | ParsedDocument;
+
 export type RecordStatus =
   | "ok"
   | "error"

@@ -5,6 +5,7 @@ import { joinPath } from "./path.js";
 import type { JsonSchema } from "./types.js";
 
 export type SchemaSubset = "exa" | "tavily";
+
 type Path = readonly (string | number)[];
 
 const MAPS = new Set([
@@ -14,6 +15,7 @@ const MAPS = new Set([
   "definitions",
   "dependentSchemas",
 ]);
+
 const CHILDREN = new Set([
   "items",
   "additionalItems",
@@ -27,6 +29,7 @@ const CHILDREN = new Set([
   "unevaluatedProperties",
   "unevaluatedItems",
 ]);
+
 const LISTS = new Set(["allOf", "anyOf", "oneOf", "prefixItems"]);
 
 const refuse = (provider: SchemaSubset, path: Path, message: string): never => {
@@ -41,6 +44,7 @@ const exaSchema = (
   if (!isJsonObject(value)) {
     return;
   }
+
   if (Array.isArray(value.type)) {
     refuse(
       "exa",
@@ -48,8 +52,10 @@ const exaSchema = (
       "JSON Schema type arrays are not supported; use a single type. Fieldwork will not remove null from the caller's schema"
     );
   }
+
   for (const [key, child] of Object.entries(value)) {
     const next = [...path, key];
+
     if (MAPS.has(key) && isJsonObject(child)) {
       for (const [name, entry] of Object.entries(child)) {
         exaSchema(entry, [...next, name]);
@@ -65,11 +71,13 @@ const exaSchema = (
 };
 
 const TYPES = new Set(["object", "string", "integer", "number", "array"]);
+
 type Kind = "root" | "property" | "item";
 
 const tavilyType = (node: JsonObject, path: Path, kind: Kind): string => {
   const type =
     kind === "root" && node.type === undefined ? "object" : node.type;
+
   if (
     !isText(type) ||
     !TYPES.has(type) ||
@@ -81,6 +89,7 @@ const tavilyType = (node: JsonObject, path: Path, kind: Kind): string => {
       "must be object, string, integer, number or array (object at the root)"
     );
   }
+
   if (
     (kind === "property" || node.description !== undefined) &&
     !isText(node.description)
@@ -91,12 +100,14 @@ const tavilyType = (node: JsonObject, path: Path, kind: Kind): string => {
       "must be a string on every property"
     );
   }
+
   const allowed = new Set([
     "type",
     "description",
     ...(type === "object" ? ["properties", "required"] : []),
     ...(type === "array" ? ["items"] : []),
   ]);
+
   for (const key of Object.keys(node)) {
     if (!allowed.has(key)) {
       refuse(
@@ -106,6 +117,7 @@ const tavilyType = (node: JsonObject, path: Path, kind: Kind): string => {
       );
     }
   }
+
   return type;
 };
 
@@ -117,6 +129,7 @@ const requiredNames = (
   if (required === undefined) {
     return;
   }
+
   if (
     !Array.isArray(required) ||
     required.length === 0 ||
@@ -140,9 +153,12 @@ const tavilySchema = (
   if (!isJsonObject(value)) {
     return refuse("tavily", path, "must be a schema object");
   }
+
   const type = tavilyType(value, path, kind);
+
   if (type === "object") {
     const { properties } = value;
+
     if (!isJsonObject(properties)) {
       return refuse(
         "tavily",
@@ -150,9 +166,11 @@ const tavilySchema = (
         "must be an object for an object schema"
       );
     }
+
     for (const [key, child] of Object.entries(properties)) {
       tavilySchema(child, [...path, "properties", key], "property");
     }
+
     requiredNames(value.required, properties, path);
   } else if (type === "array") {
     tavilySchema(value.items, [...path, "items"], "item");
@@ -169,5 +187,6 @@ export const checkSchemaSubset = (
   } else {
     tavilySchema(schema, ["schema"], "root");
   }
+
   return schema;
 };

@@ -5,7 +5,9 @@ interface Props {
   size: string;
   phoneSize: string;
 }
+
 const { contours, size, phoneSize } = Astro.props;
+
 const heights = {
   exa: { phone: 1272, wide: 1090 },
   link: { phone: 1140, wide: 1000 },
@@ -14,17 +16,29 @@ const heights = {
 ---
 
 <section class="chart-hero">
-  {
-    contours && (
-      <picture>
-        <source media="(width < 48rem)" srcset={`/guides/chart-${contours}-contours-phone.svg`} width="390" height={heights[contours].phone} />
-        <img class="ground" src={`/guides/chart-${contours}-contours.svg`} alt="" width="1440" height={heights[contours].wide} />
-      </picture>
-    )
-  }
+  {contours && (
+    <picture>
+      <source
+        media="(width < 48rem)"
+        srcset={`/guides/chart-${contours}-contours-phone.svg`}
+        width="390"
+        height={heights[contours].phone}
+      />
+      <img
+        class="ground"
+        src={`/guides/chart-${contours}-contours.svg`}
+        alt=""
+        width="1440"
+        height={heights[contours].wide}
+      />
+    </picture>
+  )}
   <div class="content">
     <div class="home-wrap">
-      <h1 class="type-guide" style={`--title: ${size}; --title-phone: ${phoneSize}`}>
+      <h1
+        class="type-guide"
+        style={`--title: ${size}; --title-phone: ${phoneSize}`}
+      >
         <slot name="title" />
       </h1>
     </div>

@@ -8,6 +8,7 @@ const sheet = { data: new Uint8Array([37, 80, 68, 70]), name: "sheet.pdf" };
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -88,7 +89,9 @@ describe("reducto parse", () => {
       { body: { status: "Pending" } },
       { body: completed() }
     );
+
     const document = await web.parse(sheet, { interval: 1 });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual([
@@ -97,7 +100,9 @@ describe("reducto parse", () => {
       "GET /job/job-1",
       "GET /job/job-1",
     ]);
+
     const form = calls[0]?.body;
+
     expect(
       form instanceof FormData ? form.get("file") : undefined
     ).toMatchObject({ name: "sheet.pdf", type: "application/pdf" });
@@ -115,6 +120,7 @@ describe("reducto parse", () => {
   it("asks for citations for word boxes, and returns blocks on the file's own pages", async () => {
     const { web, calls } = client(...started, { body: completed() });
     const document = await web.parse(sheet, { wordBoxes: true });
+
     expect(calls[1]?.body).toStrictEqual({
       input: "reducto://f.pdf",
       settings: { return_citations: true },
@@ -159,18 +165,22 @@ describe("reducto parse", () => {
   it("returns blocks only when asked", async () => {
     const { web, calls } = client(...started, { body: completed() });
     const document = await web.parse(sheet, { blocks: true });
+
     expect(calls[1]?.body).toStrictEqual({ input: "reducto://f.pdf" });
     expect(document.blocks).toHaveLength(2);
   });
 
   it("fetches a large result from its URL without sending the key there", async () => {
     const url = "https://store.s3.test/result.json?X-Amz-Signature=s";
+
     const { web, calls } = client(
       ...started,
       { body: completed({ result_id: "r1", type: "url", url }) },
       { body: output }
     );
+
     const document = await web.parse(sheet);
+
     expect(calls[3]?.url.href).toBe(url);
     expect(calls[3]?.headers.authorization).toBeUndefined();
     expect(document.markdown).toBe("# Fire rating\n\npage two");
@@ -184,6 +194,7 @@ describe("reducto parse", () => {
     const { web } = client(...started, {
       body: { result: { result: { type: "full" } }, status: "Completed" },
     });
+
     await expect(web.parse(sheet)).rejects.toMatchObject({
       code: "ProviderError",
       jobId: "job-1",
@@ -197,6 +208,7 @@ describe("reducto parse", () => {
         status: "Completed",
       },
     });
+
     await expect(web.parse(sheet)).rejects.toMatchObject({
       code: "ProviderError",
       jobId: "job-1",
@@ -208,6 +220,7 @@ describe("reducto parse", () => {
     const { web } = client(...started, {
       body: { reason: "password protected", status: "Failed" },
     });
+
     await expect(web.parse(sheet)).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "job-1",
@@ -219,6 +232,7 @@ describe("reducto parse", () => {
     "fails at once, with the job id, on a missing or undocumented status: %j",
     async (reply) => {
       const { web, calls } = client(...started, { body: reply });
+
       await expect(web.parse(sheet, { interval: 1 })).rejects.toMatchObject({
         cause: reply,
         code: "ProviderError",
@@ -234,13 +248,16 @@ describe("reducto parse", () => {
       { body: { status: "Idle" } },
       { body: completed() }
     );
+
     await web.parse(sheet, { interval: 1 });
+
     expect(calls).toHaveLength(started.length + 2);
   });
 
   it("resumes a job without uploading the file again", async () => {
     const { web, calls } = client({ body: completed() });
     const document = await web.parse(sheet, { resume: "job-7" });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual(["GET /job/job-7"]);
@@ -250,6 +267,7 @@ describe("reducto parse", () => {
   it("resumes a job from its id alone", async () => {
     const { web, calls } = client({ body: completed() });
     const document = await web.parse({ resume: "job-7" });
+
     expect(
       calls.map((call) => `${call.method} ${call.url.pathname}`)
     ).toStrictEqual(["GET /job/job-7"]);
@@ -259,6 +277,7 @@ describe("reducto parse", () => {
   it("refuses a file over 100 MB before sending it", async () => {
     const { web, calls } = client();
     const big = new Blob([new Uint8Array(100 * 1024 * 1024 + 1)]);
+
     await expect(
       web.parse({ data: big, name: "big.pdf" })
     ).rejects.toMatchObject({ code: "InvalidRequest" });

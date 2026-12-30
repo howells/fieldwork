@@ -7,9 +7,11 @@ import { fakeFetch } from "../helpers.js";
 describe("Exa extraction schemas", () => {
   it("refuses nullable type arrays before sending", async () => {
     const { fetch, calls } = fakeFetch();
+
     const web = fieldwork({
       adapter: exa({ apiKey: "fake", fetch, retries: 0 }),
     });
+
     await expect(
       web.extract("https://a.test", {
         schema: {

@@ -379,14 +379,18 @@ export const undeclared = (
       undeclared(schema.items ?? {}, item, `${path}[${index}]`)
     );
   }
+
   if (!isJsonObject(value) || schema.type !== "object") {
     return [];
   }
+
   return Object.entries(value).flatMap(([key, item]) => {
     const declared = schema.properties?.[key] ?? schema.additionalProperties;
+
     if (declared === undefined || declared === false) {
       return [`${path}.${key}`];
     }
+
     return declared === true
       ? []
       : undeclared(declared, item, `${path}.${key}`);

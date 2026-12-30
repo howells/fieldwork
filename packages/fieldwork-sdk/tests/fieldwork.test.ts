@@ -27,6 +27,7 @@ describe("a Fieldwork instance", () => {
     const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
     });
+
     expect(web.provider).toBe("tavily");
     expect(web.capabilities).toStrictEqual({
       act: false,
@@ -54,12 +55,15 @@ describe("a Fieldwork instance", () => {
 
   it("refuses an unsupported capability at runtime instead of falling back", async () => {
     const { fetch, calls } = fakeFetch();
+
     const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
+
     // @ts-expect-error Tavily has no browser, so act does not exist on this instance.
     // oxlint-disable-next-line typescript/no-unsafe-call -- calling the missing method is the point of the test
     const attempt = web.act("return 1");
+
     await expect(attempt).rejects.toMatchObject({
       code: "Unsupported",
       provider: "tavily",
@@ -69,11 +73,14 @@ describe("a Fieldwork instance", () => {
 
   it("keeps a missing group inert to await and inspection, while its methods refuse", async () => {
     const { fetch, calls } = fakeFetch();
+
     const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
+
     // @ts-expect-error Tavily has no monitor, so the group does not exist on this instance.
     const group: MissingGroup = web.monitor;
+
     expect(group.then).toBeUndefined();
     expect(group[Symbol.toPrimitive]).toBeUndefined();
     await expect(Promise.resolve(group)).resolves.toBe(group);
@@ -88,8 +95,10 @@ describe("a Fieldwork instance", () => {
     const web = fieldwork({
       adapter: exa({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
     });
+
     // @ts-expect-error Exa search has no `topic`; that is a Tavily option.
     void web.search("tiles", { topic: "news" }).catch(() => null);
+
     // @ts-expect-error Exa has no crawl.
     expect(web.crawl).toBeTypeOf("function");
   });
@@ -97,7 +106,9 @@ describe("a Fieldwork instance", () => {
   it("needs an API key", () => {
     const saved = env.EXA_API_KEY;
     delete env.EXA_API_KEY;
+
     expect(() => exa()).toThrow(FieldworkError);
+
     if (saved !== undefined) {
       env.EXA_API_KEY = saved;
     }
@@ -113,9 +124,11 @@ describe("a Fieldwork instance", () => {
       { body: { detail: { error: "plan limit" } }, status: 432 },
       { body: { message: "bad key" }, status: 401 }
     );
+
     const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
     });
+
     await expect(web.search("a")).rejects.toMatchObject({
       code: "RateLimited",
       retryAfter: 3,
@@ -139,20 +152,24 @@ describe("routing by capability", () => {
         results: [{ excerpts: ["x"], title: "A", url: "https://a.test" }],
       },
     });
+
     const readFetch = fakeFetch({
       body: {
         data: { markdown: "# A", metadata: { url: "https://a.test" } },
         success: true,
       },
     });
+
     const web = fieldwork({
       adapter: router({
         read: firecrawl({ apiKey: "f", fetch: readFetch.fetch, retries: 0 }),
         search: parallel({ apiKey: "p", fetch: searchFetch.fetch, retries: 0 }),
       }),
     });
+
     const found = await web.search("a");
     const page = await web.read(nth(found.results, 0).url);
+
     expect(page.markdown).toBe("# A");
     expect(nth(searchFetch.calls, 0).url.hostname).toBe("api.parallel.ai");
     expect(nth(readFetch.calls, 0).url.hostname).toBe("api.firecrawl.dev");
@@ -180,12 +197,15 @@ describe("routing by capability", () => {
     const routes = {
       crawl: perplexity({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
     };
+
     expect(() => runtimeRouter(routes)).toThrow(/does not offer crawl/u);
+
     const web = fieldwork({
       adapter: runtimeRouter({
         read: firecrawl({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 }),
       }),
     });
+
     expect(web.providerFor("read")).toBe("firecrawl");
   });
 
@@ -195,18 +215,22 @@ describe("routing by capability", () => {
       fetch: fakeFetch().fetch,
       retries: 0,
     });
+
     // A routes object from configuration, with a key that names no capability.
     const routes = { fetch: reader, read: reader };
     const call = () => runtimeRouter(routes);
+
     expect(call).toThrow(expect.objectContaining({ code: "InvalidRequest" }));
     expect(call).toThrow(/fetch is not a capability/u);
   });
 
   it("shares one adapter across routes but refuses two of one provider", () => {
     const shared = exa({ apiKey: "k", fetch: fakeFetch().fetch, retries: 0 });
+
     const web = fieldwork({
       adapter: router({ read: shared, search: shared }),
     });
+
     expect(Object.keys(web.raw)).toStrictEqual(["exa"]);
     expect(() =>
       router({

@@ -23,6 +23,7 @@ import { fakeFetch } from "../helpers.js";
 import type { RecordedCall } from "../helpers.js";
 
 type Fetch = typeof fetch;
+
 type Factory = (fetchImpl: Fetch) => AnyAdapter;
 
 /** Every provider, built with a fake fetch and no network. */
@@ -86,9 +87,11 @@ export const webFor = (
   fetchImpl: Fetch
 ): Fieldwork<AnyAdapter> => {
   const factory = FACTORIES.get(provider);
+
   if (factory === undefined) {
     throw new Error(`unknown provider ${provider}`);
   }
+
   return fieldwork({ adapter: factory(fetchImpl) });
 };
 
@@ -98,9 +101,11 @@ export const toolNamed = (
   name: string
 ): FieldworkTool => {
   const found = tools.find((tool) => tool.name === name);
+
   if (found === undefined) {
     throw new Error(`no tool named ${name}`);
   }
+
   return found;
 };
 
@@ -222,9 +227,11 @@ const lookup = <T>(
 
 export const sample = (tool: string, field: string): JsonValue => {
   const value = lookup(SAMPLES, tool, field);
+
   if (value === undefined) {
     throw new Error(`no sample for ${tool}.${field}`);
   }
+
   return value;
 };
 
@@ -232,9 +239,11 @@ const vary = (value: JsonValue): JsonValue => {
   if (isText(value)) {
     return `${value}x`;
   }
+
   if (isList(value)) {
     return value.map((item) => vary(item));
   }
+
   if (isJsonObject(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
@@ -243,16 +252,20 @@ const vary = (value: JsonValue): JsonValue => {
       ])
     );
   }
+
   return value;
 };
 
 /** A different valid value for a required field, to show the field is sent. */
 export const alternate = (tool: string, field: string): JsonValue => {
   const given = lookup(ALTERNATES, tool, field);
+
   if (given !== undefined) {
     return given;
   }
+
   const value = sample(tool, field);
+
   return isList(value)
     ? [...value, ...value.map((item) => vary(item))]
     : vary(value);
@@ -275,10 +288,12 @@ export const baseInput = (spec: Spec, provider: string): JsonObject => {
       .filter((field) => isRequired(field, provider))
       .map((field) => [field.name, sample(spec.name, field.name)])
   );
+
   if (spec.capability === "parse") {
     values.contentBase64 = sample(spec.name, "contentBase64");
     values.name = sample(spec.name, "name");
   }
+
   return values;
 };
 
@@ -307,9 +322,11 @@ export interface Recorded {
 /** A request body as comparable text: JSON as sent, or a multipart form's parts. */
 const bodyText = async (call: RecordedCall): Promise<string> => {
   const { body } = call;
+
   if (!(body instanceof FormData)) {
     return JSON.stringify(body) ?? "";
   }
+
   const parts = await Promise.all(
     [...body.entries()].map(async ([key, part]) => [
       key,
@@ -319,6 +336,7 @@ const bodyText = async (call: RecordedCall): Promise<string> => {
         : part,
     ])
   );
+
   return JSON.stringify(parts);
 };
 
@@ -335,17 +353,21 @@ export const requestsFor = async (
   const { calls, fetch: fetchImpl } = fakeFetch(
     ...Array.from({ length: 12 }, () => ({ body: CREATED }))
   );
+
   const tool = toolsFor(webFor(provider, fetchImpl), {
     allow: [...EXCLUDED_BY_DEFAULT],
   }).find((candidate) => candidate.name === toolName);
+
   if (tool === undefined) {
     throw new Error(`${provider} has no tool ${toolName}`);
   }
+
   try {
     await tool.execute(input, { timeout: 50 });
   } catch {
     // The reply is not a real result; the requests are what is compared.
   }
+
   return await Promise.all(
     calls.map(async (call) => ({
       body: await bodyText(call),

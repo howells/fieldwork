@@ -9,11 +9,13 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -57,6 +59,7 @@ describe("perplexity research", () => {
       total_tokens: 1300,
     },
   };
+
   const wait = { interval: 1 };
 
   it("runs on an effort alone, in the background, and polls by id", async () => {
@@ -65,10 +68,12 @@ describe("perplexity research", () => {
       { body: { id: "resp_9", status: "in_progress" } },
       { body: done }
     );
+
     await web.research("Which tiles are frost resistant?", {
       effort: "high",
       ...wait,
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/v1/agent");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -89,7 +94,9 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: done }
     );
+
     await web.research("q", wait);
+
     expect(nth(calls, 0).body).toMatchObject({
       background: true,
       effort: "high",
@@ -103,8 +110,10 @@ describe("perplexity research", () => {
       { body: { id: "r2", status: "queued" } },
       { body: done }
     );
+
     await web.research("q", { effort: "ultra-preview", ...wait });
     await web.research("q", { effort: "xhigh@2026-10-29.0", ...wait });
+
     expect(nth(calls, 0).body).toMatchObject({ effort: "ultra-preview" });
     expect(nth(calls, 2).body).toMatchObject({ effort: "xhigh@2026-10-29.0" });
   });
@@ -114,7 +123,9 @@ describe("perplexity research", () => {
       { body: { id: "resp_9", status: "queued" } },
       { body: done }
     );
+
     const run = await web.research("q", wait);
+
     expect(run).toMatchObject({
       continuationId: "resp_9",
       id: "resp_9",
@@ -135,7 +146,9 @@ describe("perplexity research", () => {
       { body: { id: "resp_9", status: "queued" } },
       { body: done }
     );
+
     const run = await web.research("q", wait);
+
     expect(run.meta).toStrictEqual({
       requestId: "resp_9",
       usage: {
@@ -163,7 +176,9 @@ describe("perplexity research", () => {
         },
       }
     );
+
     const run = await web.research("SKU", { schema, ...wait });
+
     expect(run.output).toMatchObject({ sku: "TLPRSRNAQU3X8" });
     expect(nth(calls, 0).body).toMatchObject({
       response_format: {
@@ -178,6 +193,7 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: { id: "r", output: [message("not json")], status: "completed" } }
     );
+
     await expect(
       web.research("SKU", { schema, ...wait })
     ).rejects.toMatchObject({
@@ -193,6 +209,7 @@ describe("perplexity research", () => {
         { body: { id: "r", status: "queued" } },
         { body: reply }
       );
+
       await expect(web.research("SKU", wait)).rejects.toMatchObject({
         cause: reply,
         code: "ProviderError",
@@ -207,6 +224,7 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: done }
     );
+
     await web.research("q", {
       instructions: "Cite everything.",
       languagePreference: "fr",
@@ -214,6 +232,7 @@ describe("perplexity research", () => {
       models: ["openai/gpt-6-luna", "openai/gpt-6.1-terra"],
       ...wait,
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       background: true,
       input: "q",
@@ -231,11 +250,13 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: done }
     );
+
     await web.research("q", {
       maxSteps: 3,
       model: "openai/gpt-6-luna",
       ...wait,
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       max_steps: 3,
       model: "openai/gpt-6-luna",
@@ -245,6 +266,7 @@ describe("perplexity research", () => {
 
   it("refuses more than five models before sending", async () => {
     const { web, calls } = client();
+
     await expect(
       web.research("q", { models: ["a/1", "a/2", "a/3", "a/4", "a/5", "a/6"] })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -256,6 +278,7 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: done }
     );
+
     await web.research("q", {
       country: "GB",
       effort: "medium",
@@ -266,6 +289,7 @@ describe("perplexity research", () => {
       recency: "year",
       ...wait,
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       effort: "medium",
       tools: [
@@ -289,11 +313,13 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: done }
     );
+
     await web.research("q", {
       includeDomains: ["nature.com"],
       model: "openai/gpt-6-luna",
       ...wait,
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       tools: [
         {
@@ -307,6 +333,7 @@ describe("perplexity research", () => {
 
   it("refuses include and exclude domains together before sending", async () => {
     const { web, calls } = client();
+
     await expect(
       web.research("q", {
         excludeDomains: ["b.test"],
@@ -321,7 +348,9 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: done }
     );
+
     await web.research("and the grout?", { continueFrom: "resp_8", ...wait });
+
     expect(nth(calls, 0).body).toMatchObject({
       previous_response_id: "resp_8",
     });
@@ -332,7 +361,9 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: { ...done, status: "incomplete" } }
     );
+
     const run = await web.research("q", wait);
+
     expect(run.status).toBe("partial");
     expect(run.stopReason).toBe("incomplete");
     expect(run.output).toBe("Report text.");
@@ -344,6 +375,7 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: { id: "r", output: [], status: "incomplete" } }
     );
+
     await expect(web.research("q", wait)).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "r",
@@ -362,6 +394,7 @@ describe("perplexity research", () => {
         },
       }
     );
+
     await expect(web.research("q", wait)).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "r",
@@ -374,6 +407,7 @@ describe("perplexity research", () => {
       { body: { id: "r", status: "queued" } },
       { body: { id: "r", output: [message('{"sku":')], status: "incomplete" } }
     );
+
     await expect(web.research("q", { schema, ...wait })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "r",
@@ -385,6 +419,7 @@ describe("perplexity research", () => {
       { body: { id: "resp_9", status: "queued" } },
       { body: { id: "resp_9", status: "in_progress" } }
     );
+
     await expect(
       web.research("q", { interval: 5, timeout: 1 })
     ).rejects.toMatchObject({
@@ -397,6 +432,7 @@ describe("perplexity research", () => {
   it("resumes a run by id without starting another", async () => {
     const { web, calls } = client({ body: done });
     const run = await web.research("q", { resume: "resp_9", ...wait });
+
     expect(calls).toHaveLength(1);
     expect(nth(calls, 0).method).toBe("GET");
     expect(nth(calls, 0).url.pathname).toBe("/v1/agent/resp_9");
@@ -412,6 +448,7 @@ describe("perplexity research", () => {
         status: 429,
       }
     );
+
     await expect(web.research("q", wait)).rejects.toMatchObject({
       code: "RateLimited",
       jobId: "r",

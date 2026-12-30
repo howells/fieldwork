@@ -16,21 +16,26 @@ const StepIcon = ({ status }: { status: CallState["status"] }) => {
   if (status === "done") {
     return <StepDone />;
   }
+
   return status === "failed" ? <StepFailed /> : <StepRunning />;
 };
 
 const PageRows = ({ call }: { call: CallState }) => {
   const rows = pageRows(call);
+
   if (rows.length === 0) {
     return null;
   }
+
   const running = call.status === "running";
+
   return (
     <ul className="flex flex-col gap-0.5 pt-1">
       {rows.map((row) => {
         const mark = row.ok ? "✓" : "✕";
         const markTone = row.ok ? "" : "text-error";
         const note = row.note ?? (row.ok ? "Read" : "Not read");
+
         return (
           <li className="flex items-center gap-2" key={row.url}>
             <span
@@ -58,15 +63,18 @@ const costLine = (call: CallState): string => {
   if (call.status === "running") {
     return "Running";
   }
+
   const parts = [
     call.ms === undefined ? undefined : duration(call.ms),
     usageLabel(call.usage),
   ];
+
   return parts.filter((part) => part !== undefined).join(" · ");
 };
 
 const Step = ({ call, last }: { call: CallState; last: boolean }) => {
   const summary = stepSummary(call);
+
   return (
     <li
       className={`animate-rise flex gap-2.5 py-2 ${last ? "" : "border-rule border-b"}`}

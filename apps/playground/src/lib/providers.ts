@@ -4,6 +4,8 @@
 // from the adapters.
 import type { Capability } from "@howells/fieldwork-sdk";
 
+import { count } from "./format";
+
 export const PROVIDER_IDS = [
   "exa",
   "firecrawl",
@@ -58,6 +60,7 @@ export const keySource = (
   if ((browserKeys[provider.id] ?? "") !== "") {
     return "browser";
   }
+
   return provider.serverKey ? "server" : "none";
 };
 
@@ -105,4 +108,45 @@ export const CAPABILITY_PHRASES: Readonly<Record<Capability, string>> = {
   reverseImage: "find where an image appears",
   search: "search the web",
   usage: "report usage",
+};
+
+const NUMBER_WORDS = [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+];
+
+/** "Firecrawl, one of four that read many pages at once". */
+export const capabilityNote = (
+  provider: string,
+  capability: string,
+  providers: readonly ProviderInfo[]
+): string | undefined => {
+  const known = providers.find((info) => info.id === provider);
+
+  const capable = providers.filter((info) =>
+    Object.entries(info.capabilities).some(
+      ([name, has]) => name === capability && has
+    )
+  );
+
+  const phrase = Object.entries(CAPABILITY_PHRASES).find(
+    ([name]) => name === capability
+  )?.[1];
+
+  if (known === undefined || phrase === undefined) {
+    return undefined;
+  }
+
+  if (capable.length === 1) {
+    return `${known.label}, the only one here that can ${phrase}`;
+  }
+
+  return `${known.label}, one of ${NUMBER_WORDS[capable.length] ?? count(capable.length)} that ${phrase}`;
 };

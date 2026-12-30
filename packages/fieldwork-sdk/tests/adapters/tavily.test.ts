@@ -10,19 +10,24 @@ const url =
 
 const make = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   const web = fieldwork({
     adapter: tavily({ apiKey: "k", fetch, retries: 0 }),
   });
+
   return { calls, web };
 };
 
 describe("tavily config", () => {
   it("sends the key and the project id", async () => {
     const { fetch, calls } = fakeFetch({ body: { results: [] } });
+
     const web = fieldwork({
       adapter: tavily({ apiKey: "k", fetch, projectId: "proj_1", retries: 0 }),
     });
+
     await web.search("tile");
+
     expect(nth(calls, 0).headers).toMatchObject({
       authorization: "Bearer k",
       "x-project-id": "proj_1",
@@ -32,6 +37,7 @@ describe("tavily config", () => {
   it("leaves the project header out when no project is set", async () => {
     const { web, calls } = make({ body: { results: [] } });
     await web.search("tile");
+
     expect(nth(calls, 0).headers["x-project-id"]).toBeUndefined();
   });
 });
@@ -40,6 +46,7 @@ describe("tavily search", () => {
   it("sends the minimal request with usage on", async () => {
     const { web, calls } = make({ body: { results: [] } });
     await web.search("tile", { includeDomains: ["tilebar.com"], limit: 5 });
+
     expect(calls[0]).toMatchObject({
       body: {
         include_domains: ["tilebar.com"],
@@ -78,6 +85,7 @@ describe("tavily search", () => {
       searchDepth: "advanced",
       topic: "general",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       auto_parameters: true,
       chunks_per_source: 2,
@@ -117,6 +125,7 @@ describe("tavily search", () => {
       async (options) => {
         const { web, calls } = make({ body: { results: [] } });
         await web.search("tile", options);
+
         expect(nth(calls, 0).body).toMatchObject({
           include_published_date: true,
         });
@@ -124,12 +133,14 @@ describe("tavily search", () => {
     );
     const { web, calls } = make({ body: { results: [] } });
     await web.search("tile");
+
     expect(nth(calls, 0).body).not.toHaveProperty("include_published_date");
   });
 
   it("sends content: true as Markdown", async () => {
     const { web, calls } = make({ body: { results: [] } });
     await web.search("tile", { content: true });
+
     expect(nth(calls, 0).body).toMatchObject({
       include_raw_content: "markdown",
     });
@@ -143,9 +154,11 @@ describe("tavily search", () => {
       [3601, 2],
       [-1, -1],
     ];
+
     await inSequence(cases, async ([seconds, hours]) => {
       const { web, calls } = make({ body: { results: [] } });
       await web.search("tile", { maxAge: seconds });
+
       expect(nth(calls, 0).body).toMatchObject({ max_age_hours: hours });
     });
   });
@@ -173,8 +186,10 @@ describe("tavily search", () => {
       ],
       usage: { credits: 2 },
     };
+
     const { web } = make({ body });
     const response = await web.search("tile");
+
     expect(response).toStrictEqual({
       images: [
         { description: "A blue tile", url: "https://a.test/1.jpg" },
@@ -203,7 +218,9 @@ describe("tavily search", () => {
     const { web } = make({
       body: { images: ["https://a.test/1.jpg"], results: [] },
     });
+
     const response = await web.search("tile", { includeImages: true });
+
     expect(response.images).toStrictEqual([{ url: "https://a.test/1.jpg" }]);
   });
 
@@ -231,6 +248,7 @@ describe("tavily search", () => {
 
     it.each(refused)("refuses %s", async (_name, options) => {
       const { web, calls } = make();
+
       await expect(web.search("tile", options)).rejects.toMatchObject({
         code: "InvalidRequest",
       });
@@ -241,6 +259,7 @@ describe("tavily search", () => {
   it("maps an ISO code to the country name", async () => {
     const { web, calls } = make({ body: { results: [] } });
     await web.search("tile", { country: "US" });
+
     expect(nth(calls, 0).body).toMatchObject({ country: "united states" });
   });
 
@@ -250,6 +269,7 @@ describe("tavily search", () => {
       headers: { "retry-after": "5" },
       status: 432,
     });
+
     await expect(web.search("tile")).rejects.toMatchObject({
       code: "RateLimited",
       retryAfter: 5,
@@ -262,6 +282,7 @@ describe("tavily images", () => {
   it("searches with images and descriptions on", async () => {
     const { web, calls } = make({ body: { images: [], results: [] } });
     await web.images("blue tile", { safeSearch: true, topic: "general" });
+
     expect(calls[0]).toMatchObject({
       body: {
         include_image_descriptions: true,
@@ -279,6 +300,7 @@ describe("tavily images", () => {
   it("can leave descriptions off", async () => {
     const { web, calls } = make({ body: { images: [], results: [] } });
     await web.images("blue tile", { descriptions: false });
+
     expect(nth(calls, 0).body).toMatchObject({
       include_image_descriptions: false,
     });
@@ -291,7 +313,9 @@ describe("tavily images", () => {
       results: [],
       usage: { credits: 1 },
     };
+
     const { web } = make({ body });
+
     await expect(web.images("blue tile")).resolves.toStrictEqual({
       meta: { requestId: "req_2", usage: { credits: 1 } },
       raw: body,
@@ -305,6 +329,7 @@ describe("tavily read", () => {
     const { web, calls } = make({
       body: { results: [{ raw_content: "x", url }] },
     });
+
     await web.read(url, {
       chunksPerSource: 2,
       extractDepth: "advanced",
@@ -314,6 +339,7 @@ describe("tavily read", () => {
       query: "grout",
       serverTimeout: 20,
     });
+
     expect(calls[0]).toMatchObject({
       method: "POST",
       url: { pathname: "/extract" },
@@ -346,7 +372,9 @@ describe("tavily read", () => {
       ],
       usage: { credits: 1 },
     };
+
     const { web } = make({ body });
+
     await expect(web.read(url)).resolves.toStrictEqual({
       favicon: "https://a.test/f.ico",
       images: ["https://a.test/1.jpg"],
@@ -366,13 +394,16 @@ describe("tavily read", () => {
         results: [{ raw_content: "First passage [...] Second passage", url }],
       },
     });
+
     const page = await web.read(url, { query: "grout" });
+
     expect(page.excerpts).toStrictEqual(["First passage", "Second passage"]);
     expect(page.markdown).toBeUndefined();
   });
 
   it("refuses chunksPerSource without a query", async () => {
     const { web, calls } = make();
+
     await expect(web.read(url, { chunksPerSource: 2 })).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -383,6 +414,7 @@ describe("tavily read", () => {
     const { web } = make({
       body: { failed_results: [{ error: "timeout", url }], results: [] },
     });
+
     await expect(web.read(url)).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringMatching(/timeout/u),
@@ -393,6 +425,7 @@ describe("tavily read", () => {
     const { web } = make({
       body: { failed_results: [{ error: "404 Not Found", url }], results: [] },
     });
+
     await expect(web.read(url)).rejects.toMatchObject({ code: "NotFound" });
   });
 });
@@ -400,14 +433,17 @@ describe("tavily read", () => {
 describe("tavily readMany", () => {
   it("posts the URLs to extract and splits successes from failures", async () => {
     const other = "https://b.test/";
+
     const body = {
       failed_results: [{ error: "Failed to retrieve content", url: other }],
       request_id: "req_4",
       results: [{ favicon: "https://a.test/f.ico", raw_content: "# One", url }],
       usage: { credits: 1 },
     };
+
     const { web, calls } = make({ body });
     const batch = await web.readMany([url, other], { extractDepth: "basic" });
+
     expect(nth(calls, 0).body).toStrictEqual({
       extract_depth: "basic",
       include_usage: true,
@@ -432,13 +468,16 @@ describe("tavily readMany", () => {
     const { web } = make({
       body: { failed_results: [{ error: "blocked", url }], results: [] },
     });
+
     const batch = await web.readMany([url]);
+
     expect(batch.pages).toStrictEqual([]);
     expect(batch.failed).toStrictEqual([{ error: "blocked", url }]);
   });
 
   it("refuses an empty list and more than 20 URLs", async () => {
     const { web, calls } = make();
+
     await expect(web.readMany([])).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -464,6 +503,7 @@ describe("tavily map", () => {
       selectPathPatterns: ["/docs/.*"],
       serverTimeout: 60,
     });
+
     expect(calls[0]).toMatchObject({ url: { pathname: "/map" } });
     expect(nth(calls, 0).body).toStrictEqual({
       allow_external: false,
@@ -488,7 +528,9 @@ describe("tavily map", () => {
       results: ["https://docs.tavily.com/a", "https://docs.tavily.com/b"],
       usage: { credits: 1 },
     };
+
     const { web } = make({ body });
+
     await expect(web.map("https://docs.tavily.com")).resolves.toStrictEqual({
       links: [
         { url: "https://docs.tavily.com/a" },
@@ -516,6 +558,7 @@ describe("tavily crawl", () => {
       selectPathPatterns: ["/docs/.*"],
       serverTimeout: 30,
     });
+
     expect(calls[0]).toMatchObject({ url: { pathname: "/crawl" } });
     expect(nth(calls, 0).body).toStrictEqual({
       chunks_per_source: 2,
@@ -540,13 +583,16 @@ describe("tavily crawl", () => {
       raw_content: "# A",
       url: "https://docs.tavily.com/a",
     };
+
     const body = {
       base_url: "docs.tavily.com",
       request_id: "req_6",
       results: [result],
       usage: { credits: 3 },
     };
+
     const { web } = make({ body });
+
     await expect(web.crawl("https://docs.tavily.com")).resolves.toStrictEqual({
       meta: { requestId: "req_6", usage: { credits: 3 } },
       pages: [
@@ -567,12 +613,15 @@ describe("tavily crawl", () => {
         results: [{ raw_content: "One [...] Two", url: "https://a.test/" }],
       },
     });
+
     const crawl = await web.crawl("https://a.test/", { instructions: "x" });
+
     expect(nth(crawl.pages, 0).excerpts).toStrictEqual(["One", "Two"]);
   });
 
   it("refuses chunksPerSource without instructions", async () => {
     const { web, calls } = make();
+
     await expect(
       web.crawl("https://a.test/", { chunksPerSource: 2 })
     ).rejects.toMatchObject({ code: "InvalidRequest" });
@@ -583,6 +632,7 @@ describe("tavily crawl", () => {
 describe("tavily operations", () => {
   it("offers only the capabilities Tavily has", () => {
     const { web } = make();
+
     expect(
       Object.entries(web.capabilities)
         .filter(([, offered]) => offered)

@@ -108,9 +108,11 @@ const checkLimit = (provider: string, limit: number | undefined) => {
 /** Throws `InvalidRequest` unless `url` parses and is http or https, before any provider call or browser session. */
 const checkUrl = (provider: string, url: string) => {
   const parsed = URL.parse(url);
+
   if (parsed === null) {
     throw invalidRequest(provider, `cannot read ${url}: it is not a URL`);
   }
+
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw invalidRequest(
       provider,
@@ -126,6 +128,7 @@ const checkUrl = (provider: string, url: string) => {
  */
 const htmlOf = (provider: string, url: string, page: Page): string => {
   const { meta, statusCode } = page;
+
   if (statusCode !== undefined && (statusCode < 200 || statusCode > 299)) {
     throw new FieldworkError(
       statusCode === 404 || statusCode === 410 ? "NotFound" : "ProviderError",
@@ -133,7 +136,9 @@ const htmlOf = (provider: string, url: string, page: Page): string => {
       { cause: page.raw, meta, provider, status: statusCode }
     );
   }
+
   const html = page.rawHtml?.trim() ?? "";
+
   if (html === "") {
     throw new FieldworkError(
       "ProviderError",
@@ -141,6 +146,7 @@ const htmlOf = (provider: string, url: string, page: Page): string => {
       { cause: page.raw, meta, provider }
     );
   }
+
   return html;
 };
 
@@ -150,6 +156,7 @@ const CLEAR_LEAD = 1.2;
 /** Whether the read settles the ranking for "auto": its top pick is sized and clearly leads the next. */
 const hasSizedClearLeader = (images: BestImage[]) => {
   const [top, next] = images;
+
   return (
     top?.width !== undefined &&
     top.height !== undefined &&
@@ -165,20 +172,26 @@ const addOptional = (a: number | undefined, b: number | undefined) =>
 const combined = (metas: (Meta | undefined)[]): Meta | undefined => {
   const present = metas.filter((meta) => meta !== undefined);
   const [only] = present;
+
   if (present.length < 2) {
     return only;
   }
+
   const units: Record<string, number> = {};
   let credits: number | undefined;
   let costUsd: number | undefined;
+
   for (const { usage } of present) {
     credits = addOptional(credits, usage?.credits);
     costUsd = addOptional(costUsd, usage?.costUsd);
+
     for (const [name, count] of Object.entries(usage?.units ?? {})) {
       units[name] = (units[name] ?? 0) + count;
     }
   }
+
   const warnings = present.flatMap((meta) => meta.warnings ?? []);
+
   return {
     usage: {
       ...(credits !== undefined && { credits }),
@@ -222,16 +235,20 @@ const readImages = async (
 ): Promise<Read> => {
   const page = await web.read(url, { format: "raw", ...call });
   const document = createDocument(htmlOf(provider, url, page));
+
   try {
     const images = rankImages(collectImages(document, page.url));
+
     const blocked =
       images.length === 0 ? blockedBy(document, page.url) : undefined;
+
     return { images, page, ...(blocked !== undefined && { blocked }) };
   } catch (error) {
     // domino recurses through the tree for `textContent`, so a deeply nested page overflows the stack.
     if (!(error instanceof RangeError)) {
       throw error;
     }
+
     throw new FieldworkError(
       "ProviderError",
       `${provider} read ${url} but its HTML is nested too deeply to look through for images`,
@@ -249,12 +266,14 @@ export const RENDERERS: readonly string[] = ["kernel"];
  */
 const actProvider = (web: ImageRouter): string => {
   const provider = web.providerFor("act");
+
   if (provider === undefined) {
     throw new FieldworkError(
       "Unsupported",
       "this Fieldwork does not offer act"
     );
   }
+
   if (!RENDERERS.includes(provider)) {
     throw new FieldworkError(
       "Unsupported",
@@ -262,6 +281,7 @@ const actProvider = (web: ImageRouter): string => {
       { provider }
     );
   }
+
   return provider;
 };
 
@@ -316,13 +336,17 @@ const renderedImages = (
       ...(meta && { meta }),
       ...(status !== undefined && { status }),
     });
+
   let rendered: RenderedPage;
+
   try {
     rendered = parseRendered(act);
   } catch (error) {
     throw fail(`rendered ${url} but the script returned something else`, error);
   }
+
   const { status } = rendered;
+
   if (status !== undefined && (status < 200 || status > 299)) {
     throw fail(
       `rendered ${url} but the page answered ${status}`,
@@ -331,13 +355,16 @@ const renderedImages = (
       status
     );
   }
+
   const images = rankImages(rendered.candidates, rendered.measured);
+
   if (images.length === 0 && rendered.blocked !== undefined) {
     throw fail(
       `rendered ${url} but got ${rendered.blocked} instead of the page`,
       act.raw
     );
   }
+
   return images;
 };
 
@@ -379,6 +406,7 @@ const renderWithReadFallback = async (
   deadline: number | undefined
 ): Promise<BestImages> => {
   const acts: ActResult[] = [];
+
   /** Every call's usage: the read's, each act's, and `thrown`'s, an act that threw. */
   const metaOf = (thrown?: FieldworkError) =>
     combined([
@@ -387,10 +415,12 @@ const renderWithReadFallback = async (
       thrown?.meta,
       acts.length > 1 ? { warnings: [RENDERED_AGAIN] } : undefined,
     ]);
+
   const rawOf = () => ({
     ...(read && { read: read.page.raw }),
     ...(acts.length > 0 && { act: acts.map((act) => act.raw) }),
   });
+
   const fallBack = (
     stand: Read,
     renderError: FieldworkError,
@@ -406,23 +436,31 @@ const renderWithReadFallback = async (
       },
       options.limit
     );
+
   const render = async (blockOtherSitesScripts: boolean) => {
     const remaining =
       deadline === undefined ? undefined : deadline - Date.now();
+
     const timeout =
       remaining === undefined
         ? RENDER_TIMEOUT
         : Math.max(1, Math.min(RENDER_TIMEOUT, remaining));
+
     const act = await web.act(renderScript(url, { blockOtherSitesScripts }), {
       ...call,
       timeout,
     });
+
     acts.push(act);
+
     return act;
   };
+
   let act: ActResult;
+
   try {
     act = await render(false);
+
     if (
       act.error !== undefined &&
       pageFailed(act.error) &&
@@ -435,24 +473,31 @@ const renderWithReadFallback = async (
       if (canStandIn(read) && error.code !== "Aborted") {
         return fallBack(read, error, error);
       }
+
       if (read !== undefined || acts.length > 0) {
         throw withCombinedMeta(error, metaOf(error));
       }
     }
+
     throw error;
   }
+
   const meta = metaOf();
+
   if (act.error !== undefined) {
     const failure = new FieldworkError(
       "ProviderError",
       `${actor} could not render ${url}: ${act.error}`,
       { cause: act.raw, provider: actor, ...(meta && { meta }) }
     );
+
     if (canStandIn(read) && pageFailed(act.error)) {
       return fallBack(read, failure);
     }
+
     throw failure;
   }
+
   return resultOf(
     {
       images: renderedImages(actor, url, act, meta),
@@ -473,6 +518,7 @@ const callSignal = (
     signal,
     timeout === undefined ? undefined : AbortSignal.timeout(timeout),
   ].filter((item) => item !== undefined);
+
   return signals.length > 1 ? AbortSignal.any(signals) : signals[0];
 };
 
@@ -482,13 +528,16 @@ const providersFor = (
   render: "never" | "always" | "auto"
 ) => {
   const reader = render === "always" ? undefined : web.providerFor("read");
+
   if (render !== "always" && reader === undefined) {
     throw new FieldworkError(
       "Unsupported",
       "this Fieldwork does not offer read"
     );
   }
+
   const actor = render === "never" ? undefined : actProvider(web);
+
   return { actor, primary: reader ?? actor ?? "fieldwork", reader };
 };
 
@@ -522,14 +571,18 @@ export const bestImages = async <R extends ImageRouter>(
   checkLimit(primary, options.limit);
   checkUrl(primary, url);
   checkCallSettings({ retries: options.retries, timeout: options.timeout });
+
   const deadline =
     options.timeout === undefined ? undefined : Date.now() + options.timeout;
+
   const call: Call = {
     retries: options.retries,
     signal: callSignal(options.signal, options.timeout),
   };
+
   const read =
     reader === undefined ? undefined : await readImages(web, reader, url, call);
+
   if (render === "never" && read !== undefined && reader !== undefined) {
     if (read.blocked !== undefined) {
       throw new FieldworkError(
@@ -542,11 +595,14 @@ export const bestImages = async <R extends ImageRouter>(
         }
       );
     }
+
     return readResult(read, options.limit);
   }
+
   if (read !== undefined && hasSizedClearLeader(read.images)) {
     return readResult(read, options.limit);
   }
+
   return await renderWithReadFallback(
     web,
     actor ?? actProvider(web),

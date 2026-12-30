@@ -14,11 +14,13 @@ export const checkMaxCharacters = (
     z.number().check(z.int(), z.minimum(1), z.maximum(limit)),
     value
   );
+
   if (!parsed.success) {
     throw new FieldworkError(
       "InvalidRequest",
       `maxCharacters must be an integer from 1 to ${limit}`
     );
   }
+
   return parsed.data;
 };

@@ -7,6 +7,7 @@ import { fakeFetch, nth } from "../helpers.js";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -51,6 +52,7 @@ describe("firecrawl readMany", () => {
     "https://s.test/c",
     "not a url",
   ];
+
   const settings = {
     include: ["links"],
     interval: 1,
@@ -61,6 +63,7 @@ describe("firecrawl readMany", () => {
   it("starts a batch scrape job and follows it to its last page of results", async () => {
     const { web, calls } = client(...batchReplies());
     await web.readMany(urls, settings);
+
     expect(requests(calls)).toStrictEqual([
       "POST /v2/batch/scrape",
       "GET /v2/batch/scrape/b1",
@@ -80,6 +83,7 @@ describe("firecrawl readMany", () => {
   it("returns every page, the URLs that failed, and the job's credits", async () => {
     const { web } = client(...batchReplies());
     const batch = await web.readMany(urls, settings);
+
     expect(batch.pages.map((page) => page.url)).toStrictEqual([
       "https://s.test/a",
       "https://s.test/b",
@@ -113,7 +117,9 @@ describe("firecrawl readMany", () => {
       },
       { body: { errors: [] } }
     );
+
     const batch = await web.readMany([], { resume: "b8" });
+
     expect(batch.pages.map((page) => page.url)).toStrictEqual([
       "https://s.test/a",
     ]);
@@ -132,7 +138,9 @@ describe("firecrawl readMany", () => {
       },
       { body: { errors: [] } }
     );
+
     const batch = await web.readMany([], { resume: "b9" });
+
     expect(batch.pages).toHaveLength(1);
     expect(requests(calls)).toStrictEqual([
       "GET /v2/batch/scrape/b9",
@@ -142,6 +150,7 @@ describe("firecrawl readMany", () => {
 
   it("keeps the job id when the batch fails", async () => {
     const { web } = client({ body: { status: "failed" } });
+
     await expect(web.readMany([], { resume: "b10" })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "b10",
@@ -171,7 +180,9 @@ describe("firecrawl crawl", () => {
       },
       { body: { errors: [] } }
     );
+
     const crawl = await web.crawl("https://s.test", { interval: 1, limit: 2 });
+
     expect(crawl.pages.map((page) => page.url)).toStrictEqual([
       "https://s.test/a",
       "https://s.test/b",
@@ -188,6 +199,7 @@ describe("firecrawl crawl", () => {
       { body: { data: [], status: "completed" } },
       { body: { errors: [] } }
     );
+
     await web.crawl("https://s.test", {
       allowSubdomains: true,
       crawlEntireDomain: true,
@@ -200,6 +212,7 @@ describe("firecrawl crawl", () => {
       scrapeOptions: { include: ["links"], maxAge: 10, onlyMainContent: true },
       sitemap: "include",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       allowSubdomains: true,
       crawlEntireDomain: true,
@@ -237,7 +250,9 @@ describe("firecrawl crawl", () => {
         },
       }
     );
+
     const crawl = await web.crawl("https://s.test", { interval: 1 });
+
     expect(crawl).toMatchObject({
       failed: [{ error: "403", url: "https://s.test/x" }],
       id: "c3",
@@ -276,7 +291,9 @@ describe("firecrawl crawl", () => {
         },
       }
     );
+
     const crawl = await web.crawl("https://s.test", { resume: "c9" });
+
     expect(crawl.pages.map((page) => page.url)).toStrictEqual([
       "https://s.test/a",
     ]);
@@ -309,6 +326,7 @@ describe("firecrawl crawl", () => {
       { body: { id: "c4", success: true } },
       { body: { status: "cancelled" } }
     );
+
     await expect(
       web.crawl("https://s.test", { interval: 1 })
     ).rejects.toMatchObject({ code: "JobFailed", jobId: "c4" });
@@ -319,6 +337,7 @@ describe("firecrawl crawl", () => {
       { body: { id: "c6", success: true } },
       { body: { status: "paused" } }
     );
+
     await expect(
       web.crawl("https://s.test", { interval: 1 })
     ).rejects.toMatchObject({
@@ -337,6 +356,7 @@ describe("firecrawl crawl", () => {
       { body: { data: [], status: "completed" } },
       { body: { errors: [] } }
     );
+
     await expect(
       web.crawl("https://s.test", { interval: 1 })
     ).resolves.toMatchObject({ id: "c7", pages: [] });
@@ -359,7 +379,9 @@ describe("firecrawl crawl", () => {
       },
       { body: { errors: [] } }
     );
+
     const crawl = await web.crawl("https://s.test", { resume: "c8" });
+
     expect(crawl.pages).toHaveLength(2);
     expect(nth(calls, 1).url.href).toBe(
       "https://api.firecrawl.dev/v2/crawl/c8?skip=1"
@@ -371,7 +393,9 @@ describe("firecrawl crawl", () => {
       { body: { data: [], status: "completed" } },
       { body: { errors: [] } }
     );
+
     await web.crawl("https://s.test", { resume: "c5" });
+
     expect(requests(calls)).toStrictEqual([
       "GET /v2/crawl/c5",
       "GET /v2/crawl/c5/errors",

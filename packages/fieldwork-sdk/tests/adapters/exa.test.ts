@@ -11,11 +11,13 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
 const client = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({ adapter: exa({ apiKey: "k", fetch, retries: 0 }) }),
@@ -55,6 +57,7 @@ describe("exa search", () => {
       publishedBefore: "2026-02-01",
       type: "deep",
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/search");
     expect(nth(calls, 0).headers["x-api-key"]).toBe("k");
@@ -81,6 +84,7 @@ describe("exa search", () => {
       crawledAfter: "2026-01-01",
       includeText: ["x"],
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       contents: { highlights: true },
       query: "tile",
@@ -94,20 +98,25 @@ describe("exa search", () => {
       maxCharsPerResult: 500,
       summary: { query: "who makes it" },
     });
+
     expect(nth(steered.calls, 0).body).toMatchObject({
       contents: {
         highlights: { maxCharacters: 500, query: "glaze" },
         summary: { query: "who makes it" },
       },
     });
+
     const capped = client({ body: { results: [] } });
     await capped.web.search("tile", { maxCharsPerResult: 400 });
+
     expect(nth(capped.calls, 0).body).toStrictEqual({
       contents: { highlights: { maxCharacters: 400 } },
       query: "tile",
     });
+
     const plain = client({ body: { results: [] } });
     await plain.web.search("tile", { highlights: false });
+
     expect(nth(plain.calls, 0).body).toStrictEqual({ query: "tile" });
   });
 
@@ -118,6 +127,7 @@ describe("exa search", () => {
       linkLimit: 100,
       maxContentChars: 4000,
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       contents: { extras: { links: 100 }, text: { maxCharacters: 4000 } },
       query: "tile",
@@ -127,6 +137,7 @@ describe("exa search", () => {
   it("accepts a legacy type Exa still serves", async () => {
     const { web, calls } = client({ body: { results: [] } });
     await web.search("tile", { type: "fast" });
+
     expect(nth(calls, 0).body).toMatchObject({ type: "fast" });
   });
 
@@ -156,7 +167,9 @@ describe("exa search", () => {
         ],
       },
     });
+
     const response = await web.search("tile");
+
     expect(response.results).toStrictEqual([
       {
         author: "Ada",
@@ -185,10 +198,12 @@ describe("exa search", () => {
         results: [],
       },
     });
+
     const answered = await text.web.search("tile", {
       outputSchema: { description: "one sentence", type: "text" },
       systemPrompt: "Be brief",
     });
+
     expect(nth(text.calls, 0).body).toMatchObject({
       outputSchema: { description: "one sentence", type: "text" },
       systemPrompt: "Be brief",
@@ -201,17 +216,21 @@ describe("exa search", () => {
         results: [],
       },
     });
+
     const structured = await object.web.search("tile", {
       outputSchema: { properties: { sku: { type: "string" } }, type: "object" },
     });
+
     expect(structured.answer).toBe('{"sku":"T1"}');
   });
 
   it("refuses options Exa rejects, before sending anything", async () => {
     const { web, calls } = client();
+
     const refused = async (options: ExaSearchOptions, pattern: RegExp) => {
       await refusesSearch(web, options, pattern);
     };
+
     await refused({ summary: true, type: "lite" }, /lite.*summary/u);
     await refused({ maxAge: 0, type: "lite" }, /lite.*maxAge/u);
     await refused({ additionalQueries: ["x"] }, /additionalQueries/u);
@@ -236,6 +255,7 @@ describe("exa search", () => {
     await refused({ maxContentChars: 0 }, /maxContentChars/u);
     await refused({ maxCharsPerResult: 0 }, /maxCharsPerResult/u);
     await refused({ maxCharsPerResult: 1.5 }, /maxCharsPerResult/u);
+
     expect(calls).toHaveLength(0);
   });
 });
@@ -248,6 +268,7 @@ describe("exa read", () => {
         statuses: [{ id: url, source: "cached", status: "success" }],
       },
     });
+
     await web.read(url, {
       imageLimit: 0,
       linkLimit: 10,
@@ -258,6 +279,7 @@ describe("exa read", () => {
       snapshotAsOf: "2026-01-15",
       summary: { query: "what is it" },
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/contents");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -275,7 +297,9 @@ describe("exa read", () => {
     const { web, calls } = client({
       body: { results: [{ url }], statuses: [{ id: url, status: "success" }] },
     });
+
     await web.read(url, { maxAge: 90_000 });
+
     expect(nth(calls, 0).body).toStrictEqual({
       extras: { imageLinks: 100, links: 100 },
       maxAgeHours: 25,
@@ -309,7 +333,9 @@ describe("exa read", () => {
         statuses: [{ id: url, status: "success" }],
       },
     });
+
     const page = await web.read(url);
+
     expect(page).toMatchObject({
       author: "Tilebar",
       excerpts: ["3x8"],
@@ -328,6 +354,7 @@ describe("exa read", () => {
 
   it("maps a per-URL failure to an error code", async () => {
     const failing = readFailing;
+
     await expect(failing({ tag: "CRAWL_NOT_FOUND" })).rejects.toMatchObject({
       code: "NotFound",
     });
@@ -348,6 +375,7 @@ describe("exa read", () => {
 
   it("reports a response with no result at all", async () => {
     const { web } = client({ body: { results: [], statuses: [] } });
+
     await expect(web.read(url)).rejects.toMatchObject({
       code: "ProviderError",
     });
@@ -355,6 +383,7 @@ describe("exa read", () => {
 
   it("refuses zero or non-integer character caps before sending", async () => {
     const { web, calls } = client();
+
     await expect(web.read(url, { maxCharsPerResult: 0 })).rejects.toMatchObject(
       { code: "InvalidRequest", provider: "exa" }
     );
@@ -375,6 +404,7 @@ describe("exa readMany", () => {
   it("sends every URL in one /contents call", async () => {
     const { web, calls } = client({ body: { results: [], statuses: [] } });
     await web.readMany([url, second], { maxAge: 3600 });
+
     expect(calls).toHaveLength(1);
     expect(nth(calls, 0).url.pathname).toBe("/contents");
     expect(nth(calls, 0).body).toMatchObject({
@@ -399,7 +429,9 @@ describe("exa readMany", () => {
         ],
       },
     });
+
     const batch = await web.readMany([url, second]);
+
     expect(batch.pages).toHaveLength(1);
     expect(batch.pages[0]).toMatchObject({
       markdown: "body",
@@ -417,6 +449,7 @@ describe("exa readMany", () => {
 
   it("refuses an empty list and more than 100 URLs", async () => {
     const { web, calls } = client();
+
     await expect(web.readMany([])).rejects.toMatchObject({
       code: "InvalidRequest",
     });
@@ -437,11 +470,13 @@ describe("exa extract", () => {
         statuses: [{ id: url, status: "success" }],
       },
     });
+
     const result = await web.extract(url, {
       maxAge: 0,
       prompt: "the selected tile",
       schema,
     });
+
     expect(result.data).toStrictEqual({ sku: "TLPRSRNAQU3X8" });
     expect(result.meta).toStrictEqual({
       requestId: "req_4",
@@ -459,6 +494,7 @@ describe("exa extract", () => {
     const { web } = client({
       body: { results: [{ url }], statuses: [{ id: url, status: "success" }] },
     });
+
     await expect(web.extract(url, { schema })).rejects.toMatchObject({
       code: "ProviderError",
     });
@@ -468,6 +504,7 @@ describe("exa extract", () => {
 describe("exa answer", () => {
   it("fails loudly when Exa returns no answer text", async () => {
     const { web } = client({ body: { answer: "", citations: [] } });
+
     await expect(web.answer("q")).rejects.toMatchObject({
       code: "ProviderError",
     });
@@ -485,11 +522,13 @@ describe("exa answer", () => {
         requestId: "req_5",
       },
     });
+
     const result = await web.answer("What is Portmore?", {
       country: "US",
       model: "exa-pro",
       systemPrompt: "Be brief",
     });
+
     expect(nth(calls, 0).method).toBe("POST");
     expect(nth(calls, 0).url.pathname).toBe("/answer");
     expect(nth(calls, 0).body).toStrictEqual({
@@ -513,7 +552,9 @@ describe("exa answer", () => {
         citations: [{ text: "the page", title: "Portmore", url }],
       },
     });
+
     const result = await web.answer("What is Portmore?", { content: true });
+
     expect(nth(calls, 0).body).toStrictEqual({
       query: "What is Portmore?",
       text: true,
@@ -527,7 +568,9 @@ describe("exa answer", () => {
     const { web, calls } = client({
       body: { answer: { sku: "T1" }, citations: [] },
     });
+
     const result = await web.answer("SKU?", { schema });
+
     expect(nth(calls, 0).body).toMatchObject({ outputSchema: schema });
     expect(result.output).toStrictEqual({ sku: "T1" });
     expect(result.answer).toBe('{"sku":"T1"}');
@@ -537,6 +580,7 @@ describe("exa answer", () => {
 describe("exa capabilities", () => {
   it("offers only what Exa has", () => {
     const { web } = client();
+
     expect(web.capabilities).toMatchObject({
       answer: true,
       crawl: false,

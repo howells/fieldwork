@@ -39,6 +39,7 @@ export const optionalBoolean = z.optional(z.union([z.boolean(), absent]));
  */
 export const looseObject = <Shape extends z.core.$ZodShape>(shape: Shape) => {
   const object = z.looseObject(shape);
+
   return z.prefault(
     z.union([
       object,
@@ -68,6 +69,7 @@ export const arrayOf = <Item extends z.ZodMiniType>(item: Item) =>
         z.transform((entries) =>
           entries.flatMap((entry) => {
             const parsed = z.safeParse(item, entry);
+
             return parsed.success ? [parsed.data] : [];
           })
         )
@@ -261,6 +263,7 @@ export const optionalArrayOf = <Item extends z.ZodMiniType>(item: Item) =>
         z.transform((entries) =>
           entries.flatMap((entry) => {
             const parsed = z.safeParse(item, entry);
+
             return parsed.success ? [parsed.data] : [];
           })
         )

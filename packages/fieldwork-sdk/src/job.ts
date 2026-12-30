@@ -63,6 +63,7 @@ const waitFor = async <Found>(
   const deadline = Date.now() + (settings.timeout ?? 600_000);
   // Each check is one request: the call's signal carries its whole deadline.
   const request = { retries: settings.retries, signal: settings.signal };
+
   // One check, then the next only after this one's wait: checks never overlap.
   const poll = async (wait: number): Promise<Found> => {
     if (settings.signal?.aborted === true) {
@@ -72,10 +73,13 @@ const waitFor = async <Found>(
         { jobId: id, provider }
       );
     }
+
     const found = await check(id, request);
+
     if (found !== undefined) {
       return found;
     }
+
     if (Date.now() + wait > deadline) {
       throw new FieldworkError(
         "Timeout",
@@ -83,11 +87,14 @@ const waitFor = async <Found>(
         { jobId: id, provider }
       );
     }
+
     await sleep(wait, settings.signal);
+
     return await poll(
       settings.interval === undefined ? Math.min(wait * 2, LONGEST_WAIT) : wait
     );
   };
+
   return await poll(settings.interval ?? FIRST_WAIT);
 };
 
@@ -106,6 +113,7 @@ export const runJob = async <Found, Result>(
   settings: JobSettings
 ): Promise<Result> => {
   const id = settings.resume ?? (await job.start());
+
   try {
     return await job.finish(
       await waitFor(provider, id, job.check, settings),
@@ -115,6 +123,7 @@ export const runJob = async <Found, Result>(
     if (error instanceof FieldworkError) {
       throw withJob(error, id);
     }
+
     throw new FieldworkError(
       "ProviderError",
       error instanceof Error ? error.message : String(error),
@@ -176,17 +185,21 @@ export const jobState = (
   if (status === undefined && states.missingIsRunning === true) {
     return "running";
   }
+
   if (status !== undefined) {
     if (states.running.includes(status)) {
       return "running";
     }
+
     if (states.done.includes(status)) {
       return "done";
     }
+
     if (states.failed.includes(status)) {
       return "failed";
     }
   }
+
   throw new FieldworkError(
     "ProviderError",
     status === undefined
@@ -216,5 +229,6 @@ export const requireOutput = <Value>(
       { cause: original, jobId: id, provider }
     );
   }
+
   return value;
 };

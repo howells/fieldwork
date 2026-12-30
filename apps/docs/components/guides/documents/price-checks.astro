@@ -105,12 +105,25 @@ const position = ([x, y, size, nx, ny, ns]: Place) =>
 <figure class="checks">
   <div class="canvas">
     <picture aria-hidden="true">
-      <source media="(min-width: 64rem)" srcset="/guides/doc-price-checks.svg" width="1248" height="452" />
-      <img src="/guides/doc-price-checks-phone.svg" alt="" width="350" height="482" />
+      <source
+        media="(min-width: 64rem)"
+        srcset="/guides/doc-price-checks.svg"
+        width="1248"
+        height="452"
+      />
+      <img
+        src="/guides/doc-price-checks-phone.svg"
+        alt=""
+        width="350"
+        height="482"
+      />
     </picture>
     {questions.map((question, index) => (
       <p
-        class:list={["at question type-diagram font-medium", { "wide-only": index === 0 }]}
+        class:list={[
+          "at question type-diagram font-medium",
+          { "wide-only": index === 0 },
+        ]}
         style={`${question.place};--s:15;--ns:14`}
         aria-hidden="true"
       >
@@ -122,8 +135,12 @@ const position = ([x, y, size, nx, ny, ns]: Place) =>
       {cases.map((labels) => (
         <li>
           {labels.map((label) => (
-            <p class:list={["at", `type-${label.role ?? "diagram"}`, label.tone]} style={position(label.place)}>
-              <span class="sr-only">{label.term}: </span>{label.text}
+            <p
+              class:list={["at", `type-${label.role ?? "diagram"}`, label.tone]}
+              style={position(label.place)}
+            >
+              <span class="sr-only">{label.term}: </span>
+              {label.text}
             </p>
           ))}
         </li>

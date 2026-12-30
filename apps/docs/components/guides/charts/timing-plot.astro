@@ -9,6 +9,7 @@ interface Props {
   row: "firecrawl" | "exa";
   kind: "search" | "reads";
 }
+
 const { id, label, median, alt, row, kind } = Astro.props;
 const unit = kind === "search" ? "Search" : "Page";
 const count = kind === "search" ? 15 : 19;
@@ -21,8 +22,18 @@ const count = kind === "search" ? 15 : 19;
   </figcaption>
   <div class="stage">
     <picture>
-      <source media="(width < 48rem)" srcset={`/guides/chart-${id}-phone.svg`} width="390" height="170" />
-      <img src="/guides/chart-timings.svg" alt={alt} width="1440" height="1090" />
+      <source
+        media="(width < 48rem)"
+        srcset={`/guides/chart-${id}-phone.svg`}
+        width="390"
+        height="170"
+      />
+      <img
+        src="/guides/chart-timings.svg"
+        alt={alt}
+        width="1440"
+        height="1090"
+      />
     </picture>
     <span class="tick five type-diagram">5 s</span>
     <span class="tick half type-diagram">2.5 s</span>
@@ -30,7 +41,9 @@ const count = kind === "search" ? 15 : 19;
   </div>
   <p class="axis type-note">
     <span>{unit} 1</span>
-    <span>{unit} {count}</span>
+    <span>
+      {unit} {count}
+    </span>
   </p>
 </figure>
 

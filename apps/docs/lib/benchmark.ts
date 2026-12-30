@@ -4,48 +4,67 @@ import cases from "../data/benchmark.json";
 import { PROVIDERS } from "./capabilities";
 
 export type BenchmarkCase = (typeof cases)[number];
+
 export type Result = BenchmarkCase["results"][number];
 
 export const caseById = (id: string) => {
   const item = cases.find((entry) => entry.id === id);
+
   if (!item) {
     throw new Error(`Missing benchmark case ${id}`);
   }
+
   return item;
 };
 
 export const label = (name: string) => {
   const provider = PROVIDERS.find((row) => row.name === name);
+
   if (!provider) {
     throw new Error(`Unknown benchmark provider ${name}`);
   }
+
   return provider.label;
 };
+
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
+
 export const dollars = (usd: number | null) =>
   usd === null ? "—" : `$${usd.toFixed(3)}`;
+
 export const attempted = (row: Result) => row.ms !== null;
 export const passed = (row: Result) => row.passed;
+
 export const resultFor = (item: BenchmarkCase, name: string) => {
   const result = item.results.find((row) => row.provider === name);
+
   if (!result) {
     throw new Error(`Missing result for ${item.id} and ${name}`);
   }
+
   return result;
 };
 
 const summarize = (items: BenchmarkCase[], name: string) => {
-  const rows = items.map((item) => resultFor(item, name)).filter(attempted);
+  const rows = items.flatMap((item) => {
+    const result = resultFor(item, name);
+
+    return attempted(result) ? [result] : [];
+  });
+
   const times = rows
     .flatMap((row) => (row.ms === null ? [] : [row.ms]))
     .toSorted((a, b) => a - b);
+
   // Same nearest-rank median as the frozen scorer, including failed calls.
   const median = times[Math.ceil(times.length / 2) - 1];
   const costs = rows.flatMap((row) => (row.usd === null ? [] : [row.usd]));
   const checks = rows.flatMap((row) => row.checks);
+
   const boxes = items.flatMap((item) =>
     item.boxCount ? resultFor(item, name).checks.slice(-item.boxCount) : []
   );
+
   return {
     blocks: rows.filter((row) => row.status === "blocked").length,
     boxCount: boxes.length,
@@ -86,18 +105,23 @@ export const tasks = [
   const shared = items.filter((item) => !item.filtered && !item.excluded);
   const filtered = items.filter((item) => item.filtered);
   const providers = shared[0]?.results.map((row) => row.provider);
+
   if (!providers) {
     throw new Error(`No cases for ${task.id}`);
   }
+
   const scores = providers
     .map((name) => {
       const row = summarize(shared, name);
+
       if (row.median === undefined) {
         throw new Error(`No recorded timings for ${name} in ${task.id}`);
       }
+
       return { ...row, median: row.median };
     })
     .toSorted((a, b) => b.complete - a.complete || a.median - b.median);
+
   return {
     ...task,
     checks: shared.reduce((count, item) => count + item.checks.length, 0),
@@ -108,4 +132,5 @@ export const tasks = [
     shared,
   };
 });
+
 export type Task = (typeof tasks)[number];

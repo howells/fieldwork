@@ -311,6 +311,7 @@ export const parseRendered = (act: ActResult): RenderedPage => {
     Rendered,
     act.result
   );
+
   return {
     ...(blocked !== null && blocked !== undefined && { blocked }),
     candidates,

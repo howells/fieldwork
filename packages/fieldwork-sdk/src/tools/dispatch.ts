@@ -50,9 +50,11 @@ export const operationFor = (
   spec: Spec
 ): Operation | undefined => {
   const entry = web[spec.capability];
+
   if (spec.method === undefined) {
     return isOperation(entry) ? entry : undefined;
   }
+
   return isGroup(entry) ? entry[spec.method] : undefined;
 };
 
@@ -72,15 +74,18 @@ const documentFrom = (
   refuseTogether(provider, values, "url", "contentBase64");
   refuseTogether(provider, values, "url", "name");
   const { contentBase64: content, name, url } = values;
+
   if (isText(url)) {
     return { url };
   }
+
   if (!isText(name) || !isText(content)) {
     throw new FieldworkError(
       "InvalidRequest",
       "parse_document needs name and contentBase64, or a public url with llamaparse or reducto"
     );
   }
+
   if (content.length % 4 !== 0 || !BASE64.test(content)) {
     throw new FieldworkError(
       "InvalidRequest",
@@ -89,6 +94,7 @@ const documentFrom = (
       }`
     );
   }
+
   return {
     data: new Uint8Array(Buffer.from(content, "base64")),
     name,
@@ -113,9 +119,12 @@ export const argumentsFor = (
     ),
     ...call,
   };
+
   const positional = spec.positional.map((name) => values[name]);
+
   if (spec.capability === "parse") {
     return [documentFrom(provider, values), options];
   }
+
   return [...positional, options];
 };

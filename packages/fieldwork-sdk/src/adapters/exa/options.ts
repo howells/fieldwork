@@ -269,20 +269,6 @@ export interface ExaMonitorEventsOptions extends CallOptions {
   limit?: number;
 }
 
-/** The `monitor` group: create, get, list, delete and events. `list` reads every page. */
-// A type alias, not an interface: an adapter's operation group must be assignable to a string-keyed record.
-// oxlint-disable-next-line typescript/consistent-type-definitions -- an interface has no implicit index signature
-export type ExaMonitor = {
-  create: (options: ExaMonitorCreateOptions) => Promise<MonitorInfo>;
-  get: (id: string, options?: CallOptions) => Promise<MonitorInfo>;
-  list: (options?: CallOptions) => Promise<MonitorInfo[]>;
-  delete: (id: string, options?: CallOptions) => Promise<void>;
-  events: (
-    id: string,
-    options?: ExaMonitorEventsOptions
-  ) => Promise<MonitorEvents>;
-};
-
 /**
  * What Exa can do: search, read, readMany, extract, answer, research and
  * monitor. `research` is an asynchronous job and accepts `resume`.
@@ -309,5 +295,18 @@ export interface ExaOperations {
     question: string,
     options?: ExaResearchOptions<T>
   ) => Promise<Research<T>>;
-  monitor: ExaMonitor;
+  monitor: {
+    create: (options: ExaMonitorCreateOptions) => Promise<MonitorInfo>;
+    get: (id: string, options?: CallOptions) => Promise<MonitorInfo>;
+    /** Reads every page of monitors. */
+    list: (options?: CallOptions) => Promise<MonitorInfo[]>;
+    delete: (id: string, options?: CallOptions) => Promise<void>;
+    events: (
+      id: string,
+      options?: ExaMonitorEventsOptions
+    ) => Promise<MonitorEvents>;
+  };
 }
+
+/** The group of operations exposed by Exa's monitor API. */
+export type ExaMonitor = ExaOperations["monitor"];

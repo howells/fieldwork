@@ -18,6 +18,7 @@ describe("gateway configuration and advertised options", () => {
     const catalog = gatewayCatalog(clients, { search: "exa" }, {}, 45_000);
     const search = catalog.tools.find((tool) => tool.name === "search_web");
     const { oneOf } = z.parse(Branches, search?.inputSchema);
+
     const exa = oneOf.find(
       (branch) =>
         z.safeParse(
@@ -25,6 +26,7 @@ describe("gateway configuration and advertised options", () => {
           branch.properties.provider
         ).success
     );
+
     const firecrawl = oneOf.find(
       (branch) =>
         z.safeParse(
@@ -32,6 +34,7 @@ describe("gateway configuration and advertised options", () => {
           branch.properties.provider
         ).success
     );
+
     expect(exa?.properties).toMatchObject({
       maxAge: expect.any(Object),
       maxCharsPerResult: expect.any(Object),
@@ -46,6 +49,7 @@ describe("gateway configuration and advertised options", () => {
     const { clients } = fixture();
     const catalog = gatewayCatalog(clients, { search: "exa" }, {}, 45_000);
     const search = catalog.tools.find((tool) => tool.name === "search_web");
+
     expect(search?.description).toContain("Choose provider by query style:");
     expect(search?.description).toContain("exa for neural/semantic");
     expect(search?.description).toContain("firecrawl for web search");
@@ -54,21 +58,27 @@ describe("gateway configuration and advertised options", () => {
 
   it("serves search_by_image from SerpApi alone, as its default", () => {
     const { clients } = fixture();
+
     const serp = fieldwork({
       adapter: serpapi({ apiKey: "test-serpapi-key", retries: 0 }),
     });
+
     const catalog = gatewayCatalog(
       [...clients, serp],
       { reverseImage: "serpapi" },
       {},
       45_000
     );
+
     const tool = catalog.tools.find(
       (entry) => entry.name === "search_by_image"
     );
+
     expect(tool?.providers).toStrictEqual(["serpapi"]);
     expect(tool?.defaultProvider).toBe("serpapi");
+
     const { oneOf } = z.parse(Branches, tool?.inputSchema);
+
     expect(oneOf[0]?.properties).toHaveProperty("imageUrl");
     expect(oneOf[0]?.properties).toHaveProperty("match");
     expect(oneOf[0]?.properties).not.toHaveProperty("limit");
@@ -78,14 +88,17 @@ describe("gateway configuration and advertised options", () => {
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new Error("No network in this test"));
+
     try {
       const handle = gatewayFromEnvironment({
         EXA_API_KEY: "test-exa-key",
         FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
       });
+
       const response = await handle(
         request("/api/v1/tools/read_page", { url: "https://example.test/page" })
       );
+
       expect(response.status).toBe(400);
       await expect(response.json()).resolves.toMatchObject({
         error: { code: "Unsupported" },
@@ -98,6 +111,7 @@ describe("gateway configuration and advertised options", () => {
 
   it("rejects duplicate agent identities or credentials", () => {
     const { clients } = fixture();
+
     expect(() =>
       createFieldworkGateway({
         agents: [
@@ -113,6 +127,7 @@ describe("gateway configuration and advertised options", () => {
   it("fails closed when no gateway access keys are configured", async () => {
     const handle = gatewayFromEnvironment({ EXA_API_KEY: "test-exa-key" });
     const response = await handle(request("/api/v1/tools"));
+
     expect(response.status).toBe(401);
   });
 });

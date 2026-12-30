@@ -71,6 +71,7 @@ const Image = z.union([
     }),
     z.transform((image): ProductImage | undefined => {
       const url = image.url ?? image.src;
+
       return url === undefined ? undefined : compact({ alt: image.alt, url });
     })
   ),
@@ -396,24 +397,45 @@ export const UsageResponse = looseObject({
 });
 
 export type PageDataBlock = z.output<typeof PageData>;
+
 export type VariantBlock = z.output<typeof Variant>;
+
 export type PriceBlock = z.output<typeof Price>;
+
 export type ScrapeBody = z.output<typeof ScrapeResponse>;
+
 export type SearchBody = z.output<typeof SearchResponse>;
+
 export type WebItemBlock = z.output<typeof WebItem>;
+
 export type PaperBlock = z.output<typeof Paper>;
+
 export type ImageItemBlock = z.output<typeof ImageItem>;
+
 export type MonitorBlock = z.output<typeof MonitorEntry>;
+
 export type CheckBlock = z.output<typeof ChecksResponse>["data"][number];
+
 export type ParseBody = z.output<typeof ParseResponse>;
+
 export type ParsePageBlock = z.output<typeof ParsePage>;
+
 export type AgentRunBlock = z.output<typeof AgentRun>;
+
 export type SessionBlock = z.output<typeof Session>;
+
 export type ExecutionBlock = z.output<typeof Execution>;
+
 export type ClosedBlock = z.output<typeof Closed>;
+
 export type BatchBlock = z.output<typeof Batch>;
+
 export type BatchErrorsBlock = z.output<typeof BatchErrors>;
+
 export type PageEntryBlock = z.output<typeof PageEntry>;
+
 export type RunStartBlock = z.output<typeof RunStart>;
+
 export type UsageBody = z.output<typeof UsageResponse>;
+
 export type MapBody = z.output<typeof MapResponse>;

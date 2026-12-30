@@ -147,6 +147,7 @@ export const collectImages = (
 
   let base = baseUrl;
   const baseHref = document.querySelector("base[href]")?.getAttribute("href");
+
   if (baseHref !== null && baseHref !== undefined) {
     try {
       base = new URL(baseHref, baseUrl).href;
@@ -157,11 +158,14 @@ export const collectImages = (
 
   const absolute = (value: string | null | undefined): string | undefined => {
     const trimmed = value?.trim();
+
     if (trimmed === undefined || trimmed === "") {
       return undefined;
     }
+
     try {
       const url = new URL(trimmed, base);
+
       return url.protocol === "http:" || url.protocol === "https:"
         ? url.href
         : undefined;
@@ -174,9 +178,11 @@ export const collectImages = (
     absolute,
     add: (value, source, element, width, height, context) => {
       const url = absolute(value);
+
       if (url === undefined) {
         return;
       }
+
       candidates.push({
         element,
         source,
@@ -188,13 +194,16 @@ export const collectImages = (
     },
     next: () => {
       elements += 1;
+
       return elements;
     },
     placed: (node, from) => {
       const context = contextOf(node, from);
+
       if (probe !== undefined) {
         context.layout = probe(node);
       }
+
       return context;
     },
   };
@@ -204,6 +213,7 @@ export const collectImages = (
   collectImgs(document, sink);
   collectNoscript(document, sink);
   collectBackgrounds(document, sink);
+
   return candidates;
 };
 

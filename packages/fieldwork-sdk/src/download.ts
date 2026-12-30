@@ -14,9 +14,11 @@ export const MIB = 1024 * 1024;
  */
 export const checkFileUrl = (provider: string, url: string): void => {
   const parsed = URL.parse(url);
+
   if (parsed === null) {
     throw invalidRequest(provider, `cannot download ${url}: it is not a URL`);
   }
+
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw invalidRequest(
       provider,
@@ -38,18 +40,21 @@ export const byteLimit = (
   if (maxBytes === undefined) {
     return ceiling;
   }
+
   if (!Number.isInteger(maxBytes) || maxBytes < 1) {
     throw invalidRequest(
       provider,
       `needs maxBytes as a positive whole number, got ${maxBytes}`
     );
   }
+
   if (maxBytes > ceiling) {
     throw invalidRequest(
       provider,
       `downloads at most ${ceiling} bytes; maxBytes ${maxBytes} is larger`
     );
   }
+
   return maxBytes;
 };
 
@@ -103,9 +108,11 @@ export const header = (
 /** Throws `NotFound` for a 404 or 410 and `ProviderError` for any other status that is not 2xx. */
 const checkStatus = (provider: string, fetched: Fetched): void => {
   const { meta, requested, statusCode } = fetched;
+
   if (statusCode === undefined) {
     return;
   }
+
   if (GONE.has(statusCode)) {
     throw new FieldworkError(
       "NotFound",
@@ -113,6 +120,7 @@ const checkStatus = (provider: string, fetched: Fetched): void => {
       { meta, provider, status: statusCode }
     );
   }
+
   if (statusCode < 200 || statusCode > 299) {
     throw new FieldworkError(
       "ProviderError",
@@ -136,6 +144,7 @@ export const presentFile = (
   const { meta, requested, statusCode } = fetched;
   checkStatus(provider, fetched);
   const { contentType } = fetched;
+
   if (contentType === undefined || contentType === "") {
     throw new FieldworkError(
       "ProviderError",
@@ -143,7 +152,9 @@ export const presentFile = (
       { cause: fetched.raw, meta, provider }
     );
   }
+
   const mediaType = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+
   if (PAGE_TYPES.has(mediaType)) {
     throw new FieldworkError(
       "NotAFile",
@@ -151,13 +162,16 @@ export const presentFile = (
       { meta, provider }
     );
   }
+
   const bytes =
     "base64" in fetched.body
       ? new Uint8Array(Buffer.from(fetched.body.base64, "base64"))
       : new TextEncoder().encode(fetched.body.utf8);
+
   if (bytes.byteLength > limit) {
     throw tooLarge(provider, requested, bytes.byteLength, limit, meta);
   }
+
   return {
     bytes,
     contentType,

@@ -10,11 +10,13 @@ const schema = {
   required: ["sku"],
   type: "object",
 };
+
 const url =
   "https://www.tilebar.com/product/portmore-aqua-3x8-glazed-ceramic-tile.html";
 
 const connect = (...replies: Parameters<typeof fakeFetch>) => {
   const { fetch, calls } = fakeFetch(...replies);
+
   return {
     calls,
     web: fieldwork({
@@ -93,6 +95,7 @@ describe("parallel answer", () => {
       instructions: "Be brief.",
       metadata: { case: "1" },
     });
+
     expect(nth(calls, 0).url.pathname).toBe("/v1/responses");
     expect(nth(calls, 0).body).toStrictEqual({
       input: "What is Portmore?",
@@ -110,6 +113,7 @@ describe("parallel answer", () => {
   it("returns the answer, its citations, a continuation id and meta", async () => {
     const { web } = connect({ body: response });
     const answer = await web.answer("What is Portmore?");
+
     expect(answer).toMatchObject({
       answer: "Portmore is glazed ceramic.",
       citations: [{ title: "Portmore", url }],
@@ -142,8 +146,10 @@ describe("parallel answer", () => {
         },
       ],
     };
+
     const { web, calls } = connect({ body: structured });
     const answer = await web.answer("SKU?", { schema });
+
     expect(nth(calls, 0).body).toMatchObject({
       text: { format: { name: "answer", schema, type: "json_schema" } },
     });
@@ -159,7 +165,9 @@ describe("parallel answer", () => {
         status: "incomplete",
       },
     });
+
     const answer = await web.answer("q");
+
     expect(answer.meta?.warnings).toStrictEqual([
       "the answer is incomplete: max_output_tokens",
     ]);
@@ -174,6 +182,7 @@ describe("parallel answer", () => {
         status: "failed",
       },
     });
+
     await expect(web.answer("q")).rejects.toMatchObject({
       code: "ProviderError",
       message: expect.stringContaining("upstream broke"),
@@ -182,6 +191,7 @@ describe("parallel answer", () => {
 
   it("refuses both domain lists, which Parallel does not combine", async () => {
     const { web, calls } = connect();
+
     await expect(
       web.answer("q", {
         excludeDomains: ["b.test"],
@@ -216,6 +226,7 @@ describe("parallel research", () => {
         },
       }
     );
+
     const result = await web.research<string>("What colorway?", {
       continueFrom: "trun_0_int",
       country: "GB",
@@ -224,6 +235,7 @@ describe("parallel research", () => {
       metadata: { case: "1" },
       publishedAfter: "2026-01-01",
     });
+
     expect(nth(calls, 0).body).toStrictEqual({
       advanced_settings: { location: "GB" },
       input: "What colorway?",
@@ -260,11 +272,13 @@ describe("parallel research", () => {
         },
       }
     );
+
     const result = await web.research("SKU?", {
       interval: 1,
       processor: "pro-fast",
       schema,
     });
+
     expect(nth(calls, 0).body).toMatchObject({
       processor: "pro-fast",
       task_spec: { output_schema: { json_schema: schema, type: "json" } },
@@ -285,9 +299,11 @@ describe("parallel research", () => {
         },
       }
     );
+
     const result = await web.research<string>("What colorway?", {
       interval: 1,
     });
+
     expect(result.output).toBe("Blue");
     expect(calls.map((call) => call.method)).toStrictEqual([
       "POST",
@@ -308,7 +324,9 @@ describe("parallel research", () => {
         }),
       }
     );
+
     const attempt = web.research("q", { interval: 1 });
+
     await expect(attempt).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "trun_1",
@@ -329,6 +347,7 @@ describe("parallel research", () => {
       { body: { error: { message: "Run failed or not found" } }, status: 404 },
       { body: run("failed", { error: { message: "crashed", ref_id: "e" } }) }
     );
+
     await expect(web.research("q", { interval: 1 })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "trun_1",
@@ -341,6 +360,7 @@ describe("parallel research", () => {
       { body: run("queued") },
       { body: run("action_required") }
     );
+
     await expect(web.research("q", { interval: 1 })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "trun_1",
@@ -354,6 +374,7 @@ describe("parallel research", () => {
       { body: run("queued") },
       { body: run("cancelled") }
     );
+
     await expect(web.research("q", { interval: 1 })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "trun_1",
@@ -367,6 +388,7 @@ describe("parallel research", () => {
       { body: run("completed") },
       { body: { output: { basis: [], type: "text" }, run: run("completed") } }
     );
+
     await expect(web.research("q", { interval: 1 })).rejects.toMatchObject({
       code: "JobFailed",
       jobId: "trun_1",
@@ -377,6 +399,7 @@ describe("parallel research", () => {
     "fails at once on a missing or undocumented run status: %j",
     async (reply) => {
       const { web, calls } = connect({ body: run("queued") }, { body: reply });
+
       await expect(web.research("q", { interval: 1 })).rejects.toMatchObject({
         cause: reply,
         code: "ProviderError",
@@ -396,10 +419,12 @@ describe("parallel research", () => {
         },
       }
     );
+
     const result = await web.research<string>("What colorway?", {
       interval: 1,
       resume: "trun_1",
     });
+
     expect(calls.map((call) => call.method)).toStrictEqual(["GET", "GET"]);
     expect(result.id).toBe("trun_1");
   });
@@ -409,6 +434,7 @@ describe("parallel research", () => {
       { body: run("queued") },
       { body: { error: "server broke" }, status: 500 }
     );
+
     await expect(web.research("q", { interval: 1 })).rejects.toMatchObject({
       jobId: "trun_1",
       retryable: false,

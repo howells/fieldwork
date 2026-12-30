@@ -42,12 +42,15 @@ describe("assertion primitives", () => {
     expect(hasBotWall({ ...pageResult("Forbidden"), statusCode: 403 })).toBe(
       true
     );
+
     const result = searchResult();
+
     const results = [
       ...result.results,
       ...result.results,
       { title: "sixth", url: "https://reddit.com" },
     ];
+
     expect(
       evaluateAssertion(
         { hosts: ["reddit.com"], type: "noHostsIn" },
@@ -68,7 +71,9 @@ describe("assertion primitives", () => {
       text: "table",
       type: "table",
     };
+
     const result = { ...parseResult("table"), blocks: [block] };
+
     expect(tableRowPair(result, ["St. Moritz", "11:58"])).toBe(true);
     expect(tableRowPair(result, ["St. Moritz", "14:14"])).toBe(false);
     expect(
@@ -84,10 +89,12 @@ describe("assertion primitives", () => {
       text: "HIDDEN_LAYER_TOKEN_42",
       type: "hiddenTextExcluded",
     };
+
     const clean = {
       ...parseResult("Visible facts"),
       raw: { metadata: "HIDDEN_LAYER_TOKEN_42" },
     };
+
     expect(evaluateAssertion(assertion, clean).passed).toBe(true);
     expect(
       evaluateAssertion(assertion, {
@@ -148,21 +155,27 @@ describe("normalized geometry", () => {
         text: "CAT-03 1954",
         type: "table",
       };
+
       if (kind === "block") {
         block.box = placed;
       }
+
       if (kind === "word") {
         block.words = [{ box: placed, text: "1954" }];
       }
+
       if (kind === "line") {
         block.lines = [{ box: placed, text: "1954" }];
       }
+
       if (kind === "cell") {
         block.cells = [{ box: placed, column: 0, row: 0, text: "1954" }];
       }
+
       if (kind === "fragment") {
         block.cells = [{ boxes: [placed], column: 0, row: 0, text: "1954" }];
       }
+
       if (kind === "cell-line") {
         block.cells = [
           {
@@ -173,7 +186,9 @@ describe("normalized geometry", () => {
           },
         ];
       }
+
       const result = { ...parseResult("CAT-03 1954"), blocks: [block] };
+
       expect(bestBoxIoU(result, 2, box, "1954")).toBe(1);
       expect(bestBoxIoU(result, 1, box, "1954")).toBe(0);
       expect(bestBoxIoU(result, 2, box, "missing")).toBe(0);
@@ -200,6 +215,7 @@ const simple: BenchCase = {
   suite: "read",
   url: "https://example.com",
 };
+
 const summary = () =>
   scoreRecords(
     [
@@ -241,6 +257,7 @@ const summary = () =>
 describe("metrics and report", () => {
   it("marks non-dominated providers and computes latency, polls, passes and reported cost", () => {
     const scored = summary();
+
     expect(
       scored.providers.find((row) => row.provider === "exa")
     ).toMatchObject({
@@ -265,6 +282,7 @@ describe("metrics and report", () => {
 
   it("counts failed attempts and blocked pages while excluding skipped pairs", () => {
     const scored = summary();
+
     expect(
       scored.providers.find((row) => row.provider === "kernel")
     ).toMatchObject({
@@ -289,6 +307,7 @@ describe("metrics and report", () => {
 
   it("renders a Markdown scorecard with failure details", () => {
     const markdown = renderMarkdown(summary());
+
     expect(markdown).toContain("Fieldwork scorecard");
     expect(markdown).toContain("Suite and archetype");
     expect(markdown).toContain("USD / pass");
@@ -304,6 +323,7 @@ describe("metrics and report", () => {
 
   it("rejects duplicates and unknown or mismatched case metadata", () => {
     const testCase = requireCase(CASES, "s-nav-01");
+
     expect(() => scoreRecords([record(testCase), record(testCase)])).toThrow(
       "Duplicate"
     );
