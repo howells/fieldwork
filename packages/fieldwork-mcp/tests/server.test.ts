@@ -144,7 +144,7 @@ describe("the Fieldwork MCP server", () => {
       name: "read_page",
     });
 
-    expect(result.isError).toBeFalsy();
+    expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toStrictEqual({
       markdown: "# Portmore",
       title: "Portmore",
@@ -166,7 +166,7 @@ describe("the Fieldwork MCP server", () => {
       name: "list_monitors",
     });
 
-    expect(listed.isError).toBeFalsy();
+    expect(listed.isError).toBeUndefined();
     expect(listed.structuredContent).toMatchObject({
       monitors: [{ id: "mon_1", status: "active" }],
     });

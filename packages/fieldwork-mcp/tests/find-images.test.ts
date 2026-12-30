@@ -108,7 +108,7 @@ describe("find_images", () => {
         name: "find_images",
       });
 
-      expect(result.isError).toBeFalsy();
+      expect(result.isError).toBeUndefined();
       expect(result.structuredContent).toMatchObject({
         images: [IMAGE],
         rendered: false,
