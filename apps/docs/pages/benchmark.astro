@@ -82,6 +82,20 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
 <script>
   import { bindAll } from "../lib/bind";
 
+  const showCase = (overview: HTMLElement, detail: HTMLElement) => {
+    const heading = overview.querySelector("h1");
+    const title = detail.querySelector("[data-case-title]");
+    if (!heading || !title) {
+      throw new Error("Missing benchmark title");
+    }
+    heading.textContent = title.textContent;
+    heading.className = title.className;
+    title.replaceWith(heading);
+    overview.hidden = true;
+    detail.hidden = false;
+    document.title = `${heading.textContent} · Benchmark · Fieldwork`;
+  };
+
   bindAll("[data-benchmark]", root => {
     const params=new URLSearchParams(location.search);
     const detail=[...root.querySelectorAll<HTMLElement>("[data-case]")].find(el=>el.dataset.case===params.get("case"));
@@ -89,16 +103,9 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
     const selected=suites.find(el=>el.dataset.suite===params.get("task"))??suites[0];
     const overview=root.querySelector<HTMLElement>("[data-overview]");
     if (!overview || !selected) {throw new Error("Missing benchmark overview");}
-    overview.hidden=Boolean(detail);
     if (detail) {
-      const heading = overview.querySelector("h1");
-      const title = detail.querySelector("[data-case-title]");
-      if (!heading || !title) {throw new Error("Missing benchmark title");}
-      heading.textContent = title.textContent;
-      heading.className = title.className;
-      title.replaceWith(heading);
-      detail.hidden = false;
-      document.title = `${heading.textContent} · Benchmark · Fieldwork`;
+      showCase(overview, detail);
+      return;
     }
     for(const suite of suites) {suite.hidden=suite!==selected;}
     for(const link of root.querySelectorAll<HTMLElement>("[data-task]")){
@@ -112,7 +119,7 @@ const lead = "Compare results, timings and reported costs for 46 web searches, p
       });
     }
     const target = [...selected.querySelectorAll<HTMLElement>("[data-case-link]")].find(link=>link.id===location.hash.slice(1));
-    if (!detail && target) {
+    if (target) {
       if (!target.getClientRects().length) {
         target.closest("section")?.querySelector<HTMLButtonElement>("[data-more]")?.click();
       }
