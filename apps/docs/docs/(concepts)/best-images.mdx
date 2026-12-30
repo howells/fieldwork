@@ -5,6 +5,8 @@ description: Find a page's main images, best first, each resolved to its largest
 
 `@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known original URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself.
 
+If you already have an image and want to find the pages that use it, try [reverse image search](/guides/reverse-image-search) or [Google Lens](/guides/google-lens-api).
+
 The instance needs a `read` that returns raw HTML with `format: "raw"` (Kernel or Browserbase) and an `act` that runs the Playwright render script (Kernel). Kernel has both on its own:
 
 ```ts

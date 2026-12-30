@@ -1,0 +1,168 @@
+---
+// Best-box overlap per printed text, as a percentage. `y` and `narrowY` place
+// each row's label on the 1248×584 and 350×626 drawings.
+const rows = [
+  {
+    narrowY: 66,
+    scores: [90, 86, 96],
+    source: "Coastal flora",
+    text: "Rock Samphire",
+    y: 80,
+  },
+  {
+    narrowY: 120,
+    scores: [91, 82, 99],
+    source: "Coastal flora",
+    text: "Yellow Horned-Poppy",
+    y: 128,
+  },
+  { narrowY: 220, scores: [0, 75, 77], source: "Alpine rail", text: "St. Moritz", y: 232 },
+  { narrowY: 274, scores: [0, 70, 74], source: "Alpine rail", text: "11:58", y: 280 },
+  { narrowY: 328, scores: [0, 64, 72], source: "Alpine rail", text: "14:14", y: 328 },
+  { narrowY: 382, scores: [0, 75, 89], source: "Sourdough", text: "375g", y: 376 },
+  { narrowY: 436, scores: [0, 74, 76], source: "Catalogue", text: "CAT-03", y: 424 },
+  { narrowY: 490, scores: [0, 71, 73], source: "Catalogue", text: "1954", y: 472 },
+  { narrowY: 544, scores: [0, 86, 95], source: "Catalogue", text: "Gallery C", y: 520 },
+];
+const providers = ["Firecrawl", "Reducto", "LlamaParse"];
+// Right edge of each score column on the narrow drawing.
+const columns = [218, 276, 350];
+---
+
+<figure>
+  <ul class="key type-note">
+    {providers.map((provider) => (
+      <li><img src={`/guides/doc-key-${provider.toLowerCase()}.svg`} alt="" width="18" height="18" />{provider}</li>
+    ))}
+  </ul>
+
+  <div class="sr-only">
+  <table>
+    <caption>Overlap between each parser’s best box and the printed text. 45% passes.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Text</th>
+        <th scope="col">PDF</th>
+        {providers.map((provider) => <th scope="col">{provider}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.text}</th>
+          <td>{row.source}</td>
+          {row.scores.map((score) => <td>{score}%</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="canvas" aria-hidden="true">
+    <picture>
+      <source media="(min-width: 64rem)" srcset="/guides/doc-positions.svg" width="1248" height="584" />
+      <img src="/guides/doc-positions-phone.svg" alt="" width="350" height="654" />
+    </picture>
+    <img class="narrow narrow-key" src="/guides/doc-positions-key-phone.svg" alt="" width="350" height="14" />
+    {providers.map((provider, index) => (
+      <p class:list={["narrow end type-diagram", { "text-map-blue": index === 2 }]} style={`--nx:${columns[index]};--ny:17;--ns:12`}>{provider}</p>
+    ))}
+
+    <p class="at type-diagram font-medium" style="--x:0;--y:40;--nx:0;--ny:40">Headings</p>
+    <p class="at type-diagram font-medium" style="--x:0;--y:192;--nx:0;--ny:194">Table cells</p>
+    {rows.map((row) => (
+      <>
+      <p class="at type-diagram" style={`--x:0;--y:${row.y};--nx:0;--ny:${row.narrowY};--s:16`}>{row.text}</p>
+      <p class="wide type-diagram text-graphite" style={`--x:216;--y:${row.y}`}>{row.source}</p>
+      {row.scores.map((score, index) => (
+        <p class:list={["narrow end type-diagram", { "text-map-blue": index === 2 }]} style={`--nx:${columns[index]};--ny:${row.narrowY}`}>{score}%</p>
+      ))}
+      </>
+    ))}
+    <p class="wide type-diagram font-medium text-map-blue" style="--x:780;--y:8">Passes at 45%</p>
+    <p class="narrow type-diagram font-medium text-map-blue" style="--nx:128;--ny:600">45% passes</p>
+    <p class="at type-diagram text-graphite" style="--x:414;--y:560;--nx:0;--ny:600">0%</p>
+    <p class="wide type-diagram text-graphite" style="--x:1188;--y:560">100%</p>
+    <p class="narrow end type-diagram text-graphite" style="--nx:350;--ny:600">100%</p>
+  </div>
+</figure>
+
+<style>
+  .key {
+    display: none;
+    justify-content: flex-end;
+    gap: 28px;
+    list-style: none;
+    padding: 0 0 24px;
+  }
+
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .canvas {
+    --w: 350;
+    --h: 626;
+    --s: 15;
+    --ns: 14;
+    position: relative;
+    max-width: 350px;
+    aspect-ratio: 350 / 626;
+    margin-bottom: 28px;
+    container-type: inline-size;
+  }
+
+  picture img,
+  .narrow-key {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .canvas p {
+    --diagram-size: calc(var(--ns) * 100cqw / var(--w));
+    position: absolute;
+    left: calc(var(--nx) / var(--w) * 100%);
+    top: calc(var(--ny) / var(--h) * 100%);
+    white-space: nowrap;
+  }
+
+  .canvas p.end {
+    translate: -100% 0;
+  }
+
+  .canvas p.wide {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .key {
+      display: flex;
+    }
+
+    .canvas {
+      --w: 1248;
+      --h: 584;
+      max-width: none;
+      aspect-ratio: 1248 / 584;
+      margin-bottom: 0;
+    }
+
+    .canvas p {
+      --diagram-size: calc(var(--s) * 100cqw / var(--w));
+      left: calc(var(--x) / var(--w) * 100%);
+      top: calc(var(--y) / var(--h) * 100%);
+    }
+
+    .canvas p.wide {
+      display: block;
+    }
+
+    .canvas .narrow {
+      display: none;
+    }
+  }
+</style>

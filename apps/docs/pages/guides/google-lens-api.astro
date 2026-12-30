@@ -1,0 +1,155 @@
+---
+import LensCompare from "../../components/guides/images/lens-compare.astro";
+import Fields from "../../components/guides/images/fields.astro";
+import LensHero from "../../components/guides/images/lens-hero.astro";
+import Notes from "../../components/guides/images/notes.astro";
+import Provenance from "../../components/guides/images/provenance.astro";
+import Step from "../../components/guides/images/step.astro";
+import GuideLayout from "../../components/guides/layout.astro";
+import Related from "../../components/guides/related.astro";
+import Rows from "../../components/guides/images/rows.astro";
+import Sample from "../../components/guides/sample.astro";
+
+const program = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { serpapi } from "@howells/fieldwork-sdk/serpapi";
+
+const imageUrl = process.argv[2];
+if (!imageUrl) throw new Error("Pass an image URL");
+
+const web = fieldwork({ adapter: serpapi() });
+
+const { results, meta } = await web.reverseImage(
+  imageUrl,
+  { match: "exact" },
+);
+
+for (const hit of results) {
+  console.log(hit.title, hit.sourceUrl);
+}
+if (meta?.warnings) console.warn(meta.warnings);`;
+---
+
+<GuideLayout name="lens">
+  <LensHero />
+  <Provenance>
+    <p>This exact match comes from Fieldwork’s own tests. The addresses are made up and no search was run.</p>
+    <a class="font-medium" href="https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/tests/adapters/serpapi-reverse-image.test.ts">Read the test on GitHub</a>
+  </Provenance>
+
+  <div class="home-wrap steps" id="code">
+    <div class="pair">
+      <Step title="1. Install the SDK" half>
+        <Fragment slot="text">
+          <p>The program below also needs Node 22.18 or later, which runs TypeScript files directly.</p>
+          <a class="type-small font-medium" href="/docs/installation">Installation docs</a>
+        </Fragment>
+        <Sample code="npm i @howells/fieldwork-sdk" label="Terminal" action="Copy command" />
+      </Step>
+      <Step title="2. Add your SerpApi key" half>
+        <Fragment slot="text">
+          <p>Fieldwork reaches Lens through SerpApi, so the key comes from your SerpApi account. Keep this file out of Git.</p>
+          <a class="type-small font-medium" href="/docs/keys">Key names for every provider</a>
+        </Fragment>
+        <Sample code="SERPAPI_API_KEY=your-key" label=".env" action="Copy config" />
+      </Step>
+    </div>
+    <Step title="3. Ask for exact matches">
+      <p slot="text">Save this as <code>lens.ts</code>. It prints the title and address of each page Lens found.</p>
+      <Sample code={program} label="lens.ts">
+        <Notes
+          notes={[
+            { term: 'match: "exact"', text: "Asks for pages with the same picture. Leave it out and Lens lists similar pictures only." },
+            { term: "hit.sourceUrl", text: "The page the picture is on. Every result has one." },
+            { term: "meta?.warnings", text: "Tells you how many links go through a Google redirect." },
+          ]}
+        />
+      </Sample>
+    </Step>
+    <Step title="4. Run it on your picture">
+      <p slot="text">Swap in the public address of your own picture. Lens has to be able to open it, so a file on your computer won’t work. Each run is one SerpApi search.</p>
+      <Sample code={'node --env-file=.env lens.ts "https://example.com/your-picture.jpg"'} label="Terminal" action="Copy command" />
+      <div class="printed type-small">
+        <p>Printed with the test response from the drawing</p>
+        <p class="font-mono">Oak chair https://shop.test/chair</p>
+      </div>
+      <div class="other">
+        <h3 class="type-body font-medium">Other fields in the test response</h3>
+        <Fields
+          fields={[
+            ["siteName", "Shop"],
+            ["kind", "exact"],
+            ["width", "220"],
+            ["height", "262"],
+            ["thumbnailUrl", "https://t.test/1.jpg"],
+            ["url", undefined],
+          ]}
+        />
+        <p class="type-small">For an exact match, Lens gives the page and leaves out the picture file.</p>
+      </div>
+    </Step>
+  </div>
+
+  <LensCompare />
+
+  <Rows
+    title="Limits of a Lens search"
+    rows={[
+      { term: "Who made it", text: "A match tells you where a picture appears. It doesn’t tell you who took it or who owns it." },
+      { term: "Google links", text: "Most exact matches come back as Google redirects. Open the link to reach the page, and save that address." },
+      { term: "query", code: true, text: "Works with visual matches only. Add it to an exact search and Fieldwork refuses the call before sending it." },
+      { term: "limit", code: true, text: "Lens has no setting for the number of results. Fieldwork refuses this option as well." },
+    ]}
+  />
+
+  <Related
+    title="More on image search"
+    links={[
+      { href: "/guides/reverse-image-search", label: "Where is this photo used?", note: "Trace one photo across Lens and DataForSEO." },
+      { href: "/compare/serpapi-vs-dataforseo", label: "SerpApi vs DataForSEO", note: "Compare the two providers on the same web searches." },
+      { href: "/docs/installation", label: "Install the SDK", note: "Set up Fieldwork in a TypeScript project." },
+      { href: "https://serpapi.com/google-lens-api", label: "SerpApi’s Lens docs", note: "Every parameter SerpApi accepts for Google Lens." },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .steps {
+    padding-bottom: 24px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  code {
+    color: var(--color-ink);
+  }
+  .printed {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .printed p:first-child,
+  .other > p {
+    color: var(--color-graphite);
+  }
+  .other {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @media (min-width: 1024px) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+      padding-block: 48px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .other {
+      display: none;
+    }
+  }
+</style>

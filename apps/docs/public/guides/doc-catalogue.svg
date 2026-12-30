@@ -1,0 +1,9 @@
+<svg viewBox="0 0 188 133" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0.5" y="0.5" width="187" height="132" fill="#ffffff" stroke="#121417"/>
+  <rect x="9" y="31" width="170" height="6" fill="#e4e5e2"/>
+  <path d="M9 23h170M9 37.5h170M9 44h170M9 51h170M9 57.5h170M9 64h170M9 71h170" fill="none" stroke="#c9ccc8" stroke-width="0.75"/>
+  <path d="M9 11h112v3h-112zM9 18h50v2h-50zM11 34h16v2h-16zM46 34h6v2h-6zM89 34h5v2h-5zM137 34h5v2h-5zM157 34h8v2h-8zM11 40h8v2h-8zM46 40h13v2h-13zM89 40h13v2h-13zM137 40h5v2h-5zM157 40h10v2h-10zM11 47h8v2h-8zM46 47h12v2h-12zM89 47h13v2h-13zM137 47h5v2h-5zM157 47h10v2h-10zM11 54h8v2h-8zM46 54h12v2h-12zM89 54h17v2h-17zM137 54h5v2h-5zM157 54h10v2h-10zM11 61h8v2h-8zM46 61h12v2h-12zM89 61h19v2h-19zM137 61h5v2h-5zM157 61h10v2h-10zM11 67h8v2h-8zM46 67h13v2h-13zM89 67h17v2h-17zM137 67h5v2h-5zM157 67h10v2h-10zM9 86h93v2h-93zM9 93h70v2h-70zM9 123h40v2h-40z" fill="#8C93A0"/>
+  <rect x="9.2" y="51.2" width="12.5" height="6.3" fill="#1f3fd1"/>
+  <rect x="135.3" y="51.2" width="9.5" height="6.3" fill="#1f3fd1"/>
+  <rect x="155.4" y="64.6" width="14.2" height="6.3" fill="#1f3fd1"/>
+</svg>

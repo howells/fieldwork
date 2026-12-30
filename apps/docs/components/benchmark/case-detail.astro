@@ -12,7 +12,7 @@ const origin=task.id==="read" ? new URL(item.input).origin : "";
 <article data-case={item.id} hidden class="home-wrap pb-16">
   <a href={`?task=${task.id}#${item.id}`} data-return={item.id} class="type-small my-5 inline-flex min-h-11 items-center font-medium text-map-blue">← Back to {task.title} cases</a>
   <div class="flex flex-wrap items-end justify-between gap-4">
-    <h1 class="type-heading m-0 max-w-[900px]">{item.title}</h1>
+    <h2 class="type-heading m-0 max-w-[900px]" data-case-title>{item.title}</h2>
     <span class="type-lead tabular-nums">{item.excluded?"Excluded":runs.filter(passed).length+" of "+runs.length+" providers passed"}</span>
   </div>
   {item.excluded && <p class="type-body mt-5">The link opened a different film. All six responses are excluded from the scores.</p>}

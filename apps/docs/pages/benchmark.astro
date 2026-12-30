@@ -11,7 +11,7 @@ import Contours from "../components/home/contours.astro";
 import SiteFooter from "../components/site-footer.astro";
 
 const { config } = data;
-const lead = "Compare provider results, timings and reported costs across 46 search, reading and PDF tests.";
+const lead = "Compare results, timings and reported costs for 46 web searches, page reads and PDF tests. Inspect each request and download the scored results.";
 ---
 
 <PageLayout
@@ -32,7 +32,7 @@ const lead = "Compare provider results, timings and reported costs across 46 sea
   ui={data.ui}
 >
   <div class="benchmark text-ink" data-benchmark>
-    <div data-overview>
+    <div data-pagefind-body data-overview>
       <header class="relative overflow-clip">
         <Contours class="top-[-170px] left-[58%] hidden md:block" seed={4} />
         <div class="home-wrap relative py-10 md:pt-16 md:pb-14">
@@ -52,6 +52,11 @@ const lead = "Compare provider results, timings and reported costs across 46 sea
       </div>
       {tasks.map(task=><div hidden={task.id!=="search"} data-suite={task.id} class="home-wrap py-8 md:py-12">
         <Scorecard task={task} />
+        <p class="type-body mt-5 mb-0">
+          {task.id === "search" && <a class="text-map-blue" href="/benchmark/search/kew-gardens">How Exa and Tavily answered a search for Kew Gardens</a>}
+          {task.id === "read" && <a class="text-map-blue" href="/benchmark/read/no-knead-bread">Which readers missed the salt in a bread recipe?</a>}
+          {task.id === "pdf" && <a class="text-map-blue" href="/benchmark/pdf/alpine-rail">How three parsers located a time in a rail timetable</a>}
+        </p>
         <Cases task={task} />
         {task.filtered.length>0 && <Cases task={task} filtered />}
       </div>)}
@@ -60,6 +65,7 @@ const lead = "Compare provider results, timings and reported costs across 46 sea
           <h2 class="type-title m-0">Method and limits</h2>
           <dl class="type-small mt-6 mb-0">
             <div><dt class="font-medium">Benchmark and Compare</dt><dd><a href="/compare" class="text-map-blue">Compare</a> replays one request. Benchmark shows a saved run of 20 searches, 20 pages and six test PDFs. Each provider ran the tasks it supports.</dd></div>
+            <div><dt class="font-medium">Downloads</dt><dd><a class="text-map-blue" href="/benchmark/results.json" download>Scored results (JSON)</a> and <a class="text-map-blue" href="/guides/compare-pdf-parsers">the six test PDFs</a>.</dd></div>
             <div><dt class="font-medium">Scoring</dt><dd>Code checks sites, terms, counts, tables, reading order and layout. Search checks don’t measure overall relevance. Country and language tests check terms and counts only. We scored redirect URLs as returned.</dd></div>
             <div><dt class="font-medium">Coverage</dt><dd>We attempted 304 provider and case combinations. We skipped 14 unsupported filters. “Not run” means a supported call was missing. Perplexity’s missing results and SerpApi’s rejected requests were replaced by 38 successful calls later that day, bringing the total to 322 attempts.</dd></div>
             <div><dt class="font-medium">Timing</dt><dd>We used one observation per provider and case. The calls ran at different times on a shared machine, so treat the medians as a rough guide.</dd></div>
@@ -85,8 +91,14 @@ const lead = "Compare provider results, timings and reported costs across 46 sea
     if (!overview || !selected) {throw new Error("Missing benchmark overview");}
     overview.hidden=Boolean(detail);
     if (detail) {
-      detail.hidden=false;
-      document.title=`${detail.querySelector("h1")?.textContent} · Benchmark · Fieldwork`;
+      const heading = overview.querySelector("h1");
+      const title = detail.querySelector("[data-case-title]");
+      if (!heading || !title) {throw new Error("Missing benchmark title");}
+      heading.textContent = title.textContent;
+      heading.className = title.className;
+      title.replaceWith(heading);
+      detail.hidden = false;
+      document.title = `${heading.textContent} · Benchmark · Fieldwork`;
     }
     for(const suite of suites) {suite.hidden=suite!==selected;}
     for(const link of root.querySelectorAll<HTMLElement>("[data-task]")){

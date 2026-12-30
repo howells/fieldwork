@@ -1,0 +1,329 @@
+---
+// The hero drawing. From 1100px it is one board placed in 1440 × 972 units; below that
+// it stacks, and the returned page is its own 350 × 492 drawing.
+const callouts = [
+  { name: "sourceUrl", phone: true, value: "https://shop.test/chair", y: 198 },
+  { name: "siteName", value: "Shop", y: 274 },
+  { name: "title", phone: true, value: "Oak chair", y: 340 },
+  { name: "height", value: "262", y: 501 },
+  { name: "kind", value: "exact", y: 616 },
+  { name: "width", value: "220", y: 759 },
+  { name: "thumbnailUrl", value: "https://t.test/1.jpg", y: 842 },
+];
+---
+
+<header class="hero">
+  <div class="board">
+    <img class="contours" src="/guides/image-contours.svg" alt="" width="1100" height="760" />
+    <div class="intro">
+      <h1 class="type-guide" style="--guide-size: min(102px, 7.08vw); --guide-phone: 48px">
+        Google Lens API <br />in TypeScript
+      </h1>
+      <p class="lead type-lead">Give SerpApi a public image URL. Google Lens finds pages that show the picture.</p>
+      <a class="jump type-small font-medium" href="#code">Jump to the code</a>
+    </div>
+
+    <div class="send">
+      <p class="send-title type-diagram font-medium">You send</p>
+      <div class="thumb">
+        <img src="/guides/image-chair-small.svg" alt="Line drawing of a wooden chair" width="583" height="694" />
+      </div>
+      <pre class="request type-diagram font-mono">https://a.test/chair.jpg
+match: <span>"exact"</span></pre>
+    </div>
+    <img class="arrow" src="/guides/image-arrow.svg" alt="" width="244" height="12" />
+
+    <figure class="get">
+      <figcaption class="get-title type-diagram font-medium">You get back</figcaption>
+      <div class="page">
+        <picture>
+          <source media="(min-width: 1100px)" srcset="/guides/image-lens-frame.svg" width="1440" height="972" />
+          <img class="frame" src="/guides/image-lens-frame-phone.svg" alt="" width="350" height="492" />
+        </picture>
+        <img class="chair" src="/guides/image-chair.svg" alt="The same chair on a shop page, 220 by 262 pixels" width="583" height="694" />
+        <p class="address type-diagram">shop.test/chair</p>
+        <p class="shop type-diagram">Shop</p>
+        <p class="name type-legend">Oak chair</p>
+        <p class="width type-diagram">220 px</p>
+        <p class="height type-diagram">262 px</p>
+      </div>
+      <dl>
+        {
+          callouts.map((callout) => (
+            <div class:list={["callout", "type-diagram", { wide: !callout.phone }]} style={`--y: ${callout.y}`}>
+              <dt>{callout.name}</dt>
+              <dd>{callout.value}</dd>
+            </div>
+          ))
+        }
+        <div class="callout absent wide type-diagram">
+          <dt>url</dt>
+          <dd>Not in this result. For an exact match, Lens gives the page and leaves out the picture file.</dd>
+        </div>
+      </dl>
+    </figure>
+  </div>
+</header>
+
+<style>
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 430px;
+    margin-inline: auto;
+    padding: 24px 20px 32px;
+  }
+  .contours,
+  .arrow,
+  .wide {
+    display: none;
+  }
+  .intro,
+  .get {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .intro {
+    align-items: flex-start;
+  }
+  .lead,
+  .shop,
+  .absent dd {
+    color: var(--color-graphite);
+  }
+  .send {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-content: center;
+    column-gap: 16px;
+    row-gap: 6px;
+  }
+  .thumb {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 88 / 105;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-rule-strong);
+  }
+  .thumb img {
+    width: 98%;
+  }
+  .send-title {
+    align-self: end;
+    --diagram-size: 16px;
+  }
+  .request {
+    --diagram-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .request span {
+    color: var(--color-string);
+  }
+  .get-title {
+    --diagram-size: 16px;
+  }
+  .page {
+    position: relative;
+    aspect-ratio: 350 / 492;
+    container-type: inline-size;
+  }
+  .page .frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .page > p,
+  .chair {
+    position: absolute;
+    left: calc(var(--mx) / 350 * 100%);
+    top: calc(var(--my) / 492 * 100%);
+    --diagram-size: calc(var(--ms, 14) / 350 * 100cqw);
+    white-space: nowrap;
+  }
+  .chair {
+    --mx: 18;
+    --my: 114;
+    width: calc(260 / 350 * 100%);
+  }
+  .address {
+    --mx: 16;
+    --my: 12;
+  }
+  .shop {
+    --mx: 16;
+    --my: 52;
+  }
+  .name {
+    --mx: 15;
+    --my: 70;
+    --ms: 28;
+  }
+  .width {
+    --mx: 127;
+    --my: 437;
+  }
+  .height {
+    --mx: 290;
+    --my: 260;
+  }
+  .callout {
+    --diagram-size: 13px;
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 10px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .callout.wide {
+    display: none;
+  }
+  dt {
+    color: var(--color-map-blue);
+  }
+
+  @media (min-width: 1100px) {
+    .board {
+      display: block;
+      position: relative;
+      max-width: 1440px;
+      aspect-ratio: 1440 / 972;
+      padding: 0;
+      overflow: hidden;
+      container-type: inline-size;
+    }
+    .intro,
+    .send,
+    .get,
+    .page {
+      display: contents;
+    }
+    .page picture {
+      display: contents;
+    }
+    .board :is(h1, .lead, .jump, .contours, .arrow, .thumb, .send-title, .request, .get-title, .callout),
+    .page :is(.frame, .chair, p) {
+      display: block;
+      position: absolute;
+      left: calc(var(--x) / 1440 * 100%);
+      top: calc(var(--y) / 972 * 100%);
+      width: calc(var(--w) / 1440 * 100%);
+      --diagram-size: calc(var(--s, 14) / 14.4 * 1cqw);
+    }
+    h1 {
+      --x: 92;
+      --y: 32;
+      --w: 1340;
+      white-space: nowrap;
+    }
+    h1 br {
+      display: none;
+    }
+    .lead {
+      --x: 96;
+      --y: 194;
+      --w: 304;
+    }
+    .jump {
+      --x: 96;
+      --y: 298;
+      --w: 200;
+    }
+    .contours {
+      --x: -150;
+      --y: 270;
+      --w: 1100;
+    }
+    .page .frame {
+      right: auto;
+      bottom: auto;
+      --x: 0;
+      --y: 0;
+      --w: 1440;
+      height: auto;
+    }
+    .page .chair {
+      --x: 492;
+      --y: 278;
+      --w: 392;
+    }
+    .arrow {
+      --x: 222;
+      --y: 481;
+      --w: 244;
+    }
+    .board .send-title {
+      --x: 96;
+      --y: 374;
+      --w: 120;
+      --s: 16;
+    }
+    .board .thumb {
+      --x: 96;
+      --y: 408;
+      --w: 132;
+      display: grid;
+      aspect-ratio: 132 / 157;
+    }
+    .board .request {
+      --x: 96;
+      --y: 580;
+      --w: 300;
+      white-space: pre;
+    }
+    .board .get-title {
+      --x: 1124;
+      --y: 160;
+      --w: 200;
+      --s: 16;
+    }
+    .page .address {
+      --x: 490;
+      --y: 210;
+      --w: 200;
+    }
+    .page .shop {
+      --x: 924;
+      --y: 276;
+      --w: 100;
+      --s: 16;
+    }
+    .page .name {
+      --x: 923;
+      --y: 302;
+      --w: 150;
+      --s: 28;
+    }
+    .page .width {
+      --x: 654;
+      --y: 761;
+      --w: 68;
+      text-align: center;
+    }
+    .page .height {
+      --x: 894;
+      --y: 503;
+      --w: 60;
+    }
+    .board .callout {
+      --x: 1124;
+      --w: 224;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+    .board .absent {
+      --x: 96;
+      --y: 758;
+      --w: 300;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-ink);
+      white-space: normal;
+    }
+  }
+</style>

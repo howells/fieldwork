@@ -1,0 +1,328 @@
+---
+import Entry from "../../components/guides/directory/entry.astro";
+import Panel from "../../components/guides/directory/panel.astro";
+import Results from "../../components/guides/directory/results.astro";
+import Tools from "../../components/guides/directory/tools.astro";
+import Install from "../../components/guides/directory/install.astro";
+import GuideLayout from "../../components/guides/layout.astro";
+
+const groups = [
+  {
+    href: "#choose",
+    lines: ["Choose a search", "provider"],
+    note: "Compare two at a time, or all nine at once",
+    range: "1 to 5",
+  },
+  {
+    href: "#connect",
+    lines: ["Connect an agent", "or switch providers"],
+    note: "Claude Code, Codex or Cursor, or your own TypeScript",
+    range: "6 and 7",
+  },
+  {
+    href: "#images-and-documents",
+    lines: ["Search by image, extract", "data or parse PDFs"],
+    note: "Google Lens, SerpApi, DataForSEO, Exa, Firecrawl, Reducto and LlamaParse",
+    range: "8 to 11",
+  },
+  {
+    href: "#results",
+    lines: ["See what one", "test returned"],
+    note: "Kew Gardens, a bread recipe or a rail timetable",
+    range: "12 to 14",
+  },
+];
+
+const comparisons = [
+  [
+    "exa-tavily",
+    "Exa vs Tavily",
+    "Exa put the official site in its top three in four of five searches. Tavily did in one.",
+  ],
+  [
+    "firecrawl-tavily",
+    "Firecrawl vs Tavily",
+    "Firecrawl passed more tests. Tavily had faster median searches and page reads.",
+  ],
+  [
+    "firecrawl-exa",
+    "Firecrawl vs Exa",
+    "Firecrawl passed all 15 searches. Exa passed all 19 page reads.",
+  ],
+  [
+    "serpapi-dataforseo",
+    "SerpApi vs DataForSEO",
+    "For the Tour de France, SerpApi linked to letour.fr and DataForSEO to Google redirects.",
+  ],
+  [
+    "search",
+    "Web search APIs for AI agents",
+    "Nine providers on the same 15 searches, with times and prices.",
+  ],
+] as const;
+---
+
+<GuideLayout name="index">
+  <header class="intro home-wrap">
+    <div class="title-row">
+      <h1 class="type-guide" style="--guide-size: 88px; --guide-phone: 46px">
+        Guides to web <br class="phone-break" />search, <br class="wide-break" />extraction <br class="phone-break" />and PDF APIs
+      </h1>
+      <p class="type-prose">
+        14 guides, with TypeScript examples and dated test results.
+        <span class="wide-only">The numbers in the drawing match the list below.</span>
+        <span class="phone-only">The numbers in each drawing match the list below it.</span>
+      </p>
+    </div>
+    <nav aria-label="Guide families">
+      <ul class="families">
+        {groups.map(({ href, lines, note, range }) => (
+          <li>
+            <a class="family-name type-body font-medium" href={href}>
+              <span class="type-legend wide-only">{lines[0]}<br />{lines[1]}</span>
+              <span class="phone-only">{lines.join(" ")}</span>
+            </a>
+            <p class="type-note wide-only">{note}</p>
+            <p class="type-small family-range"><span class="wide-only font-medium">Guides </span>{range}</p>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </header>
+
+  <div class="map">
+    <Panel
+      art="panel-1"
+      alt="Drawing of a hill, a ship, a satellite dish, a tree stump and a bicycle by the water"
+      dot
+      marks={[
+        { name: "exa-tavily", number: 1, x: 66, y: 146 },
+        { name: "firecrawl-tavily", number: 2, x: 78, y: 342 },
+        { name: "firecrawl-exa", number: 3, x: 320, y: 64 },
+        { name: "serpapi-dataforseo", number: 4, x: 254, y: 328 },
+        { name: "search", number: 5, x: 214, y: 216 },
+      ]}
+    />
+
+    <section id="choose" class="band" aria-labelledby="choose-title">
+      <div class="home-wrap choose">
+        <div class="lead">
+          <h2 id="choose-title" class="type-legend">Choose a search provider</h2>
+          <p class="type-body text-graphite">We ran each test once on 10 December 2026. We compared page reads where both providers could read a URL.</p>
+          <a class="type-small font-medium" href="/benchmark#method">Read the method</a>
+        </div>
+        <ol class="rows">
+          {comparisons.map(([name, title, note], index) => (
+            <Entry name={name} number={index + 1} title={title} note={note} layout="row" />
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <Panel
+      art="panel-2"
+      alt="Drawing of telegraph poles and wires running past a small house to a leafy stem"
+      marks={[
+        { name: "mcp", number: 6, x: 92, y: 104 },
+        { name: "switch", number: 7, x: 294, y: 150 },
+      ]}
+    />
+    <Tools />
+
+    <Panel
+      art="panel-3"
+      alt="Drawing of a lighthouse on the coast, a setting sun, a laptop, a chair and a filing cabinet"
+      marks={[
+        { name: "lens", number: 8, x: 238, y: 256 },
+        { name: "reverse", number: 9, x: 63, y: 112 },
+        { name: "extract", number: 10, x: 92, y: 336 },
+        { name: "pdf", number: 11, x: 326, y: 298 },
+      ]}
+    />
+    <Results part="documents" />
+
+    <Panel
+      art="panel-4"
+      alt="Drawing of a train crossing a viaduct below mountains, with leaves and a loaf of bread in front"
+      marks={[
+        { name: "kew", number: 12, x: 74, y: 272 },
+        { name: "bread", number: 13, x: 272, y: 330 },
+        { name: "train", number: 14, x: 232, y: 220 },
+      ]}
+    />
+    <Results part="tests" />
+  </div>
+
+  <Install />
+</GuideLayout>
+
+<style>
+  .intro {
+    padding-top: 28px;
+    padding-bottom: 12px;
+  }
+  .title-row {
+    display: grid;
+    gap: 18px;
+  }
+  .title-row p {
+    color: var(--color-graphite);
+  }
+  .wide-only,
+  .wide-break {
+    display: none;
+  }
+  .families {
+    margin-top: 18px;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+  .families li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .family-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .family-range {
+    flex-shrink: 0;
+    color: var(--color-graphite);
+  }
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choose {
+    display: grid;
+    gap: 24px;
+    padding-top: 36px;
+    padding-bottom: 12px;
+  }
+  .lead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  h2 {
+    --diagram-size: 36px;
+  }
+  .rows {
+    min-width: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  @media (width >= 48rem) {
+    span.wide-only {
+      display: inline;
+    }
+    p.wide-only {
+      display: block;
+    }
+    .phone-only,
+    .phone-break {
+      display: none;
+    }
+    .wide-break {
+      display: inline;
+    }
+    .intro {
+      padding-top: 44px;
+      padding-bottom: 0;
+    }
+    .families {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 36px;
+      border: 0;
+    }
+    .families li {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 0 16px 20px;
+      border: 0;
+      border-left: 1px solid var(--color-rule);
+    }
+    .families li:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .families li:last-child {
+      padding-right: 0;
+    }
+    .family-name .type-legend {
+      --diagram-size: 22px;
+    }
+    .families p {
+      color: var(--color-graphite);
+    }
+    .families .family-range {
+      color: var(--color-ink);
+    }
+    /* The four drawings join into one panorama above the lists. */
+    .map {
+      grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 360px)) minmax(0, 1fr);
+    }
+    .map > :global(figure:nth-of-type(1)) { grid-column: 2; }
+    .map > :global(figure:nth-of-type(2)) { grid-column: 3; }
+    .map > :global(figure:nth-of-type(3)) { grid-column: 4; }
+    .map > :global(figure:nth-of-type(4)) { grid-column: 5; }
+    .map > :global(figure) {
+      grid-row: 1;
+    }
+    .map > :global(section) {
+      grid-column: 1 / -1;
+    }
+    .choose {
+      padding-top: 80px;
+      padding-bottom: 96px;
+    }
+    h2 {
+      --diagram-size: 48px;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .title-row {
+      container-type: inline-size;
+      grid-template-columns: minmax(0, 1fr) 25.65%;
+      align-items: end;
+      gap: 32px;
+    }
+    .title-row h1 {
+      --guide-limit: 7.1cqw;
+    }
+    .title-row p {
+      padding-bottom: 10px;
+    }
+    .choose {
+      grid-template-columns: minmax(0, 400fr) minmax(0, 784fr);
+      gap: 64px;
+      align-items: start;
+    }
+    .rows {
+      border-top-color: var(--color-ink);
+    }
+  }
+
+  @media (width >= 80rem) {
+    .families .type-legend {
+      --diagram-size: 28px;
+    }
+    .families li {
+      padding-inline: 24px;
+    }
+  }
+</style>

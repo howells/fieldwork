@@ -1,0 +1,73 @@
+---
+import { guides } from "../../../lib/guides";
+
+interface Props {
+  alt: string;
+  art: string;
+  /** Badge centres in the 360 × 440 drawing. */
+  marks: { name: keyof typeof guides; number: number; x: number; y: number }[];
+  /** The satellite dish's signal dot. */
+  dot?: boolean;
+}
+
+const { alt, art, dot, marks } = Astro.props;
+---
+
+<figure class="panel">
+  <img src={`/guides/directory-${art}.svg`} alt={alt} width="360" height="440" />
+  {dot && <span class="dot" aria-hidden="true"></span>}
+  {marks.map(({ name, number, x, y }) => (
+    <a
+      class="mark type-small font-medium"
+      href={guides[name].href}
+      aria-label={`Guide ${number}: ${guides[name].title}`}
+      style={`left: ${x / 3.6}%; top: ${y / 4.4}%`}
+    >{number}</a>
+  ))}
+</figure>
+
+<style>
+  .panel {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 360 / 440;
+    overflow: clip;
+    border-bottom: 1px solid var(--color-ink);
+  }
+  img {
+    position: absolute;
+    top: -0.91%;
+    left: -0.69%;
+    width: 101.39%;
+    max-width: none;
+    height: auto;
+  }
+  .mark {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-map-blue);
+    translate: -50% -50%;
+  }
+  .panel .mark {
+    color: var(--color-paper);
+  }
+  /* A 44px target around the 26px badge. */
+  .mark::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+  .dot {
+    position: absolute;
+    top: 9.77%;
+    left: 70.28%;
+    width: 2.22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-map-blue);
+  }
+</style>

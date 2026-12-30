@@ -96,9 +96,9 @@ html {
 }
 
 /*
- * The type case. Every piece of site text takes exactly one of these six
+ * The type case. Every piece of site text takes one of these
  * roles; nothing else sets size, leading, tracking or family. Signifier is
- * for the two large roles only, display and heading. Allowed beside a role:
+ * for display headings and figure labels. Allowed beside a role:
  * font-medium (emphasis), font-mono (a literal value) and tabular-nums.
  * scripts/check-typography.ts enforces this.
  */
@@ -171,6 +171,107 @@ html {
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.375rem;
+}
+
+/* Guides use a larger display scale, including labels that live inside a
+   drawing and need to scale with its container rather than the viewport. */
+@layer components {
+  .publication {
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+  }
+
+  .publication :where(p, h1, h2, h3, h4, pre, figure, dl, dd, ul, ol) {
+    margin: 0;
+  }
+
+  .publication :where(a) {
+    color: var(--color-map-blue);
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    .publication :where(a:hover) {
+      text-decoration: underline;
+    }
+  }
+
+  .publication :where([id]) {
+    scroll-margin-top: 88px;
+  }
+
+  .type-guide,
+  .type-section,
+  .type-subhead,
+  .type-metric,
+  .type-legend {
+    font-family: var(--blume-font-display);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .type-guide {
+    font-size: min(var(--guide-phone, 50px), var(--guide-limit, 13.5vw));
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .type-section {
+    font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  }
+
+  .type-subhead {
+    font-size: clamp(1.875rem, 3.25vw, 2.5rem);
+    line-height: 1.15;
+  }
+
+  .type-metric {
+    font-size: clamp(1.75rem, 2.7vw, 2.125rem);
+    line-height: 1.18;
+  }
+
+  .type-prose {
+    font-size: clamp(1rem, 1.55vw, 1.125rem);
+    line-height: 1.55;
+  }
+
+  .type-note {
+    font-size: clamp(0.875rem, 1.3vw, 0.9375rem);
+    line-height: 1.5;
+  }
+
+  .type-diagram,
+  .type-legend {
+    font-size: var(--diagram-size, 1rem);
+    line-height: 1.2;
+  }
+
+  .guide-space {
+    padding-block: clamp(48px, 6vw, 80px);
+  }
+
+  .guide-wash {
+    border-block: 1px solid var(--color-rule);
+    background: var(--color-wash);
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  @media (width >= 48rem) {
+    .type-guide {
+      font-size: min(var(--guide-size, 88px), var(--guide-limit, 8vw));
+    }
+
+    .guide-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 4.45vw, 64px);
+    }
+  }
 }
 
 @media (width < 48rem) {
@@ -981,20 +1082,29 @@ pre,
   }
 }
 
-@media (width < 40rem) {
-  [data-blume-header] a[href="/"] {
-    flex-shrink: 0;
-  }
+[data-blume-header] a[href="/"] {
+  flex-shrink: 0;
+}
 
+@media (40rem <= width < 49rem) {
+  [data-blume-header] a[href="/tools"] {
+    display: none;
+  }
+}
+
+@media (width < 40rem) {
   [data-blume-header] :is(a[href="/docs"], a[href="/compare"]),
-  body:has(.benchmark) [data-blume-header] a[href="/benchmark"] {
+  body:has(.benchmark) [data-blume-header] a[href="/benchmark"],
+  body:has(.publication, .home) [data-blume-header] a[href="/guides"] {
     display: inline-flex;
     padding-inline: 0.5rem;
     white-space: nowrap;
   }
 
   [data-blume-header]:has([data-blume-nav-toggle]) a[href="/docs"],
-  body:has(.benchmark) [data-blume-header] a[href="/compare"] {
+  body:has(.benchmark, .publication, .home)
+    [data-blume-header]
+    a[href="/compare"] {
     display: none;
   }
 }
@@ -1006,7 +1116,8 @@ pre,
 }
 
 @media (width < 22.25rem) {
-  [data-blume-header] a[href="/compare"] {
+  [data-blume-header] a[href="/compare"],
+  body:has(.publication, .home) [data-blume-header] a[href="/docs"] {
     display: none;
   }
 }
@@ -1049,6 +1160,7 @@ pre,
 
 [data-blume-header] a[aria-current="page"],
 body:has(.compare-page) [data-blume-header] a[href="/compare"],
+body:has(.publication) [data-blume-header] a[href="/guides"],
 body:has(.benchmark) [data-blume-header] a[href="/benchmark"],
 body:has(.tool-guide) [data-blume-header] a[href="/tools"],
 body:has([data-blume-nav-tree] a[aria-current="page"][href^="/docs"])

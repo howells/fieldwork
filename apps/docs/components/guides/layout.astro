@@ -1,0 +1,44 @@
+---
+import PageLayout from "blume/components/layout/PageLayout.astro";
+import data from "blume:data";
+
+import { guides } from "../../lib/guides";
+import SiteFooter from "../site-footer.astro";
+
+interface Props {
+  name: keyof typeof guides;
+}
+
+const { config } = data;
+const { name } = Astro.props;
+const { description, href, title } = guides[name];
+if (Astro.url.pathname.replace(/\/$/u, "") !== href) {
+  throw new Error(`Guide ${name} belongs at ${href}, got ${Astro.url.pathname}`);
+}
+---
+
+<PageLayout
+  analytics={config.analytics}
+  appleIcon={config.appleIcon}
+  banner={config.banner}
+  favicon={config.favicon}
+  fontCssVars={data.fontCssVars}
+  lastModified="2026-12-30"
+  logo={config.logo}
+  navigation={data.navigation}
+  ogImage={`/guides/share/${name}.png`}
+  ogImageAlt={title}
+  ogImageSize={{ height: 630, width: 1200 }}
+  page={{ description, route: href, title: `${title} · Fieldwork` }}
+  searchEnabled={config.search.enabled}
+  site={{ description: config.description, title: config.title }}
+  siteUrl={config.site}
+  structuredDataEnabled={config.structuredData}
+  themeMode={config.theme.mode}
+  ui={data.ui}
+>
+  <article data-pagefind-body class="publication" data-guide={name}>
+    <slot />
+  </article>
+  <SiteFooter slot="footer" />
+</PageLayout>

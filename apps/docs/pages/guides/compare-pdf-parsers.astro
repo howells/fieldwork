@@ -1,0 +1,507 @@
+---
+import PositionChart from "../../components/guides/documents/position-chart.astro";
+import PrintedPosition from "../../components/guides/documents/printed-position.astro";
+import WordBoxes from "../../components/guides/documents/word-boxes.astro";
+import GuideLayout from "../../components/guides/layout.astro";
+import Related from "../../components/guides/related.astro";
+import Sample from "../../components/guides/sample.astro";
+
+const documents = [
+  {
+    alt: "Page layout with a dense table and three marked positions",
+    art: "alpine-rail",
+    checks: 10,
+    file: "alpine-rail-timetable",
+    kind: "A dense table",
+    positions: "3 positions",
+    title: "Alpine rail timetable",
+  },
+  {
+    alt: "Two-column page layout with two marked positions",
+    art: "coastal-flora",
+    checks: 4,
+    file: "coastal-flora-guide",
+    kind: "Two columns",
+    positions: "2 positions",
+    title: "Coastal flora guide",
+  },
+  {
+    alt: "Page layout with a table, steps and one marked position",
+    art: "sourdough",
+    checks: 6,
+    file: "sourdough-formula",
+    kind: "A table and steps",
+    positions: "1 position",
+    title: "Sourdough formula",
+  },
+  {
+    alt: "Landscape page layout with three marked positions",
+    art: "catalogue",
+    checks: 7,
+    file: "exhibition-catalogue",
+    kind: "A landscape page",
+    positions: "3 positions",
+    title: "Exhibition catalogue",
+  },
+  {
+    alt: "Page layout of the city mobility brief",
+    art: "city-mobility",
+    checks: 9,
+    file: "city-mobility-brief",
+    kind: "Hidden text, two pages",
+    positions: undefined,
+    title: "City mobility brief",
+  },
+  {
+    alt: "Page layout of a scanned festival poster",
+    art: "jazz-scan",
+    checks: 5,
+    file: "jazz-festival-scan",
+    kind: "A picture of a page",
+    positions: undefined,
+    title: "Jazz festival scan",
+  },
+];
+
+const results = [
+  {
+    boxes: "One for each word",
+    positions: "9 of 9",
+    provider: "Reducto",
+    time: "1.67 seconds",
+    tone: "text-map-blue",
+  },
+  {
+    boxes: "One for each word",
+    positions: "9 of 9",
+    provider: "LlamaParse",
+    time: "4.81 seconds",
+    tone: "text-map-blue",
+  },
+  {
+    boxes: "One for each block, such as a heading or a whole table",
+    positions: "2 of 9",
+    provider: "Firecrawl",
+    time: "1.62 seconds",
+    tone: "text-ink",
+  },
+];
+
+const code = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { reducto } from "@howells/fieldwork-sdk/reducto";
+
+const url =
+  "https://fieldwork-sdk.dev/benchmark/sourdough-formula.pdf";
+
+const web = fieldwork({ adapter: reducto() });
+const doc = await web.parse({ url }, { wordBoxes: true });
+
+for (const block of doc.blocks ?? []) {
+  const { words = [], cells = [] } = block;
+  for (const item of [...words, ...cells]) {
+    if (item.text.includes("375g")) {
+      console.log(block.page, item.box);
+    }
+  }
+}`;
+---
+
+<GuideLayout name="pdf">
+  <header class="hero">
+    <img class="contours" src="/guides/doc-contours.svg" alt="" width="1440" height="460" />
+    <div class="home-wrap guide-space intro">
+      <h1 class="type-guide">Compare PDF parsers <br class="max-md:hidden" />on six documents</h1>
+      <p class="type-lead text-graphite">
+        On 10 December 2026, Firecrawl, Reducto and LlamaParse passed all 41
+        checks on what the PDFs say. They differed on where a word sits on the
+        page, which you need to highlight a source.
+      </p>
+    </div>
+  </header>
+
+  <section class="guide-wash">
+    <div class="home-wrap guide-space stack">
+      <h2 class="type-section">Six PDFs, with nine positions marked in blue</h2>
+      <ul class="documents">
+        {documents.map((doc) => (
+          <li>
+            <div class="page"><img src={`/guides/doc-${doc.art}.svg`} alt={doc.alt} width="188" height={doc.art === "catalogue" ? 133 : 266} /></div>
+            <h3 class="type-body font-medium">
+              <a href={`/benchmark/${doc.file}.pdf`} download>{doc.title}</a>
+            </h3>
+            <p class="type-note text-graphite">{doc.kind}</p>
+            <p class="type-note checks">{doc.checks} text checks</p>
+            <p class:list={["type-note", doc.positions ? "text-map-blue" : "text-graphite"]}>
+              {doc.positions ?? "No positions checked"}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="type-note text-graphite">
+        Bars stand in for the printed text. We made the PDFs for this test, seven
+        pages in all, and they’re free to reuse under CC0.
+      </p>
+    </div>
+  </section>
+
+  <section class="home-wrap guide-space stack">
+    <h2 class="type-section">All three read the text, <br class="max-md:hidden" />and two found every position</h2>
+    <div class="guide-grid">
+      <figure class="boxes">
+        <div>
+          <p class="type-note text-graphite">We asked Reducto and LlamaParse for</p>
+          <h3 class="type-subhead">One box for each word</h3>
+        </div>
+        <WordBoxes byWord={true} caption="Sourdough rows with a box around each word" />
+        <figcaption class="type-prose">375g has its own box, so you can highlight it.</figcaption>
+      </figure>
+      <figure class="boxes">
+        <div>
+          <p class="type-note text-graphite">We asked Firecrawl for</p>
+          <h3 class="type-subhead">One box for each block</h3>
+        </div>
+        <WordBoxes byWord={false} caption="Sourdough rows with one box around the whole table" />
+        <figcaption class="type-prose">375g shares the table’s box, so a highlight covers every cell.</figcaption>
+      </figure>
+    </div>
+    <p class="type-note text-graphite">
+      Our drawing of four rows from the sourdough PDF. The parsers’ own boxes
+      aren’t drawn.
+    </p>
+
+    <table role="table" class="results">
+      <caption class="sr-only">Results for each parser</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          {["Provider", "Text checks", "Positions", "Boxes we asked for", "Median time"].map((heading) => (
+            <th role="columnheader" scope="col" class="type-note font-medium">{heading}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {results.map((result) => (
+          <tr role="row">
+            <th role="rowheader" scope="row" class="type-subhead">{result.provider}</th>
+            <td role="cell"><span class="label type-small text-graphite">Text checks</span><span class="type-subhead">41 of 41</span></td>
+            <td role="cell"><span class="label type-small text-graphite">Positions</span><span class:list={["type-subhead", result.tone]}>{result.positions}</span></td>
+            <td role="cell"><span class="label type-small text-graphite">Boxes we asked for</span><span class="type-prose">{result.boxes}</span></td>
+            <td role="cell"><span class="label type-small text-graphite">Median time</span><span class="type-prose">{result.time}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="guide-grid type-prose text-graphite">
+      <p>
+        If you only need the text, all three passed. To highlight a table cell,
+        use Reducto or LlamaParse with word boxes. Fieldwork has no word box
+        option for Firecrawl, so the requests weren’t equal.
+      </p>
+      <p>
+        Each provider parsed each PDF once on a shared machine. The median here
+        is the third fastest of six times. Try your own documents before you
+        choose.
+      </p>
+    </div>
+  </section>
+
+  <section class="rule">
+    <div class="home-wrap guide-space stack">
+      <h2 class="type-section">Firecrawl’s boxes fitted two headings and missed seven table cells</h2>
+      <p class="type-prose text-graphite measure">
+        Each dot shows how closely a parser’s best box fitted the printed text.
+        100% is a perfect fit, and 45% was enough to pass.
+      </p>
+      <PositionChart />
+      <p class="type-note text-graphite">
+        Overlap is the area two boxes share, divided by the area they cover
+        together. Values are rounded, so 0% can be a fraction above it.
+      </p>
+    </div>
+  </section>
+
+  <section class="guide-wash">
+    <div class="home-wrap guide-space stack">
+      <div class="guide-grid">
+        <h2 class="type-section">375g is printed at <br />left 0.783, top 0.273</h2>
+        <p class="type-prose text-graphite">
+          Run the code below and compare its box with these two numbers. In our
+          run Reducto’s box overlapped the printed 375g by 75%, and LlamaParse’s
+          by 89%.
+        </p>
+      </div>
+      <PrintedPosition />
+      <a class="type-body font-medium jump inline-flex items-center lg:hidden" href="#locate">Go to locate.mts</a>
+    </div>
+  </section>
+
+  <section id="locate" class="rule">
+    <div class="home-wrap guide-space build">
+      <div class="steps">
+        <h2 class="type-section">Find 375g in the sourdough PDF</h2>
+        <ol>
+          <li>
+            <p class="type-prose text-graphite">Install the SDK.</p>
+            <Sample code="npm i @howells/fieldwork-sdk" action="Copy command" dark={true} />
+          </li>
+          <li>
+            <p class="type-prose text-graphite">
+              Set <code class="type-note font-mono text-ink">REDUCTO_API_KEY</code> in your
+              terminal. The adapter reads it from there, so it stays out of the file.
+            </p>
+            <a class="type-note font-medium" href="/docs/keys">Key names for every provider</a>
+            <p class="type-body cost">
+              Each run is one parse, billed to your Reducto account. This PDF has
+              one page.
+            </p>
+          </li>
+          <li>
+            <p class="type-prose text-graphite">
+              Save the code as <code class="type-note font-mono text-ink">locate.mts</code>. With
+              Node 22.18 or later, run<br />
+              <code class="type-note font-mono text-ink">node locate.mts</code>
+            </p>
+          </li>
+        </ol>
+        <p class="type-body text-graphite">
+          To try LlamaParse, change <code class="type-note font-mono text-ink">reducto</code> to
+          <code class="type-note font-mono text-ink">llamaparse</code> throughout and set
+          <code class="type-note font-mono text-ink">LLAMA_CLOUD_API_KEY</code>.
+        </p>
+      </div>
+      <div class="sample">
+        <Sample code={code} label="locate.mts">
+        <div class="prints bg-selected-wash">
+          <p class="type-note font-medium">What it prints</p>
+          <p class="type-note">
+            The page number and a box for each match. <code class="font-mono">left</code>,
+            <code class="font-mono">top</code>, <code class="font-mono">width</code> and
+            <code class="font-mono">height</code> are fractions of the page, measured
+            from its top left corner.
+          </p>
+        </div>
+        </Sample>
+      </div>
+    </div>
+  </section>
+
+  <Related
+    title="Read next"
+    wide={true}
+    links={[
+      { href: "/benchmark/pdf/alpine-rail", label: "Three PDF parsers read 11:58", note: "One arrival time in the Alpine rail timetable, checked closely" },
+      { href: "/benchmark#method", label: "Read the method", note: "The checks and the 45% pass mark" },
+      { href: "/benchmark/results.json", label: "Download results (JSON)", note: "The full public scored run, 46 cases" },
+      { href: "/guides/extract-structured-data", label: "Extract structured data from a website", note: "Values from a web page, with a check for empty prices" },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .contours {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1440px;
+    max-width: none;
+  }
+
+  .intro {
+    position: relative;
+  }
+
+  .intro > p {
+    max-width: 640px;
+    margin-top: 28px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .documents {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 20px;
+    list-style: none;
+    padding: 0;
+  }
+
+  .page {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 188 / 266;
+    margin-bottom: 16px;
+  }
+
+  .page img {
+    width: 100%;
+  }
+
+  .checks {
+    padding-top: 8px;
+  }
+
+  .boxes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .results {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+
+  .results th,
+  .results td {
+    padding: 0 16px 16px 0;
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .results tbody tr {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+
+  .results tbody th,
+  .results tbody td {
+    padding-block: 24px;
+  }
+
+  .results th:nth-child(4) {
+    width: 30%;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .rule {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .measure {
+    max-width: 672px;
+  }
+
+  .jump {
+    min-height: 44px;
+  }
+
+  .build {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .steps,
+  .steps ol {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .steps ol {
+    list-style: none;
+    padding: 0;
+    counter-reset: step;
+  }
+
+  .steps li {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    padding-left: 32px;
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+  }
+
+  .cost {
+    border-left: 2px solid var(--color-map-blue);
+    padding-left: 16px;
+  }
+
+  .sample {
+    min-width: 0;
+  }
+
+  .prints {
+    border-top: 1px solid var(--color-rule);
+    padding: 16px 20px;
+  }
+
+  @media (width < 48rem) {
+    .results,
+    .results tbody {
+      display: block;
+    }
+
+    .results thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .results tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      padding: 18px 0 20px;
+    }
+
+    .results tbody th {
+      grid-column: 1 / -1;
+    }
+
+    .results tbody th,
+    .results tbody td {
+      padding: 0;
+    }
+
+    .results td > span {
+      display: block;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .contours {
+      display: block;
+    }
+
+    .documents {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px 24px;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .documents {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .build {
+      grid-template-columns: minmax(0, 432px) minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
+    }
+  }
+</style>

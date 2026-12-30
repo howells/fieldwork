@@ -1,0 +1,66 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  tone?: "wash" | "selected";
+  link?: { href: string; label: string };
+}
+
+const { id, link, title, tone } = Astro.props;
+---
+
+<section id={id} class:list={["band", tone]} aria-labelledby={`${id}-title`}>
+  <div class="home-wrap inner">
+    <div class="band-head">
+      <h2 id={`${id}-title`} class="type-legend">{title}</h2>
+      {link && <a class="type-small font-medium" href={link.href}>{link.label}</a>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-top: 36px;
+    padding-bottom: 12px;
+  }
+  .band-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  h2 {
+    --diagram-size: 36px;
+  }
+
+  @media (width >= 48rem) {
+    .band {
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .wash {
+      background: var(--color-wash);
+      border-top: 1px solid var(--color-rule);
+    }
+    .selected {
+      background: var(--color-selected-wash);
+      border-top: 1px solid var(--color-rule);
+    }
+    .inner {
+      gap: 48px;
+      padding-top: 80px;
+      padding-bottom: 88px;
+    }
+    .band-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    h2 {
+      --diagram-size: 48px;
+    }
+  }
+</style>

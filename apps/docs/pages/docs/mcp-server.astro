@@ -1,0 +1,105 @@
+---
+import BlumePage from "blume/components/BlumePage.astro";
+import data from "blume:data";
+
+import GuideLayout from "../../components/guides/layout.astro";
+import Connections from "../../components/guides/mcp/connections.astro";
+import Setup from "../../components/guides/mcp/setup.astro";
+import Related from "../../components/guides/related.astro";
+import Sample from "../../components/guides/sample.astro";
+
+const reference = data.routes.find((route) => route.path === "/docs/mcp-server");
+if (!reference?.entryId) {
+  throw new Error("Missing MCP server reference");
+}
+---
+
+<GuideLayout name="mcp">
+  <header class="intro">
+    <div class="home-wrap">
+      <h1 class="type-guide">A web search MCP server for <br />Claude Code, Codex and Cursor.</h1>
+      <p class="type-lead text-graphite">Run Fieldwork on your computer and give your agent one tool, <code class="type-body font-mono text-ink">search_web</code>. This setup uses your Exa API key.</p>
+    </div>
+  </header>
+  <Setup />
+  <Connections />
+  <section class="home-wrap split guide-space">
+    <div class="copy">
+      <h2 class="type-subhead">Add Tavily and Firecrawl</h2>
+      <p class="type-prose text-graphite">Give your agent a choice of two search providers and a second tool to read pages. Replace the search flags in step 2 with these options.</p>
+      <p class="type-prose text-graphite">Exa comes first, so it’s the default. If Exa fails, Fieldwork returns the error. Your agent can retry with Tavily.</p>
+    </div>
+    <div>
+      <Sample label="Replace --search exa" action="Copy flags" code="--search exa,tavily --read firecrawl" />
+      <table class="type-note" role="table" aria-label="Tools, providers and API keys">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" class="font-medium text-graphite" role="columnheader">Tool</th>
+            <th scope="col" class="font-medium text-graphite" role="columnheader">Provider</th>
+            <th scope="col" class="font-medium text-graphite" role="columnheader">Keys to set</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th class="type-note font-mono" scope="row" role="rowheader">search_web</th>
+            <td class="type-body" role="cell">Exa by default, or Tavily</td>
+            <td class="type-small font-mono" role="cell">EXA_API_KEY<br />TAVILY_API_KEY</td>
+          </tr>
+          <tr role="row">
+            <th class="type-note font-mono" scope="row" role="rowheader">read_page</th>
+            <td class="type-body" role="cell">Firecrawl</td>
+            <td class="type-small font-mono" role="cell">FIRECRAWL_API_KEY</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="type-note text-graphite">Set all three keys before you restart your client. In Codex and Cursor, put each word above in <code>args</code> as its own item, then add the new key names to <code>env_vars</code> in Codex or <code>env</code> in Cursor.</p>
+    </div>
+  </section>
+  <section id="server-reference" class="home-wrap split">
+    <div class="copy">
+      <h2 class="type-subhead">MCP server reference</h2>
+      <p class="type-prose text-graphite">Check which providers support a tool or how to resume a job.</p>
+    </div>
+    <div class="prose mcp-reference">
+      <BlumePage id={reference.entryId} />
+    </div>
+  </section>
+  <Related title="Docs and source code" links={[
+    { label: "Docs", href: "/docs", note: "Install Fieldwork and make your first request." },
+    { label: "Keys", href: "/docs/keys", note: "The environment variable each provider uses." },
+    { label: "npm", href: "https://www.npmjs.com/package/@howells/fieldwork-mcp", note: "Install @howells/fieldwork-mcp from npm." },
+    { label: "GitHub", href: "https://github.com/howells/fieldwork", note: "Read the code or report a problem." },
+  ]} />
+</GuideLayout>
+
+<style>
+  .intro { padding-block: 36px; }
+  h1 { --guide-phone: 44px; --guide-size: 68px; }
+  h1 br { display: none; }
+  @media (width < 64rem) { h1 { text-wrap: balance; } }
+  @media (width >= 64rem) { h1 br { display: block; } }
+  .intro p { max-width: 60ch; margin-top: 26px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .copy { display: grid; align-self: start; gap: 16px; }
+  table { width: 100%; margin-block: 32px 16px; border-top: 1px solid var(--color-ink); border-collapse: collapse; }
+  th, td { vertical-align: top; padding-block: 16px; text-align: left; }
+  th, td:not(:last-child) { padding-right: 12px; }
+  tr { border-bottom: 1px solid var(--color-rule); }
+  .mcp-reference { max-width: none; min-width: 0; }
+  .mcp-reference :global(div:has(> [data-blume-accordion])) { margin: 0; }
+  .mcp-reference :global(summary > span) { width: calc(100% - 24px); }
+  .mcp-reference :global(summary > span > span) { display: grid; gap: 4px; width: 100%; }
+  @media (width < 62rem) {
+    table, tbody { display: block; }
+    thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    tr { display: grid; gap: 4px; padding-block: 16px; }
+    th, td { padding-block: 0; }
+    td:last-child { margin-top: 6px; }
+  }
+  @media (width >= 48rem) {
+    .intro { padding-block: 72px 60px; background: url("/guides/mcp-contour.svg") calc(50% + 540px) 50% / 1100px auto no-repeat; }
+    .split { grid-template-columns: minmax(0, 400fr) minmax(0, 784fr); gap: clamp(32px, 4.45vw, 64px); }
+    .mcp-reference :global(summary > span > span) { grid-template-columns: minmax(135px, 28%) 1fr; gap: 12px; align-items: baseline; }
+    .mcp-reference :global([data-blume-accordion] > summary) { padding-block: 20px; }
+  }
+</style>

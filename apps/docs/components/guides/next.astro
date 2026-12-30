@@ -1,0 +1,81 @@
+---
+interface Props {
+  links: { href: string; title: string; note: string; download?: boolean }[];
+}
+
+const { links } = Astro.props;
+---
+
+<nav data-pagefind-ignore class="home-wrap next" aria-label="Where to go next">
+  <ul>
+    {
+      links.map((link) => (
+        <li>
+          <a href={link.href} download={link.download}>
+            <span class="type-subhead">{link.title}</span>
+            <span class="type-note text-graphite">{link.note}</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d={link.download ? "M12 4v15M6 13l6 6 6-6" : "M4 12h15M13 6l6 6-6 6"}
+                fill="none"
+                stroke="var(--color-map-blue)"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .next {
+    padding-block: 0 64px;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+  li:first-child {
+    border-color: var(--color-ink);
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 4px;
+    padding-block: 20px;
+    color: var(--color-ink);
+  }
+  a span {
+    grid-column: 1;
+  }
+  svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  @media (min-width: 1024px) {
+    .next {
+      padding-block: 96px 112px;
+    }
+    a {
+      grid-template-columns: minmax(0, 592px) minmax(0, 1fr) 24px;
+      column-gap: 64px;
+      padding-block: 28px 30px;
+    }
+    a span {
+      grid-column: auto;
+    }
+    svg {
+      grid-column: 3;
+      grid-row: auto;
+    }
+  }
+</style>

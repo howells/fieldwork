@@ -1,0 +1,209 @@
+---
+// Nine providers placed on score contours. Positions are on the artboards the
+// art was drawn on: 1440 wide, and 390 wide for narrow screens.
+import { label, tasks } from "../../../lib/benchmark";
+
+const search = tasks.find((task) => task.id === "search");
+if (!search) {
+  throw new Error("Missing search task");
+}
+
+const scoreOf = (name: string) => {
+  const row = search.scores.find((score) => score.name === name);
+  if (!row) {
+    throw new Error(`Missing search score for ${name}`);
+  }
+  return row;
+};
+
+const top = ["brave", "firecrawl", "parallel", "perplexity"].map(scoreOf);
+if (top.some((row) => row.complete !== row.total)) {
+  throw new Error("The centre of the score map no longer holds a full pass");
+}
+
+const wide = (x: number, y: number) => `--x:${x / 14.4}%;--y:${(y - 460) / 7.6}%`;
+const narrow = (x: number, y: number) => `--nx:${x / 3.9}%;--ny:${(y - 488) / 6.8}%`;
+const place = (w: [number, number], n: [number, number]) => `${wide(...w)};${narrow(...n)}`;
+
+const points = [
+  { at: place([861, 701], [166, 864]), name: "exa" },
+  { at: place([956, 643], [159, 964]), name: "tavily" },
+  { at: place([998, 777], [109, 889]), name: "serpapi" },
+  { at: place([834, 901], [147, 915]), name: "browserbase" },
+  { at: place([1156, 979], [121, 1114]), name: "dataforseo" },
+].map((point) => {
+  const row = scoreOf(point.name);
+  const errors = row.errors ? `, ${row.errors === 5 ? "five" : row.errors} errors` : "";
+  return {
+    ...point,
+    label: label(row.name),
+    score: `${row.complete} of ${row.total}${errors}`,
+  };
+});
+
+const ticks = Array.from({ length: 10 }, (_, index) => ({
+  at: place(
+    [386 - index * 24.1, 807 + index * 19.3],
+    [195 + index * 3, 666 - index * 18.4]
+  ),
+  score: 15 - index,
+}));
+---
+
+<figure class="plot">
+  <picture>
+    <source media="(min-width: 64rem)" srcset="/guides/search-lines.svg" width="1440" height="1220" />
+    <img class="art" src="/guides/search-lines-phone.svg" alt="" width="390" height="1150" />
+  </picture>
+  <picture>
+    <source media="(min-width: 64rem)" srcset="/guides/search-scores.svg" width="1440" height="1220" />
+    <img class="art" src="/guides/search-scores-phone.svg" alt="" width="390" height="1150" />
+  </picture>
+  <figcaption class="sr-only">
+    Searches passed out of 15, drawn as contour lines with the highest scores in the middle.
+  </figcaption>
+  {ticks.map((tick) => (
+    <span aria-hidden="true" class="tick type-diagram font-medium" style={tick.at}>{tick.score}</span>
+  ))}
+  <ul>
+    <li class="centre" style={place([474, 734], [136, 692])}>
+      <ul class="type-legend">
+        {top.map((row) => <li class="dot">{label(row.name)}</li>)}
+      </ul>
+      <p class="type-diagram font-medium">{`${search.shared.length} of ${search.shared.length}`} <span class="each">each</span></p>
+    </li>
+    {points.map((point) => (
+      <li class="point dot" style={point.at}>
+        <span class="tag">
+          <span class="type-legend">{point.label}</span>
+          {" "}
+          <span class="score type-diagram">{point.score}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .plot {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    aspect-ratio: 390 / 680;
+  }
+  .art {
+    position: absolute;
+    left: 0;
+    top: calc(-440 / 680 * 100%);
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  .tick,
+  .centre,
+  .point {
+    position: absolute;
+    left: var(--nx);
+    top: var(--ny);
+    white-space: nowrap;
+  }
+  .tick {
+    --diagram-size: 3.33cqw;
+    width: 5.6cqw;
+    text-align: center;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .centre {
+    color: var(--color-map-blue);
+  }
+  .centre .type-legend {
+    --diagram-size: 5.4cqw;
+  }
+  .centre p {
+    --diagram-size: max(0.75rem, 3.33cqw);
+    padding-left: 17px;
+  }
+  .each {
+    display: none;
+  }
+  .dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+  .tag {
+    padding-inline: 4px;
+    background: var(--color-paper);
+  }
+  .tag .type-legend {
+    --diagram-size: 5.4cqw;
+  }
+  .score {
+    --diagram-size: max(0.75rem, 3.33cqw);
+    color: var(--color-graphite);
+  }
+  @media (width >= 64rem) {
+    .plot {
+      max-width: none;
+      aspect-ratio: 1440 / 760;
+    }
+    .art {
+      top: calc(-460 / 760 * 100%);
+    }
+    .tick,
+    .centre,
+    .point {
+      left: var(--x);
+      top: var(--y);
+    }
+    .tick {
+      --diagram-size: max(0.75rem, 1.04cqw);
+      width: 1.67cqw;
+    }
+    .centre ul {
+      display: grid;
+      grid-template-columns: repeat(2, 9.6cqw);
+      row-gap: 1cqw;
+    }
+    .centre .type-legend,
+    .tag .type-legend {
+      --diagram-size: max(1rem, 1.8cqw);
+    }
+    .centre p,
+    .score {
+      --diagram-size: max(0.75rem, 1.04cqw);
+    }
+    .each {
+      display: inline;
+    }
+    .point {
+      align-items: start;
+    }
+    .dot::before {
+      width: max(8px, 0.76cqw);
+      height: max(8px, 0.76cqw);
+    }
+    .point::before {
+      margin-top: 0.85cqw;
+    }
+    .tag {
+      display: grid;
+    }
+  }
+</style>

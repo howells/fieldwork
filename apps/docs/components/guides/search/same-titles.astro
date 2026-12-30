@@ -1,0 +1,191 @@
+---
+// The saved results for one query from two APIs, side by side. On narrow
+// screens one list stands for both, in Parallel's order.
+import { caseById, resultFor, seconds } from "../../../lib/benchmark";
+
+const item = caseById("s-kw-01");
+
+const parallel = resultFor(item, "parallel");
+const browserbase = resultFor(item, "browserbase");
+if (
+  parallel.ms === null ||
+  browserbase.ms === null ||
+  !parallel.passed ||
+  browserbase.passed
+) {
+  throw new Error("s-kw-01 no longer shows Parallel passing and Browserbase missing");
+}
+
+// Short excerpts from Parallel's page text, in its result order.
+const excerpts = [
+  "“Shipping forecast and gale warnings…”",
+  "“Figure 5. Sea areas adopted in 1949…”",
+  "“Forties, Dogger, Wight - Weather Shipping is born…”",
+  "“Fisher, west or south-west 4 or 5, occasional rain, mainly good…”",
+  "“…in recognition of Admiral Robert FitzRoy work in forming the Met Office…”",
+];
+const tidy = (title: string) =>
+  title
+    .replace(/(?: \| Country Life|:)+$/u, "")
+    .replace(/Shipping Forecast - Met Office$/u, "Shipping Forecast")
+    .replace(/Admiral Robert FitzRoy.*$/u, "Admiral Robert FitzRoy…");
+
+if (
+  parallel.hits.length !== excerpts.length ||
+  browserbase.hits.length !== excerpts.length
+) {
+  throw new Error("s-kw-01 no longer has five results from each API");
+}
+const rows = parallel.hits.map((hit, index) => {
+  const other = browserbase.hits[index];
+  const excerpt = excerpts[index];
+  if (!other || !excerpt) {
+    throw new Error(`Missing result ${index + 1} for s-kw-01`);
+  }
+  return { hit, other, words: excerpt.split(/(?<place>Dogger|Fisher)/u) };
+});
+---
+
+<div class="same">
+  <p class="query">
+    <span class="type-body font-medium">Search query</span>
+    <code class="type-body font-mono">{item.input}</code>
+  </p>
+  <table role="table">
+    <caption class="sr-only">The first five results from Parallel and Browserbase</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col" class="type-body">
+          <span class="font-medium">Parallel <span class="long">passed, with page text</span></span>
+          <span class="time text-graphite"><span class="short">Passed, </span>{seconds(parallel.ms)}</span>
+        </th>
+        <td role="cell" class="rank"></td>
+        <th role="columnheader" scope="col" class="type-body">
+          <span class="font-medium">Browserbase <span class="long">missed, titles and URLs only</span></span>
+          <span class="time text-graphite"><span class="short">Missed, </span>{seconds(browserbase.ms)}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map(({ hit, other, words }, index) => (
+        <tr role="row">
+          <td role="cell">
+            <p class="host type-legend">{hit.host}</p>
+            <p class="title type-body">{tidy(hit.title)}</p>
+            <p class="excerpt type-note text-graphite">
+              {words.map((word) => (word === "Dogger" || word === "Fisher" ? <mark>{word}</mark> : word))}
+            </p>
+          </td>
+          <td role="cell" class="rank type-body text-graphite" aria-hidden="true">{index + 1}</td>
+          <td role="cell">
+            <p class="host other type-legend">{other.host}</p>
+            <p class="title other type-body">{tidy(other.title)}</p>
+            <p class="type-note text-graphite">No page text</p>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="order type-note text-graphite">This is Parallel’s order. Browserbase had the last two the other way round.</p>
+  <p class="type-note text-graphite">
+    Brave, Exa, Firecrawl, Perplexity, SerpApi and Tavily also passed
+    <a href="/benchmark?case=s-kw-01">this search</a>. DataForSEO returned an error.
+  </p>
+</div>
+
+<style>
+  .same {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    overflow-wrap: anywhere;
+  }
+  .query {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-bottom: 16px;
+  }
+  table {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  thead,
+  tbody {
+    display: block;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 142px);
+    gap: 14px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  thead tr {
+    padding-top: 0;
+    border-bottom-color: var(--color-ink);
+  }
+  th,
+  td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  th {
+    display: flex;
+    flex-direction: column;
+  }
+  td {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rank,
+  .long,
+  .other {
+    display: none;
+  }
+  .host {
+    --diagram-size: 0.875rem;
+    order: 1;
+    color: var(--color-graphite);
+  }
+  .title {
+    order: 0;
+  }
+  .excerpt {
+    order: 2;
+  }
+  mark {
+    background: none;
+    color: var(--color-map-blue);
+  }
+  @media (width >= 48rem) {
+    tr {
+      grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+      gap: 16px;
+    }
+    th {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .rank,
+    .other {
+      display: block;
+    }
+    .long {
+      display: inline;
+    }
+    .short,
+    .order {
+      display: none;
+    }
+    .host {
+      --diagram-size: clamp(1.5rem, 2.2vw, 2rem);
+      order: 0;
+      color: var(--color-ink);
+    }
+  }
+</style>

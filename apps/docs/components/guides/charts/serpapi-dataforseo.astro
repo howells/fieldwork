@@ -1,0 +1,349 @@
+---
+import Hero from "./hero.astro";
+
+const providers = [
+  {
+    alt: "Five rings, one for each link: three nested around letour.fr, one for letour.com and one for Wikipedia",
+    id: "serpapi",
+    ranks: [1, 3, 5, 2, 4],
+    sites: [
+      { detail: "3 direct links", id: "letour", name: "letour.fr" },
+      { detail: "1 direct link", id: "com", name: "letour.com" },
+      { detail: "1 direct link", id: "wikipedia", name: "Wikipedia" },
+    ],
+    text: "We searched for the official Tour de France route on 10 Dec 2026. Links to letour.fr came first, third and fifth.",
+    title: "SerpApi gave us direct links.",
+  },
+  {
+    alt: "Five nested rings, one for each link, all around google.com/goto",
+    id: "dataforseo",
+    ranks: [1, 2, 3, 4, 5],
+    sites: [
+      {
+        detail: "5 redirects",
+        id: "goto",
+        more: "Site not shown",
+        name: "google.com/goto",
+      },
+    ],
+    text: "Each URL was a google.com/goto redirect. Follow it to find the site. We didn’t follow any.",
+    title: "DataForSEO linked to Google five times.",
+  },
+];
+---
+
+<Hero contours="link" size="min(8.6cqw, 124px)" phoneSize="16.5cqw">
+  <Fragment slot="title">SerpApi vs <br />DataForSEO</Fragment>
+  <div class="halves">
+    {
+      providers.map((provider) => (
+        <div class={`provider ${provider.id}`}>
+          <div class="inset intro">
+            <h2 class="type-metric">{provider.title}</h2>
+            <p class="prose-note type-prose">{provider.text}</p>
+          </div>
+          <figure>
+            <div class="stage">
+              <picture>
+                <source media="(width < 48rem)" srcset="/guides/chart-link-rings-phone.svg" width="390" height="1140" />
+                <img src="/guides/chart-link-rings.svg" alt={provider.alt} width="1440" height="1000" />
+              </picture>
+              {provider.ranks.map((rank) => (
+                <span class={`badge rank-${rank} type-diagram font-medium`} aria-hidden="true">
+                  {rank}
+                </span>
+              ))}
+              <ul>
+                {provider.sites.map((site) => (
+                  <li class={`site ${site.id}`}>
+                    <span class="name type-legend">{site.name}</span>
+                    <span class="detail type-diagram">{site.detail}</span>
+                    {"more" in site && <span class="detail type-diagram">{site.more}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </figure>
+        </div>
+      ))
+    }
+  </div>
+</Hero>
+
+<style>
+  .intro {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+
+  .provider {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+  }
+
+  .stage {
+    --w: 390;
+    --h: 250;
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: var(--w) / var(--h);
+    overflow: clip;
+  }
+
+  .dataforseo .stage {
+    --h: 308;
+  }
+
+  img {
+    position: absolute;
+    top: -128%;
+    left: 0;
+    width: 100%;
+  }
+
+  .dataforseo img {
+    top: -258.44%;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .badge,
+  .site {
+    position: absolute;
+    top: calc(var(--y) / var(--h) * 100%);
+    left: calc(var(--x) / var(--w) * 100%);
+  }
+
+  .badge {
+    --diagram-size: clamp(11px, 3.6cqw, 14px);
+    display: grid;
+    place-items: center;
+    width: 1.25em;
+    height: 1.25em;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
+
+  .serpapi .badge:is(.rank-1, .rank-3, .rank-5) {
+    background: var(--color-selected-wash);
+    color: var(--color-map-blue);
+  }
+
+  .site {
+    display: grid;
+    justify-items: center;
+    translate: -50%;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .name {
+    --diagram-size: clamp(1rem, 5.1cqw, 1.25rem);
+  }
+
+  .detail {
+    --diagram-size: clamp(11px, 3.4cqw, 13px);
+    color: var(--color-graphite);
+  }
+
+  .letour span {
+    color: var(--color-map-blue);
+  }
+
+  .com .name,
+  .wikipedia .name {
+    --diagram-size: clamp(0.9375rem, 4.6cqw, 1.125rem);
+  }
+
+  /* Positions in the drawing's units, measured from the top of each window. */
+  .serpapi .rank-1 {
+    --x: 148;
+    --y: 84;
+  }
+
+  .serpapi .rank-3 {
+    --x: 163;
+    --y: 66;
+  }
+
+  .serpapi .rank-5 {
+    --x: 177;
+    --y: 48;
+  }
+
+  .serpapi .rank-2 {
+    --x: 339;
+    --y: 23;
+  }
+
+  .serpapi .rank-4 {
+    --x: 337;
+    --y: 150;
+  }
+
+  .dataforseo .rank-1 {
+    --x: 258;
+    --y: 105;
+  }
+
+  .dataforseo .rank-2 {
+    --x: 274;
+    --y: 94;
+  }
+
+  .dataforseo .rank-3 {
+    --x: 290;
+    --y: 82;
+  }
+
+  .dataforseo .rank-4 {
+    --x: 307;
+    --y: 70;
+  }
+
+  .dataforseo .rank-5 {
+    --x: 323;
+    --y: 59;
+  }
+
+  .letour {
+    --x: 118;
+    --y: 91;
+  }
+
+  .com {
+    --x: 308;
+    --y: 39;
+  }
+
+  .wikipedia {
+    --x: 304;
+    --y: 169;
+  }
+
+  .goto {
+    --x: 195;
+    --y: 118;
+  }
+
+
+  @media (width >= 48rem) {
+    .provider {
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+    }
+
+    .stage,
+    .dataforseo .stage {
+      --w: 720;
+      --h: 520;
+    }
+
+    img,
+    .dataforseo img {
+      top: -80.77%;
+      width: 200%;
+      max-width: none;
+    }
+
+    .dataforseo img {
+      left: -100%;
+    }
+
+    .badge {
+      --diagram-size: clamp(12px, 2.1cqw, 15px);
+    }
+
+    .name,
+    .com .name,
+    .wikipedia .name {
+      --diagram-size: clamp(1rem, 3.9cqw, 1.75rem);
+    }
+
+    .com .name,
+    .wikipedia .name {
+      --diagram-size: clamp(0.9375rem, 3.3cqw, 1.5rem);
+    }
+
+    .detail {
+      --diagram-size: clamp(11px, 2.1cqw, 15px);
+    }
+
+    .serpapi .rank-1 {
+      --x: 328;
+      --y: 197;
+    }
+
+    .serpapi .rank-3 {
+      --x: 358;
+      --y: 176;
+    }
+
+    .serpapi .rank-5 {
+      --x: 387;
+      --y: 155;
+    }
+
+    .serpapi .rank-2 {
+      --x: 613;
+      --y: 68;
+    }
+
+    .serpapi .rank-4 {
+      --x: 611;
+      --y: 322;
+    }
+
+    .dataforseo .rank-1 {
+      --x: 415;
+      --y: 190;
+    }
+
+    .dataforseo .rank-2 {
+      --x: 444;
+      --y: 169;
+    }
+
+    .dataforseo .rank-3 {
+      --x: 474;
+      --y: 148;
+    }
+
+    .dataforseo .rank-4 {
+      --x: 503;
+      --y: 127;
+    }
+
+    .dataforseo .rank-5 {
+      --x: 532;
+      --y: 106;
+    }
+
+    .letour {
+      --x: 262;
+      --y: 214;
+    }
+
+    .com {
+      --x: 566;
+      --y: 98;
+    }
+
+    .wikipedia {
+      --x: 560;
+      --y: 356;
+    }
+
+    .goto {
+      --x: 328;
+      --y: 214;
+    }
+
+  }
+</style>

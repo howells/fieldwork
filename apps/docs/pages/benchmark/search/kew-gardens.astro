@@ -1,0 +1,252 @@
+---
+import GuideLayout from "../../../components/guides/layout.astro";
+import Cite from "../../../components/guides/stories/cite.astro";
+import Next from "../../../components/guides/next.astro";
+import Run from "../../../components/guides/stories/run.astro";
+import { caseById, resultFor } from "../../../lib/benchmark";
+
+const study = caseById("s-nav-01");
+
+const providers = [
+  { art: "/guides/story-kew-leaves.svg", id: "exa", name: "Exa" },
+  { art: "/guides/story-kew-leaves-other.svg", id: "tavily", name: "Tavily" },
+].map((provider) => {
+  const result = resultFor(study, provider.id);
+  const hits = result.hits.slice(0, 5);
+  return {
+    ...provider,
+    hits,
+    official: hits.filter((hit) => hit.host === study.host).length,
+  };
+});
+
+const code = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { tavily } from "@howells/fieldwork-sdk/tavily";
+
+const web = fieldwork({ adapter: tavily() });
+const query = "${study.input}";
+const { results } = await web.search(query, { limit: 5 });
+
+for (const hit of results) {
+  console.log(new URL(hit.url).hostname, hit.title);
+}`;
+---
+
+<GuideLayout name="kew">
+  <header class="home-wrap intro">
+    <p class="type-note">
+      <span class="font-medium text-map-blue">Kew Gardens search</span>{" "}
+      <span class="text-graphite">Exa and Tavily, one search each on 10 December 2026</span>
+    </p>
+    <h1 class="type-guide" style="--guide-phone: 46px">Five links to kew.org from Exa, none from Tavily</h1>
+    <p class="type-prose">
+      <span class="text-graphite">Search query</span>
+      <strong class="font-medium">{study.input}</strong>
+    </p>
+  </header>
+
+  <div class="home-wrap results">
+    <div class="phone" aria-hidden="true">
+      <div class="totals">
+        {providers.map((provider) => (
+          <div>
+            <p class="type-subhead">{provider.name}</p>
+            <p class="type-note text-graphite">{provider.official} of 5 on kew.org</p>
+          </div>
+        ))}
+      </div>
+      <img src="/guides/story-kew-leaves-phone.svg" alt="" width="350" height="292" />
+    </div>
+    <p class="type-note caption phone text-graphite">Each leaf is one result. Blue marks a link to kew.org.</p>
+    <div class="columns">
+      {providers.map((provider) => (
+        <section aria-labelledby={`${provider.id}-results`}>
+          <h2 class="type-subhead" id={`${provider.id}-results`}>
+            {provider.name} <span class="phone-inline">results</span>
+          </h2>
+          <p class="type-note wide text-graphite">{provider.official} of 5 on kew.org</p>
+          <div class="branch">
+            <img class="wide" src={provider.art} alt="" width="320" height="584" />
+            <ol>
+              {provider.hits.map((hit) => (
+                <li>
+                  <p class:list={["type-prose font-medium", hit.host === study.host && "text-map-blue"]}>{hit.host}</p>
+                  <p class="type-note text-graphite">{hit.title}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <div class="guide-wash">
+    <div class="home-wrap method type-note">
+      <p class="text-graphite">
+        <span class="wide-inline">Each leaf is one result. Blue marks a link to kew.org.</span>
+        We checked for the official site in the first three results.
+      </p>
+      <a class="font-medium" href="/benchmark#method">Read the method</a>
+    </div>
+  </div>
+
+  <section class="home-wrap guide-grid finding">
+    <h2 class="type-section">Seven of nine providers put kew.org first</h2>
+    <div class="type-prose">
+      <p>
+        We tried the same query with nine providers. Tavily returned three links to Visit London and two to London
+        Pass. DataForSEO returned Google redirects, which our check doesn’t follow.
+      </p>
+      <p class="text-graphite">
+        The saved results show domains, titles and snippets. Matching titles can lead to different pages. One search
+        can’t tell us why Tavily missed the site or what it would return today.
+      </p>
+    </div>
+  </section>
+
+  <Run title="Run the same search" file="kew.ts" code={code} keyName="TAVILY_API_KEY" keyOwner="Tavily">
+    Run <code class="font-mono text-ink">node kew.ts</code> with Node 24. Tavily may charge for this search. To try
+    Exa, change tavily to exa throughout and set <code class="font-mono text-ink">EXA_API_KEY</code>.
+  </Run>
+
+  <Cite title="Five links to kew.org from Exa, none from Tavily" />
+
+  <Next
+    links={[
+      { href: "/benchmark?case=s-nav-01", title: "See this search on all nine providers", note: "Every result, with times and errors" },
+      { href: "/benchmark/results.json", title: "Download results (JSON)", note: "The full public scored run, 46 cases", download: true },
+      { href: "/compare/exa-vs-tavily", title: "Exa vs Tavily", note: "Four more official sites, ten topics, speed and price" },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 16px;
+    padding-block: 32px 28px;
+  }
+  .intro p span,
+  .intro p strong {
+    display: block;
+  }
+  .results {
+    padding-bottom: 28px;
+  }
+  .totals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--color-ink);
+    padding-top: 14px;
+  }
+  .phone img {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin-inline: auto;
+    height: auto;
+  }
+  .caption {
+    margin-top: 12px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 40px;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    counter-reset: rank;
+  }
+  li {
+    position: relative;
+    counter-increment: rank;
+    border-top: 1px solid var(--color-rule);
+    padding: 11px 0 12px 20px;
+  }
+  li::before {
+    content: counter(rank);
+    position: absolute;
+    left: 0;
+    color: var(--color-graphite);
+  }
+  section h2 {
+    margin-bottom: 8px;
+  }
+  .wide,
+  .wide-inline {
+    display: none;
+  }
+  .method {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 64px;
+    padding-block: 20px;
+  }
+  .finding {
+    padding-block: 64px;
+  }
+  .finding div {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+  }
+  @media (min-width: 768px) {
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 64px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .intro {
+      gap: 28px;
+      padding-block: 72px 56px;
+    }
+    .intro p span,
+    .intro p strong {
+      display: inline;
+      margin-right: 20px;
+    }
+    .results {
+      padding-bottom: 72px;
+    }
+    .phone,
+    .phone-inline {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+    .wide-inline {
+      display: inline;
+    }
+    .columns {
+      margin-top: 0;
+    }
+    section {
+      border-top: 1px solid var(--color-ink);
+      padding-top: 20px;
+    }
+    .branch {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      column-gap: 12px;
+      margin-top: 24px;
+    }
+    li {
+      height: 108px;
+      border: 0;
+      padding: 22px 0 0 28px;
+    }
+    li::before {
+      top: 22px;
+    }
+    .finding {
+      padding-block: 112px;
+    }
+  }
+</style>

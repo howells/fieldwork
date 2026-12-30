@@ -1,0 +1,352 @@
+---
+import Band from "./band.astro";
+import Entry from "./entry.astro";
+
+interface Props {
+  /** Guides 8 to 11, or 12 to 14. */
+  part: "documents" | "tests";
+}
+
+const { part } = Astro.props;
+
+const fields = [
+  ["title", "Oak chair"],
+  ["kind", "exact"],
+  ["siteName", "Shop"],
+  ["sourceUrl", "shop.test/chair"],
+];
+const parsers = [
+  ["Reducto", 9],
+  ["LlamaParse", 9],
+  ["Firecrawl", 2],
+] as const;
+const trains = [
+  ["Chur", "09:22", "CHF 42"],
+  ["St. Moritz", "11:58", "CHF 78"],
+  ["Zermatt", "14:14", "CHF 98"],
+];
+---
+
+{part === "documents" ? (
+  <Band id="images-and-documents" title="Search by image, extract data or parse PDFs">
+    <ol class="list two">
+      <Entry
+        name="lens"
+        number={8}
+        title="Google Lens API in TypeScript"
+        note="Pass Google Lens a public image URL through SerpApi. The chair is from a Fieldwork test."
+        phoneNote="Pass a public image URL to Google Lens through SerpApi."
+      >
+        <div class="frame lens">
+          <img class="chair" src="/guides/directory-chair.svg" alt="Line drawing of a wooden chair" width="252" height="300" />
+          <dl class="type-note font-mono">
+            {fields.map(([term, value]) => (
+              <div><dt>{term}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </Entry>
+      <Entry
+        name="reverse"
+        number={9}
+        title="Find where a photo is used"
+        note="Look for copies with SerpApi and DataForSEO, then check the pages for a credit."
+      >
+        <div class="frame photos">
+          <img class="original" src="/guides/directory-photo.svg" alt="Drawing of a lighthouse on a headland above the sea" width="400" height="300" />
+          <figure>
+            <img src="/guides/directory-photo-crop.svg" alt="The lighthouse cut out of the same drawing" width="144" height="180" />
+            <figcaption class="type-note">A cropped copy</figcaption>
+          </figure>
+        </div>
+      </Entry>
+      <Entry
+        name="extract"
+        number={10}
+        title="Extract structured data from a web page"
+        note="Get named fields from a page, and catch an empty price. The table is from one laptop page on 5 December 2026."
+        phoneNote="Get named fields from a page, and catch an empty price."
+      >
+        <table class="fields type-note">
+          <caption class="sr-only">Two fields from one laptop page, by provider</caption>
+          <thead>
+            <tr><td></td><th scope="col" class="font-medium">Exa</th><th scope="col" class="font-medium">Firecrawl</th></tr>
+          </thead>
+          <tbody class="font-mono">
+            <tr><th scope="row">maxMemory</th><td>Up to 96GB DDR5</td><td>Up to 96GB DDR5-5600</td></tr>
+            <tr><th scope="row">startingPrice</th><td class="empty">null</td><td>$849</td></tr>
+          </tbody>
+        </table>
+      </Entry>
+      <Entry
+        name="pdf"
+        number={11}
+        title="Compare PDF parsers"
+        note="All three passed every check on the text of six PDFs. Reducto and LlamaParse also located all nine test values."
+      >
+        <ul class="parsers type-note">
+          {parsers.map(([parser, located]) => (
+            <li>
+              <span class="font-medium">{parser}</span>
+              <span class="boxes" aria-hidden="true">
+                {Array.from({ length: 9 }, (_, index) => <i class:list={[index < located && "found"]}></i>)}
+              </span>
+              <span class="count">{located} of 9 located</span>
+            </li>
+          ))}
+        </ul>
+      </Entry>
+    </ol>
+  </Band>
+) : (
+  <Band id="results" title="See what one test returned" tone="selected" link={{ href: "/benchmark", label: "See all scores" }}>
+    <ol class="list three">
+      <Entry
+        name="kew"
+        number={12}
+        title="Five links to kew.org from Exa, none from Tavily"
+        note="One search on nine providers. Seven put kew.org first."
+      >
+        <img class="art" src="/guides/directory-leaves.svg" alt="Drawing of a stem with five leaves" width="384" height="216" />
+      </Entry>
+      <Entry
+        name="bread"
+        number={13}
+        title="Firecrawl returned 1,559 words of a bread recipe, but no salt"
+        note="One page read by six providers. Four had every ingredient."
+      >
+        <figure class="bread type-note font-medium">
+          <img class="art" src="/guides/directory-bread.svg" alt="Four ingredients drawn to scale: flour, water, salt and yeast" width="384" height="216" />
+          <figcaption aria-hidden="true">
+            <span class="flour">flour</span>
+            <span class="water">water</span>
+            <span class="salt">salt</span>
+            <span class="yeast">yeast</span>
+          </figcaption>
+        </figure>
+      </Entry>
+      <Entry
+        name="train"
+        number={14}
+        title="Three PDF parsers read 11:58. Two could point to it."
+        note="One time in a fictional rail timetable that we made for the test."
+      >
+        <div class="timetable">
+          <table class="type-prose">
+            <caption class="sr-only">Fictional rail timetable, with 11:58 boxed</caption>
+            <thead>
+              <tr><th scope="col">Destination</th><th scope="col">Arrives</th><th scope="col">Fare</th></tr>
+            </thead>
+            <tbody>
+              {trains.map(([destination, arrives, fare]) => (
+                <tr class:list={[arrives === "11:58" && "picked"]}>
+                  <td>{destination}</td>
+                  <td><span>{arrives}</span></td>
+                  <td>{fare}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Entry>
+    </ol>
+  </Band>
+)}
+
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+  .frame {
+    display: flex;
+    gap: 32px;
+    height: 300px;
+  }
+  .lens {
+    align-items: center;
+  }
+  .chair {
+    width: 42%;
+    max-width: 252px;
+    height: auto;
+  }
+  dl {
+    flex: 1;
+    min-width: 0;
+    border-top: 1px solid var(--color-ink);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--color-rule);
+    overflow-wrap: anywhere;
+  }
+  dt {
+    color: var(--color-map-blue);
+  }
+  .photos {
+    align-items: flex-end;
+    gap: 8%;
+  }
+  .original {
+    width: 68%;
+    height: auto;
+    background: var(--color-paper);
+    border: 1.4px solid var(--color-ink);
+  }
+  .photos figure {
+    display: grid;
+    gap: 10px;
+    width: 24%;
+    color: var(--color-graphite);
+  }
+  .photos figure img {
+    width: 100%;
+    height: auto;
+    background: var(--color-paper);
+    border: 1.4px solid var(--color-map-blue);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th {
+    text-align: left;
+  }
+  .fields {
+    border-top: 1px solid var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .fields :is(th, td) {
+    padding: 14px 8px 14px 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .fields tbody th {
+    color: var(--color-graphite);
+  }
+  .fields .empty {
+    color: var(--color-map-blue);
+  }
+  .parsers {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-ink);
+  }
+  .parsers li {
+    display: grid;
+    grid-template-columns: minmax(0, 160fr) minmax(0, 300fr) auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 53px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .boxes {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .boxes i {
+    height: 12px;
+    border: 1px solid var(--color-rule-strong, #c9ccc8);
+  }
+  .boxes .found {
+    border-color: var(--color-map-blue);
+    background: var(--color-accent-wash, #dce3fb);
+  }
+  .count {
+    color: var(--color-graphite);
+  }
+  .art {
+    width: 100%;
+    height: auto;
+  }
+  .bread {
+    position: relative;
+    color: var(--color-map-blue);
+  }
+  .bread span {
+    position: absolute;
+    translate: -50% -50%;
+  }
+  .flour { left: 20.8%; top: 50.9%; }
+  .water { left: 61.5%; top: 50.9%; }
+  .salt { left: 84.4%; top: 37%; color: var(--color-ink); }
+  .yeast { left: 95.3%; top: 37%; }
+  .timetable {
+    overflow-x: auto;
+    aspect-ratio: 384 / 216;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-ink);
+  }
+  .timetable table {
+    height: 100%;
+  }
+  .timetable :is(th, td) {
+    padding-inline: 8px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .timetable :is(th, td):first-child {
+    padding-left: 16px;
+  }
+  .timetable tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .timetable th {
+    background: var(--color-wash);
+  }
+  .timetable td {
+    color: var(--color-graphite);
+  }
+  .timetable .picked td {
+    color: var(--color-ink);
+  }
+  .timetable .picked span {
+    padding-inline: 5px;
+    color: var(--color-map-blue);
+    background: var(--color-accent-wash, #dce3fb);
+    border: 1.5px solid var(--color-map-blue);
+  }
+
+  @media (width >= 48rem) {
+    .list {
+      gap: 56px;
+      border: 0;
+    }
+  }
+  @media (width >= 64rem) {
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 64px;
+    }
+    .three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 48px;
+    }
+  }
+  @media (64rem <= width < 80rem) {
+    .frame {
+      height: 240px;
+      gap: 16px;
+    }
+    dl div {
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 8px;
+    }
+    .parsers li {
+      grid-template-columns: 90px minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+    .timetable {
+      aspect-ratio: auto;
+      height: 216px;
+    }
+  }
+</style>

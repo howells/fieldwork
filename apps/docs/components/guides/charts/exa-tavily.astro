@@ -1,0 +1,267 @@
+---
+import Hero from "./hero.astro";
+
+const sites = [
+  { id: "kew", name: "Kew Gardens" },
+  { id: "tour", name: "Tour de France" },
+  { id: "criterion", name: "Criterion" },
+  { id: "serious", name: "Serious Eats" },
+  { id: "nasa", name: "NASA" },
+];
+const providers = [
+  {
+    id: "exa",
+    name: "Exa",
+    ranks: ["1st", "1st", "1st", "1st", "4th"],
+    title: "Exa put 4 of 5 official sites in its top three.",
+    top: [true, true, true, true, false],
+  },
+  {
+    id: "tavily",
+    name: "Tavily",
+    ranks: ["Not found", "3rd", "4th", "Not found", "Not found"],
+    title: "Tavily put 1 of 5 official sites in its top three.",
+    top: [false, true, false, false, false],
+  },
+];
+---
+
+<Hero contours="exa" size="min(11.1cqw, 160px)" phoneSize="16.4cqw">
+  <Fragment slot="title">Exa vs Tavily</Fragment>
+  <div class="home-wrap guide-grid">
+    <p class="prose-note type-prose">
+      Exa found more official sites. Tavily was faster across 15 searches. Each dot shows a site’s best rank in the top
+      five.
+    </p>
+    <ul class="legend prose-note type-prose">
+      <li class="key"><img src="/guides/chart-key-top.svg" alt="Filled dot:" width="14" height="14" />In the top three, inside the blue ring</li>
+      <li class="key"><img src="/guides/chart-key-lower.svg" alt="Hollow dot:" width="14" height="14" />Lower, or outside the rings if not found</li>
+    </ul>
+  </div>
+  <div class="home-wrap guide-grid">
+    {
+      providers.map((provider) => (
+        <div class="provider">
+          <h2 class="type-metric">{provider.title}</h2>
+          <figure>
+            <div class="stage">
+              <img class="narrow" src={`/guides/chart-${provider.id}-rings-phone.svg`} alt="" width="350" height="372" />
+              <img class="broad" src={`/guides/chart-${provider.id}-rings.svg`} alt="" width="592" height="548" />
+              {[1, 2, 3, 4, 5].map((rank) => (
+                <span class:list={["rank", `rank-${rank}`, "type-diagram", { inside: rank < 4 }]} aria-hidden="true">
+                  {rank}
+                </span>
+              ))}
+              <ul aria-label={`${provider.name}: best rank for each official site`}>
+                {sites.map((site, index) => (
+                  <li class={`site ${site.id} type-diagram`}>
+                    <span class="font-medium">{site.name}</span>
+                    <span class:list={["result", { inside: provider.top[index] }]}>{provider.ranks[index]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </figure>
+        </div>
+      ))
+    }
+  </div>
+</Hero>
+
+<style>
+  .legend {
+    list-style: none;
+    padding: 0;
+  }
+
+  .provider {
+    display: grid;
+    align-content: space-between;
+    gap: 16px;
+  }
+
+  figure {
+    container-type: inline-size;
+  }
+
+  .stage {
+    --diagram-size: clamp(12px, 4cqw, 14px);
+    position: relative;
+    aspect-ratio: 350 / 372;
+  }
+
+  ul[aria-label] {
+    list-style: none;
+    padding: 0;
+  }
+
+  .stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .broad {
+    display: none;
+  }
+
+  .rank {
+    position: absolute;
+    top: calc(var(--y) / 372 * 100%);
+    left: calc(var(--x) / 350 * 100%);
+    translate: -50% -50%;
+    color: var(--color-graphite);
+  }
+
+  .rank-1 {
+    --x: 175;
+    --y: 173;
+  }
+
+  .rank-2 {
+    --x: 211;
+    --y: 164;
+  }
+
+  .rank-3 {
+    --x: 231;
+    --y: 160;
+  }
+
+  .rank-4 {
+    --x: 251;
+    --y: 156;
+  }
+
+  .rank-5 {
+    --x: 271;
+    --y: 152;
+  }
+
+  .inside {
+    color: var(--color-map-blue);
+  }
+
+  .site {
+    position: absolute;
+    display: grid;
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  .result {
+    color: var(--color-graphite);
+  }
+
+  .result.inside {
+    color: var(--color-map-blue);
+  }
+
+  .kew {
+    top: 1.6%;
+    left: 0;
+  }
+
+  .tour {
+    top: 1.6%;
+    right: 0;
+    text-align: right;
+  }
+
+  .criterion {
+    top: 65%;
+    right: 0;
+    text-align: right;
+  }
+
+  .nasa {
+    top: 65%;
+    left: 0;
+  }
+
+  .serious {
+    top: 88.7%;
+    left: 50%;
+    translate: -50%;
+    background: var(--color-paper);
+    text-align: center;
+  }
+
+  @container (width >= 480px) {
+    .stage {
+      --diagram-size: clamp(13px, 2.55cqw, 15px);
+      aspect-ratio: 592 / 548;
+    }
+
+    .narrow {
+      display: none;
+    }
+
+    .broad {
+      display: block;
+    }
+
+    .rank {
+      top: calc(var(--y) / 548 * 100%);
+      left: calc(var(--x) / 592 * 100%);
+    }
+
+    .rank-1 {
+      --x: 296;
+      --y: 256;
+    }
+
+    .rank-2 {
+      --x: 352;
+      --y: 244;
+    }
+
+    .rank-3 {
+      --x: 383;
+      --y: 238;
+    }
+
+    .rank-4 {
+      --x: 413;
+      --y: 231;
+    }
+
+    .rank-5 {
+      --x: 443;
+      --y: 225;
+    }
+
+    .kew {
+      top: 4.7%;
+      right: 74.5%;
+      left: auto;
+      text-align: right;
+    }
+
+    .tour {
+      top: 4.7%;
+      right: auto;
+      left: 74.5%;
+      text-align: left;
+    }
+
+    .criterion {
+      top: 61.3%;
+      right: auto;
+      left: 87.8%;
+      text-align: left;
+    }
+
+    .nasa {
+      top: 61.3%;
+      right: 87.8%;
+      left: auto;
+      text-align: right;
+    }
+
+    .serious {
+      top: 91.2%;
+    }
+  }
+</style>

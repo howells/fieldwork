@@ -27,7 +27,7 @@ const { config } = data;
   ogEnabled={config.og.enabled}
   page={{
     description: config.description,
-    title: "Fieldwork · Search, read and research the web through one API",
+    title: "Fieldwork · Search and read the web in TypeScript",
   }}
   searchEnabled={config.search.enabled}
   site={{ description: config.description, title: config.title }}
@@ -35,7 +35,7 @@ const { config } = data;
   themeMode={config.theme.mode}
   ui={data.ui}
 >
-  <div class="home" data-home>
+  <div data-pagefind-body class="home" data-home>
     <Hero />
     <CapabilityMatrix />
     <ReplayTeaser />

@@ -1,0 +1,132 @@
+---
+// Where 375g sits on the sourdough PDF: the page top drawn to scale when
+// there's room, and three enlarged rows on a narrow screen.
+const columns = [104.9, 549.6, 977.5];
+const rows = [
+  ["Ingredient", "Baker’s percentage", "Weight"],
+  ["Bread flour", "80%", "400g"],
+  ["Whole wheat", "20%", "100g"],
+  ["Water", "75%", "375g"],
+  ["Levain", "20%", "100g"],
+  ["Sea salt", "2%", "10g"],
+];
+const tops = [293.7, 356.63, 419.56, 482.49, 545.42, 608.35];
+const place = (x: number, y: number, size: number) => `--x:${x};--y:${y};--s:${size}`;
+---
+
+<figure class="wide">
+  <div class="canvas">
+    <img src="/guides/doc-sourdough-top.svg" alt="" width="1248" height="672" />
+    <p class="type-diagram" style={place(88, 76, 50)}>COUNTRY SOURDOUGH</p>
+    <p class="type-diagram" style={place(88, 158, 20)}>Baker’s formula / 500g total flour / one generous loaf</p>
+    {rows.map((row, line) => row.map((cell, column) => (
+      <p class:list={["type-diagram", { "text-map-blue": cell === "375g" }]} style={place(columns[column] ?? 0, tops[line] ?? 0, 23)}>{cell}</p>
+    )))}
+    <p class="type-diagram font-mono text-map-blue" style={place(650, 534, 18)}>left 0.783</p>
+    <p class="type-diagram font-mono text-map-blue" style={place(1112, 96, 18)}>top 0.273</p>
+  </div>
+  <figcaption class="type-note text-graphite">
+    The top of the sourdough PDF, redrawn to scale. The blue box marks the
+    printed position, and the parsers’ own boxes aren’t drawn.
+  </figcaption>
+</figure>
+
+<figure class="narrow">
+  <div class="excerpt">
+    <table>
+      <caption class="sr-only">Three rows of the sourdough PDF with 375g marked</caption>
+      <tbody>
+        {rows.slice(2, 5).map((row) => (
+          <tr>
+            {row.map((cell) => (
+              <td class="type-metric"><span class:list={{ hit: cell === "375g" }}>{cell}</span></td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <dl>
+      <div><dt class="type-prose font-mono text-map-blue">left 0.783</dt><dd class="type-small text-graphite">78.3% across the page</dd></div>
+      <div><dt class="type-prose font-mono text-map-blue">top 0.273</dt><dd class="type-small text-graphite">27.3% down the page</dd></div>
+    </dl>
+  </div>
+  <figcaption class="type-note text-graphite">
+    Three rows from the sourdough PDF, enlarged with the columns moved closer.
+    The blue box marks the printed 375g. The parsers’ own boxes aren’t drawn.
+  </figcaption>
+</figure>
+
+<style>
+  .wide {
+    display: none;
+  }
+
+  .canvas {
+    position: relative;
+    aspect-ratio: 1248 / 672;
+    overflow: clip;
+    border: solid var(--color-ink);
+    border-width: 1px 1px 0;
+    background: var(--color-paper);
+    container-type: inline-size;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  .canvas p {
+    --diagram-size: calc(var(--s) * 100cqw / 1248);
+    position: absolute;
+    left: calc(var(--x) / 1248 * 100%);
+    top: calc(var(--y) / 672 * 100%);
+    white-space: nowrap;
+  }
+
+  figcaption {
+    padding-top: 20px;
+  }
+
+  .excerpt {
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  tr + tr {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+
+  td {
+    height: 60px;
+    padding-left: 16px;
+  }
+
+  .hit {
+    border: 1.5px solid var(--color-map-blue);
+    background: var(--color-selected-wash);
+    color: var(--color-map-blue);
+    padding-inline: 4px;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--color-ink);
+    padding: 16px;
+  }
+
+  @media (width >= 64rem) {
+    .wide {
+      display: block;
+    }
+
+    .narrow {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+// The top of a comparison page: contour ground, the title, then the drawing.
+interface Props {
+  contours?: "exa" | "link" | "test";
+  size: string;
+  phoneSize: string;
+}
+const { contours, size, phoneSize } = Astro.props;
+const heights = {
+  exa: { phone: 1272, wide: 1090 },
+  link: { phone: 1140, wide: 1000 },
+  test: { phone: 1200, wide: 960 },
+};
+---
+
+<section class="chart-hero">
+  {
+    contours && (
+      <picture>
+        <source media="(width < 48rem)" srcset={`/guides/chart-${contours}-contours-phone.svg`} width="390" height={heights[contours].phone} />
+        <img class="ground" src={`/guides/chart-${contours}-contours.svg`} alt="" width="1440" height={heights[contours].wide} />
+      </picture>
+    )
+  }
+  <div class="content">
+    <div class="home-wrap">
+      <h1 class="type-guide" style={`--title: ${size}; --title-phone: ${phoneSize}`}>
+        <slot name="title" />
+      </h1>
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style is:global>
+  .chart-hero {
+    container-type: inline-size;
+    position: relative;
+    overflow: clip;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-block: 32px 48px;
+  }
+
+  .chart-hero .ground {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .chart-hero .content {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .chart-hero .home-wrap {
+    width: 100%;
+  }
+
+  .chart-hero h1 {
+    --guide-phone: var(--title-phone);
+    --guide-limit: var(--title-phone);
+  }
+
+  /* Full-width halves, for drawings that run off both edges of the page. */
+  .chart-hero .halves {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+
+  .chart-hero .inset {
+    padding-inline: 20px;
+  }
+
+  .chart-hero .key {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chart-hero .key img {
+    flex: none;
+  }
+
+  .chart-hero .prose-note {
+    color: var(--color-graphite);
+  }
+
+  @media (width >= 48rem) {
+    .chart-hero {
+      padding-block: 48px 56px;
+    }
+
+    .chart-hero h1 {
+      --guide-size: var(--title);
+      --guide-limit: var(--title);
+    }
+
+    .chart-hero h1 br {
+      display: none;
+    }
+
+    .chart-hero .halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chart-hero .halves > * > .inset {
+      padding-inline: 13.333% 4.444%;
+    }
+
+    .chart-hero .halves > * + * > .inset {
+      padding-inline: 4.444% 13.333%;
+    }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+// The band under a hero drawing that says where the drawing's data came from.
+---
+
+<div class="guide-wash">
+  <div class="home-wrap type-small"><slot /></div>
+</div>
+
+<style>
+  .home-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 32px;
+    padding-block: 20px;
+    color: var(--color-graphite);
+  }
+</style>

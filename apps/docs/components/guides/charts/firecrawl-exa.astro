@@ -1,0 +1,146 @@
+---
+import Hero from "./hero.astro";
+import Plot from "./timing-plot.astro";
+---
+
+<Hero size="min(11.1cqw, 160px)" phoneSize="19.4cqw">
+  <Fragment slot="title">Firecrawl <br />vs Exa</Fragment>
+  <div class="home-wrap guide-grid">
+    <p class="prose-note type-prose">
+      Exa was faster. Firecrawl passed one more search, Exa two more reads. Dots show seconds in test order.
+    </p>
+    <ul class="legend prose-note type-prose">
+      <li class="key"><img src="/guides/chart-key-passed.svg" alt="Filled dot:" width="14" height="14" />Passed every check</li>
+      <li class="key"><img src="/guides/chart-key-missed.svg" alt="Hollow dot:" width="14" height="14" />Missed at least one</li>
+      <li class="key"><img src="/guides/chart-key-median.svg" alt="Dashed line:" width="28" height="14" />Median time</li>
+    </ul>
+  </div>
+  <div class="halves">
+    <div class="half">
+      <h2 class="inset type-metric">Exa’s median search was faster.</h2>
+      <Plot
+        id="firecrawl-search"
+        row="firecrawl"
+        kind="search"
+        label="Firecrawl, 15 searches"
+        median="Median 3.03 s"
+        alt="Line chart of Firecrawl’s 15 search times in test order. All passed every check."
+      />
+      <Plot
+        id="exa-search"
+        row="exa"
+        kind="search"
+        label="Exa, 15 searches"
+        median="Median 2.48 s"
+        alt="Line chart of Exa’s 15 search times in test order. One missed a check."
+      >
+        <p class="note voyager type-diagram">
+          <span class="font-medium">NASA Voyager 1</span>
+          <span>nasa.gov was 4th</span>
+        </p>
+      </Plot>
+    </div>
+    <div class="half">
+      <h2 class="inset type-metric">Exa’s median page read was faster.</h2>
+      <Plot
+        id="firecrawl-reads"
+        row="firecrawl"
+        kind="reads"
+        label="Firecrawl, 19 page reads"
+        median="Median 0.63 s"
+        alt="Line chart of Firecrawl’s 19 page read times in test order. Two missed a check."
+      >
+        <p class="note bread type-diagram">
+          <span class="font-medium">Bread recipe</span>
+          <span>No salt</span>
+        </p>
+        <p class="note library type-diagram">
+          <span class="font-medium">Open Library</span>
+          <span>Blocked</span>
+        </p>
+      </Plot>
+      <Plot
+        id="exa-reads"
+        row="exa"
+        kind="reads"
+        label="Exa, 19 page reads"
+        median="Median 0.21 s"
+        alt="Line chart of Exa’s 19 page read times in test order. All passed every check."
+      />
+    </div>
+  </div>
+</Hero>
+
+<style>
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0 24px;
+    list-style: none;
+    padding: 0;
+  }
+
+  .half {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+  }
+
+  .note {
+    --diagram-size: clamp(12px, 3.6cqw, 14px);
+    position: absolute;
+    display: grid;
+    translate: -50%;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .note span + span {
+    color: var(--color-graphite);
+  }
+
+  .voyager {
+    top: 1%;
+    left: 28.1%;
+  }
+
+  .bread {
+    top: 37.6%;
+    left: 16.9%;
+  }
+
+  .library {
+    top: 20%;
+    left: 45.4%;
+  }
+
+  @media (width >= 48rem) {
+    .half {
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+    }
+
+    .note {
+      --diagram-size: clamp(12px, 2.1cqw, 15px);
+    }
+
+    .voyager {
+      top: 2.7%;
+      left: 36.8%;
+    }
+
+    .bread {
+      top: 43%;
+      left: auto;
+      right: 75.6%;
+      translate: none;
+      text-align: right;
+    }
+
+    .library {
+      top: 27%;
+      left: 45.6%;
+    }
+  }
+</style>

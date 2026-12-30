@@ -1,0 +1,127 @@
+---
+import { guides } from "../../../lib/guides";
+
+interface Props {
+  name: keyof typeof guides;
+  number: number;
+  title: string;
+  note: string;
+  /** A shorter note below 48rem. */
+  phoneNote?: string;
+  /** "row" puts title and note side by side on wide screens. */
+  layout?: "row" | "stack";
+}
+
+const { layout = "stack", name, note, number, phoneNote, title } = Astro.props;
+---
+
+<li class:list={["entry", layout]}>
+  <div class="preview"><slot /></div>
+  <div class="entry-text">
+    <span class="badge type-small font-medium">{number}</span>
+    <h3 class="type-legend"><a href={guides[name].href}>{title}</a></h3>
+    <p class:list={["note", layout === "row" ? "type-note" : "type-prose"]}>
+      {phoneNote ? (
+        <>
+          <span class="wide-only">{note}</span>
+          <span class="phone-only">{phoneNote}</span>
+        </>
+      ) : note}
+    </p>
+  </div>
+</li>
+
+<style>
+  .entry {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .preview {
+    display: none;
+  }
+  .entry-text {
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 6px;
+    padding-block: 18px;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: var(--color-map-blue);
+    color: var(--color-paper);
+  }
+  h3 {
+    --diagram-size: 25px;
+  }
+  h3 a {
+    color: var(--color-ink);
+  }
+  /* The whole text block follows the title's link. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .note {
+    grid-column: 2;
+    color: var(--color-graphite);
+  }
+  .wide-only {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .wide-only {
+      display: inline;
+    }
+    .phone-only {
+      display: none;
+    }
+    h3 {
+      --diagram-size: 30px;
+    }
+    .stack {
+      gap: 28px;
+      border: 0;
+    }
+    .stack .preview {
+      display: block;
+    }
+    .stack .entry-text {
+      column-gap: 16px;
+      row-gap: 8px;
+      padding: 0;
+    }
+    .stack .badge {
+      margin-top: 5px;
+    }
+    .row h3 {
+      --diagram-size: 28px;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .row .entry-text {
+      grid-template-columns: 26px minmax(0, 350fr) minmax(0, 376fr);
+      align-items: center;
+      column-gap: 16px;
+      padding-block: 16px;
+    }
+    .row .badge {
+      margin-top: 0;
+    }
+    .row .note {
+      grid-column: 3;
+    }
+  }
+</style>

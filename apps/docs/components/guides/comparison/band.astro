@@ -1,0 +1,50 @@
+---
+interface Props {
+  title?: string;
+  secondTitle?: string;
+  firstNote?: string;
+}
+
+const { firstNote, secondTitle, title } = Astro.props;
+---
+<section class="guide-wash">
+  <div class:list={["home-wrap summary", title ? "guide-grid" : "key"]}>
+    {title && (
+      <div>
+        <h2 class="type-metric">{title}</h2>
+        {firstNote && <p class="type-prose text-graphite">{firstNote}</p>}
+      </div>
+    )}
+    <div>
+      {secondTitle && <h2 class="type-metric">{secondTitle}</h2>}
+      <p class="type-prose text-graphite"><slot /></p>
+    </div>
+    <p class="type-note stamp">
+      <time datetime="2026-12-10">Run on 10 Dec 2026</time>
+      <a href="/benchmark#method">Method and limits</a>
+    </p>
+  </div>
+</section>
+<style>
+  .summary { padding-block: 32px; row-gap: 14px; }
+  h2 + p { margin-top: 8px; }
+  .stamp {
+    display: flex;
+    align-items: center;
+    gap: 4px 28px;
+    flex-wrap: wrap;
+    color: var(--color-graphite);
+  }
+  .stamp a { display: inline-flex; align-items: center; min-height: 36px; }
+  .key { display: grid; }
+  @media (width >= 48rem) {
+    .stamp { grid-column: 2; }
+    .summary { padding-block: 36px 28px; row-gap: 4px; }
+    .key {
+      grid-template-columns: minmax(0, 760px) auto;
+      column-gap: 40px;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

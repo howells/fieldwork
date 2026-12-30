@@ -1,0 +1,8 @@
+<svg viewBox="0 0 188 266" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0.5" y="0.5" width="187" height="265" fill="#ffffff" stroke="#121417"/>
+  <rect x="13" y="41" width="162" height="9.5" fill="#e4e5e2"/>
+  <rect x="13" y="203" width="162" height="21" fill="#e4e5e2"/>
+  <path d="M13 33h162M13 50.5h162M13 60h162M13 70h162M13 79h162M13 89h162M13 98h162" fill="none" stroke="#c9ccc8" stroke-width="0.75"/>
+  <path d="M13 16h90v4h-90zM13 26h73v2h-73zM16 45h15v2h-15zM83 45h30v2h-30zM147 45h11v2h-11zM16 55h17v2h-17zM83 55h7v2h-7zM147 55h8v2h-8zM16 64h20v2h-20zM83 64h7v2h-7zM147 64h8v2h-8zM16 74h9v2h-9zM83 74h7v2h-7zM147 74h8v2h-8zM16 83h10v2h-10zM83 83h7v2h-7zM147 83h8v2h-8zM16 93h13v2h-13zM83 93h5v2h-5zM147 93h6v2h-6zM13 114h25v3h-25zM13 123h106v2h-106zM13 135h45v3h-45zM13 144h109v2h-109zM13 156h29v3h-29zM13 165h90v2h-90zM13 177h38v3h-38zM13 186h115v2h-115zM17 208h28v2h-28zM17 216h104v2h-104z" fill="#8C93A0"/>
+  <rect x="145.2" y="70.7" width="11.7" height="7.2" fill="#1f3fd1"/>
+</svg>

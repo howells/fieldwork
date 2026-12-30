@@ -1,0 +1,65 @@
+---
+import Chart from "../../components/guides/charts/exa-tavily.astro";
+import Band from "../../components/guides/comparison/band.astro";
+import Rankings from "../../components/guides/comparison/rankings.astro";
+import Scores from "../../components/guides/comparison/scores.astro";
+import Try from "../../components/guides/comparison/try.astro";
+import GuideLayout from "../../components/guides/layout.astro";
+import Next from "../../components/guides/next.astro";
+import { caseById } from "../../lib/benchmark";
+
+const study = caseById("s-nav-01");
+const providers: ["exa", "tavily"] = ["exa", "tavily"];
+const code = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { exa } from "@howells/fieldwork-sdk/exa";
+import { tavily } from "@howells/fieldwork-sdk/tavily";
+
+// Reads EXA_API_KEY and TAVILY_API_KEY
+const onExa = fieldwork({ adapter: exa() });
+const onTavily = fieldwork({ adapter: tavily() });
+
+const query = "${study.input}";
+const [a, b] = await Promise.all([
+  onExa.search(query, { limit: 5 }),
+  onTavily.search(query, { limit: 5 }),
+]);
+
+console.log(a.results.map((r) => r.url));
+console.log(b.results.map((r) => r.url));`;
+---
+
+<GuideLayout name="exa-tavily">
+  <Chart />
+  <Band title="Tavily returned results faster.">Across 15 searches, the median was 1.11 seconds for Tavily and 2.48 seconds for Exa.</Band>
+  <Rankings {study} {providers}>All five Exa links went to kew.org. Tavily’s first three went to Visit London and the other two to The London Pass.</Rankings>
+  <section class="home-wrap topics">
+    <div>
+      <h2 class="type-section">Both passed all ten topic searches.</h2>
+      <p class="type-prose text-graphite">Each search had to return at least three results and mention an expected term. For the Shipping Forecast, “Dogger” or “Fisher” counted. We didn’t grade the sources.</p>
+    </div>
+    <p class="type-subhead">The Shipping Forecast, the Maillard reaction, cacio e pepe, the Great Green Wall, the Svalbard seed vault, sourdough, bullet trains, Stradivarius violins, glowing seas and congestion pricing.</p>
+  </section>
+  <Scores providers={providers} title="Tavily was faster. Exa passed more checks.">
+    We tried only five official sites. The searches ran at different times on a shared machine, so the timings are approximate.
+  </Scores>
+  <Try title="Try both APIs in TypeScript." file="compare.ts" code={code}>
+    Set both API keys. Each run uses one search on each account. Try Kew first, then change the query.
+  </Try>
+  <Next links={[
+      { title: "Compare all nine search APIs", href: "/guides/web-search-apis-for-ai-agents", note: "See the queries, checks and results in the benchmark." },
+      { title: "Replay a search", href: "/compare?cap=search", note: "Compare the results from one recorded request." },
+      { title: "Compare provider features", href: "/tools", note: "Exa can extract data. Tavily can map and crawl a site." },
+  ]} />
+</GuideLayout>
+
+<style>
+  .topics { display: grid; gap: 28px; padding-bottom: 84px; }
+  h2 + p { margin-top: 20px; }
+  @media (width >= 48rem) {
+    .topics {
+      grid-template-columns: minmax(0, 432fr) minmax(0, 752fr);
+      gap: 64px;
+      padding-block: 32px 116px;
+    }
+  }
+</style>

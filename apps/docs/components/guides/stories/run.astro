@@ -1,0 +1,66 @@
+---
+import Sample from "../sample.astro";
+
+interface Props {
+  title: string;
+  file: string;
+  code: string;
+  keyName: string;
+  keyOwner: string;
+}
+
+const { title, file, code, keyName, keyOwner } = Astro.props;
+---
+
+<section class="run">
+  <div class="home-wrap grid-run">
+    <div>
+      <h2 class="type-section">{title}</h2>
+      <ol class="type-prose text-graphite">
+        <li>
+          <p>Install the SDK.</p>
+          <Sample code="npm i @howells/fieldwork-sdk" action="Copy command" dark />
+        </li>
+        <li><p>Set <code class="font-mono text-ink">{keyName}</code> to your {keyOwner} key.</p></li>
+        <li><p><slot /></p></li>
+      </ol>
+    </div>
+    <div class="code"><Sample code={code} label={file} /></div>
+  </div>
+</section>
+
+<style>
+  .run {
+    border-top: 1px solid var(--color-rule);
+  }
+  .grid-run {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 64px;
+  }
+  ol {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+  li::marker {
+    color: var(--color-ink);
+  }
+  li p + :global(*) {
+    margin-top: 12px;
+  }
+  .code {
+    min-width: 0;
+    align-self: start;
+  }
+  @media (min-width: 1024px) {
+    .grid-run {
+      grid-template-columns: minmax(0, 432fr) minmax(0, 752fr);
+      gap: 64px;
+      padding-block: 112px;
+    }
+  }
+</style>

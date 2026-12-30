@@ -1,0 +1,66 @@
+---
+import Code from "../home/code.astro";
+import Copy from "./copy.astro";
+
+interface Props {
+  code: string;
+  label?: string;
+  action?: string;
+  dark?: boolean;
+  fault?: string;
+}
+
+const { action = "Copy code", code, dark, fault, label } = Astro.props;
+---
+
+<div class:list={["guide-sample", dark && "on-ink"]}>
+  <div class="sample-bar type-small">
+    <span class="font-mono">{label}</span>
+    <Copy text={code} label={action} />
+  </div>
+  <div class="sample-code">
+    <Code code={code} label={label ?? action} tone={dark ? "dark" : "light"} fault={fault} />
+  </div>
+  <slot />
+</div>
+
+<style>
+  .guide-sample {
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper);
+    border-radius: 6px;
+    overflow: clip;
+  }
+  .sample-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: clamp(12px, 2vw, 20px);
+    min-height: 48px;
+    gap: 8px;
+    background: var(--color-wash);
+    color: var(--color-graphite);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .sample-code {
+    padding: clamp(14px, 2vw, 24px);
+  }
+  .on-ink {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .on-ink .sample-bar {
+    color: var(--color-rule);
+    background: transparent;
+    border-color: #36383b;
+  }
+  .sample-code :global(.code-wrap-line) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-left: calc(var(--indent, 0ch) + 1.5ch);
+    text-indent: -1.5ch;
+  }
+</style>

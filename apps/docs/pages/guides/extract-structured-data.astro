@@ -1,0 +1,323 @@
+---
+import PriceChecks from "../../components/guides/documents/price-checks.astro";
+import PriceResults from "../../components/guides/documents/price-results.astro";
+import GuideLayout from "../../components/guides/layout.astro";
+import Related from "../../components/guides/related.astro";
+import Sample from "../../components/guides/sample.astro";
+
+const laptops = [
+  {
+    alt: "Drawing of the Framework Laptop 13",
+    art: "laptop-13",
+    name: "Framework Laptop 13 (AMD Ryzen™ AI 300 Series)",
+    price: "$1,049.00",
+    tone: "text-ink",
+  },
+  {
+    alt: "Drawing of the Framework Laptop 13 DIY Edition as separate parts",
+    art: "laptop-diy",
+    name: "Framework Laptop 13 DIY Edition (AMD Ryzen™ AI 300 Series)",
+    price: "$849.00",
+    tone: "text-map-blue",
+  },
+];
+
+const notes = [
+  ["z.array(variant)", "Gives each laptop its own name and price."],
+  [
+    ".regex(/\\d/)",
+    "Refuses an empty string or “Not specified”, because a price needs a digit.",
+  ],
+  [".nullable()", "Lets the provider return null when the page has no price."],
+];
+
+const code = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
+import { z } from "zod";
+
+const variant = z.object({
+  name: z.string().min(1)
+    .describe("Full name of one variant"),
+  price: z.string().regex(/\\d/).nullable()
+    .describe("Price as printed, or null"),
+});
+const schema = z.object({
+  variants: z.array(variant).min(1),
+});
+
+const web = fieldwork({ adapter: firecrawl() });
+const url = "https://frame.work/laptop13";
+const { data } = await web.extract(url, { schema });
+
+// Look for each name and price on the page
+const page = await web.read(url);
+const text = page.markdown;
+if (!text?.trim()) throw new Error("No page text to check");
+for (const item of data.variants) {
+  const found = text.includes(item.name)
+    && item.price !== null
+    && text.includes(item.price);
+  console.log(
+    found ? "On the page" : "Check by hand",
+    item.name, item.price,
+  );
+}`;
+---
+
+<GuideLayout name="extract">
+  <header class="hero">
+    <img class="contours" src="/guides/doc-contours.svg" alt="" width="1440" height="460" />
+    <div class="home-wrap guide-space intro">
+      <h1 class="type-guide">Extract structured data <br class="max-md:hidden" />from a website</h1>
+      <p class="type-lead text-graphite">
+        On 5 December 2026 we asked three providers for one starting price from a
+        page with two. Firecrawl returned one. Exa and Parallel left it empty.
+        Ask for every variant, then check each against the page.
+      </p>
+    </div>
+  </header>
+
+  <section class="guide-wash">
+    <div class="home-wrap guide-space stack">
+      <h2 class="type-section">The page listed two laptops at two prices</h2>
+      <div class="guide-grid">
+        {laptops.map((laptop) => (
+          <figure class="laptop">
+            <picture>
+              <source media="(max-width: 47.99rem)" srcset={`/guides/doc-${laptop.art}-phone.svg`} width="350" height={laptop.art === "laptop-diy" ? 324 : 268} />
+              <img src={`/guides/doc-${laptop.art}.svg`} alt={laptop.alt} width="592" height="524" />
+            </picture>
+            <figcaption>
+              <p class:list={["type-section", laptop.tone]}>{laptop.price}</p>
+              <p class="type-prose">{laptop.name}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="type-note text-graphite">
+        Firecrawl returned two lists for <a href="https://frame.work/laptop13">frame.work/laptop13</a>
+        on 5 December 2026. We paired names and US prices by order. Its answer
+        confirms $849 for the DIY edition. The drawings are ours. Prices may have
+        changed.
+      </p>
+    </div>
+  </section>
+
+  <section class="home-wrap guide-space stack">
+    <div class="guide-grid">
+      <h2 class="type-section">We asked for one price, and the page had two</h2>
+      <p class="type-prose text-graphite">
+        Our schema had one startingPrice field and didn’t say which laptop to
+        price.
+        <span class="max-md:hidden">
+          Firecrawl returned the DIY edition’s price. Exa returned null, and
+          Parallel returned an empty string.
+        </span>
+      </p>
+    </div>
+
+    <PriceResults />
+  </section>
+
+  <section id="prices" class="rule">
+    <div class="home-wrap guide-space build">
+      <div class="steps">
+        <h2 class="type-section">Ask for every variant and its price</h2>
+        <ol>
+          <li>
+            <p class="type-prose text-graphite">Install the SDK and Zod.</p>
+            <Sample code="npm i @howells/fieldwork-sdk zod" action="Copy command" dark={true} />
+          </li>
+          <li>
+            <p class="type-prose text-graphite">
+              Set <code class="type-note font-mono text-ink">FIRECRAWL_API_KEY</code> in your
+              terminal. The adapter reads it from there, so it stays out of the file.
+            </p>
+            <a class="type-note font-medium" href="/docs/keys">Key names for every provider</a>
+            <p class="type-body cost">
+              Firecrawl bills for extraction and, if that succeeds, a page read.
+              On 5 December 2026 we used 5 credits to extract and 1 to read.
+            </p>
+          </li>
+          <li>
+            <p class="type-prose text-graphite">
+              Save the code as <code class="type-note font-mono text-ink">prices.mts</code>. With
+              Node 22.18 or later, run<br />
+              <code class="type-note font-mono text-ink">node prices.mts</code>
+            </p>
+          </li>
+        </ol>
+        <p class="type-body text-graphite">
+          If a page already publishes its product data as structured markup, try
+          <code class="type-note font-mono text-ink">web.product(url)</code>. It’s a separate
+          method on the Firecrawl adapter that returns variants without a model.
+          We didn’t use it for the results on this page.
+        </p>
+      </div>
+      <div class="sample">
+        <Sample code={code} label="prices.mts">
+        <dl>
+          {notes.map(([term, note]) => (
+            <div class="note">
+              <dt class="type-small font-mono text-map-blue">{term}</dt>
+              <dd class="type-note">{note}</dd>
+            </div>
+          ))}
+        </dl>
+        </Sample>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-wash">
+    <div class="home-wrap guide-space stack">
+      <h2 class="type-section">An empty price throws an error, and a null price needs checking</h2>
+      <PriceChecks />
+      <div class="guide-grid type-prose text-graphite">
+        <p>
+          “On the page” means the name and the price both appear somewhere in the
+          text. It doesn’t prove they belong together, so compare the pair
+          yourself before you use it.
+        </p>
+        <p>
+          We ran this file on three made-up responses, without calling Firecrawl.
+          Parallel accepts fewer schema keywords, so keep its schema simpler and
+          check for a digit in your own code.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <Related
+    title="Read next"
+    wide={true}
+    links={[
+      { href: "/compare?cap=extract", label: "Compare extraction results", note: "All five fields from Exa, Firecrawl and Parallel" },
+      { href: "/docs/structured-output", label: "Structured output", note: "Schemas, types and what Fieldwork checks" },
+      { href: "/guides/compare-pdf-parsers", label: "Compare PDF parsers", note: "Which parsers can point to a table cell" },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .contours {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1440px;
+    max-width: none;
+  }
+
+  .intro {
+    position: relative;
+  }
+
+  .intro > p {
+    max-width: 656px;
+    margin-top: 28px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .laptop picture,
+  .laptop img {
+    display: block;
+    width: 100%;
+  }
+
+  .laptop {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  figcaption {
+    border-top: 1px solid var(--color-ink);
+    padding-top: 16px;
+  }
+
+  .rule {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .build {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .steps,
+  .steps ol {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .steps ol {
+    list-style: none;
+    padding: 0;
+    counter-reset: step;
+  }
+
+  .steps li {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    padding-left: 32px;
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+  }
+
+  .cost {
+    border-left: 2px solid var(--color-map-blue);
+    padding-left: 16px;
+  }
+
+  .sample {
+    min-width: 0;
+  }
+
+  .note {
+    display: grid;
+    gap: 4px;
+    border-top: 1px solid var(--color-rule);
+    padding: 14px 20px;
+  }
+
+  @media (width >= 48rem) {
+    .contours {
+      display: block;
+    }
+
+    .note {
+      grid-template-columns: 184px minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .build {
+      grid-template-columns: minmax(0, 432px) minmax(0, 1fr);
+      gap: 64px;
+      align-items: start;
+    }
+  }
+</style>

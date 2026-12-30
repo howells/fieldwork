@@ -1,0 +1,276 @@
+---
+// How one photo spreads. From 1100px it is one board placed in 1440 × 912 units; below
+// that the same pieces are placed in a 350 × 992 drawing.
+const pages = [
+  {
+    art: "thumb",
+    mw: 130,
+    mx: 24,
+    my: 584,
+    name: "A news story",
+    tx: 24,
+    ty: 687,
+    w: 124,
+    x: 1058,
+    y: 250,
+  },
+  {
+    art: "thumb",
+    mw: 130,
+    mx: 24,
+    my: 780,
+    name: "A travel guide",
+    tx: 24,
+    ty: 883,
+    w: 124,
+    x: 1058,
+    y: 414,
+  },
+  {
+    art: "thumb-crop",
+    mw: 78,
+    mx: 222,
+    my: 584,
+    name: "A print shop",
+    tx: 196,
+    ty: 687,
+    w: 76,
+    x: 1084,
+    y: 578,
+  },
+  {
+    art: "thumb",
+    mw: 130,
+    mx: 196,
+    my: 780,
+    name: "A forum post",
+    tx: 196,
+    ty: 883,
+    w: 124,
+    x: 1058,
+    y: 742,
+  },
+];
+// The print shop shows the cropped copy, whose frame sits 6 units higher than its title.
+const thumbTop = (page: (typeof pages)[number]) =>
+  page.art === "thumb-crop" ? page.y - 6 : page.y;
+---
+
+<header class="hero">
+  <div class="board">
+    <img class="contours" src="/guides/image-contours-wide.svg" alt="" width="1100" height="760" />
+    <div class="intro">
+      <h1 class="type-guide" style="--guide-size: min(121px, 8.4vw); --guide-phone: 56px">
+        Where is this <br />photo used?
+      </h1>
+      <p class="lead type-lead">
+        Send the address of a photo and get back the pages that show it. Copies get resized and cropped as they spread, so it helps to ask more than once.
+      </p>
+      <nav class="type-small font-medium" aria-label="On this page">
+        <a href="#code">Jump to the code</a>
+        <a href="#fields">Compare returned fields</a>
+      </nav>
+    </div>
+
+    <figure class="drawing">
+      <picture>
+        <source media="(min-width: 1100px)" srcset="/guides/image-spread.svg" width="1440" height="912" />
+        <img class="lines" src="/guides/image-spread-phone.svg" alt="" width="350" height="992" />
+      </picture>
+      <div class="pin frame source" style="--x:96; --y:448; --w:400; --mx:0; --my:0; --mw:350">
+        <img src="/guides/image-photo.svg" alt="Line drawing of the photo: hills and water under the sun" width="360" height="270" />
+      </div>
+      <p class="pin label type-diagram font-medium" style="--x:96; --y:760; --mx:0; --my:270">Your photo <code>imageUrl</code></p>
+      <p class="pin label type-diagram font-medium" style="--x:626; --y:214; --mx:14; --my:330">The files <code>url</code></p>
+      <div class="pin frame file" style="--x:626; --y:248; --w:240; --mx:14; --my:362; --mw:150">
+        <img src="/guides/image-photo-copy.svg" alt="A smaller copy of the photo" width="360" height="270" />
+      </div>
+      <p class="pin soft type-diagram" style="--x:626; --y:438; --mx:14; --my:482">A smaller copy</p>
+      <div class="pin frame file crop" style="--x:660; --y:502; --w:144; --mx:186; --my:362; --mw:90">
+        <img src="/guides/image-photo-crop.svg" alt="A cropped copy of the photo" width="124" height="155" />
+      </div>
+      <p class="pin soft type-diagram" style="--x:660; --y:692; --mx:186; --my:482">A cropped copy</p>
+      <p class="pin label type-diagram font-medium" style="--x:1040; --y:178; --mx:14; --my:520">The pages <code>sourceUrl</code></p>
+      <ul>
+        {
+          pages.map((page) => (
+            <li>
+              <div
+                class:list={["pin", "frame", { crop: page.art === "thumb-crop" }]}
+                style={`--x:${page.x}; --y:${thumbTop(page)}; --w:${page.w}; --mx:${page.mx}; --my:${page.my}; --mw:${page.mw}`}
+              >
+                <img src={`/guides/image-photo-${page.art}.svg`} alt="" width={page.art === "thumb" ? 360 : 124} height={page.art === "thumb" ? 270 : 155} />
+              </div>
+              <p class="pin title type-legend" style={`--x:1204; --y:${page.y + 1}; --mx:${page.tx}; --my:${page.ty}`}>{page.name}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <figcaption class="pin soft note type-diagram" style="--x:626; --y:788; --w:330; --mx:0; --my:946; --mw:350">
+        <span class="wide">Some results give the page and leave out the file.</span>
+        <span class="narrow">The dotted line is a result that gives the page and leaves out the file.</span>
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<style>
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 430px;
+    margin-inline: auto;
+    padding: 24px 20px 32px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .lead,
+  .soft {
+    color: var(--color-graphite);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+  }
+  nav a {
+    padding-block: 10px;
+  }
+  .contours,
+  .wide {
+    display: none;
+  }
+  .drawing {
+    position: relative;
+    aspect-ratio: 350 / 992;
+    container-type: inline-size;
+  }
+  .lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .source {
+    border-color: var(--color-ink);
+  }
+  .pin {
+    position: absolute;
+    left: calc(var(--mx) / 350 * 100%);
+    top: calc(var(--my) / 992 * 100%);
+    width: calc(var(--mw) * 1% / 3.5);
+    --diagram-size: calc(var(--s, 14) / 350 * 100cqw);
+    white-space: nowrap;
+  }
+  .frame {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-paper);
+    border: 1px solid var(--color-ink);
+    z-index: 2;
+  }
+  .source {
+    z-index: 0;
+  }
+  .crop {
+    aspect-ratio: 4 / 5;
+  }
+  .file {
+    border-color: var(--color-map-blue);
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+  }
+  .label {
+    --s: 16;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 3px var(--color-paper);
+    z-index: 2;
+  }
+  code {
+    color: var(--color-map-blue);
+  }
+  .title {
+    --s: 19;
+    z-index: 2;
+  }
+  .soft {
+    z-index: 2;
+  }
+  .note {
+    white-space: normal;
+  }
+
+  @media (min-width: 1100px) {
+    .board {
+      display: block;
+      position: relative;
+      max-width: 1440px;
+      aspect-ratio: 1440 / 912;
+      padding: 0;
+      overflow: hidden;
+      container-type: inline-size;
+    }
+    .intro,
+    .drawing,
+    .drawing picture {
+      display: contents;
+    }
+    .board :is(h1, .lead, nav, .contours, .lines, .pin) {
+      position: absolute;
+      left: calc(var(--x) / 1440 * 100%);
+      top: calc(var(--y) / 912 * 100%);
+      width: calc(var(--w) / 1440 * 100%);
+    }
+    .board .pin {
+      --diagram-size: calc(var(--s, 14) / 14.4 * 1cqw);
+    }
+    .board .title {
+      --s: 21;
+    }
+    h1 {
+      --x: 97;
+      --y: 24;
+      --w: 1340;
+      white-space: nowrap;
+    }
+    h1 br,
+    .narrow {
+      display: none;
+    }
+    .wide {
+      display: inline;
+    }
+    .lead {
+      --x: 96;
+      --y: 196;
+      --w: 400;
+    }
+    nav {
+      --x: 96;
+      --y: 330;
+      --w: 440;
+    }
+    nav a {
+      padding: 0;
+    }
+    .contours {
+      display: block;
+      --x: -264;
+      --y: 268;
+      --w: 1100;
+    }
+    .board .lines {
+      inset: 0;
+      width: 100%;
+    }
+  }
+</style>

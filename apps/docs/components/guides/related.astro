@@ -1,0 +1,52 @@
+---
+interface Props {
+  links: { href: string; label: string; note?: string }[];
+  title?: string;
+  wide?: boolean;
+}
+const { links, title, wide } = Astro.props;
+---
+
+<nav data-pagefind-ignore aria-label={title ?? "Related guides"} class:list={["home-wrap guide-related", { wide: wide || !title }]}>
+  {title && <h2 class="type-subhead">{title}</h2>}
+  <ul class="type-body">
+    {links.map(({ href, label, note }) => (
+      <li>
+        <a href={href} download={href.endsWith(".json") || href.endsWith(".pdf")} class="font-medium">{label}</a>
+        {note && <span class="text-graphite">{note}</span>}
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .guide-related {
+    padding-block: clamp(48px, 6vw, 88px) clamp(64px, 8vw, 112px);
+    display: grid;
+    gap: 32px;
+  }
+  ul {
+    list-style: none;
+    border-top: 1px solid var(--color-ink);
+    padding: 0;
+  }
+  li {
+    display: grid;
+    position: relative;
+    align-items: baseline;
+    gap: 4px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  li a::after { content: ""; position: absolute; inset: 0; }
+  @media (width >= 48rem) {
+    .guide-related:not(.wide) {
+      grid-template-columns: minmax(0, 400fr) minmax(0, 784fr);
+      gap: clamp(32px, 4.45vw, 64px);
+    }
+    li:has(span) {
+      grid-template-columns: minmax(0, 244fr) minmax(0, 516fr);
+      gap: 24px;
+    }
+  }
+</style>

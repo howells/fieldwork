@@ -1,0 +1,210 @@
+---
+// Three made-up responses and where each one ends up. Positions are in the
+// drawing's own units: 1248×452 wide, 350×482 narrow.
+type Place = [
+  x: number,
+  y: number,
+  size: number,
+  narrowX: number,
+  narrowY: number,
+  narrowSize: number,
+];
+
+interface Label {
+  term: string;
+  text: string;
+  place: Place;
+  role?: "diagram" | "legend";
+  tone?: string;
+}
+
+const cases: Label[][] = [
+  [
+    {
+      place: [268, 0, 26, 0, 62, 18],
+      term: "Price returned",
+      text: '"$849.00"',
+      tone: "text-map-blue font-mono",
+    },
+    {
+      place: [266, 380, 32, 0, 126, 26],
+      role: "legend",
+      term: "Outcome",
+      text: "On the page",
+      tone: "text-map-blue",
+    },
+    {
+      place: [268, 424, 15, 0, 158, 14],
+      term: "Note",
+      text: "The name has to match too.",
+      tone: "text-graphite",
+    },
+  ],
+  [
+    {
+      place: [620, 0, 26, 0, 202, 18],
+      term: "Price returned",
+      text: "null",
+      tone: "text-ink font-mono",
+    },
+    {
+      place: [644, 304, 32, 0, 262, 26],
+      role: "legend",
+      term: "Outcome",
+      text: "Check by hand",
+      tone: "text-ink",
+    },
+    {
+      place: [646, 348, 15, 0, 294, 14],
+      term: "Note",
+      text: "There’s no price to look for.",
+      tone: "text-graphite",
+    },
+  ],
+  [
+    {
+      place: [972, 0, 26, 0, 338, 18],
+      term: "Price returned",
+      text: '""',
+      tone: "text-error font-mono",
+    },
+    {
+      place: [996, 162, 32, 0, 398, 26],
+      role: "legend",
+      term: "Outcome",
+      text: "ProviderError",
+      tone: "text-error",
+    },
+    {
+      place: [998, 202, 14, 0, 434, 13],
+      term: "Error",
+      text: "variants.0.price: Invalid string: must match pattern /\\d/",
+      tone: "text-ink font-mono",
+    },
+  ],
+];
+
+const questions = [
+  { narrow: false, place: "--x:0;--y:4", text: "Price returned" },
+  {
+    narrow: "Matches the schema?",
+    place: "--x:0;--y:164;--nx:118;--ny:0",
+    text: "Does it match the schema?",
+  },
+  {
+    narrow: "Printed on the page?",
+    place: "--x:0;--y:300;--nx:242;--ny:0",
+    text: "Is it printed on the page?",
+  },
+];
+
+const position = ([x, y, size, nx, ny, ns]: Place) =>
+  `--x:${x};--y:${y};--s:${size};--nx:${nx};--ny:${ny};--ns:${ns}`;
+---
+
+<figure class="checks">
+  <div class="canvas">
+    <picture aria-hidden="true">
+      <source media="(min-width: 64rem)" srcset="/guides/doc-price-checks.svg" width="1248" height="452" />
+      <img src="/guides/doc-price-checks-phone.svg" alt="" width="350" height="482" />
+    </picture>
+    {questions.map((question, index) => (
+      <p
+        class:list={["at question type-diagram font-medium", { "wide-only": index === 0 }]}
+        style={`${question.place};--s:15;--ns:14`}
+        aria-hidden="true"
+      >
+        <span class="wide-only">{question.text}</span>
+        {question.narrow && <span class="narrow-only">{question.narrow}</span>}
+      </p>
+    ))}
+    <ul>
+      {cases.map((labels) => (
+        <li>
+          {labels.map((label) => (
+            <p class:list={["at", `type-${label.role ?? "diagram"}`, label.tone]} style={position(label.place)}>
+              <span class="sr-only">{label.term}: </span>{label.text}
+            </p>
+          ))}
+        </li>
+      ))}
+    </ul>
+  </div>
+</figure>
+
+<style>
+  .canvas {
+    --w: 350;
+    --h: 482;
+    position: relative;
+    max-width: 350px;
+    margin-inline: auto;
+    aspect-ratio: 350 / 482;
+    container-type: inline-size;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .at {
+    --diagram-size: calc(var(--ns) * 100cqw / var(--w));
+    position: absolute;
+    left: calc(var(--nx) / var(--w) * 100%);
+    top: calc(var(--ny) / var(--h) * 100%);
+  }
+
+  li .at {
+    right: 0;
+  }
+
+  .question {
+    width: calc(108 / var(--w) * 100%);
+  }
+
+  .canvas .wide-only {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .canvas {
+      --w: 1248;
+      --h: 452;
+      max-width: none;
+      aspect-ratio: 1248 / 452;
+    }
+
+    .at {
+      --diagram-size: calc(var(--s) * 100cqw / var(--w));
+      left: calc(var(--x) / var(--w) * 100%);
+      top: calc(var(--y) / var(--h) * 100%);
+    }
+
+    li .at {
+      right: auto;
+      max-width: calc(252 / var(--w) * 100%);
+    }
+
+    .question {
+      width: calc(220 / var(--w) * 100%);
+    }
+
+    .canvas p.wide-only,
+    .canvas span.wide-only {
+      display: inline;
+    }
+
+    .canvas p.wide-only {
+      display: block;
+    }
+
+    .canvas .narrow-only {
+      display: none;
+    }
+  }
+</style>

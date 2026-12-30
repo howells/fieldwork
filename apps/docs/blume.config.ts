@@ -4,7 +4,9 @@ import path from "node:path";
 import { defineConfig } from "blume";
 import { vercel } from "blume/deploy";
 import { openapi } from "blume/reference";
+import { pagefind } from "blume/search";
 
+import { guides } from "./lib/guides";
 import { fieldworkLight } from "./lib/shiki-theme";
 
 // Blume's <AutoTypeTable> imports the TypeScript compiler API lazily from the
@@ -44,25 +46,37 @@ const blumeTypescriptExternal = {
   Parameters<typeof defineConfig>[0]["integrations"]
 >[number];
 
-const gatewayRoutes = {
+const fieldworkEndpoints = {
   hooks: {
     "astro:config:setup": ({ injectRoute }) => {
       const entrypoint = new URL("endpoints/gateway.ts", import.meta.url);
       for (const pattern of ["/api/v1/[...path]", "/mcp"]) {
         injectRoute({ entrypoint, pattern, prerender: false });
       }
+      injectRoute({
+        entrypoint: new URL("endpoints/downloads.ts", import.meta.url),
+        pattern: "/benchmark/[file]",
+        prerender: true,
+      });
     },
   },
-  name: "fieldwork:gateway",
+  name: "fieldwork:endpoints",
 } satisfies NonNullable<
   Parameters<typeof defineConfig>[0]["integrations"]
 >[number];
+
+const site = "https://fieldwork-sdk.dev";
+const guideLinks = Object.values(guides)
+  .filter((guide) => guide !== guides.mcp)
+  .map(({ href, title }) => `- [${title}](${site}${href})`)
+  .join("\n");
 
 export default defineConfig({
   agents: {
     llmsTxt: {
       details:
-        "Reach for Fieldwork when a TypeScript or JavaScript project needs to search the web, read pages, extract values, crawl sites, answer or research questions, watch for changes or drive a remote browser, without tying its code to one provider. Install with `npm i @howells/fieldwork-sdk`, construct `fieldwork({ adapter: firecrawl() })` with an adapter from its own subpath, and call the methods that provider offers. `@howells/fieldwork-mcp` serves the same capabilities as MCP tools over stdio, or as an HTTP gateway with a JSON API and remote MCP behind a bearer key per agent; a running gateway describes itself at `/api/v1/openapi.json`.",
+        "Reach for Fieldwork when a TypeScript or JavaScript project needs to search the web, read pages, extract values, crawl sites, answer or research questions, watch for changes or drive a remote browser, without tying its code to one provider. Install with `npm i @howells/fieldwork-sdk`, construct `fieldwork({ adapter: firecrawl() })` with an adapter from its own subpath, and call the methods that provider offers. `@howells/fieldwork-mcp` serves the same capabilities as MCP tools over stdio, or as an HTTP gateway with a JSON API and remote MCP behind a bearer key per agent. A running gateway describes itself at `/api/v1/openapi.json`." +
+        `\n\n[Replay requests](${site}/compare), [check the benchmark](${site}/benchmark) or read the guides.\n\n${guideLinks}`,
     },
     // Hand-written skills; skills/fieldwork replaces the one Blume generates from the navigation.
     skills: "./skills",
@@ -72,9 +86,9 @@ export default defineConfig({
     root: ".",
   },
   // The canonical origin, for the sitemap, canonical tags and absolute llms.txt links.
-  deployment: vercel({ maxDuration: 60, site: "https://fieldwork-sdk.dev" }),
+  deployment: vercel({ maxDuration: 60, site }),
   description:
-    "One TypeScript API for web and image search, page reading, extraction, crawling, answers, research, monitors, remote browsers and document parsing across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto.",
+    "Search the web, read pages, extract data and parse PDFs with one TypeScript SDK and MCP server for Exa, Firecrawl, Tavily and nine other providers.",
   footer: {
     copyright: "© 2026 Daniel Howells · MIT License",
     links: [
@@ -92,7 +106,7 @@ export default defineConfig({
     owner: "howells",
     repo: "fieldwork",
   },
-  integrations: [blumeTypescriptExternal, gatewayRoutes],
+  integrations: [blumeTypescriptExternal, fieldworkEndpoints],
   // Each page's date comes from the last commit that touched it.
   lastModified: "git",
   // The image is the whole wordmark, so no text beside it.
@@ -103,6 +117,7 @@ export default defineConfig({
   navigation: {
     actions: [
       { href: "/docs", label: "Docs" },
+      { href: "/guides", label: "Guides" },
       { href: "/compare", label: "Compare" },
       { href: "/benchmark", label: "Benchmark" },
       { href: "/tools", label: "Provider guide" },
@@ -119,10 +134,26 @@ export default defineConfig({
       spec: "https://fieldwork-sdk.dev/api/v1/openapi.json",
     }),
   ],
+  search: {
+    popular: [
+      { href: "/docs/installation", label: "Installation" },
+      { href: "/docs/keys", label: "Provider API keys" },
+      { href: guides.index.href, label: "Guides and examples" },
+      { href: guides.mcp.href, label: "MCP server" },
+      { href: "/compare", label: "Compare providers" },
+      { href: "/benchmark", label: "Provider benchmarks" },
+    ],
+    // Only the rendered pages include the illustrated guides and comparisons.
+    provider: pagefind(),
+  },
   seo: {
     // The site has one light scheme, so the phone's status bar and browser
     // chrome take the header's paper white in every mode.
     metatags: { "color-scheme": "light", "theme-color": "#ffffff" },
+    og: {
+      description:
+        "One TypeScript API for web search, page reading and PDF parsing.",
+    },
   },
   theme: {
     accent: "#1F3FD1",

@@ -1,0 +1,49 @@
+---
+// What to notice in the code sample above. The first note is the one to read.
+interface Props {
+  notes: { term: string; text: string }[];
+}
+
+const { notes } = Astro.props;
+---
+
+<dl class="type-small">
+  {
+    notes.map((note) => (
+      <div>
+        <dt>{note.term}</dt>
+        <dd>{note.text}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    border-top: 1px solid var(--color-rule);
+  }
+  div {
+    display: grid;
+    gap: 4px 24px;
+    padding: 14px 16px;
+    overflow-wrap: anywhere;
+  }
+  div + div {
+    border-top: 1px solid var(--color-rule);
+  }
+  div:first-child {
+    background: var(--color-selected-wash);
+  }
+  div:first-child dt {
+    color: var(--color-map-blue);
+  }
+  div:not(:first-child) dd {
+    color: var(--color-graphite);
+  }
+  @media (min-width: 768px) {
+    div {
+      grid-template-columns: 176px minmax(0, 1fr);
+      padding-inline: 24px;
+    }
+  }
+</style>

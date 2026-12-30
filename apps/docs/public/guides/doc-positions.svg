@@ -1,0 +1,32 @@
+<svg viewBox="0 0 1248 584" xmlns="http://www.w3.org/2000/svg">
+  <rect x="784" y="40" width="440" height="512" fill="#eef2fd"/>
+  <path d="M424 92H1224M424 140H1224M424 244H1224M424 292H1224M424 340H1224M424 388H1224M424 436H1224M424 484H1224M424 532H1224" fill="none" stroke="#e4e5e2"/>
+  <path d="M784 40V552" fill="none" stroke="#1f3fd1" stroke-width="1.5"/>
+  <circle cx="1112" cy="92" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1192" cy="92" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1144" cy="92" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="1080" cy="140" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1216" cy="140" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1152" cy="140" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="1024" cy="244" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1040" cy="244" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="244" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="984" cy="292" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1016" cy="292" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="292" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="936" cy="340" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1000" cy="340" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="340" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="1024" cy="388" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1136" cy="388" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="388" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="1016" cy="436" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1032" cy="436" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="436" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="992" cy="484" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1008" cy="484" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="484" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+  <circle cx="1112" cy="532" r="7" fill="#121417" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="1184" cy="532" r="7" fill="#1f3fd1" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="424" cy="532" r="6.5" fill="#ffffff" stroke="#121417" stroke-width="2"/>
+</svg>

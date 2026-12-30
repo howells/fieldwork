@@ -1,0 +1,491 @@
+---
+import GuideLayout from "../../../components/guides/layout.astro";
+import Cite from "../../../components/guides/stories/cite.astro";
+import Next from "../../../components/guides/next.astro";
+import Run from "../../../components/guides/stories/run.astro";
+import { caseById } from "../../../lib/benchmark";
+
+const study = caseById("p-table-01");
+
+// From, destination, departs, arrives, platform, fare. From, platform and fare are dropped on a phone.
+const columns = ["From", "Destination", "Departs", "Arrives", "Platform", "Fare"];
+const phoneHidden = new Set([0, 4, 5]);
+const rows = [
+  ["Zurich HB", "Chur", "08:07", "09:22", "8", "CHF 42"],
+  ["Zurich HB", "St. Moritz", "08:07", "11:58", "8", "CHF 78"],
+  ["Chur", "St. Moritz", "10:58", "12:58", "10", "CHF 36"],
+  ["Zurich HB", "Zermatt", "10:02", "14:14", "31", "CHF 98"],
+  ["Chur", "Zermatt", "09:26", "16:10", "4", "CHF 120"],
+  ["St. Moritz", "Chur", "15:02", "17:04", "2", "CHF 36"],
+  ["Zermatt", "Zurich HB", "16:13", "20:28", "3", "CHF 98"],
+];
+
+// Overlap of each parser's box with our mark, placed on the 390px and 1248px charts.
+const overlaps = [
+  {
+    name: "Firecrawl",
+    place: "--y: 52; --vx: 98; --vw: 70; --wy: 65; --wx: 214",
+    value: "0.23%",
+  },
+  {
+    name: "Reducto",
+    place: "--y: 132; --vx: 250; --vw: 112; --wy: 149; --wx: 953",
+    value: "70.13%",
+  },
+  {
+    name: "LlamaParse",
+    place: "--y: 212; --vx: 250; --vw: 112; --wy: 233; --wx: 989",
+    value: "73.57%",
+  },
+];
+
+const title = "Three PDF parsers read 11:58. Two could point to it";
+const code = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { reducto } from "@howells/fieldwork-sdk/reducto";
+
+const web = fieldwork({ adapter: reducto() });
+const url =
+  "https://fieldwork-sdk.dev/benchmark/alpine-rail-timetable.pdf";
+
+const doc = await web.parse({ url }, { wordBoxes: true });
+console.log(JSON.stringify(doc.blocks, null, 2));`;
+---
+
+<GuideLayout name="train">
+  <header class="intro">
+    <picture class="contours">
+      <source media="(min-width: 768px)" srcset="/guides/story-train-contours.svg" width="1440" height="420" />
+      <img src="/guides/story-train-contours-phone.svg" alt="" width="390" height="340" />
+    </picture>
+    <div class="home-wrap">
+      <p class="type-note">
+        <span class="font-medium text-map-blue">PDF benchmark</span>{" "}
+        <span class="text-graphite">Firecrawl, Reducto and LlamaParse, one parse each on 10 December 2026</span>
+      </p>
+      <h1 class="type-guide" style="--guide-phone: 46px">Three PDF parsers read 11:58. <br />Two could point to it.</h1>
+      <p class="type-prose lede text-graphite">
+        We asked Reducto and LlamaParse for a box around each word. With Firecrawl we could only ask for blocks, so one
+        box covered the whole table.
+      </p>
+    </div>
+  </header>
+
+  <figure class="sheet">
+    <div class="board">
+      <p class="type-legend name">ALPINE RAIL / SUMMER</p>
+      <p class="type-diagram strap">A fictional Swiss rail timetable - all times local - second class fares</p>
+      <div class="callout">
+        <p class="type-prose font-medium text-map-blue">Where 11:58 is printed</p>
+        <p class="type-note text-graphite">Reducto’s word box overlapped it by 70%, and LlamaParse’s by 74%.</p>
+      </div>
+      <table class="type-diagram">
+        <caption class="sr-only">Alpine Rail summer timetable</caption>
+        <thead>
+          <tr>
+            {columns.map((column, index) => (
+              <th scope="col" class={phoneHidden.has(index) ? "extra" : undefined}>{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr class={rowIndex === 1 ? undefined : "text-graphite"}>
+              {row.map((cell, index) => (
+                <td class={phoneHidden.has(index) ? "extra" : undefined}>
+                  {cell === "11:58" ? <mark class="text-map-blue">{cell}</mark> : cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <picture class="leader">
+        <source media="(min-width: 768px)" srcset="/guides/story-train-leader.svg" width="140" height="280" />
+        <img src="/guides/story-train-leader-phone.svg" alt="" width="180" height="196" />
+      </picture>
+      <figcaption>
+        <span class="type-prose font-medium">Firecrawl’s table block</span>{" "}
+        <span class="type-note text-graphite">covers the whole table and overlaps 11:58 by less than 1%.</span>
+      </figcaption>
+    </div>
+  </figure>
+
+  <div class="guide-wash">
+    <div class="home-wrap method type-note">
+      <p class="text-graphite">
+        Redrawn to scale from the original PDF. Blue marks where 11:58 is printed, and black outlines the table.
+        Reducto’s and LlamaParse’s own boxes aren’t drawn.
+      </p>
+      <a class="font-medium" href="/benchmark#method">Read the method</a>
+    </div>
+  </div>
+
+  <section class="home-wrap guide-grid finding">
+    <h2 class="type-section">A box passes <br />at 45% overlap</h2>
+    <div class="type-prose">
+      <p>
+        We marked the arrival time of the 08:07 from Zurich to St. Moritz. The score is the area a parser’s box shares
+        with our mark, divided by the area the two cover together.
+      </p>
+      <p class="text-graphite">
+        All three passed the ten checks on text and table rows. The overlap score measures position in one fictional
+        timetable. It can’t tell you whether an agent would cite the right cell.
+      </p>
+    </div>
+  </section>
+
+  <figure class="home-wrap overlap">
+    <div class="chart">
+      <picture>
+        <source media="(min-width: 768px)" srcset="/guides/story-train-overlap.svg" width="1056" height="330" />
+        <img src="/guides/story-train-overlap-phone.svg" alt="" width="390" height="300" />
+      </picture>
+      <p class="type-diagram pass font-medium text-map-blue">Passes at 45%</p>
+      <ul>
+        {overlaps.map((item) => (
+          <li style={item.place}>
+            <span class="type-diagram parser font-medium">{item.name}</span>
+            <span class="type-legend value">{item.value}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="type-diagram zero text-graphite">0% overlap</p>
+      <p class="type-diagram full text-graphite">100%</p>
+    </div>
+  </figure>
+
+  <Run title="Parse the same PDF" file="alpine.ts" code={code} keyName="REDUCTO_API_KEY" keyOwner="Reducto">
+    Run <code class="font-mono text-ink">node alpine.ts</code> with Node 24 and find 11:58 in the output. Reducto may
+    charge for this parse. To try LlamaParse, change reducto to llamaparse throughout and set
+    <code class="font-mono text-ink">LLAMA_CLOUD_API_KEY</code>.
+  </Run>
+
+  <Cite title={title} />
+
+  <Next
+    links={[
+      { href: "/benchmark?case=p-table-01", title: "See this PDF on all three parsers", note: `All ${study.checks.length} checks, with times` },
+      { href: "/benchmark/alpine-rail-timetable.pdf", title: "Download the timetable (PDF)", note: "The original one-page file, free to reuse under CC0", download: true },
+      { href: "/benchmark/results.json", title: "Download results (JSON)", note: "The full public scored run, 46 cases", download: true },
+      { href: "/guides/compare-pdf-parsers", title: "Compare PDF parsers", note: "The same three parsers on six documents" },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .intro {
+    position: relative;
+    overflow: clip;
+    border-bottom: 1px solid var(--color-rule);
+    padding-block: 32px 36px;
+  }
+  .contours img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 390px;
+    height: 340px;
+  }
+  .intro > div {
+    position: relative;
+    display: grid;
+    gap: 16px;
+  }
+  .intro p span {
+    display: block;
+  }
+  @media (width < 64rem) {
+    h1 { text-wrap: balance; }
+    h1 br { display: none; }
+  }
+  .lede {
+    max-width: 620px;
+  }
+
+  /* The sheet is redrawn on a 390 x 646 board on a phone, 1440 x 938 when wide. */
+  .board {
+    position: relative;
+    height: 646px;
+    max-width: 390px;
+    margin-inline: auto;
+    overflow: clip;
+    container-type: inline-size;
+  }
+  .board > * {
+    position: absolute;
+  }
+  .name {
+    top: 32px;
+    left: 5.128cqw;
+    white-space: nowrap;
+    --diagram-size: 7.95cqw;
+  }
+  .strap {
+    top: 72px;
+    inset-inline: 5.128cqw;
+    --diagram-size: 14px;
+  }
+  .callout {
+    top: 130px;
+    left: 5.128cqw;
+    width: 290px;
+    max-width: 90%;
+  }
+  table {
+    top: 222px;
+    left: 0;
+    width: 100%;
+    height: 342px;
+    border-collapse: collapse;
+    border-block: 2px solid var(--color-ink);
+    table-layout: fixed;
+    white-space: nowrap;
+    --diagram-size: min(15.5px, 3.97cqw);
+  }
+  tr {
+    height: 42.8px;
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+  thead tr {
+    background: var(--color-wash);
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0;
+    vertical-align: middle;
+  }
+  thead th {
+    font: inherit;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 46.9%;
+    padding-left: 5.128cqw;
+  }
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 26.7%;
+  }
+  mark {
+    color: var(--color-map-blue);
+    background: var(--color-contour);
+    outline: 1.5px solid var(--color-map-blue);
+  }
+  .extra {
+    display: none;
+  }
+  .leader img {
+    position: absolute;
+    left: 48.7%;
+    top: 134px;
+    width: 46.15%;
+    height: 196px;
+  }
+  figcaption {
+    top: 574px;
+    inset-inline: 5.128cqw;
+  }
+  .method {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 64px;
+    padding-block: 20px;
+  }
+  .method p {
+    max-width: 1000px;
+  }
+  .finding {
+    padding-block: 64px;
+  }
+  h2 br {
+    display: none;
+  }
+  .finding div {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+  }
+
+  .overlap {
+    padding-bottom: 64px;
+  }
+  .chart {
+    position: relative;
+    container-type: inline-size;
+    max-width: 390px;
+    margin-inline: auto;
+  }
+  .chart img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 300;
+  }
+  .chart p,
+  .chart span {
+    position: absolute;
+    white-space: nowrap;
+  }
+  .chart ul {
+    list-style: none;
+    padding: 0;
+  }
+  .pass {
+    top: 0;
+    left: 45.5cqw;
+    --diagram-size: 3.59cqw;
+  }
+  .parser {
+    left: 5.128cqw;
+    top: calc(var(--y) / 3 * 1%);
+    --diagram-size: 4.1cqw;
+  }
+  .value {
+    top: calc((var(--y) - 5) / 3 * 1%);
+    left: calc(var(--vx) / 3.9 * 1%);
+    width: calc(var(--vw) / 3.9 * 1%);
+    text-align: right;
+    --diagram-size: 6.67cqw;
+  }
+  .zero,
+  .full {
+    bottom: 0;
+    --diagram-size: 3.59cqw;
+  }
+  .zero { left: 5.128cqw; }
+  .full { right: 5.128cqw; }
+
+  @media (min-width: 768px) {
+    .intro {
+      padding-block: 72px 56px;
+    }
+    .contours img {
+      width: 100%;
+      max-width: 1440px;
+      height: 420px;
+      left: 0;
+      margin-inline: auto;
+      object-fit: cover;
+      object-position: right top;
+    }
+    .intro > div {
+      gap: 28px;
+    }
+    .intro p span {
+      display: inline;
+      margin-right: 20px;
+    }
+    h2 br {
+      display: inline;
+    }
+    .board {
+      height: auto;
+      aspect-ratio: 1440 / 938;
+      max-width: 1440px;
+    }
+    .name {
+      top: 3.89cqw;
+      left: 6.667cqw;
+      --diagram-size: 3.89cqw;
+    }
+    .strap {
+      top: 9.17cqw;
+      left: 6.667cqw;
+      --diagram-size: max(11px, 1.39cqw);
+    }
+    .callout {
+      top: 4.17cqw;
+      left: 69.44cqw;
+      width: 23.89cqw;
+    }
+    table {
+      top: 16.39cqw;
+      left: 6.667cqw;
+      width: 86.667cqw;
+      height: 40.56cqw;
+      border: 2px solid var(--color-ink);
+      --diagram-size: 1.806cqw;
+    }
+    tr {
+      height: 5.07cqw;
+    }
+    .extra {
+      display: table-cell;
+    }
+    th:nth-child(n),
+    td:nth-child(n) {
+      padding-left: 0;
+    }
+    th:nth-child(1),
+    td:nth-child(1) {
+      width: 19.56%;
+      padding-left: 1.35cqw;
+    }
+    th:nth-child(2),
+    td:nth-child(2) {
+      width: 22.3%;
+    }
+    th:nth-child(3),
+    td:nth-child(3),
+    th:nth-child(4),
+    td:nth-child(4),
+    th:nth-child(5),
+    td:nth-child(5) {
+      width: 14.29%;
+    }
+    .leader img {
+      left: 59.72cqw;
+      top: 9.44cqw;
+      width: 9.72cqw;
+      height: 20.14cqw;
+    }
+    figcaption {
+      top: 58.33cqw;
+      left: 6.667cqw;
+    }
+    figcaption > span {
+      margin-right: 12px;
+    }
+    .finding {
+      padding-block: 112px;
+    }
+    .overlap {
+      padding-bottom: 112px;
+    }
+    .chart {
+      max-width: 1248px;
+      aspect-ratio: 1248 / 330;
+    }
+    .chart img {
+      position: absolute;
+      left: 15.385%;
+      top: 0;
+      width: 84.615%;
+      aspect-ratio: 1056 / 330;
+    }
+    .pass {
+      top: 1.2%;
+      left: 53.46%;
+      --diagram-size: clamp(11px, 1.2cqw, 15px);
+    }
+    .parser {
+      left: 0;
+      top: calc(var(--wy) / 3.3 * 1%);
+      --diagram-size: clamp(12px, 1.44cqw, 18px);
+    }
+    .value {
+      top: calc((var(--wy) - 26) / 3.3 * 1%);
+      left: calc(var(--wx) / 12.48 * 1%);
+      width: auto;
+      --diagram-size: clamp(16px, 2.4cqw, 30px);
+    }
+    .zero,
+    .full {
+      --diagram-size: clamp(11px, 1.2cqw, 15px);
+    }
+    .zero { left: 15.385%; }
+    .full { right: 0; }
+  }
+</style>

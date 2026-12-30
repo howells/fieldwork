@@ -8,6 +8,14 @@ import Contours from "../components/home/contours.astro";
 import Panel from "../components/home/panel.astro";
 import SiteFooter from "../components/site-footer.astro";
 import { COMPARE_VIEWS } from "../lib/compare-data";
+import { guides } from "../lib/guides";
+
+const comparisons = [
+  { href: guides["exa-tavily"].href, label: "Exa vs Tavily" },
+  { href: guides["firecrawl-tavily"].href, label: "Firecrawl vs Tavily" },
+  { href: guides["firecrawl-exa"].href, label: "Firecrawl vs Exa" },
+  { href: guides["serpapi-dataforseo"].href, label: "SerpApi vs DataForSEO" },
+];
 
 const { config } = data;
 if (COMPARE_VIEWS.length === 0) {
@@ -51,7 +59,7 @@ const capLabel = (label: string) =>
   themeMode={config.theme.mode}
   ui={data.ui}
 >
-  <div class="compare-page text-ink" data-compare-app>
+  <div data-pagefind-body class="compare-page text-ink" data-compare-app>
     <header class="relative overflow-clip">
       <Contours class="top-[-170px] left-[58%] hidden md:block" />
       <div class="home-wrap relative pt-10 pb-10 md:pt-16 md:pb-14">
@@ -122,6 +130,12 @@ const capLabel = (label: string) =>
         </section>
       </div>
     ))}
+    <nav aria-label="Provider comparisons" class="home-wrap flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-rule py-8">
+      <h2 class="type-body m-0 font-medium">Compare two providers</h2>
+      {comparisons.map(({ href, label }) => (
+        <a class="type-body inline-flex min-h-11 items-center text-map-blue underline-offset-4 hover:underline" href={href}>{label}</a>
+      ))}
+    </nav>
   </div>
 
   <SiteFooter slot="footer" />

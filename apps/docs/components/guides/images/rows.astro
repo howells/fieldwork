@@ -1,0 +1,53 @@
+---
+// A titled list of terms beside their explanations.
+interface Props {
+  title: string;
+  rows: { term: string; text: string; code?: boolean }[];
+}
+
+const { title, rows } = Astro.props;
+---
+
+<section class="home-wrap guide-space">
+  <h2 class="type-subhead">{title}</h2>
+  <dl class="type-body">
+    {
+      rows.map((row) => (
+        <div>
+          <dt class:list={[row.code ? "font-mono" : "font-medium"]}>{row.term}</dt>
+          <dd>{row.text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  dl {
+    border-top: 1px solid var(--color-ink);
+  }
+  div {
+    display: grid;
+    gap: 4px 24px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  dd {
+    color: var(--color-graphite);
+  }
+  @media (min-width: 1024px) {
+    section {
+      grid-template-columns: minmax(0, 400fr) minmax(0, 784fr);
+      gap: 64px;
+    }
+    div {
+      grid-template-columns: 176px minmax(0, 1fr);
+    }
+  }
+</style>

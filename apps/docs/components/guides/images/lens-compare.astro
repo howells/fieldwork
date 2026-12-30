@@ -1,0 +1,157 @@
+---
+// The two match kinds side by side, with the frames in each response's proportions.
+import Fields from "./fields.astro";
+
+const matches = [
+  {
+    alt: "The same chair, on a shop’s page",
+    art: "/guides/image-chair.svg",
+    caption: "The same picture, on a shop’s page",
+    fields: [
+      ["sourceUrl", "https://shop.test/chair"],
+      ["url", undefined],
+      ["width, height", "220, 262"],
+    ],
+    match: "exact",
+    shape: "exact",
+  },
+  {
+    alt: "A similar chair, on a blog",
+    art: "/guides/image-chair-similar.svg",
+    caption: "A similar chair, on a blog",
+    fields: [
+      ["sourceUrl", "https://blog.test/chairs"],
+      ["url", "https://cdn.test/chair-large.jpg"],
+      ["width, height", "2216, 1864"],
+    ],
+    match: "visual",
+    shape: "visual",
+  },
+] satisfies {
+  match: string;
+  art: string;
+  alt: string;
+  caption: string;
+  shape: string;
+  fields: [string, string | undefined][];
+}[];
+---
+
+<section class="guide-wash">
+  <div class="home-wrap guide-space">
+    <h2 class="type-section">Exact finds the same picture. Visual finds ones that look like it.</h2>
+    <div class="guide-grid">
+      {
+        matches.map((item) => (
+          <article>
+            <div class="pictures">
+              <figure>
+                <div class="frame">
+                  <img src="/guides/image-chair-small.svg" alt="The chair picture you send" width="583" height="694" />
+                </div>
+                <figcaption class="type-small">Your picture</figcaption>
+              </figure>
+              <figure class={item.shape}>
+                <div class="frame">
+                  <img src={item.art} alt={item.alt} width="583" height={item.match === "exact" ? 694 : 688} />
+                </div>
+                <figcaption class="type-small font-medium">{item.caption}</figcaption>
+              </figure>
+            </div>
+            <div class="about type-body">
+              <h3 class="type-title">match: "{item.match}"</h3>
+              {item.match === "exact" ? (
+                <p>The same picture on another page, often at a different size. Use it to find where a picture has been published.</p>
+              ) : (
+                <p>
+                  A different picture that looks similar. You can narrow it with words, such as <code>query: "oak chair"</code>. The result can include the picture file.
+                </p>
+              )}
+            </div>
+            <Fields fields={item.fields} />
+          </article>
+        ))
+      }
+    </div>
+    <p class="note type-small">Two responses from Fieldwork’s tests, with made-up addresses. The blue frames keep the proportions in each response.</p>
+  </div>
+</section>
+
+<style>
+  .home-wrap,
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  article {
+    gap: 18px;
+    min-width: 0;
+  }
+  h2 {
+    max-width: 1000px;
+  }
+  .pictures {
+    display: flex;
+    align-items: flex-end;
+    gap: 6.6%;
+  }
+  figure {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 25%;
+    color: var(--color-graphite);
+  }
+  .exact {
+    width: 51%;
+    color: var(--color-map-blue);
+  }
+  .visual {
+    width: 67%;
+    color: var(--color-map-blue);
+  }
+  .frame {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 132 / 157;
+    overflow: hidden;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-rule-strong);
+  }
+  .frame img {
+    width: 98%;
+    height: 98%;
+    object-fit: contain;
+  }
+  .exact .frame,
+  .visual .frame {
+    border-color: var(--color-map-blue);
+  }
+  .exact .frame {
+    aspect-ratio: 220 / 262;
+  }
+  .visual .frame {
+    aspect-ratio: 2216 / 1864;
+  }
+  .about {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-ink);
+    color: var(--color-graphite);
+  }
+  h3,
+  code {
+    color: var(--color-ink);
+  }
+  .note {
+    color: var(--color-graphite);
+  }
+  @media (min-width: 1100px) {
+    .about {
+      min-height: 112px;
+    }
+  }
+</style>

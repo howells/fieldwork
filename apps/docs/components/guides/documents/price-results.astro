@@ -1,0 +1,257 @@
+---
+// What each provider returned for one call with the same schema.
+const providers = ["Exa", "Parallel", "Firecrawl"];
+
+const price = [
+  { tone: "text-error", value: "null" },
+  { tone: "text-error", value: '""' },
+  { tone: "text-map-blue", value: '"$849"' },
+];
+
+const fields = [
+  {
+    description: "“Number of modular Expansion Card slots”",
+    name: "expansionCards",
+    returned: [
+      { tone: "text-error", value: '"Not specified"' },
+      { tone: "text-error", value: '""' },
+      { tone: "text-ink", value: '"4 user-selectable slots"' },
+    ],
+  },
+  {
+    description: "“Official product name”",
+    name: "productName",
+    returned: [
+      { tone: "text-ink", value: '"Framework Laptop 13 with AMD Ryzen™ AI 300 Series"' },
+      { tone: "text-ink", value: '"Framework Laptop 13"' },
+      { tone: "text-ink", value: '"Framework Laptop 13 DIY Edition"' },
+    ],
+  },
+];
+---
+
+<div class="price-results">
+  <div class="on-page md:hidden">
+    <h3 class="type-small font-medium">On the page</h3>
+    <dl>
+      <div><dt class="type-small text-graphite">Laptop 13</dt><dd class="type-subhead">$1,049.00</dd></div>
+      <div><dt class="type-small text-graphite">Laptop 13 DIY Edition</dt><dd class="type-subhead text-map-blue">$849.00</dd></div>
+    </dl>
+  </div>
+
+  <div>
+    <table role="table" class="results price">
+      <caption class="sr-only">What each provider returned for startingPrice</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" class="type-note font-medium">What we asked for</th>
+          {providers.map((provider) => <th role="columnheader" scope="col" class="type-note font-medium">{provider} returned</th>)}
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th role="rowheader" scope="row">
+            <span class="type-small font-medium asked block md:hidden">What we asked for</span>
+            <p class="type-metric font-mono">startingPrice</p>
+            <p class="type-note text-graphite">One string, described as “Starting price shown on the page with currency”</p>
+            <span class="type-small font-medium came block md:hidden">What came back</span>
+          </th>
+          {price.map((cell, index) => (
+            <td role="cell">
+              <span class:list={["type-metric font-mono", cell.tone]}>{cell.value}</span>
+              <span class="provider type-small text-graphite">{providers[index]}</span>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+    <div class="next bg-selected-wash">
+      <p class="type-metric">Ask for a list of variants</p>
+      <div>
+        <p class="type-prose font-mono text-map-blue">variants: z.array(variant)</p>
+        <p class="type-body">Each variant has its own name and price.</p>
+      </div>
+      <a class="type-body font-medium jump" href="#prices">Go to prices.mts</a>
+    </div>
+  </div>
+
+  <div class="guide-grid">
+    <h3 class="type-subhead">Product names and card slots</h3>
+    <p class="type-prose text-graphite">
+      Exa gave “Not specified” for the card slots. Parallel left the field
+      empty. With plain JSON Schema, Fieldwork sends the schema to the provider
+      and leaves validation to you.
+    </p>
+  </div>
+
+  <table role="table" class="results fields">
+    <caption class="sr-only">Card slots and product name returned by each provider</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col" class="type-note font-medium">What we asked for</th>
+        {providers.map((provider) => <th role="columnheader" scope="col" class="type-note font-medium">{provider} returned</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {fields.map((field) => (
+        <tr role="row">
+          <th role="rowheader" scope="row" class="type-note">
+            <span class="font-mono font-medium">{field.name}</span><br />
+            <span class="text-graphite">{field.description}</span>
+          </th>
+          {field.returned.map((cell, index) => (
+            <td role="cell">
+              <span class="provider type-small text-graphite">{providers[index]}</span>
+              <span class:list={["type-note font-mono", cell.tone]}>{cell.value}</span>
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="type-note text-graphite">
+    These two fields and the price above come from one call per provider on 5
+    December 2026. Red marks a missing value. We didn’t check the other fields
+    against the page.
+  </p>
+</div>
+
+<style>
+  .price-results {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .on-page h3 {
+    padding-bottom: 8px;
+  }
+
+  .on-page dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--color-ink);
+    padding-top: 12px;
+  }
+
+  .on-page dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  .results {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .results th,
+  .results td {
+    padding: 0 16px 16px 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .results th:first-child {
+    width: 31%;
+  }
+
+  .results tbody tr {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+
+  .results tbody th,
+  .results tbody td {
+    padding-block: 24px;
+  }
+
+  .price tbody tr {
+    border-top-color: var(--color-ink);
+  }
+
+  .fields {
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+
+  .provider {
+    display: none;
+  }
+
+  .next {
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    align-items: center;
+    gap: 32px;
+    padding: 32px;
+  }
+
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .asked,
+  .came {
+    padding-bottom: 8px;
+  }
+
+  .came {
+    padding-top: 24px;
+  }
+
+  @media (width < 48rem) {
+    .results,
+    .results tbody,
+    .results th:first-child {
+      display: block;
+      width: 100%;
+    }
+
+    .results thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .results tbody tr {
+      display: grid;
+      gap: 10px;
+      padding: 18px 0;
+    }
+
+    .results tbody th,
+    .results tbody td {
+      padding: 0;
+    }
+
+    .provider {
+      display: block;
+    }
+
+    .price tbody tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .price tbody th {
+      grid-column: 1 / -1;
+    }
+
+    .fields td {
+      display: grid;
+      grid-template-columns: 80px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .next {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      padding: 20px 16px 8px;
+    }
+  }
+</style>

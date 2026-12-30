@@ -1,0 +1,197 @@
+---
+import Hero from "./hero.astro";
+
+const providers = [
+  {
+    id: "firecrawl",
+    tests: [
+      { count: 15, name: "Firecrawl search", passed: "15 of 15 passed" },
+      {
+        count: 17,
+        missed: "Missed the no-knead bread recipe and Open Library",
+        name: "Firecrawl page reads",
+        passed: "17 of 19 passed",
+      },
+    ],
+    title: "Firecrawl passed 32 of 34 tests.",
+  },
+  {
+    id: "tavily",
+    tests: [
+      {
+        count: 11,
+        missed: "Missed Kew Gardens, Criterion, Serious Eats and NASA",
+        name: "Tavily search",
+        passed: "11 of 15 passed",
+      },
+      {
+        count: 15,
+        missed: "Missed the no-knead bread recipe, Open Library, IMDb and a W3C sample PDF",
+        name: "Tavily page reads",
+        passed: "15 of 19 passed",
+      },
+    ],
+    title: "Tavily passed 26 of 34 tests.",
+  },
+];
+---
+
+<Hero contours="test" size="min(11.1cqw, 160px)" phoneSize="19.4cqw">
+  <Fragment slot="title">Firecrawl <br />vs Tavily</Fragment>
+  <div class="home-wrap guide-grid">
+    <p class="prose-note type-prose">
+      Firecrawl passed more tests. Tavily was faster. Each ring is one of 15 searches or 19 page reads.
+    </p>
+    <ul class="legend prose-note type-prose">
+      <li class="key"><img src="/guides/chart-line-solid.svg" alt="" width="28" height="14" />Solid ring, passed every check</li>
+      <li class="key"><img src="/guides/chart-line-dashed.svg" alt="" width="28" height="14" />Dashed ring, missed at least one</li>
+    </ul>
+  </div>
+  <div class="home-wrap guide-grid">
+    {
+      providers.map((provider) => (
+        <div class="provider">
+          <h2 class="type-metric">{provider.title}</h2>
+          <figure>
+            <div class="stage">
+              <img
+                class="narrow"
+                width="350" height="184"
+                src={`/guides/chart-${provider.id}-test-rings-phone.svg`}
+                alt="Two sets of rings: solid for tests that passed, dashed for tests that missed a check"
+              />
+              <div class={`broad ${provider.id}`}>
+                <img
+                  width="1440" height="960"
+                  src="/guides/chart-test-rings.svg"
+                  alt="Two sets of rings: solid for tests that passed, dashed for tests that missed a check"
+                />
+              </div>
+              {provider.tests.map((test) => (
+                <span class="count type-legend" aria-hidden="true">
+                  {test.count}
+                </span>
+              ))}
+            </div>
+            <figcaption>
+              {provider.tests.map((test) => (
+                <div>
+                  <p class="type-body font-medium">{test.name}</p>
+                  <p class="passed type-body">{test.passed}</p>
+                  {test.missed && <p class="missed type-note">{test.missed}</p>}
+                </div>
+              ))}
+            </figcaption>
+          </figure>
+        </div>
+      ))
+    }
+  </div>
+</Hero>
+
+<style>
+  .legend {
+    list-style: none;
+    padding: 0;
+  }
+
+  .provider {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 16px;
+  }
+
+  figure {
+    container-type: inline-size;
+  }
+
+  .stage {
+    --diagram-size: clamp(1.625rem, 9cqw, 2rem);
+    position: relative;
+    aspect-ratio: 350 / 184;
+  }
+
+  .narrow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  .broad {
+    display: none;
+  }
+
+  .count {
+    position: absolute;
+    top: 50%;
+    left: 23.4%;
+    translate: -50% -50%;
+    color: var(--color-map-blue);
+  }
+
+  .count + .count {
+    left: 75.4%;
+  }
+
+  figcaption {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .passed {
+    color: var(--color-map-blue);
+  }
+
+  .missed {
+    padding-top: 6px;
+    color: var(--color-graphite);
+    text-wrap: balance;
+  }
+
+  @container (width >= 480px) {
+    .stage {
+      --diagram-size: clamp(2rem, 8.8cqw, 3.25rem);
+      aspect-ratio: 600 / 320;
+    }
+
+    .narrow {
+      display: none;
+    }
+
+    .broad {
+      position: absolute;
+      inset: 0;
+      display: block;
+      overflow: clip;
+    }
+
+    /* One drawing holds both providers; each half shows its own pair. */
+    .broad img {
+      position: absolute;
+      top: -134.375%;
+      width: 240%;
+      max-width: none;
+    }
+
+    .firecrawl img {
+      left: -13.667%;
+    }
+
+    .tavily img {
+      left: -123%;
+    }
+
+    .count {
+      top: 49.7%;
+      left: 25%;
+    }
+
+    .count + .count {
+      left: 75%;
+    }
+  }
+</style>

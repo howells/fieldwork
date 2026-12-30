@@ -1,0 +1,100 @@
+---
+import { label, resultFor, seconds } from "../../../lib/benchmark";
+import type { BenchmarkCase } from "../../../lib/benchmark";
+import Intro from "./intro.astro";
+
+interface Props {
+  study: BenchmarkCase;
+  providers: [string, string];
+  captions?: string[];
+  verdicts?: string[];
+}
+
+const { study, providers, captions, verdicts } = Astro.props;
+const columns = providers.map((provider, i) => {
+  const result = resultFor(study, provider);
+  if (result.ms === null) {
+    throw new Error(`Missing timing for ${study.id} from ${provider}`);
+  }
+  return {
+    hits: result.hits,
+    name: captions?.[i] ?? label(provider),
+    provider,
+    seconds: seconds(result.ms),
+  };
+});
+---
+
+<section class="home-wrap guide-space results">
+  <Intro title={study.input}><slot /></Intro>
+  <table class="type-note" aria-label="First five results by rank">
+    <thead>
+      <tr>
+        <th class="rank" scope="col"><span class="sr-only">Rank</span></th>
+        {columns.map((column) => (
+          <th scope="col">
+            <div class="heading">
+              <span class="type-prose font-medium">{column.name}</span>
+              <span class="type-body text-graphite">{column.seconds}</span>
+            </div>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {[0, 1, 2, 3, 4].map((rank) => (
+        <tr class:list={[rank === 2 && "threshold"]}>
+          <th scope="row" class="type-body font-medium">{rank + 1}</th>
+          {columns.map((column, i) => {
+            const hit = column.hits[rank];
+            if (!hit) {
+              throw new Error(`Missing rank ${rank + 1} for ${column.provider} on ${study.id}`);
+            }
+            const match = hit.host === study.host;
+            return (
+              <td>
+                <p class:list={["host type-legend", match && "text-map-blue"]}>
+                  {column.provider === "dataforseo" && hit.host === "google.com" ? "google.com/goto" : hit.host}
+                </p>
+                <p class="text-graphite">{hit.title}</p>
+                {rank === 2 && (verdicts ? (
+                  <p class:list={["verdict font-medium", i === 0 && "text-map-blue"]}>{verdicts[i]}</p>
+                ) : i === 1 && <p class="verdict text-right text-map-blue">Top three results</p>)}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <a class="type-note source" href={`/benchmark?case=${study.id}`}>See all nine results for this query</a>
+</section>
+
+<style>
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  .rank { width: 28px; }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: baseline;
+  }
+  th, td { text-align: left; padding: 16px 0; vertical-align: top; }
+  :is(th, td):nth-child(2) { padding-right: 12px; }
+  :is(th, td):nth-child(3) { padding-left: 12px; }
+  thead { border-bottom: 1px solid var(--color-ink); }
+  tr { border-bottom: 1px solid var(--color-rule); }
+  .threshold { border-color: var(--color-map-blue); }
+  .host { --diagram-size: clamp(1.125rem, 2.35vw, 2.125rem); overflow-wrap: anywhere; }
+  .host + p { margin-top: 6px; overflow-wrap: anywhere; }
+  .verdict { margin-top: 12px; }
+  .source { display: inline-block; margin-top: 20px; }
+  @media (width >= 48rem) {
+    .heading { flex-direction: row; justify-content: space-between; }
+    .rank { width: 0; }
+    tbody th { position: relative; left: calc(50% - 8px); vertical-align: middle; }
+    :is(th, td):nth-child(2) { padding-right: 32px; }
+    :is(th, td):nth-child(3) { padding-left: 32px; }
+    td { padding-block: 22px; }
+  }
+</style>

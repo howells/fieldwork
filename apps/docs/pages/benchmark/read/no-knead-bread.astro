@@ -1,0 +1,447 @@
+---
+import GuideLayout from "../../../components/guides/layout.astro";
+import Cite from "../../../components/guides/stories/cite.astro";
+import Next from "../../../components/guides/next.astro";
+import Run from "../../../components/guides/stories/run.astro";
+import { caseById, label, resultFor } from "../../../lib/benchmark";
+
+const study = caseById("r-food-01");
+
+const words = ["flour", "water", "salt", "yeast"];
+const providers = ["browserbase", "kernel", "firecrawl", "parallel", "exa", "tavily"];
+const rows = providers.map((id) => {
+  const result = resultFor(study, id);
+  const found = words.map((word) => {
+    const index = study.checks.indexOf(`Contains “${word}”`);
+    if (index === -1) {
+      throw new Error(`Missing ${word} check for r-food-01`);
+    }
+    return result.checks[index];
+  });
+  return {
+    found,
+    id,
+    name: label(id),
+    passed: result.checks.filter(Boolean).length,
+    words: result.words,
+  };
+});
+const longest = Math.max(...rows.map((row) => row.words));
+const count = new Intl.NumberFormat("en-GB");
+
+// Positions on the 390 x 470 phone drawing and the 1440 x 500 wide one.
+const ingredients = [
+  {
+    found: true,
+    place: "--x: 68; --y: 62; --w: 120; --wx: 219; --wy: 192; --ww: 204",
+    size: "big",
+    weight: "900 g",
+    word: "flour",
+  },
+  {
+    found: true,
+    place: "--x: 226; --y: 200; --w: 120; --wx: 669; --wy: 192; --ww: 204",
+    size: "big",
+    weight: "680 g",
+    word: "water",
+  },
+  {
+    found: false,
+    place: "--x: 68; --y: 364; --w: 122; --wx: 983; --wy: 276; --ww: 170",
+    size: "small",
+    weight: "18 g",
+    word: "salt",
+  },
+  {
+    found: true,
+    place: "--x: 274; --y: 364; --w: 96; --wx: 1174; --wy: 276; --ww: 170",
+    size: "small",
+    weight: "14 g",
+    word: "yeast",
+  },
+];
+
+const title = "Firecrawl returned 1,559 words of a bread recipe, but no salt";
+const code = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
+
+const web = fieldwork({ adapter: firecrawl() });
+const url =
+  "https://www.kingarthurbaking.com/recipes/" +
+  "no-knead-crusty-white-bread-recipe";
+const page = await web.read(url);
+if (!page.markdown) throw new Error("No text returned");
+
+for (const word of ["flour", "water", "salt", "yeast"]) {
+  console.log(word, page.markdown.toLowerCase().includes(word));
+}`;
+---
+
+<GuideLayout name="bread">
+  <header class="home-wrap intro">
+    <p class="type-note">
+      <span class="font-medium text-map-blue">Page reading benchmark</span>{" "}
+      <span class="text-graphite">Firecrawl, one read on 10 December 2026</span>
+    </p>
+    <h1 class="type-guide" style="--guide-phone: 46px">Firecrawl returned 1,559 words <br />of a bread recipe, but no salt</h1>
+    <p class="type-prose">
+      <span class="text-graphite">We looked for four ingredient names in</span>
+      <a class="font-medium" href={study.input}>No-Knead Crusty White Bread, King Arthur Baking</a>
+    </p>
+  </header>
+
+  <figure class="board">
+    <picture>
+      <source media="(min-width: 1024px)" srcset="/guides/story-bread.svg" width="1440" height="500" />
+      <img
+        src="/guides/story-bread-phone.svg"
+        alt="The recipe drawn by weight: flour, water and yeast are filled in. Salt is an empty outline."
+        width="390"
+        height="470"
+      />
+    </picture>
+    <ul>
+      {ingredients.map((item) => (
+        <li class={item.size} data-missing={item.found ? undefined : ""} style={item.place}>
+          <span class="type-legend weight">{item.weight}</span>
+          <span class:list={["type-diagram name font-medium", item.found && "text-map-blue"]}>{item.word}</span>
+          <span class="type-diagram state text-graphite">{item.found ? "In the text" : "Not in the text"}</span>
+        </li>
+      ))}
+    </ul>
+  </figure>
+
+  <div class="guide-wash">
+    <div class="home-wrap method type-note">
+      <p class="text-graphite">
+        Firecrawl’s text contained the words in blue. The sizes show the weights we found in the four reads that passed
+        every check.
+      </p>
+      <a class="font-medium" href="/benchmark#method">Read the method</a>
+    </div>
+  </div>
+
+  <section class="home-wrap guide-grid finding">
+    <h2 class="type-section">Exa and Parallel had the salt in fewer words</h2>
+    <div class="type-prose">
+      <p>
+        We gave six providers the same recipe. Firecrawl returned the words “flour”, “water” and “yeast”. The request
+        succeeded and the text easily passed our 150-word minimum. Only the check for “salt” caught the omission.
+      </p>
+      <p class="text-graphite">
+        We checked the weights separately. Exa, Browserbase, Kernel and Parallel returned all four. The saved text
+        can’t tell us why Firecrawl missed the salt. A new read may differ.
+      </p>
+    </div>
+  </section>
+
+  <div class="home-wrap evidence">
+    <table class="type-note">
+      <caption class="sr-only">Words returned, ingredient names found and checks passed by each provider</caption>
+      <thead>
+        <tr class="text-graphite">
+          <th scope="col" class="provider"><span class="wide">Provider</span></th>
+          <th scope="col" class="returned">Words returned</th>
+          {words.map((word) => (
+            <th scope="col" class:list={["dot", word === "salt" && "font-medium text-ink"]}>{word}</th>
+          ))}
+          <th scope="col" class="passed wide">Checks passed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr data-subject={row.id === "firecrawl" ? "" : undefined}>
+            <th scope="row" class:list={["provider type-prose font-medium", row.id === "firecrawl" && "text-map-blue"]}>
+              {row.name}
+            </th>
+            <td class="returned">
+              <span class="measure">
+                <span class="track"><span class="bar" style={`width: ${(row.words / longest) * 100}%`}></span></span>
+                <span class="tabular-nums">{count.format(row.words)}</span>
+              </span>
+              <span class="phone text-graphite">{row.passed} of {study.checks.length} checks</span>
+            </td>
+            {row.found.map((found) => (
+              <td class="dot">
+                <span class="mark" data-found={found ? "" : undefined} aria-hidden="true"></span>
+                <span class="sr-only">{found ? "In the text" : "Missing"}</span>
+              </td>
+            ))}
+            <td class="passed wide type-prose">{row.passed} of {study.checks.length}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="type-note text-graphite">
+      A filled dot means the word was in the text. An open dot means it was missing. The other three checks cover
+      length, an unwanted placeholder and block pages.
+    </p>
+  </div>
+
+  <Run title="Read the same page" file="bread.ts" code={code} keyName="FIRECRAWL_API_KEY" keyOwner="Firecrawl">
+    Run <code class="font-mono text-ink">node bread.ts</code> with Node 24. Firecrawl may charge for this read. To try
+    Exa, change firecrawl to exa throughout and set <code class="font-mono text-ink">EXA_API_KEY</code>.
+  </Run>
+
+  <Cite title={title} />
+
+  <Next
+    links={[
+      { href: "/benchmark?case=r-food-01", title: "See this page on all six providers", note: "Every check, with times and word counts" },
+      { href: "/benchmark/results.json", title: "Download results (JSON)", note: "The full public scored run, 46 cases", download: true },
+      { href: "/compare/firecrawl-vs-exa", title: "Firecrawl vs Exa", note: "Both on 19 pages and 15 searches" },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 16px;
+    padding-block: 32px 0;
+  }
+  .intro p span,
+  .intro p a {
+    display: block;
+  }
+  h1 br {
+    display: none;
+  }
+  .board {
+    position: relative;
+    container-type: inline-size;
+    max-width: 390px;
+    margin-inline: auto;
+  }
+  .board img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .board ul {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+    padding: 0;
+  }
+  .board li {
+    position: absolute;
+    left: calc(var(--x) / 3.9 * 1%);
+    top: calc(var(--y) / 4.7 * 1%);
+    width: calc(var(--w) / 3.9 * 1%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .board li.small {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .big .weight {
+    --diagram-size: 10.26cqw;
+  }
+  .small .weight {
+    --diagram-size: 8.2cqw;
+  }
+  .name {
+    --diagram-size: 4.1cqw;
+  }
+  .state {
+    --diagram-size: 3.59cqw;
+  }
+  .method {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 64px;
+    padding-block: 20px;
+  }
+  .method p {
+    max-width: 1000px;
+  }
+  .finding {
+    padding-block: 64px;
+  }
+  .finding div {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+  }
+  .evidence {
+    padding-bottom: 64px;
+  }
+  .evidence > p {
+    margin-top: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+  }
+  thead tr {
+    border-bottom: 1px solid var(--color-ink);
+  }
+  th {
+    text-align: left;
+    vertical-align: bottom;
+  }
+  thead th:not(.font-medium) {
+    font: inherit;
+  }
+  thead th {
+    padding-bottom: 10px;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  tbody :is(th, td) {
+    vertical-align: middle;
+    padding-block: 14px;
+  }
+  .dot {
+    width: 46px;
+    text-align: center;
+  }
+  .measure {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .track {
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .bar {
+    display: block;
+    height: 8px;
+    background: var(--color-rule-strong);
+  }
+  [data-subject] .bar {
+    background: var(--color-map-blue);
+  }
+  .mark {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 50%;
+  }
+  .mark[data-found] {
+    border-color: var(--color-map-blue);
+    background: var(--color-map-blue);
+  }
+  .phone {
+    display: block;
+  }
+  /* On a phone the provider name sits above its row. */
+  @media (max-width: 767px) {
+    table,
+    thead,
+    tbody,
+    caption {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(4, 46px);
+      align-items: center;
+    }
+    thead .provider,
+    .wide {
+      display: none;
+    }
+    tbody tr {
+      padding-block: 14px;
+    }
+    tbody :is(th, td) {
+      padding: 0;
+    }
+    tbody .provider {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    tbody .returned {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    tbody .dot {
+      grid-row: 1 / span 2;
+    }
+    tbody .returned .track {
+      width: 30%;
+    }
+  }
+  @media (min-width: 768px) {
+    .phone {
+      display: none;
+    }
+    .provider {
+      width: 120px;
+    }
+    .passed {
+      width: 80px;
+      text-align: right;
+    }
+  }
+  @media (min-width: 1024px) {
+    .intro {
+      gap: 28px;
+      padding-top: 72px;
+    }
+    .intro p span,
+    .intro p a {
+      display: inline;
+      margin-right: 8px;
+    }
+    h1 br {
+      display: inline;
+    }
+    .board {
+      max-width: 1440px;
+    }
+    .board li,
+    .board li.small {
+      left: calc(var(--wx) / 14.4 * 1%);
+      top: calc(var(--wy) / 5 * 1%);
+      width: calc(var(--ww) / 14.4 * 1%);
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .big .weight {
+      --diagram-size: min(4.444cqw, 64px);
+    }
+    .small .weight {
+      --diagram-size: min(2.778cqw, 40px);
+    }
+    .name {
+      --diagram-size: clamp(13px, 1.25cqw, 18px);
+    }
+    .state {
+      --diagram-size: clamp(11px, 1.04cqw, 15px);
+    }
+    .finding {
+      padding-block: 112px;
+    }
+    .evidence {
+      padding-bottom: 112px;
+    }
+    .provider {
+      width: 176px;
+    }
+    .dot {
+      width: 96px;
+    }
+    .passed {
+      width: 120px;
+    }
+    .track {
+      width: 460px;
+      max-width: 75%;
+      flex-shrink: 1;
+    }
+  }
+</style>

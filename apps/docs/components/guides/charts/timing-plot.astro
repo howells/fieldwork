@@ -1,0 +1,141 @@
+---
+// One provider's timings in test order. Below 768px it is its own drawing;
+// above, a window onto one quarter of the page-wide plot.
+interface Props {
+  id: string;
+  label: string;
+  median: string;
+  alt: string;
+  row: "firecrawl" | "exa";
+  kind: "search" | "reads";
+}
+const { id, label, median, alt, row, kind } = Astro.props;
+const unit = kind === "search" ? "Search" : "Page";
+const count = kind === "search" ? 15 : 19;
+---
+
+<figure class={`plot ${row} ${kind}`}>
+  <figcaption class="inset">
+    <span class="type-body font-medium">{label}</span>
+    <span class="median type-note">{median}</span>
+  </figcaption>
+  <div class="stage">
+    <picture>
+      <source media="(width < 48rem)" srcset={`/guides/chart-${id}-phone.svg`} width="390" height="170" />
+      <img src="/guides/chart-timings.svg" alt={alt} width="1440" height="1090" />
+    </picture>
+    <span class="tick five type-diagram">5 s</span>
+    <span class="tick half type-diagram">2.5 s</span>
+    <slot />
+  </div>
+  <p class="axis type-note">
+    <span>{unit} 1</span>
+    <span>{unit} {count}</span>
+  </p>
+</figure>
+
+<style>
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+  }
+
+  .median,
+  .axis,
+  .tick {
+    color: var(--color-graphite);
+  }
+
+  .stage {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 390 / 170;
+    overflow: clip;
+  }
+
+  img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .tick {
+    --diagram-size: clamp(11px, 3.4cqw, 13px);
+    position: absolute;
+    left: 90.3%;
+  }
+
+  .five {
+    top: 12.4%;
+  }
+
+  .half {
+    top: 50.6%;
+  }
+
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 5.13% 14.36%;
+  }
+
+  @media (width >= 48rem) {
+    .stage {
+      aspect-ratio: 720 / 240;
+    }
+
+    .exa .stage {
+      aspect-ratio: 720 / 220;
+    }
+
+    img {
+      top: -189.6%;
+      width: 200%;
+      max-width: none;
+    }
+
+    .exa img {
+      top: -363.6%;
+    }
+
+    .reads img {
+      left: -100%;
+    }
+
+    .search .tick {
+      display: none;
+    }
+
+    .tick {
+      --diagram-size: clamp(11px, 2cqw, 14px);
+      left: 90.3%;
+    }
+
+    .five {
+      top: 10.4%;
+    }
+
+    .half {
+      top: 52%;
+    }
+
+    .exa .five {
+      top: 0;
+    }
+
+    .exa .half {
+      top: 45.5%;
+    }
+
+    .search .axis {
+      padding-inline: 13.333% 4.444%;
+    }
+
+    .reads .axis {
+      padding-inline: 4.444% 13.333%;
+    }
+  }
+</style>

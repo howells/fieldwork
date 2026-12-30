@@ -1,0 +1,74 @@
+---
+import Band from "./band.astro";
+import Entry from "./entry.astro";
+---
+
+<Band id="connect" title="Connect an agent or switch providers" tone="wash">
+  <ol class="pair">
+    <Entry
+      name="mcp"
+      number={6}
+      title="Give a coding agent web search"
+      note="Add the MCP server to Claude Code, Codex or Cursor with one Exa key."
+    >
+      <p class="call type-diagram font-mono"><code class="next">search_web</code></p>
+    </Entry>
+    <Entry
+      name="switch"
+      number={7}
+      title="Switch search providers in TypeScript"
+      note="Change the import and adapter to move a search from Tavily to Exa, and see which options Exa doesn’t have."
+    >
+      <p class="call type-diagram font-mono">
+        <code>tavily()</code>
+        <img src="/guides/directory-arrow.svg" alt="to" width="56" height="24" />
+        <code class="next">exa()</code>
+      </p>
+    </Entry>
+  </ol>
+</Band>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+  .call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: 8px 24px;
+    min-height: 132px;
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-rule);
+    --diagram-size: 28px;
+  }
+  .next {
+    color: var(--color-map-blue);
+  }
+
+  @media (width >= 48rem) {
+    .pair {
+      border: 0;
+      gap: 56px;
+    }
+  }
+  @media (width >= 64rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 64px;
+    }
+    .call {
+      --diagram-size: 34px;
+    }
+  }
+  @media (width >= 80rem) {
+    .call {
+      --diagram-size: 52px;
+    }
+  }
+</style>

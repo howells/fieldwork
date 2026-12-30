@@ -1,0 +1,46 @@
+---
+import Copy from "../copy.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const citation = `Fieldwork Benchmark, “${title}”, run on 10 December 2026. Data from howells/fieldwork, commit 384b615.`;
+const link = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<section class="guide-wash">
+  <div class="home-wrap cite">
+    <h2 class="type-subhead">Cite this result</h2>
+    <div>
+      <p class="type-prose">{citation}</p>
+      <div class="actions">
+        <Copy text={citation} label="Copy citation" />
+        <Copy text={link} label="Copy link" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cite {
+    display: grid;
+    gap: 16px;
+    padding-block: 0 48px;
+    padding-top: 48px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  @media (min-width: 1024px) {
+    .cite {
+      grid-template-columns: minmax(0, 432fr) minmax(0, 752fr);
+      gap: 64px;
+      padding-block: 56px;
+    }
+  }
+</style>

@@ -1,0 +1,142 @@
+---
+// One result from each search. A table from 900px; one list per search below that.
+import Fields from "./fields.astro";
+
+const searches = [
+  { name: "Lens, exact", note: "The same picture on other pages" },
+  { name: "Lens, visual", note: "Pictures that look similar" },
+  { name: "DataForSEO", note: "Google’s Search by Image" },
+];
+const rows: { field: string; values: (string | undefined)[] }[] = [
+  {
+    field: "sourceUrl",
+    values: [
+      "https://shop.test/chair",
+      "https://blog.test/chairs",
+      "https://commons.wikimedia.org/wiki/File:Sample.jpg",
+    ],
+  },
+  { field: "url", values: [undefined, "https://cdn.test/chair-large.jpg", undefined] },
+  { field: "width, height", values: ["220, 262", "2216, 1864", undefined] },
+  { field: "kind", values: ["exact", "visual", undefined] },
+  { field: "siteName", values: ["Shop", undefined, "Wikimedia Commons"] },
+  { field: "publishedAt", values: [undefined, undefined, "2025-05-01 00:00:00 +00:00"] },
+];
+---
+
+<section class="home-wrap guide-space" id="fields">
+  <div class="heading">
+    <h2 class="type-section">Each search gives you different fields.</h2>
+    <p class="type-body">
+      One result from each of three separate Fieldwork tests, using sample addresses. Lens was tested with a picture of a chair, DataForSEO with another photo. The tests show the fields and don’t rate the results.
+    </p>
+  </div>
+
+  <table class="type-small">
+    <thead>
+      <tr>
+        <th scope="col"><span class="sr-only">Field</span></th>
+        {
+          searches.map((search) => (
+            <th scope="col">
+              <span class="type-subhead">{search.name}</span>
+              <span class="about type-body">{search.note}</span>
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row" class="type-small">{row.field}</th>
+            {row.values.map((value) => <td class:list={{ missing: value === undefined }}>{value ?? "Not given"}</td>)}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <div class="lists">
+    {
+      searches.map((search, index) => (
+        <div>
+          <h3 class="type-subhead">{search.name}</h3>
+          <p class="about type-body">{search.note}</p>
+          <Fields fields={rows.map((row) => [row.field, row.values[index]])} />
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .heading,
+  .lists {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .heading {
+    max-width: 1040px;
+    margin-bottom: 40px;
+  }
+  .heading p {
+    max-width: 900px;
+  }
+  .heading p,
+  .about,
+  .missing {
+    color: var(--color-graphite);
+  }
+  table {
+    display: none;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  thead th {
+    padding: 0 24px 20px 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-ink);
+  }
+  thead th:first-child {
+    width: 168px;
+  }
+  thead span:not(.sr-only) {
+    display: block;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  tbody th,
+  td {
+    padding: 14px 24px 14px 0;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  tbody th {
+    color: var(--color-map-blue);
+  }
+  tbody tr + tr {
+    border-top: 1px solid var(--color-rule);
+  }
+  .lists h3 + p {
+    margin-bottom: 12px;
+  }
+  @media (min-width: 900px) {
+    table {
+      display: table;
+    }
+    .lists {
+      display: none;
+    }
+  }
+</style>

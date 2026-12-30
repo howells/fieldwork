@@ -1,0 +1,153 @@
+---
+import TabList from "../../home/tab-list.astro";
+import Sample from "../sample.astro";
+import Copy from "../copy.astro";
+
+const clients = [
+  {
+    absent:
+      "You should see one tool. If it’s missing, check that you started Claude Code in the terminal where you set the key.",
+    check:
+      "Start Claude Code in the same terminal. Type /mcp and open fieldwork. Listing tools is free.",
+    cmd: "claude mcp add --transport stdio fieldwork \\\n  -- npx -y @howells/fieldwork-mcp \\\n  --search exa",
+    docs: "https://code.claude.com/docs/en/mcp",
+    how: "Claude Code passes the key from your terminal to Fieldwork. You can leave it out of your config file.",
+    key: "EXA_API_KEY",
+    label: "Terminal",
+    name: "Claude Code",
+    setup:
+      "Run this once in your project folder. Claude Code starts Fieldwork each time you open the project.",
+  },
+  {
+    absent:
+      "You should see one tool. If it’s missing, check that you started Codex in the terminal where you set the key.",
+    check: "Start Codex in the same terminal and type /mcp. Listing tools is free.",
+    cmd: '[mcp_servers.fieldwork]\ncommand = "npx"\nargs = ["-y", "@howells/fieldwork-mcp", "--search", "exa"]\nenv_vars = ["EXA_API_KEY"]',
+    docs: "https://developers.openai.com/codex/mcp/",
+    how: "Codex reads the key from the terminal you start it in. Only the variable name goes in this file.",
+    key: "env_vars",
+    label: "~/.codex/config.toml",
+    name: "Codex",
+    setup:
+      "Add this to your Codex config file to use Fieldwork in every project on this computer.",
+  },
+  {
+    absent:
+      "You should see one tool. If it’s missing, check that Cursor has access to EXA_API_KEY.",
+    check:
+      "Quit Cursor and reopen it with EXA_API_KEY set. If you installed the terminal command, run cursor . in the terminal from step 1. Open fieldwork in the MCP server list. Listing tools is free.",
+    cmd: JSON.stringify(
+      {
+        mcpServers: {
+          fieldwork: {
+            args: ["-y", "@howells/fieldwork-mcp", "--search", "exa"],
+            command: "npx",
+            env: { EXA_API_KEY: `\${env:EXA_API_KEY}` },
+          },
+        },
+      },
+      null,
+      2
+    ),
+    docs: "https://cursor.com/docs/context/mcp",
+    how: "Cursor reads the value from its environment. Keep the variable name in the file exactly as shown.",
+    key: `\${env:…}`,
+    label: "~/.cursor/mcp.json",
+    name: "Cursor",
+    setup:
+      "This file applies to all your Cursor projects. If it already exists, add the fieldwork entry to mcpServers.",
+  },
+];
+const prompt =
+  "Use Fieldwork to find the opening times for Kew Gardens. Include the official source URL.";
+const checkKey = 'test -n "$EXA_API_KEY" && echo "Key is set"';
+---
+
+<div data-provider-tabs id="configure-a-client">
+  <div class="guide-wash">
+    <div class="home-wrap chooser">
+      <TabList id="client" label="MCP client" tabs={clients.map(client => client.name)} />
+      <p class="type-small text-graphite hidden md:block">Requires Node.js 22.12 or later</p>
+    </div>
+  </div>
+  <div class="home-wrap steps">
+    {clients.map((client, i) => (
+      <div id={`client-panel-${i}`} role="tabpanel" aria-labelledby={`client-tab-${i}`} hidden={i !== 0}>
+        <section class="step">
+          <div class="explain">
+            <h2 class="type-title">1. Check your Exa key</h2>
+            <p class="type-prose text-graphite">
+              <span class="md:hidden">You need Node.js 22.12 or later. </span>
+              Export your key as <code class="font-mono type-note">EXA_API_KEY</code>. Run this in the same terminal to check that it’s set without printing the key.
+            </p>
+            <a href="/docs/keys">Provider API keys</a>
+          </div>
+          <Sample label="Terminal" action="Copy command" code={checkKey} />
+        </section>
+        <section class="step">
+          <div class="explain">
+            <h2 class="type-title">2. Add Fieldwork to {client.name}</h2>
+            <p class="type-prose text-graphite">{client.setup}</p>
+            <a href={client.docs}>{client.name}’s MCP docs</a>
+          </div>
+          <Sample label={client.label} action={i === 0 ? "Copy command" : "Copy config"} code={client.cmd}>
+            <dl class="settings type-small">
+              <div><dt class="font-mono">{client.key}</dt><dd>{client.how}</dd></div>
+              <div><dt class="font-mono">npx -y</dt><dd>Downloads the package from npm and runs it locally.</dd></div>
+              <div><dt class="font-mono">--search exa</dt><dd>Sends searches to Exa.</dd></div>
+            </dl>
+          </Sample>
+        </section>
+        <section class="step">
+          <div class="explain">
+            <h2 class="type-title">3. Look for search_web</h2>
+            <p class="type-prose text-graphite">{client.check}</p>
+          </div>
+          <div>
+            <dl class="expected">
+              <div><dt class="type-small text-graphite">Server</dt><dd class="type-small font-mono">fieldwork</dd></div>
+              <div><dt class="type-small text-graphite">Tool</dt><dd class="type-lead font-mono text-map-blue">search_web</dd></div>
+              <div><dt class="type-small text-graphite">Required input</dt><dd class="type-body">A query</dd></div>
+            </dl>
+            <p class="type-note text-graphite mt-4">{client.absent}</p>
+          </div>
+        </section>
+        <section class="step">
+          <div class="explain">
+            <h2 class="type-title">4. Search for Kew Gardens</h2>
+            <p class="type-prose text-graphite">Exa bills this search to your account. Check that the link in your agent’s reply goes to kew.org.</p>
+          </div>
+          <div class="prompt">
+            <p class="type-metric">{prompt}</p>
+            <div class="text-map-blue"><Copy label="Copy prompt" text={prompt} /></div>
+          </div>
+        </section>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .chooser { display: flex; align-items: center; justify-content: space-between; }
+  .chooser :global([role="tablist"]) { padding-inline: 0; border: none; min-height: 58px; }
+  .steps { padding-block: 8px 36px; }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 34px; align-items: start; }
+  .step + .step { border-top: 1px solid var(--color-rule); }
+  .explain { display: grid; gap: 10px; }
+  .explain a { justify-self: start; min-height: 32px; }
+  .settings > div { display: grid; gap: 6px; padding: 14px 18px; border-top: 1px solid var(--color-rule); }
+  .settings > div:first-child { background: var(--color-selected-wash); }
+  .settings > div:first-child dt { color: var(--color-map-blue); }
+  .expected { border-top: 1px solid var(--color-ink); }
+  .expected > div { display: grid; grid-template-columns: 34% 1fr; align-items: baseline; border-bottom: 1px solid var(--color-rule); padding-block: 16px; }
+  .prompt { display: grid; gap: 20px; background: var(--color-selected-wash); border-radius: 6px; padding: clamp(20px, 3.6vw, 40px); padding-bottom: 20px; }
+  .prompt p { max-width: 19em; }
+  @media (width >= 48rem) {
+    .steps { padding-block: 16px 48px; }
+    .step { grid-template-columns: minmax(0, 400fr) minmax(0, 784fr); gap: clamp(32px, 4.45vw, 64px); padding-block: 48px; }
+    .settings > div { grid-template-columns: 180px 1fr; gap: 20px; padding: 16px 24px; }
+    .expected { display: grid; grid-template-columns: 28fr 34fr 38fr; }
+    .expected > div { display: block; padding-block: 0; }
+    .expected dt { border-bottom: 1px solid var(--color-rule); padding-block: 12px; }
+    .expected dd { display: flex; align-items: center; min-height: 68px; }
+  }
+</style>

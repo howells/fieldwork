@@ -1,0 +1,62 @@
+---
+// One numbered step: its explanation, then its code. `half` sits two to a row.
+interface Props {
+  title: string;
+  as?: "h2" | "h3";
+  half?: boolean;
+  id?: string;
+}
+
+const { title, as: Heading = "h2", half = false, id } = Astro.props;
+---
+
+<section class:list={["step", { half }]} id={id}>
+  <div class="text type-body">
+    <Heading class="type-lead font-medium">{title}</Heading>
+    <slot name="text" />
+  </div>
+  <div class="code"><slot /></div>
+</section>
+
+<style>
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding-block: 32px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--color-graphite);
+  }
+  h2,
+  h3 {
+    color: var(--color-ink);
+  }
+  .code {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    .step {
+      display: grid;
+      grid-template-columns: minmax(0, 400fr) minmax(0, 784fr);
+      align-items: start;
+      gap: 64px;
+      padding-block: 48px;
+    }
+    .half {
+      display: flex;
+      gap: 24px;
+      padding-block: 0 8px;
+      border-top: 0;
+    }
+  }
+</style>

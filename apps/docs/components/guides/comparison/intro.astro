@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  label?: string;
+}
+const { title, label = "Search query" } = Astro.props;
+---
+<header>
+  <div>
+    <p class="type-body font-medium">{label}</p>
+    <h2 class="type-section">{title}</h2>
+  </div>
+  <p class="type-prose text-graphite"><slot /></p>
+</header>
+<style>
+  header {
+    display: grid;
+    align-items: end;
+    gap: 18px;
+    padding-bottom: 32px;
+  }
+  h2 { margin-top: 10px; }
+  @media (width >= 48rem) {
+    header {
+      gap: clamp(36px, 4.45vw, 64px);
+      padding-bottom: 56px;
+      grid-template-columns: minmax(0, 820fr) minmax(0, 364fr);
+    }
+  }
+</style>

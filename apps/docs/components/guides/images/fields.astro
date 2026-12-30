@@ -1,0 +1,38 @@
+---
+// Field names and values from one response. A missing value reads "Not given".
+interface Props {
+  fields: [name: string, value: string | undefined][];
+}
+
+const { fields } = Astro.props;
+---
+
+<dl class="type-small">
+  {
+    fields.map(([name, value]) => (
+      <div>
+        <dt>{name}</dt>
+        <dd class:list={{ missing: value === undefined }}>{value ?? "Not given"}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 10px;
+    border-top: 1px solid var(--color-rule);
+  }
+  dt {
+    color: var(--color-map-blue);
+  }
+  dd {
+    overflow-wrap: anywhere;
+  }
+  .missing {
+    color: var(--color-graphite);
+  }
+</style>

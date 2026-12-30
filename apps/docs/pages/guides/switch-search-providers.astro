@@ -1,0 +1,401 @@
+---
+import GuideLayout from "../../components/guides/layout.astro";
+import Related from "../../components/guides/related.astro";
+import Sample from "../../components/guides/sample.astro";
+import Options from "../../components/guides/switch/options.astro";
+import Snippet from "../../components/guides/switch/snippet.astro";
+
+const diff = [
+  {
+    change: "removed" as const,
+    text: 'import { tavily } from "@howells/fieldwork-sdk/tavily";',
+  },
+  { change: "added" as const, text: 'import { exa } from "@howells/fieldwork-sdk/exa";' },
+  { change: "removed" as const, text: "const web = fieldwork({ adapter: tavily() });" },
+  { change: "added" as const, text: "const web = fieldwork({ adapter: exa() });" },
+];
+
+const french = `await web.search(
+  "recette tarte tatin pommes caramel",
+  { country: "FR", language: "fr" },
+);`
+  .split("\n")
+  .map((text) => ({ text }));
+
+const program = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { exa } from "@howells/fieldwork-sdk/exa";
+
+const web = fieldwork({ adapter: exa() });
+
+const { results } = await web.search(
+  "NASA Voyager mission",
+  { limit: 5, includeDomains: ["nasa.gov"] },
+);
+
+for (const hit of results) {
+  console.log(hit.title, hit.url);
+}`;
+
+const supports = `import { fieldwork } from "@howells/fieldwork-sdk";
+import { exa } from "@howells/fieldwork-sdk/exa";
+import { tavily } from "@howells/fieldwork-sdk/tavily";
+
+for (const adapter of [tavily(), exa()]) {
+  const web = fieldwork({ adapter });
+  console.log(web.provider, web.supports("map"));
+}`;
+
+const both = `import { fieldwork, router } from "@howells/fieldwork-sdk";
+import { exa } from "@howells/fieldwork-sdk/exa";
+import { tavily } from "@howells/fieldwork-sdk/tavily";
+
+const web = fieldwork({
+  adapter: router({ search: exa(), map: tavily() }),
+});`;
+
+const prices = [
+  {
+    amount: "$7",
+    href: "https://exa.ai/pricing",
+    name: "Exa pricing",
+    note: "for 1,000 Auto searches, with up to 10 results each",
+  },
+  {
+    amount: "$8",
+    href: "https://www.tavily.com/pricing",
+    name: "Tavily pricing",
+    note: "for 1,000 Basic searches, paying as you go",
+  },
+];
+
+const capabilities = [
+  { group: "Both", names: ["search", "read", "readMany", "answer", "research"] },
+  { group: "Only Tavily", names: ["map", "crawl", "images", "usage"] },
+  { group: "Only Exa", names: ["extract", "monitor"] },
+];
+---
+
+<GuideLayout name="switch">
+  <header class="home-wrap hero">
+    <h1 class="type-guide" style="--guide-size: 118px; --guide-phone: 48px">Switch search providers <br class="wide" />in TypeScript</h1>
+    <p class="type-lead">Moving a search from Tavily to Exa takes a new key, a new import and a new adapter. Check your options too, because Exa doesn’t have all of Tavily’s.</p>
+  </header>
+
+  <div class="home-wrap guide-grid intro">
+    <section>
+      <h2 class="type-title">Change the import and adapter</h2>
+      <Snippet lines={diff} label="Tavily lines removed and Exa lines added" />
+      <p class="type-body text-graphite wide">The search and the results loop stay the same.</p>
+      <a class="type-body font-medium" href="#full-program">Go to the full program in step 3</a>
+    </section>
+    <section>
+      <h2 class="type-title">Check for options Exa doesn’t have</h2>
+      <Snippet lines={french} fault={'language: "fr"'} label="A search using language, which Exa does not accept" />
+      <p class="type-body text-graphite">Tavily can rank pages in one language higher. Exa search can’t.</p>
+      <a class="type-body font-medium" href="#by-hand">See four Tavily options to change by hand</a>
+    </section>
+  </div>
+
+  <Options />
+
+  <div class="home-wrap steps">
+    <section class="step">
+      <div class="about">
+        <h2 class="type-title">1. Install the SDK</h2>
+        <p class="type-body">Skip this if your Tavily search already runs through Fieldwork.</p>
+        <a class="type-small font-medium" href="/docs/installation">Installation docs</a>
+      </div>
+      <Sample code="npm i @howells/fieldwork-sdk" label="Terminal" action="Copy command" />
+    </section>
+    <section class="step">
+      <div class="about">
+        <h2 class="type-title">2. Add your Exa key</h2>
+        <p class="type-body">It comes from your Exa account. Keep this file out of Git, and keep the key out of your code.</p>
+        <a class="type-small font-medium" href="/docs/keys">Key names for every provider</a>
+      </div>
+      <Sample code="EXA_API_KEY=your-key" label=".env" action="Copy template">
+        <dl class="notes type-small">
+          <div><dt class="font-mono">TAVILY_API_KEY</dt><dd>Keep this key if you still use Tavily elsewhere.</dd></div>
+        </dl>
+      </Sample>
+    </section>
+    <section class="step" id="full-program">
+      <div class="about">
+        <h2 class="type-title">3. Change the import and adapter</h2>
+        <p class="type-body">This is the whole program after the switch. The marked lines name the provider. The search itself is the same as it was on Tavily.</p>
+      </div>
+      <div class="marked">
+        <Sample code={program} label="search.ts">
+          <dl class="notes type-small">
+            <div class="changed"><dt>The import</dt><dd>Was <code class="font-mono">import {"{"} tavily {"}"} from "@howells/fieldwork-sdk/tavily"</code></dd></div>
+            <div class="changed"><dt>The adapter</dt><dd>Was <code class="font-mono">tavily()</code></dd></div>
+            <div><dt class="font-mono">hit.title, hit.url</dt><dd>Every provider’s results have these fields, so the loop doesn’t change.</dd></div>
+          </dl>
+        </Sample>
+      </div>
+    </section>
+    <section class="step">
+      <div class="about">
+        <h2 class="type-title">4. Check the types</h2>
+        <p class="type-body">With TypeScript installed, run this in the folder with your <code class="font-mono">tsconfig.json</code>. Check that the project includes <code class="font-mono">search.ts</code>. Node skips type checks.</p>
+      </div>
+      <Sample code="npx tsc --noEmit" label="Terminal" action="Copy command">
+        <dl class="notes type-small">
+          <div><dt>Plain JavaScript</dt><dd>In JavaScript, check the options you use against the <a href="/reference">API reference</a>.</dd></div>
+        </dl>
+      </Sample>
+    </section>
+    <section class="step">
+      <div class="about">
+        <h2 class="type-title">5. Run one search</h2>
+        <p class="type-body">This is a real search, charged to your Exa account. It needs Node 22.18 or later.</p>
+      </div>
+      <div class="run">
+        <Sample code="node --env-file=.env search.ts" label="Terminal" action="Copy command" />
+        <div>
+          <ul class="prices type-body">
+            {prices.map(({ amount, href, name, note }) => (
+              <li>
+                <a class="font-medium" href={href}>{name}</a>
+                <span class="amount type-metric">{amount}</span>
+                <span class="text-graphite">{note}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="type-note text-graphite dated">Published prices on 29 December 2026, before any free allowance.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="guide-wash band language">
+    <div class="home-wrap stack">
+      <div class="guide-grid heading">
+        <h2 class="type-section">Exa search has no language option</h2>
+        <p class="type-prose text-graphite">A French recipe search shows the difference. Tavily takes a country and a language. Exa takes the country only.</p>
+      </div>
+      <div class="guide-grid">
+        <div class="side">
+          <h3 class="type-subhead">Tavily</h3>
+          <div class="panel">
+            <div class="excerpt"><Snippet lines={french} label="The French search on Tavily" /></div>
+            <p class="result works type-note">Pages in French rank higher.</p>
+          </div>
+        </div>
+        <div class="side">
+          <h3 class="type-subhead">Exa</h3>
+          <div class="panel">
+            <div class="excerpt"><Snippet lines={french} fault={'language: "fr"'} label="The French search on Exa, with a type error" /></div>
+            <p class="result fails type-small font-mono">'language' does not exist in type 'ExaSearchOptions'.</p>
+          </div>
+        </div>
+      </div>
+      <p class="type-body text-graphite">TypeScript flags this call. If you run it directly in Node, Fieldwork sends the search to Exa without the language and gives no warning.</p>
+    </div>
+  </section>
+
+  <section class="home-wrap split" id="by-hand">
+    <div class="about">
+      <h2 class="type-subhead">Four Tavily options to change by hand</h2>
+      <p class="type-body">Try your own searches on both before you settle on a replacement. The results will differ.</p>
+    </div>
+    <table class="changes type-body">
+      <thead class="sr-only"><tr><th scope="col">Tavily option</th><th scope="col">What to do on Exa</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row" class="type-small font-mono">language: "fr"</th>
+          <td>Write the query in French and keep <code class="font-mono">country: "FR"</code>. If you need the language option, keep those searches on Tavily.</td>
+        </tr>
+        <tr>
+          <th scope="row" class="type-small font-mono">recency: "week"</th>
+          <td>Work out the date and pass it as <code class="font-mono">publishedAfter</code>, which both providers take.</td>
+        </tr>
+        <tr>
+          <th scope="row" class="type-small font-mono">topic: "news"</th>
+          <td>Use <code class="font-mono">category: "news"</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row" class="type-small font-mono">searchDepth: "advanced"</th>
+          <td>Exa’s <code class="font-mono">type: "deep"</code> works differently. Check the results and the price before switching.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="home-wrap split">
+    <div class="about">
+      <h2 class="type-subhead">Exa can’t map a site</h2>
+      <p class="type-body">Mapping lists the pages on a site, and Tavily can do it. If your code picks a provider while it’s running, ask <code class="font-mono">supports</code> first.</p>
+      <p class="type-body">This program sends nothing and costs nothing. Both keys have to be set.</p>
+      <a class="type-small font-medium" href="/docs/capabilities">See what every provider can do</a>
+    </div>
+    <div class="run">
+      <Sample code={supports} label="supports.ts">
+        <dl class="notes type-small">
+          <div class="changed"><dt>Prints</dt><dd class="font-mono output">tavily true{"\n"}exa false</dd></div>
+        </dl>
+      </Sample>
+      <table class="capabilities">
+        <caption class="sr-only">Methods on Tavily and Exa</caption>
+        <tbody>
+          {capabilities.map(({ group, names }) => (
+            <tr>
+              <th scope="row" class="type-legend" style="--diagram-size: 26px">{group}</th>
+              <td class="type-small font-mono"><ul>{names.map((name) => <li>{name}</li>)}</ul></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-wash band">
+    <div class="home-wrap split flush">
+      <div class="about">
+        <h2 class="type-subhead">Fieldwork never switches for you</h2>
+        <p class="type-body">If an Exa search fails, you get Exa’s error. Fieldwork won’t send it to Tavily. If you call a method Exa doesn’t have, you get an <code class="font-mono">Unsupported</code> error and nothing is sent.</p>
+        <p class="type-body">To use both, choose a provider for each method.</p>
+        <a class="type-small font-medium" href="/docs/router">Read the router docs</a>
+      </div>
+      <Sample code={both} label="both.ts" />
+    </div>
+  </section>
+
+  <Related
+    title="More on choosing a provider"
+    links={[
+      { href: "/compare/exa-vs-tavily", label: "Exa vs Tavily", note: "The same 15 searches on both, with times and prices." },
+      { href: "/compare/firecrawl-vs-tavily", label: "Firecrawl vs Tavily", note: "Both can search, read a page and map a site." },
+      { href: "/guides/web-search-apis-for-ai-agents", label: "Web search APIs for AI agents", note: "Nine providers on the same searches." },
+      { href: "/guides", label: "All guides", note: "Comparisons, setup, images, documents and test results." },
+    ]}
+  />
+</GuideLayout>
+
+<style>
+  .hero { padding-block: 28px 32px; }
+  .hero p { margin-top: 18px; color: var(--color-graphite); }
+  .wide { display: none; }
+
+  .intro { padding-bottom: 36px; }
+  .intro section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-ink);
+  }
+  .intro section :global(pre) { align-self: stretch; }
+
+  .steps { padding-block: 16px 48px; }
+  .step, .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .step { padding-block: 32px; }
+  .step + .step { border-top: 1px solid var(--color-rule); }
+  .split { padding-block: 56px; }
+  .split.flush { padding-block: 0; }
+  .band { padding-block: 56px; }
+  .about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .about p { color: var(--color-graphite); }
+  .about code, td code { color: var(--color-ink); }
+
+  .marked :global(.code-tokens code > span:is(:nth-child(2), :nth-child(4))) {
+    background: var(--color-selected-wash);
+    box-shadow: -8px 0 0 var(--color-selected-wash), -11px 0 0 var(--color-map-blue);
+  }
+
+  .notes > div {
+    display: grid;
+    gap: 4px 24px;
+    padding: 14px clamp(14px, 2vw, 24px);
+    border-top: 1px solid var(--color-rule);
+    overflow-wrap: anywhere;
+  }
+  .notes dd { color: var(--color-graphite); }
+  .notes .changed { background: var(--color-selected-wash); }
+  .changed dt { color: var(--color-map-blue); }
+  .changed dd { color: var(--color-ink); }
+  .output { white-space: pre-line; }
+
+  .run { display: grid; gap: 32px; min-width: 0; }
+  .prices {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--color-ink);
+  }
+  .prices li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .amount { grid-column: 1; grid-row: 1 / span 2; }
+  .dated { margin-top: 12px; }
+
+  .stack { display: grid; gap: 32px; }
+  .side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .panel {
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-paper);
+    overflow: clip;
+  }
+  .excerpt { padding: clamp(14px, 2vw, 24px); }
+  .result { padding: 14px clamp(14px, 2vw, 24px); border-top: 1px solid var(--color-rule); }
+  .works { background: var(--color-selected-wash); }
+  .fails {
+    color: var(--color-error-ink);
+    background: var(--color-error-wash);
+    border-color: var(--color-error-rule);
+  }
+
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th { text-align: left; vertical-align: baseline; }
+  td { vertical-align: baseline; }
+  .changes { border-top: 1px solid var(--color-ink); }
+  .changes tbody tr { display: grid; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--color-rule); }
+  .changes th { color: var(--color-map-blue); }
+  .changes td { color: var(--color-graphite); }
+
+  .capabilities { border-top: 1px solid var(--color-ink); }
+  .capabilities tr { display: grid; gap: 4px; padding-block: 14px; border-bottom: 1px solid var(--color-rule); }
+  .capabilities tr:first-child { color: var(--color-map-blue); }
+  .capabilities ul { display: flex; flex-wrap: wrap; column-gap: 1ch; list-style: none; padding: 0; }
+  .capabilities li:not(:last-child)::after { content: ","; }
+
+  @media (width >= 48rem) {
+    .hero { padding-block: 44px 50px; }
+    .intro { padding-bottom: 56px; }
+    .intro section { gap: 16px; }
+    .wide { display: inline; }
+    p.wide { display: block; }
+    .notes > div { grid-template-columns: 176px minmax(0, 1fr); }
+    .band { padding-block: 104px; }
+    .split { padding-block: 104px 56px; }
+    .stack { gap: 48px; }
+    .heading { align-items: end; }
+    .changes tbody tr { grid-template-columns: minmax(0, 224px) minmax(0, 1fr); gap: 24px; }
+    .capabilities tr { grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: baseline; }
+    .capabilities ul { column-gap: 24px; }
+    .capabilities li::after { display: none; }
+  }
+  @media (width >= 64rem) {
+    .step, .split { grid-template-columns: minmax(0, 400fr) minmax(0, 784fr); gap: clamp(32px, 4.45vw, 64px); }
+    .step { padding-block: 48px; }
+  }
+  @media (width >= 80rem) {
+    .hero p { width: min(520px, 100% - 704px); margin: -90px 0 0 704px; }
+  }
+</style>

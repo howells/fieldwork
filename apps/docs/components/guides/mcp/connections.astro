@@ -1,0 +1,96 @@
+---
+const diagrams = [
+  {
+    id: "local",
+    labels: [
+      ["Your computer", 208, 52, 34],
+      ["Your client", 105, 200, 80],
+      ["stdio", 200, 112, 130],
+      ["Fieldwork", 322, 200, 180],
+      ["EXA_API_KEY", 322, 226, 204],
+      ["Exa", 550, 200, 288],
+    ],
+    note: "Your client starts Fieldwork on your computer. Fieldwork sends your key to Exa with each search.",
+    title: "Local",
+  },
+  {
+    id: "hosted",
+    labels: [
+      ["Your computer", 105, 52, 26],
+      ["Your client", 105, 200, 54],
+      ["Agent key", 105, 226, 78],
+      ["HTTP", 158, 112, 117],
+      ["Your server", 332, 52, 162],
+      ["Fieldwork", 332, 200, 192],
+      ["Provider keys", 332, 226, 216],
+      ["Providers", 550, 200, 302],
+    ],
+    note: "To share one server, run the HTTP gateway. Keep the provider keys on the server and give each agent its own bearer key.",
+    title: "Hosted",
+  },
+] as const;
+---
+
+<section class="guide-wash">
+  <div class="home-wrap guide-space">
+    <h2 class="type-section">Local and hosted MCP servers</h2>
+    <div class="guide-grid">
+      {diagrams.map(({ title, id, note, labels }) => (
+        <figure>
+          <div class:list={["diagram", id]}>
+            <picture>
+              <source media="(max-width: 1023px)" srcset={`/guides/mcp-${id}-phone.svg`} width="350" height={id === "local" ? 324 : 340} />
+              <img src={`/guides/mcp-${id}.svg`} alt="" width="600" height="320" />
+            </picture>
+            {labels.map(([name, x, y, phone]) => (
+              <span
+                class:list={["type-diagram", y === 226 && "text-map-blue", y === 200 && "node", y < 200 && "text-graphite", (name === "stdio" || name === "EXA_API_KEY") && "font-mono"]}
+                style={`--left: ${x / 6}%; --top: ${y / 3.2}%; --phone: ${phone / (id === "local" ? 3.24 : 3.4)}%`}
+              >{name}</span>
+            ))}
+          </div>
+          <figcaption>
+            <h3 class="type-prose font-medium">{title}</h3>
+            <p class="type-prose text-graphite">{note}</p>
+            {id === "hosted" && <a class="type-body" href="/docs/http-gateway">Set up the HTTP gateway</a>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  h2 { margin-bottom: 44px; }
+  .diagram {
+    container-type: inline-size;
+    position: relative;
+    margin: auto;
+    max-width: 390px;
+  }
+  img { width: 100%; height: auto; }
+  .diagram span {
+    position: absolute;
+    top: var(--phone);
+    left: 27.4%;
+    --diagram-size: 4cqw;
+    white-space: nowrap;
+  }
+  .diagram .node { --diagram-size: 4.56cqw; }
+  figcaption {
+    border-top: 1px solid var(--color-ink);
+    padding-top: 18px;
+    margin-top: 20px;
+    display: grid;
+    gap: 8px;
+  }
+  @media (width >= 64rem) {
+    .diagram { max-width: none; }
+    .diagram span {
+      left: var(--left);
+      top: var(--top);
+      transform: translateX(-50%);
+      --diagram-size: 2.4cqw;
+    }
+    .diagram .node { --diagram-size: 2.7cqw; }
+  }
+</style>

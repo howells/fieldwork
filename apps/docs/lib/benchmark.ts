@@ -6,6 +6,14 @@ import { PROVIDERS } from "./capabilities";
 export type BenchmarkCase = (typeof cases)[number];
 export type Result = BenchmarkCase["results"][number];
 
+export const caseById = (id: string) => {
+  const item = cases.find((entry) => entry.id === id);
+  if (!item) {
+    throw new Error(`Missing benchmark case ${id}`);
+  }
+  return item;
+};
+
 export const label = (name: string) => {
   const provider = PROVIDERS.find((row) => row.name === name);
   if (!provider) {

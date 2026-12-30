@@ -1,7 +1,10 @@
 ---
 title: MCP server
-description: Run @howells/fieldwork-mcp to give Claude, Cursor, Codex or any MCP client Fieldwork's capabilities as tools, one or more providers per capability.
+description: Set up web search for Claude Code, Codex or Cursor with @howells/fieldwork-mcp. Choose providers per tool, add page reading and handle results or errors.
 ---
+
+<Accordion>
+<AccordionItem title="Choose providers" description="Use one provider or choose one for each tool.">
 
 ```sh
 npx -y @howells/fieldwork-mcp --provider firecrawl
@@ -9,13 +12,13 @@ npx -y @howells/fieldwork-mcp --provider firecrawl
 
 Node 22.12 or later. For remote MCP over HTTP behind per-agent bearer keys, see [HTTP gateway](/docs/http-gateway).
 
-## Configure a client
+Configure a client with the provider keys set in your environment.
 
 <Tabs>
   <Tab title="Claude Code">
 
 ```sh
-claude mcp add fieldwork -e FIRECRAWL_API_KEY=… -- npx -y @howells/fieldwork-mcp --provider firecrawl
+claude mcp add --transport stdio fieldwork -- npx -y @howells/fieldwork-mcp --provider firecrawl
 ```
 
   </Tab>
@@ -45,9 +48,6 @@ For Claude Desktop, Cursor and other clients that take a JSON file:
   </Tab>
 </Tabs>
 
-<Accordion>
-<AccordionItem title="Choose providers">
-
 Use one provider for everything it offers:
 
 ```sh
@@ -66,7 +66,7 @@ Capabilities: `search`, `images`, `reverseImage`, `read`, `readMany`, `extract`,
 Each provider reads its key from the environment; see [Keys](/docs/keys).
 
 </AccordionItem>
-<AccordionItem title="Options">
+<AccordionItem title="Options" description="Check the flags and see which tools are off by default.">
 
 | Option | Effect |
 | --- | --- |
@@ -81,7 +81,7 @@ Each provider reads its key from the environment; see [Keys](/docs/keys).
 The three `--allow-*` options are separate on purpose. Each tool group starts remote browsers or creates a lasting, billed resource, so a client gets it only when you ask.
 
 </AccordionItem>
-<AccordionItem title="Tools and providers">
+<AccordionItem title="Tools and providers" description="What each tool does, and which providers offer it.">
 
 Each tool serves one capability, or one method of `browser` or `monitor`; `find_images` reads through `read` and renders through `act`.
 
@@ -113,14 +113,14 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 Every tool's input schema lists only the options its provider supports, so a client is never offered an option that would be ignored.
 
 </AccordionItem>
-<AccordionItem title="Results and errors">
+<AccordionItem title="Results and errors" description="Read a response, handle a failure or resume a job.">
 
 Results come back as `structuredContent`, without the provider's own response. Lists come back as an object (`list_monitors` returns `{ "monitors": [...] }`), and `delete_monitor` and `close_browser` return `{ "deleted": true, "id": … }` and `{ "closed": true, "id": … }`.
 
 Failures come back as results with `isError: true` and a JSON body: `code`, `message`, `retryable`, `retryAfter`, and `jobId` for a job that may still be running. Pass a `jobId` back as `resume` to collect the job instead of starting another.
 
 </AccordionItem>
-<AccordionItem title="Embed the server">
+<AccordionItem title="Embed the server" description="Create an MCP server in your TypeScript app.">
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
