@@ -16,6 +16,7 @@
     "web-search",
     "zyte"
   ],
+  "homepage": "https://fieldwork-sdk.dev/docs/mcp-server",
   "license": "MIT",
   "author": "Daniel Howells",
   "repository": {

@@ -20,6 +20,8 @@ const product = await web.product(page.url); // variants, without a model
 
 Swap the adapter to switch providers. Everything below the constructor stays the same, as long as the new provider offers the capability.
 
+Read the [guides](https://fieldwork-sdk.dev/guides), [compare providers on saved tests](https://fieldwork-sdk.dev/compare) or follow the [MCP setup guide](https://fieldwork-sdk.dev/docs/mcp-server) for Claude Code, Codex and Cursor.
+
 ## Capabilities
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
@@ -101,6 +103,8 @@ Fieldwork turns the schema into the JSON Schema the provider reads, and checks t
 A plain JSON Schema is sent as written and the output is not checked, so `data` is `unknown`: narrow it before reading it. Only a Standard Schema gives the result a type. Agent tools take plain JSON Schema only.
 
 Providers differ in which keywords they accept; Exa reads draft 7 and the others draft 2020-12, and Fieldwork drops the `$schema` key. Tavily and Parallel accept only a subset, so keep schemas for them simple.
+
+See [the variant price extraction example](https://fieldwork-sdk.dev/guides/extract-structured-data#prices) for a full script that extracts every variant and checks each name and price against the page.
 
 ## Results
 
@@ -401,7 +405,7 @@ const { tools } = toolCatalog(
 
 Multi-provider tools advertise a `provider` enum with per-provider `oneOf` option branches and query-style guidance in `search_web`'s description; single-provider tools keep their plain schema. Fieldwork never substitutes another provider on error.
 
-For MCP clients such as Claude, Cursor and Codex, [`@howells/fieldwork-mcp`](https://www.npmjs.com/package/@howells/fieldwork-mcp) serves these tools over stdio.
+For MCP clients such as Claude, Cursor and Codex, [`@howells/fieldwork-mcp`](https://www.npmjs.com/package/@howells/fieldwork-mcp) serves these tools over stdio; see the [MCP setup guide](https://fieldwork-sdk.dev/docs/mcp-server).
 
 ## The provider's own API
 

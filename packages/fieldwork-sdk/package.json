@@ -27,6 +27,7 @@
     "web-search",
     "zyte"
   ],
+  "homepage": "https://fieldwork-sdk.dev",
   "license": "MIT",
   "author": "Daniel Howells",
   "repository": {

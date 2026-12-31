@@ -6,6 +6,8 @@ Web search, image search, reverse image search, page reading, value extraction, 
 npx -y @howells/fieldwork-mcp --provider firecrawl
 ```
 
+See the [MCP setup guide](https://fieldwork-sdk.dev/docs/mcp-server) for Claude Code, Codex and Cursor, browse the [guides](https://fieldwork-sdk.dev/guides) or [compare providers on saved tests](https://fieldwork-sdk.dev/compare).
+
 ## Choosing providers
 
 Use one provider for everything it offers:
