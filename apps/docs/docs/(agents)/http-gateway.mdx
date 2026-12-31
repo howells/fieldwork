@@ -49,7 +49,13 @@ Every request except `openapi.json` needs `Authorization: Bearer <key>`. A missi
 
 Keys are at least 32 characters, and each agent's key must be distinct. The gateway compares hashes in constant time and removes every agent key from error messages; `gatewayFromEnvironment` removes the provider keys too. To revoke a key, remove its variable and redeploy; the other agents keep their access. Provider keys use the names in [Keys](/docs/keys), and only providers with a key are served.
 
-Each tool call's log entry goes to `onCall`: the agent id, request id, tool, provider, outcome, duration, error code, `jobId` and reported usage, never the input, the result or a key. This site writes every entry to its logs. A failing `onCall` never changes the response, and an unexpected error's message goes only to stderr: the caller sees a fixed 500.
+## Call metrics
+
+The hosted gateway keeps private metrics for 30 days from the end of each tool call. The HTTP API and remote MCP use the same log. It records the agent and request IDs, transport, tool, provider, timing, outcome, error code, reported usage and counts such as returned results, unreadable pages and shortened fields.
+
+Keyed fingerprints let the operator recognise an exact query or URL again and see when an agent asks to read a search result. The log excludes raw inputs, query and URL text, page content, files, credentials, job IDs and error messages. The gateway never sends fingerprints to the client. Direct SDK and local stdio calls stay outside this log.
+
+For a self-hosted gateway, `onCall` receives the call metadata. It can also receive a job ID and redacted error detail, so choose the fields you record. A failing callback never changes the tool response.
 
 ## Errors
 
@@ -87,9 +93,12 @@ Branch on `error.code`, which is one of the [error codes](/docs/errors). `retryA
 ```ts
 import { gatewayFromEnvironment } from "@howells/fieldwork-mcp";
 
-const handle = gatewayFromEnvironment(process.env, (call) => {
-  console.log(JSON.stringify(call));
-});
+const handle = gatewayFromEnvironment(
+  process.env,
+  ({ tool, provider, outcome, durationMs }) => {
+    console.log(JSON.stringify({ tool, provider, outcome, durationMs }));
+  }
+);
 
 export default { fetch: handle };
 ```

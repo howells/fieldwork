@@ -5,11 +5,16 @@
 import { FieldworkError } from "@howells/fieldwork-sdk";
 import type { CallOptions } from "@howells/fieldwork-sdk";
 import { checkMaxCharacters, toolError } from "@howells/fieldwork-sdk/tools";
-import type { ToolInput, ToolOutput } from "@howells/fieldwork-sdk/tools";
+import type {
+  ToolArguments,
+  ToolInput,
+  ToolOutput,
+} from "@howells/fieldwork-sdk/tools";
 import * as z from "zod/mini";
 
 import type { gatewayCatalog } from "./catalog.js";
 import { MAX_CHARACTERS } from "./limits.js";
+import { callMetrics } from "./metrics.js";
 import { checkedResultText } from "./result.js";
 
 /**
@@ -29,11 +34,16 @@ export interface GatewayCall {
   errorDetail?: string;
   /** The provider job a failed call had already started; resume it rather than repeat the call. */
   jobId?: string;
+  /** Present only when the operator supplies a separate fingerprint key. */
+  metrics?: ReturnType<typeof callMetrics>;
   outcome: "success" | "error";
   /** Absent when the call failed before a provider was chosen. */
   provider?: string;
   requestId: string;
+  /** Unix time in milliseconds. */
+  startedAt: number;
   tool: string;
+  transport: "http" | "mcp";
   /** What the provider reported it used (`meta.usage` of the result), in its own units. */
   usage?: ToolOutput;
 }
@@ -46,6 +56,7 @@ export interface CallContext {
   requestId: string;
   /** Aborts when the client goes away. */
   signal: AbortSignal;
+  transport: "http" | "mcp";
 }
 
 interface GatewayResult {
@@ -54,10 +65,10 @@ interface GatewayResult {
   resultText: string;
 }
 
-/** Replaces each secret's exact text. A key a provider echoes re-encoded, such as URL-encoded, is not caught. */
 /** A tool whose input takes `resume`, so a billed job can be collected again. */
 const Resumable = z.object({ properties: z.object({ resume: z.json() }) });
 
+/** Replaces each secret's exact text. A key a provider echoes re-encoded, such as URL-encoded, is not caught. */
 export const redact = (message: string, secrets: readonly string[]): string => {
   let redacted = message;
 
@@ -145,8 +156,9 @@ export const gatewayExecutor =
   (
     catalog: ReturnType<typeof gatewayCatalog>,
     maxTimeout: number,
+    secrets: readonly string[],
     onCall?: (entry: GatewayCall) => void,
-    secrets: readonly string[] = []
+    metricsKey?: string
   ) =>
   async (
     name: string,
@@ -154,17 +166,26 @@ export const gatewayExecutor =
     context: CallContext
   ): Promise<GatewayResult> => {
     const started = Date.now();
+    let args: ToolArguments = {};
+    let output: ToolOutput | undefined;
 
     const entry: GatewayCall = {
       agentId: context.agentId,
       durationMs: 0,
       outcome: "error",
       requestId: context.requestId,
-      tool: name,
+      startedAt: started,
+      tool: catalog.tools.some((item) => item.name === name) ? name : "unknown",
+      transport: context.transport,
     };
 
     try {
       const call = settings(input, maxTimeout);
+
+      if (entry.tool !== "unknown") {
+        ({ args } = call);
+      }
+
       const tool = catalog.select(name, call.provider);
       entry.provider = tool.provider;
       const deadline = AbortSignal.timeout(call.timeout);
@@ -202,6 +223,7 @@ export const gatewayExecutor =
       );
 
       entry.outcome = "success";
+      output = result;
       // A result without readable usage is still a completed, billed call.
       const usage = z.safeParse(Usage, result);
       entry.usage = usage.success ? usage.data.meta?.usage : undefined;
@@ -221,6 +243,24 @@ export const gatewayExecutor =
       entry.durationMs = Date.now() - started;
 
       if (onCall !== undefined) {
+        // Even if metrics fail, record the outcome. Never log a validation
+        // error containing provider data or a field from the request.
+        if (metricsKey !== undefined) {
+          try {
+            entry.metrics = callMetrics(
+              metricsKey,
+              entry.tool,
+              entry.provider,
+              args,
+              output
+            );
+          } catch {
+            process.stderr.write(
+              `fieldwork-gateway: metrics failed for ${entry.requestId}\n`
+            );
+          }
+        }
+
         // A failing log sink is reported, but never replaces the call's own
         // result or error: that would lose a started job's jobId.
         try {

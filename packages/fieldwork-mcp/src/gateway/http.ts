@@ -58,6 +58,8 @@ export interface FieldworkGatewayOptions extends ToolsOptions {
    * written, to stderr.
    */
   onCall?: (entry: GatewayCall) => void;
+  /** Separate secret for keyed query and URL fingerprints in onCall. */
+  metricsKey?: string;
   /**
    * Strings replaced with `[redacted]` in every error message, in the response
    * and in the log. Matches the exact text only. The agents' keys are always
@@ -279,9 +281,18 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
   const secrets = [
     ...(options.secrets ?? []),
     ...options.agents.map((agent) => agent.apiKey),
+    ...(options.metricsKey === undefined || options.metricsKey === ""
+      ? []
+      : [options.metricsKey]),
   ];
 
-  const execute = gatewayExecutor(catalog, maxTimeout, options.onCall, secrets);
+  const execute = gatewayExecutor(
+    catalog,
+    maxTimeout,
+    secrets,
+    options.onCall,
+    options.metricsKey
+  );
 
   return async (request: Request): Promise<Response> => {
     const requestId = randomUUID();
@@ -298,10 +309,11 @@ export const createFieldworkGateway = (options: FieldworkGatewayOptions) => {
     }
 
     try {
-      const context = {
+      const context: CallContext = {
         agentId: protect(request, authenticate),
         requestId,
         signal: request.signal,
+        transport: path === mcpPath ? "mcp" : "http",
       };
 
       let response: Response;

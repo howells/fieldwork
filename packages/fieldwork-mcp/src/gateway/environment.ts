@@ -115,6 +115,7 @@ export const gatewayFromEnvironment = (
     agents,
     clients,
     defaults: DEFAULTS,
+    metricsKey: environment.FIELDWORK_METRICS_KEY,
     onCall,
     secrets: keys,
     toolDefaults: TOOL_DEFAULTS,

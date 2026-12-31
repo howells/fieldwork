@@ -334,6 +334,16 @@ Multi-provider tools advertise a `provider` enum with per-provider `oneOf` optio
 
 For MCP clients such as Claude, Cursor and Codex, [`@howells/fieldwork-mcp`](https://www.npmjs.com/package/@howells/fieldwork-mcp) serves these tools over stdio, or over HTTP and remote MCP from a gateway with a key per agent.
 
+### Hosted gateway metrics
+
+The [hosted gateway](https://fieldwork-sdk.dev/docs/http-gateway#call-metrics) keeps 30 days of private call metrics for HTTP and MCP. To read the aggregate report from a checkout linked to the production Vercel project, run `pnpm --filter fieldwork-docs metrics`. It uses the store's read-only token. There is no public reporting endpoint.
+
+Each group covers one tool and provider. Timings cover completed calls. Error codes, failed pages, empty results and truncation are counted separately. Costs and credits include only calls reporting those units. A follow-up means the same agent key requested a result URL, or ran the same search with a different provider, within 30 minutes. Multiple threads can share a key. A follow-up alone cannot establish relevance.
+
+The repeat estimate matches successful searches and reads with identical provider options within 24 hours of the original response. It excludes explicit `maxAge`, resumed jobs and partial, failed or empty results. A repeat does not extend the window. Timeout and output character budget do not affect the match. Up to 100 URLs per list are fingerprinted for follow-up analysis. Fieldwork stores no response cache.
+
+Production uses a separate random `FIELDWORK_METRICS_KEY` of at least 32 characters for HMAC-SHA256 and the store's `KV_REST_API_URL`, `KV_REST_API_TOKEN` and `KV_REST_API_READ_ONLY_TOKEN`. The gateway sets the expiry in the same write as the record, 30 days after the call ends. Changing the fingerprint key breaks matches with earlier calls. Writes run in the background. Check runtime logs for `fieldwork.metrics.error` if they fail.
+
 ## The provider's own API
 
 `web.raw.request(method, path, options)` calls the provider's HTTP API with authentication applied, for anything Fieldwork does not wrap. It returns the response's JSON as a `JsonValue`, unchecked; parse it before reading it:

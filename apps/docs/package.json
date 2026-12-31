@@ -9,19 +9,23 @@
     "lint": "howells-check .",
     "lint:fix": "howells-fix .",
     "deploy:production": "vercel build --prod --yes && vercel deploy --prebuilt --prod",
-    "test": "node scripts/check-typography.ts"
+    "metrics": "vercel env run --environment production -- node scripts/metrics.ts",
+    "test": "node scripts/check-typography.ts && vitest run --maxWorkers=2 --fsModuleCache scripts/metrics.test.ts"
   },
   "dependencies": {
     "@howells/fieldwork-mcp": "workspace:*",
     "@howells/fieldwork-sdk": "workspace:*",
     "@tanstack/table-core": "^9.3.1",
-    "blume": "catalog:"
+    "@vercel/functions": "3.10.5",
+    "blume": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@howells/lint": "catalog:",
     "@howells/typescript-config": "catalog:",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "engines": {
     "node": "24.x"

@@ -1,6 +1,9 @@
 import { env } from "node:process";
 
 import { gatewayFromEnvironment } from "@howells/fieldwork-mcp";
+import { waitUntil } from "@vercel/functions";
+
+import { callSummary, saveCall } from "../lib/metrics-store";
 
 export const prerender = false;
 
@@ -15,7 +18,18 @@ export const ALL = async ({
   try {
     handle ??= gatewayFromEnvironment(env, (entry) => {
       process.stdout.write(
-        `${JSON.stringify({ event: "fieldwork.call", ...entry })}\n`
+        `${JSON.stringify({ event: "fieldwork.call", ...callSummary(entry) })}\n`
+      );
+
+      waitUntil(
+        saveCall(entry, env).catch(() => {
+          console.error(
+            JSON.stringify({
+              event: "fieldwork.metrics.error",
+              requestId: entry.requestId,
+            })
+          );
+        })
       );
     });
 
