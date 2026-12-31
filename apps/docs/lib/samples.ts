@@ -140,6 +140,17 @@ page.links;        // links from the same snapshot
 page.raw;          // Cloudflare's own response`,
     label: "Kitesurf",
   },
+  {
+    code: `${imports("zyte")}
+const product = await web.product(
+  "https://www.deltafaucet.com/kitchen/product/9159-AR-DST.html"
+);
+
+product.sku;         // the selected product
+product.properties;  // specifications in source order
+product.variants;    // each option's own details and link`,
+    label: "Zyte",
+  },
 ];
 
 for (const sample of HERO_SAMPLES) {

@@ -20,6 +20,26 @@ Kitesurf reports the destination URL and HTTP status in `url` and `statusCode`. 
 
 [Agent tools](/docs/agent-tools) strip `raw` before a model sees a result. The SDK never does.
 
+## Product extraction
+
+Firecrawl reads the structured data a shop publishes. Use Zyte for specifications in the page itself. Its model reads the HTTP response without running JavaScript. Fieldwork makes one request and leaves variant links for you to follow.
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { zyte } from "@howells/fieldwork-sdk/zyte";
+
+const web = fieldwork({ adapter: zyte() }); // ZYTE_API_KEY
+const product = await web.product(
+  "https://www.deltafaucet.com/kitchen/product/9159-AR-DST.html"
+);
+
+product.sku; // The selected product
+product.properties; // Ordered name and value pairs, including repeated names
+product.variants; // Some rows have only a URL or a colour
+```
+
+Treat missing variant fields as unknown. Never copy the selected SKU or price onto another option. Zyte can return a prediction even for a category page. Fieldwork reports `NotFound` below [Zyte's recommended probability of 0.5](https://docs.zyte.com/zyte-api/usage/reference.html).
+
 <Accordion>
 <AccordionItem title="What each method returns">
 
@@ -28,7 +48,7 @@ Kitesurf reports the destination URL and HTTP status in `url` and `statusCode`. 
 - `read` returns a `Page`: `url`, `title`, `description`, `markdown`, `html`, `rawHtml`, `links`, `images`, `image` (the page's main image), `excerpts`, `summary`, `publishedAt`, `author`, `language`, `statusCode` and `screenshot`, as the provider has them.
 - `readMany` returns `{ pages, failed }`. A URL that could not be read is listed in `failed` with the reason; it does not throw.
 - `extract` returns `{ data, fields }`. `data` follows your schema; `fields` lists each field's citations when the provider returns them.
-- `product` returns the product and its `variants`, each with `sku`, option `values`, `price` (`amount`, `currency`, `formatted`), `originalPrice`, `availability`, `gtin` and `images` (`{ url, alt }`).
+- `product` returns the selected product and a `variants` array. Each can have a `url`, `sku`, `mpn`, `gtin`, option `values`, `price` (`amount`, `currency`, `formatted`), `originalPrice`, `availability`, `inStock`, `images` and `properties`.
 - `answer` returns `{ answer, output, citations, continuationId }`.
 - `research` returns `{ id, status, output, sources, fields, continuationId }`. `output` follows your schema when you pass one, otherwise it is the report text.
 - `crawl` returns `{ pages, failed, robotsBlocked, total }`.

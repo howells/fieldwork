@@ -21,7 +21,8 @@ export type ProviderName =
   | "perplexity"
   | "reducto"
   | "serpapi"
-  | "tavily";
+  | "tavily"
+  | "zyte";
 
 /**
  * One input of a tool. A field that is not one of the spec's `positional`

@@ -13,6 +13,10 @@ import { DOCS_SITE, NO_FILTERS, filtersQuery } from "@/lib/guide";
 
 import { GuideArticle } from "./guide-article";
 
+const CAPABILITY_COUNT = new Set(
+  GUIDE_TASKS.flatMap((task) => task.capabilities)
+).size;
+
 const FIELD =
   "rounded-control border-rule bg-paper type-body hover:border-rule-strong focus:border-rule-strong h-11 w-full border px-3 transition-colors duration-150 outline-none";
 
@@ -146,7 +150,7 @@ export const TaskMatrix = ({ initial }: { initial: Filters }) => {
           <p>Find sources, read pages, extract facts and compare sources.</p>
           <p>Choose the capability, then choose a provider.</p>
           <p className="figures text-muted type-label mt-1">
-            17 capabilities · 8 providers
+            {CAPABILITY_COUNT} capabilities · {GUIDE_PROVIDERS.length} providers
           </p>
         </>
       }

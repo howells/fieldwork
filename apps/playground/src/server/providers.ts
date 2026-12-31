@@ -27,6 +27,7 @@ import { perplexity } from "@howells/fieldwork-sdk/perplexity";
 import { reducto } from "@howells/fieldwork-sdk/reducto";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
+import { zyte } from "@howells/fieldwork-sdk/zyte";
 
 import { PROVIDER_IDS, PROVIDER_LABELS } from "@/lib/providers";
 import type { ProviderId, ProviderInfo } from "@/lib/providers";
@@ -60,6 +61,7 @@ const FACTORIES: Readonly<
   reducto: (option) => reducto(option),
   serpapi: (option) => serpapi(option),
   tavily: (option) => tavily(option),
+  zyte: (option) => zyte(option),
 };
 
 // Building an adapter needs a key; this one is never sent, because reading

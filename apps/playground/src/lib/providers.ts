@@ -20,6 +20,7 @@ export const PROVIDER_IDS = [
   "kitesurf",
   "llamaparse",
   "reducto",
+  "zyte",
 ] as const;
 
 export type ProviderId = (typeof PROVIDER_IDS)[number];
@@ -38,6 +39,7 @@ export const PROVIDER_LABELS: Readonly<Record<ProviderId, string>> = {
   reducto: "Reducto",
   serpapi: "SerpApi",
   tavily: "Tavily",
+  zyte: "Zyte",
 };
 
 export const isProviderId = (value: string): value is ProviderId =>

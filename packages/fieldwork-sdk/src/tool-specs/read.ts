@@ -155,7 +155,7 @@ export const READ_SPECS: Spec[] = [
   {
     capability: "product",
     description:
-      "Read a product page's structured data and return the product with its variants: SKUs, option values such as color or size, prices, stock and images. No model reads the page, so it returns only what the page publishes. Use on one product page. Do not use on category or search pages, or for details the page's structured data does not carry (use extract_values).",
+      "Read one product page for identifiers, prices, availability, images and variants. Firecrawl reads published structured data. Zyte extracts the selected product and its specifications from the page using a model. A variant may have only a URL or option value. Do not assume it shares the selected product's SKU or price. Use extract_values for a custom schema.",
     destructive: false,
     fields: [urlField(PAGE_URL), maxAge(["firecrawl"])],
     idempotent: true,

@@ -35,7 +35,7 @@ const PREFERENCE: Readonly<Partial<Record<Capability, readonly ProviderId[]>>> =
     extract: ["firecrawl", "exa", "parallel"],
     map: ["firecrawl", "tavily"],
     monitor: ["firecrawl", "exa", "parallel"],
-    product: ["firecrawl"],
+    product: ["firecrawl", "zyte"],
     read: [
       "firecrawl",
       "exa",

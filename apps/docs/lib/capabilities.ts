@@ -17,6 +17,7 @@ import { reducto } from "@howells/fieldwork-sdk/reducto";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
 import { EXCLUDED_BY_DEFAULT, toolsFor } from "@howells/fieldwork-sdk/tools";
+import { zyte } from "@howells/fieldwork-sdk/zyte";
 
 const apiKey = "docs-build";
 
@@ -39,6 +40,7 @@ const adapters = [
   },
   { adapter: llamaparse({ apiKey }), label: "LlamaParse" },
   { adapter: reducto({ apiKey }), label: "Reducto" },
+  { adapter: zyte({ apiKey }), label: "Zyte" },
 ];
 
 export interface Provider {

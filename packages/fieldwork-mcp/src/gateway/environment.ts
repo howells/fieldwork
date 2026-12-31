@@ -25,6 +25,7 @@ const KEY_NAMES: Record<Provider, string> = {
   reducto: "REDUCTO_API_KEY",
   serpapi: "SERPAPI_API_KEY",
   tavily: "TAVILY_API_KEY",
+  zyte: "ZYTE_API_KEY",
 };
 
 /**
@@ -110,6 +111,11 @@ export const gatewayFromEnvironment = (
     // Browser Run receives the token separately from the account ID.
     if (provider === "kitesurf") {
       keys.push(...apiKey.split(":").filter(Boolean));
+    }
+
+    // Zyte receives the API key as a Basic username with an empty password.
+    if (provider === "zyte") {
+      keys.push(Buffer.from(`${apiKey}:`).toString("base64"));
     }
 
     return [fieldwork({ adapter: adapterFor(provider, apiKey) })];

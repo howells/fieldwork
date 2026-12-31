@@ -12,6 +12,7 @@ import { perplexity } from "../../src/adapters/perplexity.js";
 import { reducto } from "../../src/adapters/reducto.js";
 import { serpapi } from "../../src/adapters/serpapi.js";
 import { tavily } from "../../src/adapters/tavily.js";
+import { zyte } from "../../src/adapters/zyte.js";
 import { fieldwork } from "../../src/fieldwork.js";
 import type { Fieldwork } from "../../src/fieldwork.js";
 import { isJsonObject, isList, isText } from "../../src/json.js";
@@ -89,6 +90,7 @@ const FACTORIES = new Map<string, Factory>([
     "tavily",
     (fetchImpl) => tavily({ apiKey: "k", fetch: fetchImpl, retries: 0 }),
   ],
+  ["zyte", (fetchImpl) => zyte({ apiKey: "k", fetch: fetchImpl, retries: 0 })],
 ]);
 
 /** A Fieldwork instance for one provider, on the given fetch. */

@@ -32,9 +32,17 @@ const productFacts = (product: ProductOutput): string[] => {
     product.brand ??
     (product.url === undefined ? undefined : domainOf(product.url));
 
-  const size = `${count(product.variants.length)} ${product.variants.length === 1 ? "variant" : "variants"}`;
+  const total = product.variants.length;
 
-  return [where, size, range].filter((fact) => fact !== undefined);
+  const size =
+    total === 0
+      ? undefined
+      : `${count(total)} ${total === 1 ? "variant" : "variants"}`;
+
+  // The selected product's own price stands apart from its variants' range.
+  const price = priceText(product.price) ?? range;
+
+  return [where, size, price].filter((fact) => fact !== undefined);
 };
 
 /** Each variant's first image, once each: variants often share a photo. */
@@ -122,7 +130,7 @@ export const LowestPrice = ({ product }: { product: ProductOutput }) => {
   return (
     <div className="animate-rise border-rule flex items-baseline justify-between gap-4 border-t pt-2">
       <p className="text-graphite type-label">
-        Lowest price
+        {product.price === undefined ? "Lowest price" : "Lowest variant price"}
         {label === undefined || label === "" ? "" : `, ${label}`}
       </p>
       <p className="figures type-body strong">{low}</p>

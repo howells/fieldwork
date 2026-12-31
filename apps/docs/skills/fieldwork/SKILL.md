@@ -1,11 +1,11 @@
 ---
 name: fieldwork
-description: "Search the web, read and extract pages, map and crawl sites, answer and research questions, and parse documents through Fieldwork's one API over Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto, by remote MCP, stdio MCP or the TypeScript SDK. Use for live-web lookups, crawls, structured extraction, PDFs and batch enrichment scripts."
+description: "Search the web, read and extract pages, map and crawl sites, answer and research questions, and parse documents through Fieldwork's one API over Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse, Reducto and Zyte, by remote MCP, stdio MCP or the TypeScript SDK. Use for live-web lookups, crawls, structured extraction, PDFs and batch enrichment scripts."
 ---
 
 # Fieldwork
 
-One set of tools over thirteen web providers. Each tool runs on exactly one provider. Nothing falls back: a provider that lacks a capability or option is never called for it, and an error never switches provider.
+One set of tools over fourteen web providers. Each tool runs on exactly one provider. Nothing falls back: a provider that lacks a capability or option is never called for it, and an error never switches provider.
 
 ## Rules
 
@@ -50,7 +50,7 @@ Climb only as far as the job needs.
 4. **`map_site`, then `read_pages`** for a page on a large site: list the URLs, pick the few that matter, read those. Map does not read pages.
 5. **`crawl_site`** only for the text of many pages in one section. Start at the section's URL and set a small `limit`. The tool takes only `url`, `limit` and `resume`; to scope by path, use the SDK with Firecrawl's `includePaths`, `excludePaths` (regular expressions on the path) and `maxDiscoveryDepth`. Map plus `read_pages` is often cheaper.
 6. **`extract_values`** for known fields on one page, with a JSON Schema and an optional `prompt`. Tools take plain JSON Schema; the SDK also takes Zod and rejects output that doesn't match. Exa extraction and Tavily research refuse `type` arrays, including nullable unions, with `InvalidRequest` and the schema path before sending; use a single type. Tavily also requires a description on every property, `properties` for objects and `items` for arrays; its supported types are object, string, integer, number and array. Parallel supports nullable unions but accepts a subset of JSON Schema. Fields spread across sites belong in `research_question` with a `schema`.
-7. **`read_product`** for a product page's variants, prices, stock and GTINs from its structured data (Firecrawl, no model). Use `extract_values` for anything the page's structured data lacks. **`find_images`** returns a page's images, best first, each at its largest known original, with its size when known (Kernel). `render: "auto"` renders the page only when reading its HTML leaves no clear best image; `"never"` and `"always"` force it.
+7. **`read_product`** for one product page. Firecrawl reads published structured data. Choose `provider: "zyte"` for the selected SKU and specifications from the page's HTTP response. Zyte uses a model. Keep repeated `properties` entries and treat missing variant fields as unknown. Never assign the selected SKU or price to a sibling. Use `extract_values` for a custom schema. **`find_images`** returns a page's images, best first, each at its largest known original, with its size when known (Kernel). `render: "auto"` renders the page only when reading its HTML leaves no clear best image; `"never"` and `"always"` force it.
 8. **`answer_question`** for one short factual answer with sources; **`research_question`** for many sources compared, as a report or as `schema` output. Research runs for minutes and costs the most; `status: "partial"` with `stopReason` still has usable output. Ask a follow-up with `continueFrom: <continuationId>` instead of starting over.
 9. **`find_entities`** for a list of companies or products meeting every condition (Parallel). **`make_decisions`** to classify facts you supply, each answer with a probability (Parallel, Perplexity).
 10. **`parse_document`** for document conversion: use `url` with provider `llamaparse` or `reducto` for large public files, or `name` with its extension and `contentBase64` for inline bytes. These inputs are exclusive. Firecrawl accepts bytes here; for a public document use `read_page`. The SDK accepts `web.parse({ url })` with LlamaParse or Reducto, or `web.parse({ name, data })` for bytes.
@@ -67,6 +67,7 @@ For pages that load content with JavaScript, `read_page` with `provider: "kitesu
 | Images | Brave | SerpApi, DataForSEO |
 | Image source (where an image appears) | SerpApi (Google Lens) | DataForSEO (async Google Search by Image with `resume`), or SerpApi's `engine`: `google_reverse_image`, `bing_reverse_image`, `yandex_images` |
 | Read | Firecrawl | Exa for clean full text and PDFs at a URL; Browserbase with `country` to fetch through a proxy; Kernel or Kitesurf when content loads with JavaScript |
+| Product | Firecrawl | Zyte for specifications in the page itself (`properties`). Only Firecrawl accepts `maxAge`. |
 | Extract | Firecrawl | Parallel when each field needs its citation (`fields`) |
 | Answer | Exa | Parallel to restrict cited domains; Perplexity; DataForSEO for scraped ChatGPT/Gemini answers |
 | Research | Exa | Parallel when each field needs its source |

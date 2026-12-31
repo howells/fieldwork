@@ -26,9 +26,15 @@ import { perplexity } from "../../src/adapters/perplexity.js";
 import { reducto } from "../../src/adapters/reducto.js";
 import { serpapi } from "../../src/adapters/serpapi.js";
 import { tavily } from "../../src/adapters/tavily.js";
+import { zyte } from "../../src/adapters/zyte.js";
 import { fieldwork } from "../../src/index.js";
 import { isJsonObject } from "../../src/json.js";
 import { DEFAULT_MAX_CHARACTERS } from "../../src/tools.js";
+
+const testDocument = () => ({
+  data: readFileSync(new URL("fixtures/test-document.pdf", import.meta.url)),
+  name: "test-document.pdf",
+});
 
 const PAGE = "https://example.com/";
 const MISSING = "https://example.com/fieldwork-live-missing-page";
@@ -203,11 +209,7 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     }
   });
   it("parses a document", async () => {
-    const data = readFileSync(
-      new URL("fixtures/test-document.pdf", import.meta.url)
-    );
-
-    const document = await web().parse({ data, name: "test-document.pdf" });
+    const document = await web().parse(testDocument());
     expect(document.markdown).toContain("Fieldwork");
   });
   it("creates, reads and deletes a page monitor", async () => {
@@ -229,6 +231,14 @@ describe.skipIf(!has("FIRECRAWL_API_KEY"))("firecrawl, live", () => {
     const usage = await web().usage();
     expect(usage.remaining).toBeTypeOf("number");
   });
+});
+
+it.skipIf(!has("ZYTE_API_KEY"))("zyte, live: product", async () => {
+  const web = fieldwork({ adapter: zyte({ retries: 0 }) });
+  const product = await web.product(PRODUCT);
+
+  expect(product.title).toMatch(/portmore/iu);
+  expect(product.properties?.length).toBeGreaterThan(0);
 });
 
 describe.skipIf(!has("TAVILY_API_KEY"))("tavily, live", () => {
@@ -575,11 +585,6 @@ describe.skipIf(!has("KITESURF_API_KEY"))("kitesurf, live", () => {
     expect(run.stdout).toContain("ready");
     expect(run.sessionId).toBeUndefined();
   });
-});
-
-const testDocument = () => ({
-  data: readFileSync(new URL("fixtures/test-document.pdf", import.meta.url)),
-  name: "test-document.pdf",
 });
 
 describe.skipIf(!has("LLAMA_CLOUD_API_KEY"))("llamaparse, live", () => {

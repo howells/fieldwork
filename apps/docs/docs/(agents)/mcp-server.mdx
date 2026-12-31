@@ -57,7 +57,7 @@ fieldwork-mcp --provider tavily
 Or one or more providers per capability. Repeat a flag or separate names with commas to let the model pick a provider per call (first listed is default); nothing falls back to another provider:
 
 ```sh
-fieldwork-mcp --search exa,brave --read firecrawl --product firecrawl --research exa \
+fieldwork-mcp --search exa,brave --read firecrawl --product firecrawl,zyte --research exa \
   --monitor firecrawl --browser browserbase --allow-monitor --allow-browser
 ```
 
@@ -78,6 +78,8 @@ Each provider reads its key from the environment; see [Keys](/docs/keys).
 | `--max-characters <n>` | The long text one result may return. Default 20,000. |
 | `--help`, `--version` | Show the usage text or the version. |
 
+Set `ZYTE_API_KEY` and use `--product firecrawl,zyte` to offer both readers with Firecrawl first. Call `read_product` with `provider: "zyte"` for the selected SKU and `properties`, an ordered list of name and value pairs. A variant can have a link without a SKU. Only Firecrawl accepts `maxAge`.
+
 For Cloudflare Kitesurf, set `KITESURF_API_KEY` to `accountId:token` with **Browser Run Write** access. Use `--read kitesurf` for rendered pages. The `read_page` tool accepts `waitForSelector`, `links: true` and `format: "raw"` for HTML. Add `--act kitesurf --allow-act` for a one-off CDP script in a fresh browser. The hosted gateway exposes reads only for Kitesurf.
 
 The three `--allow-*` options are separate on purpose. Each tool group starts remote browsers or creates a lasting, billed resource, so a client gets it only when you ask.
@@ -95,7 +97,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 | `read_page` | One page as Markdown. Kernel and Kitesurf run JavaScript. Kitesurf also offers rendered HTML and links. | Exa, Firecrawl, Tavily, Parallel, Browserbase, Kernel, Kitesurf |
 | `read_pages` | Several pages in one call; pages that fail come back in `failed`. | Exa, Firecrawl, Tavily, Parallel |
 | `extract_values` | The values a JSON Schema asks for, from one page. | Exa, Firecrawl, Parallel |
-| `read_product` | A product page's variants, from its structured data. | Firecrawl |
+| `read_product` | Product details and variants from structured data (Firecrawl) or the page itself (Zyte). | Firecrawl, Zyte |
 | `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel, or Browserbase or Kitesurf reading with `--act kernel` |
 | `map_site` | A site's URLs, without reading them. | Firecrawl, Tavily |
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |

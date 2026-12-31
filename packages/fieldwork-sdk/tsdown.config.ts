@@ -20,6 +20,7 @@ export default defineConfig({
     serpapi: "src/adapters/serpapi.ts",
     tavily: "src/adapters/tavily.ts",
     tools: "src/tools.ts",
+    zyte: "src/adapters/zyte.ts",
   },
   format: ["esm"],
   outExtensions: () => ({ dts: ".d.ts", js: ".js" }),

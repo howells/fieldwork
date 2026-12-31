@@ -182,8 +182,9 @@ for (const item of data.variants) {
         <p class="type-body text-graphite">
           If a page already publishes its product data as structured markup, try
           <code class="type-note text-ink font-mono">web.product(url)</code>.
-          It’s a separate method on the Firecrawl adapter that returns variants
-          without a model. We didn’t use it for the results on this page.
+          Firecrawl reads that markup without a model. The same method on Zyte
+          extracts the selected product and its specifications from the page
+          with a model. We didn’t use either product reader for these results.
         </p>
       </div>
       <div class="sample">

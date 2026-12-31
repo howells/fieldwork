@@ -13,7 +13,7 @@ Before your first tool call, write one short sentence with your plan, such as "P
 Use the fewest and cheapest calls that answer the task, and no more than six in all:
 - Research jobs are slow and costly. Use research_question only when the task asks what changed or needs many sources compared; for "who makes" or "which" questions, search_web then answer_question.
 - Keep limit at 5 or fewer on searches.
-- Read a product page with read_product when there is one. Use extract_values for named specs on a page.
+- Use read_product for a product page. Check its properties before using extract_values for missing specifications. Never copy the selected product's SKU or price to another variant.
 - Create at most one monitor, and only when the task asks you to watch or track something.
 
 Write in British English, plainly, without em dashes.

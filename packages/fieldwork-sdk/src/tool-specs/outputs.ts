@@ -131,18 +131,25 @@ const failedUrls = list(object({ error: str, url: str }, ["url", "error"]));
 
 const productImages = list(object({ alt: str, url: str }, ["url"]));
 
-const variant = object({
+const productDetails = {
   availability: str,
   gtin: str,
-  id: str,
   images: productImages,
   inStock: flag(),
+  mpn: str,
   originalPrice: price,
   price,
+  properties: list(
+    object({ name: str, value: str }, ["name", "value"]),
+    "Specifications in source order. Names can repeat."
+  ),
   sku: str,
   title: str,
+  url: str,
   values: keyed(str),
-});
+};
+
+const variant = object({ ...productDetails, id: str });
 
 const runStatus = choice(
   "completed for a finished run; partial for a run that stopped early (see stopReason) and still has output.",
@@ -264,14 +271,16 @@ export const EXTRACT_OUTPUT: FieldSchema = object(
 /** The result of `read_product`, a `Product`. */
 export const PRODUCT_OUTPUT: FieldSchema = object(
   {
+    ...productDetails,
     brand: str,
     category: str,
     description: str,
-    images: productImages,
+    material: str,
     meta,
-    title: str,
-    url: str,
-    variants: list(variant),
+    variants: list(
+      variant,
+      "Rows returned for the product. Missing fields are unknown."
+    ),
   },
   ["variants"]
 );

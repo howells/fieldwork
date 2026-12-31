@@ -20,7 +20,146 @@ const Branches = z.object({
   oneOf: z.array(z.object({ properties: z.record(z.string(), z.json()) })),
 });
 
+const ProductCatalog = z.object({
+  tools: z.array(
+    z.object({
+      defaultProvider: z.optional(z.string()),
+      inputSchema: Branches,
+      name: z.string(),
+      providers: z.array(z.string()),
+    })
+  ),
+});
+
 describe("gateway configuration and advertised options", () => {
+  it("offers only read_product when Zyte is the only provider", async () => {
+    const handle = gatewayFromEnvironment({
+      FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+      ZYTE_API_KEY: "test-zyte-key",
+    });
+
+    const response = await handle(request("/api/v1/tools"));
+    const { tools } = z.parse(ProductCatalog, await response.json());
+
+    expect(tools.map((tool) => tool.name)).toStrictEqual(["read_product"]);
+    expect(tools[0]?.providers).toStrictEqual(["zyte"]);
+    expect(tools[0]?.defaultProvider).toBeUndefined();
+  });
+
+  it("keeps Firecrawl the product default and maxAge to Firecrawl beside Zyte", async () => {
+    const handle = gatewayFromEnvironment({
+      FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+      FIRECRAWL_API_KEY: "test-firecrawl-key",
+      ZYTE_API_KEY: "test-zyte-key",
+    });
+
+    const response = await handle(request("/api/v1/tools"));
+    const { tools } = z.parse(ProductCatalog, await response.json());
+    const product = tools.find((tool) => tool.name === "read_product");
+
+    expect(product).toMatchObject({
+      defaultProvider: "firecrawl",
+      providers: ["firecrawl", "zyte"],
+    });
+    expect(product?.inputSchema.oneOf).toMatchObject([
+      { properties: { maxAge: expect.any(Object) } },
+      {
+        properties: {
+          maxAge: expect.any(Object),
+          provider: { const: "firecrawl" },
+        },
+      },
+      { properties: { provider: { const: "zyte" } } },
+    ]);
+    expect(product?.inputSchema.oneOf[2]?.properties).not.toHaveProperty(
+      "maxAge"
+    );
+  });
+
+  it("routes read_product to Zyte only when the call names it", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json({
+        product: { name: "Linen shirt", url: "https://example.test/shirt" },
+        statusCode: 200,
+        url: "https://example.test/shirt",
+      })
+    );
+
+    try {
+      const handle = gatewayFromEnvironment({
+        FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+        FIRECRAWL_API_KEY: "test-firecrawl-key",
+        ZYTE_API_KEY: "test-zyte-key",
+      });
+
+      const invalid = await handle(
+        request("/api/v1/tools/read_product", {
+          maxAge: 60,
+          provider: "zyte",
+          url: "https://example.test/shirt",
+        })
+      );
+
+      expect(invalid.status).toBe(400);
+      expect(fetch).not.toHaveBeenCalled();
+
+      const response = await handle(
+        request("/api/v1/tools/read_product", {
+          provider: "zyte",
+          url: "https://example.test/shirt",
+        })
+      );
+
+      const payload: unknown = await response.json();
+
+      expect(payload).toMatchObject({
+        provider: "zyte",
+        result: { title: "Linen shirt" },
+      });
+      expect(payload).not.toHaveProperty("result.raw");
+      expect(fetch).toHaveBeenCalledOnce();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it("redacts both the key and its Basic credentials on a Zyte error", async () => {
+    const key = "test-zyte-key";
+    const credentials = btoa(`${key}:`);
+
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        Response.json(
+          { detail: `Rejected ${key} with Basic ${credentials}` },
+          { status: 401 }
+        )
+      );
+
+    try {
+      const handle = gatewayFromEnvironment({
+        FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+        ZYTE_API_KEY: key,
+      });
+
+      const response = await handle(
+        request("/api/v1/tools/read_product", {
+          provider: "zyte",
+          url: "https://example.test/shirt",
+        })
+      );
+
+      const message = await response.text();
+
+      expect(response.status).toBe(502);
+      expect(message).toContain("[redacted]");
+      expect(message).not.toContain(credentials);
+      expect(message).not.toContain(key);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
   it("keeps provider-only search options in their own schema branch", () => {
     const { clients } = fixture();
     const catalog = gatewayCatalog(clients, { search: "exa" }, {}, 45_000);

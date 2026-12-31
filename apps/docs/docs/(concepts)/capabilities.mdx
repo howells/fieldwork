@@ -1,33 +1,33 @@
 ---
 title: Capabilities
-description: Which of Fieldwork's 19 capabilities each of the thirteen providers offers, and how an instance reports them at run time.
+description: Which of Fieldwork's 19 capabilities each of the fourteen providers offers, and how an instance reports them at run time.
 ---
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent.
 
 See the [provider guide](/tools) for a starting point, or compare [nine search APIs](/guides/web-search-apis-for-ai-agents) and [three PDF parsers](/guides/compare-pdf-parsers) on the same inputs.
 
-|  | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| `search` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  |
-| `images` |  | ● | ● | ● |  | ● | ● | ● |  |  |  |
-| `reverseImage` |  |  |  |  |  |  | ● | ● |  |  |  |
-| `read` | ● | ● | ● | ● |  |  |  |  | ● | ● | ● |
-| `readMany` | ● | ● | ● | ● |  |  |  |  |  |  |  |
-| `extract` | ● | ● |  | ● |  |  |  |  |  |  |  |
-| `product` |  | ● |  |  |  |  |  |  |  |  |  |
-| `map` |  | ● | ● |  |  |  |  |  |  |  |  |
-| `crawl` |  | ● | ● |  |  |  |  |  |  |  |  |
-| `answer` | ● |  | ● | ● | ● | ● |  | ● |  |  |  |
-| `research` | ● | ● | ● | ● | ● |  |  |  |  |  |  |
-| `discover` |  |  |  | ● |  |  |  |  |  |  |  |
-| `decide` |  |  |  | ● | ● |  |  |  |  |  |  |
-| `act` |  | ● |  |  |  |  |  |  |  | ● | ● |
-| `browser` |  | ● |  |  |  |  |  |  | ● | ● |  |
-| `parse` |  | ● |  |  |  |  |  |  |  |  |  |
-| `download` |  | ● |  |  |  |  |  |  | ● | ● |  |
-| `monitor` | ● | ● |  | ● |  |  |  |  |  |  |  |
-| `usage` |  | ● | ● |  |  |  | ● | ● | ● |  |  |
+|  | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf | Zyte |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `search` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  |  |
+| `images` |  | ● | ● | ● |  | ● | ● | ● |  |  |  |  |
+| `reverseImage` |  |  |  |  |  |  | ● | ● |  |  |  |  |
+| `read` | ● | ● | ● | ● |  |  |  |  | ● | ● | ● |  |
+| `readMany` | ● | ● | ● | ● |  |  |  |  |  |  |  |  |
+| `extract` | ● | ● |  | ● |  |  |  |  |  |  |  |  |
+| `product` |  | ● |  |  |  |  |  |  |  |  |  | ● |
+| `map` |  | ● | ● |  |  |  |  |  |  |  |  |  |
+| `crawl` |  | ● | ● |  |  |  |  |  |  |  |  |  |
+| `answer` | ● |  | ● | ● | ● | ● |  | ● |  |  |  |  |
+| `research` | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |
+| `discover` |  |  |  | ● |  |  |  |  |  |  |  |  |
+| `decide` |  |  |  | ● | ● |  |  |  |  |  |  |  |
+| `act` |  | ● |  |  |  |  |  |  |  | ● | ● |  |
+| `browser` |  | ● |  |  |  |  |  |  | ● | ● |  |  |
+| `parse` |  | ● |  |  |  |  |  |  |  |  |  |  |
+| `download` |  | ● |  |  |  |  |  |  | ● | ● |  |  |
+| `monitor` | ● | ● |  | ● |  |  |  |  |  |  |  |  |
+| `usage` |  | ● | ● |  |  |  | ● | ● | ● |  |  |  |
 
 LlamaParse and Reducto parse documents, and only that.
 
@@ -45,7 +45,7 @@ LlamaParse and Reducto parse documents, and only that.
 - `search` returns ranked pages for a query, and `images` returns images with the page each appears on.
 - `reverseImage` takes an image's URL and returns the pages it appears on, each with the matched image when the provider gives one. SerpApi (synchronous Google Lens and other engines) and DataForSEO (asynchronous Google Search by Image with `resume`) offer it.
 - `read` returns one page as Markdown. Kernel and Kitesurf run JavaScript before reading. Kitesurf can wait for a CSS selector and include links from the same snapshot. `readMany` reads several in one call and lists the ones it could not read.
-- `extract` returns the values a schema asks for from one page. `product` reads a product page's variants from its structured data, without a model.
+- `extract` returns the values a schema asks for from one page. [`product`](/docs/results#product-extraction) reads a single product page. Firecrawl reads its structured data. Zyte extracts specifications and variants from the HTTP response using a model.
 - `map` lists a site's URLs without reading them. `crawl` reads many pages from one starting URL.
 - `answer` is a provider's own cited answer, returned in one call. `research` is a longer job of many steps, polled until it finishes.
 - `discover` returns a list of entities, such as companies or products, that meet every condition you give.

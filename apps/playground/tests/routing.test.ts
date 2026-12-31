@@ -63,6 +63,24 @@ describe(routesFor, () => {
     );
   });
 
+  it("offers Zyte for products only, after Firecrawl", () => {
+    const capabilities = providers.find(
+      (entry) => entry.id === "zyte"
+    )?.capabilities;
+
+    expect(
+      Object.entries(capabilities ?? {}).flatMap(([name, has]) =>
+        has ? [name] : []
+      )
+    ).toStrictEqual(["product"]);
+    expect(routesFor(providers, keyed("zyte"))).toStrictEqual({
+      product: "zyte",
+    });
+    expect(routesFor(providers, keyed("zyte", "firecrawl")).product).toBe(
+      "firecrawl"
+    );
+  });
+
   it("drops a stored pick whose key has gone", () => {
     expect(
       usablePreferences(providers, keyed("firecrawl"), { read: "exa" })

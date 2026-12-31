@@ -266,15 +266,19 @@ export interface ProductImage {
   alt?: string;
 }
 
-/** One purchasable version of a product, such as a size or colour. */
-export interface ProductVariant {
-  id?: string;
+/** Details about the selected product or one of its variants, never inferred from another row. */
+interface ProductDetails {
   sku?: string;
+  /** Manufacturer part number. */
+  mpn?: string;
   title?: string;
-  /** Option values that pick this variant, such as color or size. */
+  url?: string;
+  /** Specifications in source order. A name can occur more than once. */
+  properties?: { name: string; value: string }[];
+  /** Option values such as color or size. */
   values?: Record<string, string>;
   price?: Price;
-  /** The price before a sale, when the variant is on sale. */
+  /** The price before a sale. */
   originalPrice?: Price;
   inStock?: boolean;
   /** The availability as the page stated it: "Ships in 2-3 weeks". */
@@ -284,14 +288,18 @@ export interface ProductVariant {
   gtin?: string;
 }
 
-/** What `product` returns: a product page read into its variants and prices. */
-export interface Product {
-  title?: string;
+/** One version of a product. Some pages link variants without listing their SKUs. */
+export interface ProductVariant extends ProductDetails {
+  id?: string;
+}
+
+/** What `product` returns. Top-level details belong to the product on the requested page. */
+export interface Product extends ProductDetails {
   brand?: string;
   category?: string;
   description?: string;
-  url?: string;
-  images?: ProductImage[];
+  material?: string;
+  /** The provider's own rows, possibly including the selected product. */
   variants: ProductVariant[];
   meta?: Meta;
   raw: unknown;

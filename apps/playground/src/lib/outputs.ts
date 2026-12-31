@@ -49,28 +49,38 @@ export const ExtractOutputSchema = z.object({
     .optional(),
 });
 
-const VariantSchema = z.object({
+const ImagesSchema = z.array(
+  z.object({ alt: z.string().optional(), url: z.string() })
+);
+
+/** What a product and each of its variants can both state. */
+const OfferSchema = z.object({
   availability: z.string().optional(),
-  images: z
-    .array(z.object({ alt: z.string().optional(), url: z.string() }))
-    .optional(),
+  gtin: z.string().optional(),
+  material: z.string().optional(),
   inStock: z.boolean().optional(),
+  mpn: z.string().optional(),
   originalPrice: PriceSchema.optional(),
   price: PriceSchema.optional(),
+  properties: z
+    .array(z.object({ name: z.string(), value: z.string() }))
+    .optional(),
   sku: z.string().optional(),
-  title: z.string().optional(),
   values: z.record(z.string(), z.string()).optional(),
+});
+
+export type Offer = z.infer<typeof OfferSchema>;
+
+const VariantSchema = OfferSchema.extend({
+  images: ImagesSchema.optional(),
+  title: z.string().optional(),
+  url: z.string().optional(),
 });
 
 export type Variant = z.infer<typeof VariantSchema>;
 
-export const ProductOutputSchema = z.object({
+export const ProductOutputSchema = VariantSchema.extend({
   brand: z.string().optional(),
-  images: z
-    .array(z.object({ alt: z.string().optional(), url: z.string() }))
-    .optional(),
-  title: z.string().optional(),
-  url: z.string().optional(),
   variants: z.array(VariantSchema),
 });
 

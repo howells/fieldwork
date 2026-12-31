@@ -19,6 +19,12 @@ const absent = z.pipe(z.unknown(), z.transform(nothing));
 /** A string that is not empty; any other value fails. Use inside `arrayOf`. */
 export const nonEmptyString = z.string().check(z.minLength(1));
 
+/** An absolute HTTP or HTTPS URL. Use inside `arrayOf`. */
+export const webUrl = z.url({ protocol: /^https?$/u });
+
+/** An absolute web URL, or undefined for an absent or unusable link. */
+export const optionalWebUrl = z.optional(z.union([webUrl, absent]));
+
 /** The string, or undefined when the value is absent, empty or not a string. */
 export const optionalString = z.optional(z.union([nonEmptyString, absent]));
 

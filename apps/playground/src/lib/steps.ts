@@ -4,6 +4,7 @@
 import { z } from "zod";
 
 import type { Json } from "./events";
+import { deliveryOf } from "./findings";
 import { clip, count, domainOf, priceText } from "./format";
 import {
   AnswerOutputSchema,
@@ -64,7 +65,7 @@ const TITLE_FOR = {
   map_site: (input) => `Map ${domainOf(input.url ?? "the site")}`,
   read_page: (input) => `Read ${domainOf(input.url ?? "the page")}`,
   read_pages: (input) => `Read ${count(input.urls?.length ?? 0)} pages`,
-  read_product: () => "Read the product and every variant",
+  read_product: () => "Read the product",
   research_question: (input) =>
     `Research: ${clip(input.question ?? "a question", 70)}`,
   // The model's exact-match quotes would sit inside these, so they go.
@@ -120,14 +121,7 @@ const rangeWords = (
   return low === high ? `, at ${low}` : `, from ${low} to ${high ?? low}`;
 };
 
-const productSummary = (output: Json): string | null => {
-  const product = ProductOutputSchema.safeParse(output);
-
-  if (!product.success) {
-    return null;
-  }
-
-  const { variants } = product.data;
+const variantSummary = (variants: readonly Variant[]): string => {
   const { high, low } = priceRange(variants);
   const range = rangeWords(low, high);
   const stocked = inStockCount(variants);
@@ -137,6 +131,30 @@ const productSummary = (output: Json): string | null => {
     : "";
 
   return `Found ${plural(variants.length, "variant", "variants")}${range}.${stock}`;
+};
+
+const productSummary = (output: Json): string | null => {
+  const product = ProductOutputSchema.safeParse(output);
+
+  if (!product.success) {
+    return null;
+  }
+
+  const { variants } = product.data;
+  const price = priceText(product.data.price);
+  const delivery = deliveryOf(product.data);
+  const found = variants.length === 0 ? "" : variantSummary(variants);
+
+  if (price === undefined && delivery === "" && found !== "") {
+    return found;
+  }
+
+  const at = price === undefined ? "" : `, at ${price}`;
+  const stated = delivery === "" ? "" : ` ${delivery}.`;
+
+  return [`Read the product${at}.${stated}`, found]
+    .filter((part) => part !== "")
+    .join(" ");
 };
 
 const words = (text: string): number =>

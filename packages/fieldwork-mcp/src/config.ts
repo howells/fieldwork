@@ -26,6 +26,7 @@ import { perplexity } from "@howells/fieldwork-sdk/perplexity";
 import { reducto } from "@howells/fieldwork-sdk/reducto";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
+import { zyte } from "@howells/fieldwork-sdk/zyte";
 
 /**
  * The capabilities a flag can route: every one with a tool. `download`
@@ -48,6 +49,7 @@ export const PROVIDERS = [
   "kitesurf",
   "llamaparse",
   "reducto",
+  "zyte",
 ] as const;
 
 /** The name of a provider the server can serve. */
@@ -91,7 +93,7 @@ Providers: ${PROVIDERS.join(", ")}.
 Keys come from EXA_API_KEY, FIRECRAWL_API_KEY, TAVILY_API_KEY,
 PARALLEL_API_KEY, PERPLEXITY_API_KEY, BRAVE_API_KEY, SERPAPI_API_KEY,
 DATAFORSEO_API_KEY, BROWSERBASE_API_KEY, KERNEL_API_KEY, KITESURF_API_KEY,
-LLAMA_CLOUD_API_KEY and REDUCTO_API_KEY.
+LLAMA_CLOUD_API_KEY, REDUCTO_API_KEY and ZYTE_API_KEY.
 KITESURF_API_KEY is the Cloudflare account ID and Browser Run token joined by a colon.
 
 Tools that start remote browsers or create lasting, billed resources are off
@@ -233,6 +235,7 @@ const FACTORIES = {
   reducto: (apiKey: string | undefined) => reducto({ apiKey }),
   serpapi: (apiKey: string | undefined) => serpapi({ apiKey }),
   tavily: (apiKey: string | undefined) => tavily({ apiKey }),
+  zyte: (apiKey: string | undefined) => zyte({ apiKey }),
 } satisfies Record<
   Provider,
   (apiKey: string | undefined, settings: AdapterSettings) => AnyAdapter

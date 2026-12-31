@@ -497,8 +497,23 @@ describe("the command line", () => {
     expect(script?.inputSchema.properties).not.toHaveProperty("stealth");
   });
 
-  it("builds a server for each of the thirteen providers", () => {
-    expect(PROVIDERS).toHaveLength(13);
+  it("offers only read_product on Zyte", async () => {
+    const { clients, defaults } = clientsFor(
+      parseArgs(["--provider", "zyte"]),
+      { zyte: "k" }
+    );
+
+    expect(defaults).toStrictEqual({ product: ["zyte"] });
+
+    const client = await connect(clients, { defaults });
+    const { tools } = await client.listTools();
+
+    expect(tools.map((tool) => tool.name)).toStrictEqual(["read_product"]);
+    expect(tools[0]?.inputSchema.properties).not.toHaveProperty("maxAge");
+  });
+
+  it("builds a server for each of the fourteen providers", () => {
+    expect(PROVIDERS).toHaveLength(14);
 
     for (const provider of PROVIDERS) {
       const { clients } = clientsFor(parseArgs(["--provider", provider]), {
@@ -532,6 +547,7 @@ describe("the command line", () => {
       "--browserbase-project",
       "LLAMA_CLOUD_API_KEY",
       "REDUCTO_API_KEY",
+      "ZYTE_API_KEY",
       "--monitor firecrawl",
       "--browser browserbase",
     ];

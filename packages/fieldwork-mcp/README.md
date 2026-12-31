@@ -1,6 +1,6 @@
 # Fieldwork MCP server
 
-Web search, image search, reverse image search, page reading, value extraction, site maps, crawls, answers, research, entity discovery, decisions, document parsing, remote browsers, monitors and account usage as tools for any MCP client, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto. It serves the tools from [`@howells/fieldwork-sdk`](https://www.npmjs.com/package/@howells/fieldwork-sdk) over stdio, or from an [HTTP gateway](#http-gateway) as a JSON API and remote MCP.
+Web search, image search, reverse image search, page reading, value extraction, site maps, crawls, answers, research, entity discovery, decisions, document parsing, remote browsers, monitors and account usage as tools for any MCP client, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse, Reducto and Zyte. It serves the tools from [`@howells/fieldwork-sdk`](https://www.npmjs.com/package/@howells/fieldwork-sdk) over stdio, or from an [HTTP gateway](#http-gateway) as a JSON API and remote MCP.
 
 ```sh
 npx -y @howells/fieldwork-mcp --provider firecrawl
@@ -17,7 +17,7 @@ fieldwork-mcp --provider tavily
 Or one or more providers per capability. Repeat a flag or separate names with commas to let the model choose a provider per call (the first listed is the default); nothing falls back to another provider:
 
 ```sh
-fieldwork-mcp --search exa,brave --read firecrawl --product firecrawl --research exa \
+fieldwork-mcp --search exa,brave --read firecrawl --product firecrawl,zyte --research exa \
   --monitor firecrawl --browser browserbase --allow-monitor --allow-browser
 ```
 
@@ -42,6 +42,7 @@ Each provider reads its key from the environment.
 | `kitesurf` | `KITESURF_API_KEY` (`accountId:token`) | `read`, `act` |
 | `llamaparse` | `LLAMA_CLOUD_API_KEY` | `parse` |
 | `reducto` | `REDUCTO_API_KEY` | `parse` |
+| `zyte` | `ZYTE_API_KEY` | `product` |
 
 ## Options
 
@@ -54,6 +55,8 @@ Each provider reads its key from the environment.
 | `--allow-monitor` | Adds `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. A monitor keeps running, and billing, until it is deleted. Off by default. |
 | `--max-characters <n>` | The default shared long-text budget. Default 20,000; a tool call can override it with a positive integer `maxCharacters`. |
 | `--help`, `--version` | Show the usage text or the version. |
+
+Set `ZYTE_API_KEY` and use `--product firecrawl,zyte` to offer both readers with Firecrawl first. Call `read_product` with `provider: "zyte"` for the selected SKU and `properties`, an ordered list of name and value pairs. A variant can have a link without a SKU. Only Firecrawl accepts `maxAge`.
 
 For Cloudflare Kitesurf, set `KITESURF_API_KEY` to `accountId:token` with **Browser Run Write** access. Use `--read kitesurf` for rendered pages. The `read_page` tool accepts `waitForSelector`, `links: true` and `format: "raw"` for HTML. Add `--act kitesurf --allow-act` for a one-off CDP script in a fresh browser. The hosted gateway exposes reads only for Kitesurf.
 
@@ -106,7 +109,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 | `read_page` | One page as Markdown. Kernel and Kitesurf run JavaScript. Kitesurf also offers rendered HTML and links. | Exa, Firecrawl, Tavily, Parallel, Browserbase, Kernel, Kitesurf |
 | `read_pages` | Several pages in one call; pages that fail come back in `failed`. | Exa, Firecrawl, Tavily, Parallel |
 | `extract_values` | The values a JSON Schema asks for, from one page. | Exa, Firecrawl, Parallel |
-| `read_product` | A product page's variants, from its structured data. | Firecrawl |
+| `read_product` | Product details and variants from structured data (Firecrawl) or the page itself (Zyte). | Firecrawl, Zyte |
 | `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel, or Browserbase or Kitesurf reading with `--act kernel` |
 | `map_site` | A site's URLs, without reading them. | Firecrawl, Tavily |
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |

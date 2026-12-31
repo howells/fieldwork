@@ -4,9 +4,11 @@
 import { z } from "zod";
 
 import type { Json } from "./events";
+import { priceText } from "./format";
 import type {
   Citation,
   MonitorOutput,
+  Offer,
   ProductOutput,
   Variant,
 } from "./outputs";
@@ -100,7 +102,15 @@ export const variantName = (variant: Variant, index: number): string => {
   return variant.title ?? variant.sku ?? `Variant ${index + 1}`;
 };
 
-export const deliveryOf = (variant: Variant): string => {
+export const deliveryOf = (variant: Offer): string => {
+  if (variant.availability === "InStock") {
+    return "In stock";
+  }
+
+  if (variant.availability === "OutOfStock") {
+    return "Out of stock";
+  }
+
   if (variant.availability !== undefined && variant.availability !== "") {
     return variant.availability;
   }
@@ -110,6 +120,44 @@ export const deliveryOf = (variant: Variant): string => {
   }
 
   return variant.inStock ? "In stock" : "Out of stock";
+};
+
+export interface Detail {
+  label: string;
+  value: string;
+}
+
+const capitalised = (name: string): string =>
+  name.charAt(0).toUpperCase() + name.slice(1);
+
+/** The identifiers and properties a product or variant states about itself. */
+export const detailsOf = (offer: Offer): Detail[] =>
+  [
+    { label: "MPN", value: offer.mpn ?? "" },
+    { label: "GTIN", value: offer.gtin ?? "" },
+    { label: "Material", value: offer.material ?? "" },
+    ...(offer.properties ?? []).map(({ name, value }) => ({
+      label: capitalised(name),
+      value,
+    })),
+  ].filter((detail) => detail.value !== "");
+
+/** Everything a product or variant states, as label and value rows. */
+export const factsOf = (offer: Offer): Detail[] => {
+  const price = priceText(offer.price);
+  const was = priceText(offer.originalPrice);
+
+  return [
+    ...Object.entries(offer.values ?? {}).map(([name, value]) => ({
+      label: capitalised(name),
+      value,
+    })),
+    { label: "Price", value: price ?? "" },
+    { label: "Was", value: was === price ? "" : (was ?? "") },
+    { label: "Delivery", value: deliveryOf(offer) },
+    { label: "SKU", value: offer.sku ?? "" },
+    ...detailsOf(offer),
+  ].filter((row) => row.value !== "");
 };
 
 const ScalarSchema = z.union([z.string(), z.number(), z.boolean()]);

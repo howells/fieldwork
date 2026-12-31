@@ -101,13 +101,13 @@ export const GUIDE_TASKS: GuideTask[] = [
   },
   {
     capabilities: ["product"],
-    choices: [{ name: "Firecrawl" }],
-    docs: "/docs/capabilities",
+    choices: [{ name: "Firecrawl" }, { name: "Zyte" }],
+    docs: "/docs/results#product-extraction",
     group: "read",
     id: "product-details",
-    providers: ["Firecrawl"],
+    providers: ["Firecrawl", "Zyte"],
     title: "Read product details",
-    why: "Firecrawl reads every variant from the page's structured data, without a model.",
+    why: "Firecrawl reads published variant data. Zyte uses a model to extract the selected product and its specifications from the page.",
   },
   {
     capabilities: ["answer"],

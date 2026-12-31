@@ -1,6 +1,6 @@
 # Fieldwork
 
-One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto.
+One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse, Reducto and Zyte.
 
 ```sh
 npm i @howells/fieldwork-sdk
@@ -24,27 +24,27 @@ Swap the adapter to switch providers. Everything below the constructor stays the
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
 
-| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf | LlamaParse | Reducto |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |  |
-| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |  |
-| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |  |
-| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes | yes |  |  |
-| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |  |
-| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |
-| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |  |
-| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |
-| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |
-| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |  |
-| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |  |
-| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |  |
-| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |  |
-| `act(code)` |  | yes |  |  |  |  |  |  |  | yes | yes |  |  |
-| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |
-| `parse(document)` |  | yes |  |  |  |  |  |  |  |  |  | yes | yes |
-| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |
-| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |
-| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |  |
+| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf | LlamaParse | Reducto | Zyte |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |  |  |
+| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |  |  |
+| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |  |  |
+| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes | yes |  |  |  |
+| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |  |  |
+| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |  |
+| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |  | yes |
+| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |  |
+| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |  |
+| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |  |  |
+| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |  |  |
+| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |  |  |
+| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |  |  |
+| `act(code)` |  | yes |  |  |  |  |  |  |  | yes | yes |  |  |  |
+| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |  |
+| `parse(document)` |  | yes |  |  |  |  |  |  |  |  |  | yes | yes |  |
+| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |  |
+| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |  |
+| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |  |  |
 
 `web.capabilities` and `web.supports("crawl")` report the same table at runtime.
 
@@ -111,7 +111,7 @@ Every result is normalized and keeps the provider's response in `raw`. Most also
 - `read` returns a `Page`: `url`, `title`, `description`, `markdown`, `html`, `links`, `images`, `image` (the page's main image), `excerpts`, `summary`, `publishedAt`, `author`, `language`, `statusCode` and `screenshot`, as the provider has them. A page that answered 404 or 410 is not returned: `read` throws `NotFound` on every provider, and `readMany` lists the URL in `failed`.
 - `readMany` returns `{ pages, failed }`. A URL that could not be read is listed in `failed` with the reason; it does not throw.
 - `extract` returns `{ data, fields }`. `data` follows your schema; `fields` lists each field's citations when the provider returns them.
-- `product` returns the product and its `variants`, each with `sku`, option `values`, `price` (`amount`, `currency`, `formatted`), `originalPrice`, `availability`, `gtin` and `images` (`{ url, alt }`).
+- `product` returns the selected product and a `variants` array. Each can have a `url`, `sku`, `mpn`, `gtin`, option `values`, `price` (`amount`, `currency`, `formatted`), `originalPrice`, `availability`, `inStock`, `images` and `properties`.
 - `answer` returns `{ answer, output, citations, continuationId }`.
 - `research` returns `{ id, status, output, sources, fields, continuationId }`. `output` follows your schema when you pass one, otherwise it is the report text.
 - `crawl` returns `{ pages, failed, robotsBlocked, total }`.
@@ -119,6 +119,26 @@ Every result is normalized and keeps the provider's response in `raw`. Most also
 - `parse` returns `{ id, markdown, pages, blocks, pageCount }`. With `blocks: true`, `blocks` lists the layout in reading order: each block's `page`, `type` (the provider's own word), `text` and `box`. With `wordBoxes: true` (LlamaParse and Reducto), blocks also carry `words` and table `cells`, each with its own box. LlamaParse also places each line: a block's `lines` and a cell's `lines` are `{ text, box }`, the text being the line's part of the block's or cell's text, Markdown included. A table's `words` and `lines` are its cells', in reading order. Reducto places no lines. LlamaParse also gives a cell that sits in several boxes each of them as `boxes`, with `box` enclosing them; marks a block read out of a page header or footer with `container: "header"` or `"footer"`; and, with `blocks` or `wordBoxes`, gives each page its `width` and `height` in points. With `pageImages: true` (LlamaParse), each page carries `image`, an address for a picture of the page that expires after about an hour; `parse({ resume: id, pageImages: true })` collects fresh addresses without the file: one request that reads the finished job, in under a second, with no new parse and no credits charged. LlamaParse draws no pictures of a spreadsheet (xlsx, xls, csv, ods and the like), so a spreadsheet's pages come back without `image`. LlamaParse does not publish how long it keeps a job's result; plan for 48 hours (its retention for parse caches and uploaded files) and treat `NotFound` on resume as a job that must be parsed again. Every box is `{ left, top, width, height }` in fractions of the page from its top-left corner, whatever units the provider used, so boxes from different providers line up.
 
 A job that stopped early but produced output, for example on a credit or step limit, returns `status: "partial"` with `stopReason`. A job with no usable output throws `JobFailed`.
+
+### Product extraction
+
+Firecrawl reads the structured data a shop publishes. Use Zyte for specifications in the page itself. Its model reads the HTTP response without running JavaScript. Fieldwork makes one request and leaves variant links for you to follow.
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { zyte } from "@howells/fieldwork-sdk/zyte";
+
+const web = fieldwork({ adapter: zyte() }); // ZYTE_API_KEY
+const product = await web.product(
+  "https://www.deltafaucet.com/kitchen/product/9159-AR-DST.html"
+);
+
+product.sku; // The selected product
+product.properties; // Ordered name and value pairs, including repeated names
+product.variants; // Some rows have only a URL or a colour
+```
+
+Treat missing variant fields as unknown. Never copy the selected SKU or price onto another option. Zyte can return a prediction even for a category page. Fieldwork reports `NotFound` below [Zyte's recommended probability of 0.5](https://docs.zyte.com/zyte-api/usage/reference.html).
 
 ### Long jobs
 
@@ -413,6 +433,7 @@ On a router, `raw` is keyed by provider name.
 | `kitesurf()`    | `KITESURF_API_KEY` (`accountId:token`)  |
 | `llamaparse()`  | `LLAMA_CLOUD_API_KEY`                   |
 | `reducto()`     | `REDUCTO_API_KEY`                       |
+| `zyte()`        | `ZYTE_API_KEY`                          |
 
 Pass `apiKey` (and Browserbase's `projectId`) to override, and `fetch` to supply your own. Requests follow redirects only within the provider's origin; a redirect to any other host, scheme or port fails before the key is sent there.
 

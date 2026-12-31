@@ -6,10 +6,12 @@ import Image from "next/image";
 import { useState } from "react";
 
 import type { Answer, Piece } from "@/lib/answer";
-import type { Field } from "@/lib/findings";
+import type { Detail, Field } from "@/lib/findings";
 import {
   NOT_FOUND,
   deliveryOf,
+  detailsOf,
+  factsOf,
   fieldLabel,
   optionName,
   variantName,
@@ -109,6 +111,7 @@ const SHOWN = 6;
 
 interface Columns {
   delivery: boolean;
+  price: boolean;
   sku: boolean;
 }
 
@@ -124,6 +127,10 @@ const VariantRow = ({
   const [image] = variant.images ?? [];
   const price = priceText(variant.price);
   const was = priceText(variant.originalPrice);
+
+  const details = detailsOf(variant)
+    .map((detail) => `${detail.label} ${detail.value}`)
+    .join(" · ");
 
   return (
     <tr className="border-rule h-9 border-b">
@@ -148,17 +155,35 @@ const VariantRow = ({
       </td>
       <td className="pl-2.5">
         <span className="flex items-center gap-2">
-          <span className="type-body truncate">
-            {variantName(variant, index)}
-          </span>
+          {variant.url === undefined ? (
+            <span className="type-body truncate">
+              {variantName(variant, index)}
+            </span>
+          ) : (
+            <a
+              className="type-body text-map-blue truncate underline-offset-2 hover:underline"
+              href={variant.url}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {variantName(variant, index)}
+            </a>
+          )}
           {was === undefined || was === price ? null : (
             <s className="text-graphite type-label shrink-0">was {was}</s>
           )}
+          {details === "" ? null : (
+            <span className="text-graphite type-label truncate" title={details}>
+              {details}
+            </span>
+          )}
         </span>
       </td>
-      <td className="figures type-body strong pl-2.5 text-right whitespace-nowrap">
-        {price ?? ""}
-      </td>
+      {columns.price ? (
+        <td className="figures type-body strong pl-2.5 text-right whitespace-nowrap">
+          {price ?? ""}
+        </td>
+      ) : null}
       {columns.delivery ? (
         <td
           className={`type-body hidden truncate pl-2.5 sm:table-cell ${variant.inStock === true ? "" : "text-graphite"}`}
@@ -181,22 +206,17 @@ interface VariantTableProps {
   provider: string;
 }
 
-/** One variant reads better as label and value than as a one-row table. */
-const VariantFacts = ({ variant }: { variant: Variant }) => {
-  const [image] = variant.images ?? [];
-  const price = priceText(variant.price);
-  const was = priceText(variant.originalPrice);
-
-  const rows = [
-    ...Object.entries(variant.values ?? {}).map(([name, value]) => ({
-      label: name.charAt(0).toUpperCase() + name.slice(1),
-      value,
-    })),
-    { label: "Price", value: price ?? "" },
-    { label: "Was", value: was === price ? "" : (was ?? "") },
-    { label: "Delivery", value: deliveryOf(variant) },
-    { label: "SKU", mono: true, value: variant.sku ?? "" },
-  ].filter((row) => row.value !== "");
+/** One product or variant reads better as label and value than as a one-row table. */
+const OfferFacts = ({
+  offer,
+  rows,
+  url,
+}: {
+  offer: Variant;
+  rows: Detail[];
+  url?: string;
+}) => {
+  const [image] = offer.images ?? [];
 
   return (
     <div className="border-rule-strong flex items-start gap-3 border-t pt-2">
@@ -212,17 +232,36 @@ const VariantFacts = ({ variant }: { variant: Variant }) => {
           width={80}
         />
       )}
-      <dl className="grid min-w-0 grow grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
-        {rows.map((row) => (
-          <div className="contents" key={row.label}>
-            <dt className="text-graphite type-label pt-0.5">{row.label}</dt>
-            <dd
-              className={`figures truncate ${"mono" in row ? "type-code text-graphite" : "type-body"}`}
-            >
-              {row.value}
+      <dl className="grid min-w-0 grow grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-4 gap-y-1">
+        {keyed(rows, (row) => `${row.label}:${row.value}`).map(
+          ({ item: row, key }) => (
+            <div className="contents" key={key}>
+              <dt className="text-graphite type-label pt-0.5 wrap-anywhere">
+                {row.label}
+              </dt>
+              <dd
+                className={`figures wrap-anywhere ${row.label === "SKU" ? "type-code text-graphite" : "type-body"}`}
+              >
+                {row.value}
+              </dd>
+            </div>
+          )
+        )}
+        {url === undefined ? null : (
+          <div className="contents">
+            <dt className="text-graphite type-label pt-0.5">Page</dt>
+            <dd className="type-body truncate">
+              <a
+                className="text-map-blue underline-offset-2 hover:underline"
+                href={url}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {domainOf(url)}
+              </a>
             </dd>
           </div>
-        ))}
+        )}
       </dl>
     </div>
   );
@@ -238,26 +277,39 @@ export const VariantTable = ({ ago, product, provider }: VariantTableProps) => {
   const where =
     product.url === undefined ? "on the page" : `at ${domainOf(product.url)}`;
 
+  // What the selected product states itself, never merged into its variants.
+  const rows = factsOf(product);
+  const selected = rows.length > 0 || variants.length === 0;
+  const only = variants.length === 1 && !selected ? variants[0] : undefined;
+
+  let heading = `Every ${option.toLowerCase()} ${where}`;
+
+  if (selected || only !== undefined) {
+    heading = `The product ${where}`;
+  }
+
   const columns: Columns = {
     delivery: variants.some((variant) => deliveryOf(variant) !== ""),
+    price: variants.some((variant) => priceText(variant.price) !== undefined),
     sku: variants.some((variant) => variant.sku !== undefined),
   };
 
   return (
     <section className="flex flex-col">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 pb-1.5">
-        <h3 className="type-body strong">
-          {variants.length === 1
-            ? `The product ${where}`
-            : `Every ${option.toLowerCase()} ${where}`}
-        </h3>
+        <h3 className="type-body strong">{heading}</h3>
         <span className="text-muted type-label">
           {providerLabel(provider)}, {ago}
         </span>
       </div>
-      {variants.length === 1 && variants[0] !== undefined ? (
-        <VariantFacts variant={variants[0]} />
-      ) : (
+      {selected ? <OfferFacts offer={product} rows={rows} /> : null}
+      {selected && variants.length > 0 ? (
+        <h4 className="type-label text-graphite pt-3 pb-1">Variants</h4>
+      ) : null}
+      {only === undefined ? null : (
+        <OfferFacts offer={only} rows={factsOf(only)} url={only.url} />
+      )}
+      {only !== undefined || variants.length === 0 ? null : (
         <table className="w-full table-fixed border-collapse">
           <thead>
             <tr className="border-rule-strong text-graphite h-7 border-b text-left">
@@ -267,12 +319,14 @@ export const VariantTable = ({ ago, product, provider }: VariantTableProps) => {
               <th className="type-label pl-2.5" scope="col">
                 {option}
               </th>
-              <th
-                className="type-label w-[104px] pl-2.5 text-right"
-                scope="col"
-              >
-                Price
-              </th>
+              {columns.price ? (
+                <th
+                  className="type-label w-[104px] pl-2.5 text-right"
+                  scope="col"
+                >
+                  Price
+                </th>
+              ) : null}
               {columns.delivery ? (
                 <th
                   className="type-label hidden w-[120px] pl-2.5 sm:table-cell"
