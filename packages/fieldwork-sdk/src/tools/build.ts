@@ -278,7 +278,11 @@ const toolFor = (
         ...argumentsFor(spec, values, call, provider)
       );
 
-      return forModel(resultObject(spec, values, result), callBudget);
+      return forModel(
+        resultObject(spec, values, result),
+        callBudget,
+        spec.capability
+      );
     },
     inputSchema: inputSchema(fields, provider, budget, limit),
     method: spec.method,

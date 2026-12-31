@@ -34,6 +34,8 @@ const tools = Object.fromEntries(
 
 `execute(input)` checks the input, calls the capability, and returns the result without `raw`, with long text cut to a shared budget of 20,000 characters. Bad input throws `InvalidRequest`.
 
+`read_pages` gives excerpts and summaries priority, then shares the remaining text budget evenly across long Markdown bodies. Longer pages receive any space shorter ones leave unused. A page can still show no body text if the budget runs out. Check `truncated` and any excerpts before requesting it again.
+
 </AccordionItem>
 <AccordionItem title="The tools">
 

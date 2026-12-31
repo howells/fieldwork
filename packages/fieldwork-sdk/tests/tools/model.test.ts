@@ -10,7 +10,8 @@ describe("structured cuts", () => {
         results: [{ text: "a".repeat(600) }, { text: "b".repeat(700) }],
         values: { "a.b": "c".repeat(800), raw: "kept" },
       },
-      100
+      100,
+      "search"
     );
 
     expect(page.truncated).toStrictEqual([
@@ -24,7 +25,11 @@ describe("structured cuts", () => {
 
   it("omits metadata when the budget covers the long text and preserves short text", () => {
     expect(
-      forModel({ markdown: "m".repeat(600), title: "t".repeat(500) }, 600)
+      forModel(
+        { markdown: "m".repeat(600), title: "t".repeat(500) },
+        600,
+        "read"
+      )
     ).toStrictEqual({ markdown: "m".repeat(600), title: "t".repeat(500) });
   });
 
@@ -34,7 +39,8 @@ describe("structured cuts", () => {
         excerpts: ["e".repeat(700)],
         markdown: "m".repeat(1000),
       },
-      800
+      800,
+      "read"
     );
 
     expect(page.excerpts).toStrictEqual(["e".repeat(700)]);
@@ -46,7 +52,7 @@ describe("structured cuts", () => {
     ]);
   });
 
-  it("budgets excerpts across every page before spending on an earlier page's full markdown", () => {
+  it("reserves excerpts first and shares the rest between page bodies", () => {
     const batch = forModel(
       {
         pages: [
@@ -62,25 +68,71 @@ describe("structured cuts", () => {
           },
         ],
       },
-      1400
+      1400,
+      "readMany"
     );
 
     expect(batch.pages).toStrictEqual([
       {
         excerpts: ["a".repeat(600)],
-        markdown: `${"m".repeat(200)}\n\n[cut: 200 of 1000 characters shown]`,
+        markdown: `${"m".repeat(100)}\n\n[cut: 100 of 1000 characters shown]`,
         url: "https://a.test",
       },
       {
         excerpts: ["b".repeat(600)],
-        markdown: "\n\n[cut: 0 of 1000 characters shown]",
+        markdown: `${"n".repeat(100)}\n\n[cut: 100 of 1000 characters shown]`,
         url: "https://b.test",
       },
     ]);
     expect(batch.truncated).toStrictEqual([
-      { length: 1000, path: "pages[0].markdown", shown: 200 },
-      { length: 1000, path: "pages[1].markdown", shown: 0 },
+      { length: 1000, path: "pages[0].markdown", shown: 100 },
+      { length: 1000, path: "pages[1].markdown", shown: 100 },
     ]);
+  });
+
+  it("redistributes unused shares and keeps short text free in a batch", () => {
+    const pages = [
+      { markdown: "a".repeat(9000), raw: { markdown: "raw".repeat(900) } },
+      { markdown: "b".repeat(600) },
+      { markdown: "c".repeat(500) },
+      { url: "https://d.test" },
+      { markdown: "e".repeat(9000), html: "h".repeat(1000) },
+    ];
+
+    const batch = forModel({ pages }, 2101, "readMany");
+
+    expect(batch.truncated).toStrictEqual([
+      { length: 9000, path: "pages[0].markdown", shown: 751 },
+      { length: 9000, path: "pages[4].markdown", shown: 750 },
+      { length: 1000, path: "pages[4].html", shown: 0 },
+    ]);
+    expect(batch.pages).toMatchObject([
+      { markdown: expect.stringMatching(/^a{751}\n/u) },
+      pages[1],
+      pages[2],
+      pages[3],
+      { markdown: expect.stringMatching(/^e{750}\n/u) },
+    ]);
+    expect(batch.pages).not.toHaveProperty("[0].raw");
+    expect(pages[0]?.markdown).toHaveLength(9000);
+  });
+
+  it("shares a tiny budget without overspending and leaves document pages in order", () => {
+    const pages = Array.from({ length: 3 }, () => ({
+      markdown: "a".repeat(800),
+    }));
+
+    expect(forModel({ pages }, 2, "readMany").truncated).toStrictEqual([
+      { length: 800, path: "pages[0].markdown", shown: 1 },
+      { length: 800, path: "pages[1].markdown", shown: 1 },
+      { length: 800, path: "pages[2].markdown", shown: 0 },
+    ]);
+    expect(forModel({ pages }, 2, "parse").truncated).toStrictEqual([
+      { length: 800, path: "pages[0].markdown", shown: 2 },
+      { length: 800, path: "pages[1].markdown", shown: 0 },
+      { length: 800, path: "pages[2].markdown", shown: 0 },
+    ]);
+    expect(forModel({ pages }, 2400, "readMany")).toStrictEqual({ pages });
   });
 
   it("budgets answers and snippets across search results before full content and html", () => {
@@ -99,7 +151,8 @@ describe("structured cuts", () => {
           },
         ],
       },
-      2000
+      2000,
+      "search"
     );
 
     expect(search.answer).toBe("x".repeat(600));

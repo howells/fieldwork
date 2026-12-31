@@ -181,6 +181,8 @@ export const metricsReport = (records: readonly CallRecord[]) => {
         .length,
       failedPages: total(metrics.map((m) => m.failedPages)),
       returnedPages: total(metrics.map((m) => m.returnedPages)),
+      emptyPages: total(metrics.map((m) => m.emptyPages)),
+      emptyPagesAfterCut: total(metrics.map((m) => m.emptyPagesAfterCut)),
       fresh: items.filter((call) => call.metrics.maxAge === 0).length,
       ...repeatCounts(items),
       search:

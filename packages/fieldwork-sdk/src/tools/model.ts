@@ -5,6 +5,7 @@
 import { isJsonObject, isList, isText } from "../json.js";
 import type { JsonObject, JsonValue } from "../json.js";
 import { joinPath } from "../path.js";
+import type { Capability } from "../types.js";
 
 /** Text of this length or less, such as titles, URLs and snippets, is never cut. */
 const SHORT_TEXT = 500;
@@ -55,6 +56,7 @@ const tierOf = (key: string | undefined): number => {
 interface Slot {
   kept: number;
   length: number;
+  markdown: boolean;
   tier: number;
 }
 
@@ -70,6 +72,7 @@ const collect = (
       slots.push({
         kept: value.length,
         length: value.length,
+        markdown: key === "markdown",
         tier: tierOf(key),
       });
     }
@@ -106,6 +109,27 @@ const allocate = (slots: readonly Slot[], budget: number): void => {
     const kept = Math.min(slot.length, remaining);
     slot.kept = kept;
     remaining -= kept;
+  }
+};
+
+/** Share only the space already assigned to batch Markdown. Filling shorter
+ * pages first leaves their unused space for the longer ones. The original
+ * slots stay in render order, including when providers return partial batches.
+ */
+const sharePageBodies = (slots: readonly Slot[]): void => {
+  const bodies = slots.filter((slot) => slot.markdown);
+
+  if (bodies.length < 2 || bodies.every((slot) => slot.kept === slot.length)) {
+    return;
+  }
+
+  let remaining = bodies.reduce((sum, slot) => sum + slot.kept, 0);
+  bodies.sort((a, b) => a.length - b.length);
+
+  for (const [index, body] of bodies.entries()) {
+    const share = Math.ceil(remaining / (bodies.length - index));
+    body.kept = Math.min(body.length, share);
+    remaining -= body.kept;
   }
 };
 
@@ -173,10 +197,19 @@ const render = (
  * summaries) spend the budget across every item before full page bodies and
  * alternate renderings such as HTML.
  */
-export const forModel = (result: JsonObject, budget: number): JsonObject => {
+export const forModel = (
+  result: JsonObject,
+  budget: number,
+  capability: Capability
+): JsonObject => {
   const slots: Slot[] = [];
   collect(result, false, undefined, slots);
   allocate(slots, budget);
+
+  if (capability === "readMany") {
+    sharePageBodies(slots);
+  }
+
   const state: RenderState = { index: 0, slots, truncated: [] };
   const shaped = render(result, false, state, []);
   const output = isJsonObject(shaped) ? shaped : {};

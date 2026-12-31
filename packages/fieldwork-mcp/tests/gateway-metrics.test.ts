@@ -156,6 +156,63 @@ describe("private gateway metrics", () => {
     expect(JSON.stringify(metrics)).not.toMatch(/private|example\.test/u);
   });
 
+  it("counts only visible page text and excerpts, ignoring cut notes by path", () => {
+    const note = "\n\n[cut: 0 of 900 characters shown]";
+    const hidden = { length: 900, shown: 0 };
+
+    const metrics = callMetrics(
+      metricsKey,
+      "read_pages",
+      "exa",
+      { urls: [url] },
+      {
+        pages: [
+          { markdown: note },
+          { excerpts: ["private passage"], markdown: note },
+          {
+            excerpts: [note],
+            markdown: "  \n\n[cut: 2 of 800 characters shown]",
+          },
+          { markdown: note },
+          { markdown: " " },
+          { excerpts: [note, "private passage"] },
+        ],
+        truncated: [
+          { ...hidden, path: "pages[0].markdown" },
+          { ...hidden, path: "pages[1].markdown" },
+          { ...hidden, path: "pages[2].excerpts[0]" },
+          { length: 800, path: "pages[2].markdown", shown: 2 },
+          { ...hidden, path: "pages[5].excerpts[0]" },
+        ],
+      }
+    );
+
+    expect(metrics).toMatchObject({
+      cutFields: 5,
+      emptyPages: 3,
+      emptyPagesAfterCut: 2,
+      returnedPages: 6,
+    });
+    expect(JSON.stringify(metrics)).not.toMatch(
+      /passage|cut:|markdown|excerpts/u
+    );
+  });
+
+  it("uses top-level cut paths for a single page", () => {
+    const metrics = callMetrics(
+      metricsKey,
+      "read_page",
+      "exa",
+      { url },
+      {
+        markdown: "\n\n[cut: 0 of 900 characters shown]",
+        truncated: [{ length: 900, path: "markdown", shown: 0 }],
+      }
+    );
+
+    expect(metrics).toMatchObject({ emptyPages: 1, emptyPagesAfterCut: 1 });
+  });
+
   it("does not fingerprint upload content, file names or unrelated output fields", () => {
     const first = callMetrics(
       metricsKey,

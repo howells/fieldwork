@@ -22,11 +22,52 @@ const Page = z.object({
 });
 
 const Link = z.object({ url: z.string() });
-const Cuts = z.array(z.object({ length: z.number(), shown: z.number() }));
+
+const Cuts = z.array(
+  z.object({ length: z.number(), path: z.string(), shown: z.number() })
+);
+
 const Meta = z.object({ warnings: z.optional(z.array(z.string())) });
 
 // Bound the work per call, even for an invalid 2 MiB request full of tiny strings.
 const maxLinks = 100;
+
+// The inline cut note is never evidence. Use only the prefix the tool kept,
+// so a real page containing note-like text still counts. Paths stay in memory.
+const emptyPageCounts = (
+  pages: z.infer<typeof Page>[],
+  cuts: z.infer<typeof Cuts>,
+  single: boolean
+) => {
+  const shown = new Map(cuts.map((cut) => [cut.path, cut.shown]));
+  let emptyPages = 0;
+  let emptyPagesAfterCut = 0;
+
+  for (const [index, page] of pages.entries()) {
+    const prefix = single ? "" : `pages[${index}].`;
+    let cut = false;
+
+    const visible = (text: string, field: string) => {
+      const length = shown.get(prefix + field);
+      cut ||= length !== undefined;
+
+      return text.slice(0, length).trim() !== "";
+    };
+
+    if (
+      !visible(page.markdown ?? "", "markdown") &&
+      !(page.excerpts ?? []).some((text, i) => visible(text, `excerpts[${i}]`))
+    ) {
+      emptyPages += 1;
+
+      if (cut) {
+        emptyPagesAfterCut += 1;
+      }
+    }
+  }
+
+  return { emptyPages, emptyPagesAfterCut };
+};
 
 // A batch can include unreadable pages even when the call completed.
 const resultCounts = (tool: string, result: ToolOutput | undefined) => {
@@ -45,11 +86,7 @@ const resultCounts = (tool: string, result: ToolOutput | undefined) => {
     badStatusPages: pages?.filter((page) => (page.statusCode ?? 0) >= 400)
       .length,
     cutFields: cuts.length,
-    emptyPages: pages?.filter(
-      (page) =>
-        (page.markdown ?? "").trim() === "" &&
-        !(page.excerpts ?? []).some((s) => s.trim() !== "")
-    ).length,
+    ...(pages && emptyPageCounts(pages, cuts, tool === "read_page")),
     failedPages: Array.isArray(result.failed)
       ? result.failed.length
       : undefined,

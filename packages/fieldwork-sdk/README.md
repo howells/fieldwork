@@ -323,6 +323,8 @@ For large public PDFs, call `parse_document({ url, provider: "llamaparse" })` or
 
 Every cut keeps the inline `[cut: N of M characters shown]` note and adds top-level `truncated: [{ path, shown, length }]`, with one entry per cut field (for example `markdown` or `results[2].text`). `shown` excludes the note; `length` is the original JavaScript string length. `truncated` is absent when nothing was cut. Text of 500 characters or fewer is never cut and spends none of the budget. Check `truncated` before treating a page or extracted value as complete.
 
+`read_pages` gives excerpts and summaries priority, then shares the remaining text budget evenly across long Markdown bodies. Longer pages receive any space shorter ones leave unused. A page can still show no body text if the budget runs out. Check `truncated` and any excerpts before requesting it again.
+
 ```ts
 import { toolsFor } from "@howells/fieldwork-sdk/tools";
 import { jsonSchema, tool } from "ai";

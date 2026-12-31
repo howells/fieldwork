@@ -87,6 +87,8 @@ Claude Desktop, Cursor and other clients that take a JSON file:
 
 Every tool accepts `maxCharacters` for one call, without passing it to the provider. The HTTP gateway and remote MCP default to 20,000 and cap it at 200,000 (`InvalidRequest` above that). This leaves room for escaped JSON and MCP's text plus structured copies under Vercel's 4.5 MB response limit; oversized encoded results are also refused. A cut adds top-level `truncated: [{ path, shown, length }]` and keeps the inline `[cut: …]` note. The array is absent when nothing was cut.
 
+`read_pages` gives excerpts and summaries priority, then shares the remaining text budget evenly across long Markdown bodies. Longer pages receive any space shorter ones leave unused. A page can still show no body text if the budget runs out. Check `truncated` and any excerpts before requesting it again.
+
 `parse_document` accepts `url` with `provider: "llamaparse"` or `"reducto"`; the provider fetches the public document directly. Alternatively send `name` and `contentBase64`, never together with `url`. Firecrawl accepts uploaded bytes here; use `read_page` for its public document URLs. The gateway's 2 MiB JSON-body budget holds less than 1.5 MiB of file after base64 encoding. Larger inline requests return HTTP 413 with `InvalidRequest`, the byte limit and the URL alternative.
 
 ## Tools

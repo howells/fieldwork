@@ -295,6 +295,8 @@ For large public PDFs, call `parse_document({ url, provider: "llamaparse" })` or
 
 Every cut keeps the inline `[cut: N of M characters shown]` note and adds top-level `truncated: [{ path, shown, length }]`, with one entry per cut field (for example `markdown` or `results[2].text`). `shown` excludes the note; `length` is the original JavaScript string length. `truncated` is absent when nothing was cut. Text of 500 characters or fewer is never cut and spends none of the budget. Check `truncated` before treating a page or extracted value as complete.
 
+`read_pages` gives excerpts and summaries priority, then shares the remaining text budget evenly across long Markdown bodies. Longer pages receive any space shorter ones leave unused. A page can still show no body text if the budget runs out. Check `truncated` and any excerpts before requesting it again.
+
 ```ts
 import { toolsFor } from "@howells/fieldwork-sdk/tools";
 import { jsonSchema, tool } from "ai";
@@ -339,6 +341,8 @@ For MCP clients such as Claude, Cursor and Codex, [`@howells/fieldwork-mcp`](htt
 The [hosted gateway](https://fieldwork-sdk.dev/docs/http-gateway#call-metrics) keeps 30 days of private call metrics for HTTP and MCP. To read the aggregate report from a checkout linked to the production Vercel project, run `pnpm --filter fieldwork-docs metrics`. It uses the store's read-only token. There is no public reporting endpoint.
 
 Each group covers one tool and provider. Timings cover completed calls. Error codes, failed pages, empty results and truncation are counted separately. Costs and credits include only calls reporting those units. A follow-up means the same agent key requested a result URL, or ran the same search with a different provider, within 30 minutes. Multiple threads can share a key. A follow-up alone cannot establish relevance.
+
+For reads, `emptyPages` counts returned pages with no visible Markdown or excerpt text beyond whitespace and cut notices. `emptyPagesAfterCut` counts the subset where the tool shortened the Markdown or excerpts. Both count pages, while `empty` counts affected calls.
 
 The repeat estimate matches successful searches and reads with identical provider options within 24 hours of the original response. It excludes explicit `maxAge`, resumed jobs and partial, failed or empty results. A repeat does not extend the window. Timeout and output character budget do not affect the match. Up to 100 URLs per list are fingerprinted for follow-up analysis. Fieldwork stores no response cache.
 

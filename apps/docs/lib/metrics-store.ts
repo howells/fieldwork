@@ -47,6 +47,7 @@ const RecordSchema = z.extend(Summary, {
     content: z.optional(z.boolean()),
     cutFields: count,
     emptyPages: count,
+    emptyPagesAfterCut: count,
     failedPages: count,
     limit: count,
     maxAge: count,

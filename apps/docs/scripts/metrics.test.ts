@@ -122,6 +122,81 @@ describe("hosted call metrics", () => {
     });
   });
 
+  it("reports pages left empty by the shared budget separately from empty source pages", async () => {
+    const urls = ["a", "b", "c", "d"].map((id) => `https://private.test/${id}`);
+    const entries: GatewayCall[] = [];
+    const records: string[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (target, init) => {
+      if (target !== environment.KV_REST_API_URL) {
+        return Response.json({
+          results: urls.map((url, i) => ({
+            text: i === 3 ? "" : "private page ".repeat(100),
+            url,
+          })),
+        });
+      }
+
+      const command = z.parse(z.string(), init?.body);
+      const [verb, , value] = z.parse(z.array(z.json()), JSON.parse(command));
+
+      if (verb === "SET") {
+        records.push(z.parse(z.string(), value));
+
+        return Response.json({ result: "OK" });
+      }
+
+      return Response.json({
+        result: verb === "SCAN" ? ["0", ["key"]] : records,
+      });
+    });
+
+    const handle = gatewayFromEnvironment(environment, (entry) => {
+      entries.push(entry);
+    });
+
+    const response = await handle(
+      new Request("https://fieldwork.test/api/v1/tools/read_pages", {
+        body: JSON.stringify({ maxCharacters: 2, provider: "exa", urls }),
+        headers: {
+          authorization: `Bearer ${environment.FIELDWORK_API_KEY}`,
+          "content-type": "application/json",
+        },
+        method: "POST",
+      })
+    );
+
+    await expect(response.json()).resolves.toMatchObject({
+      result: {
+        truncated: [
+          { path: "pages[0].markdown", shown: 1 },
+          { path: "pages[1].markdown", shown: 1 },
+          { path: "pages[2].markdown", shown: 0 },
+        ],
+      },
+    });
+
+    const [entry] = entries;
+
+    if (entry === undefined) {
+      throw new Error("Expected a batch read");
+    }
+
+    await saveCall(entry, environment);
+
+    expect(records).toHaveLength(1);
+    expect(records[0]).not.toMatch(/private|markdown|cut:|pages\[/u);
+    expect(metricsReport(await readCalls(environment))).toMatchObject([
+      {
+        comparable: 0,
+        cut: 1,
+        empty: 1,
+        emptyPages: 2,
+        emptyPagesAfterCut: 1,
+        returnedPages: 4,
+      },
+    ]);
+  });
+
   it("uses a read-only token, skips expiry and deduplicates SCAN results", async () => {
     const record = call(1000);
     const stored = JSON.stringify(record);
