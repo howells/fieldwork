@@ -343,6 +343,10 @@ export const formatCost = (run: ReplayProviderRun): string => {
     return `${units.sku_extract_excerpts} extract`;
   }
 
+  if (units.browser_ms !== undefined) {
+    return `${(units.browser_ms / 1000).toFixed(1)} s browser`;
+  }
+
   if (units.uptime_ms !== undefined) {
     return `${(units.uptime_ms / 1000).toFixed(1)} s VM`;
   }

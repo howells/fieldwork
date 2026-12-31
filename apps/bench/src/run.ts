@@ -36,7 +36,11 @@ export const runCli = async (args: string[]): Promise<void> => {
       )
   );
 
-  const secrets = [...keys.values()];
+  const secrets = [
+    ...keys.values(),
+    ...(keys.get("kitesurf")?.split(":") ?? []),
+  ];
+
   await prepareCapture(
     plan,
     out,

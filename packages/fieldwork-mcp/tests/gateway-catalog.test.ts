@@ -8,6 +8,14 @@ import { gatewayFromEnvironment } from "../src/gateway/environment.js";
 import { createFieldworkGateway } from "../src/gateway/http.js";
 import { ACCESS_KEY, fixture, request } from "./gateway-helpers.js";
 
+const account = "0123456789abcdef0123456789abcdef";
+const token = "test-browser-run-token";
+
+const kitesurfEnv = {
+  FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+  KITESURF_API_KEY: `${account}:${token}`,
+};
+
 const Branches = z.object({
   oneOf: z.array(z.object({ properties: z.record(z.string(), z.json()) })),
 });
@@ -104,6 +112,91 @@ describe("gateway configuration and advertised options", () => {
         error: { code: "Unsupported" },
       });
       expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it("offers only reads when Kitesurf is the only provider", async () => {
+    const handle = gatewayFromEnvironment(kitesurfEnv);
+    const catalog = await handle(request("/api/v1/tools"));
+    const tools = await catalog.text();
+
+    expect(tools).toContain("kitesurf");
+    expect(tools).toContain("read_page");
+    expect(tools).not.toContain("run_browser_script");
+    expect(tools).not.toContain("open_browser");
+    expect(tools).not.toContain("find_images");
+  });
+
+  it("routes a rendered HTML snapshot to Kitesurf and strips raw", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json({
+        meta: { status: 200 },
+        result: {
+          content: "<p>Blue</p>",
+          links: ["https://example.test/spec.pdf"],
+        },
+        success: true,
+      })
+    );
+
+    try {
+      const handle = gatewayFromEnvironment(kitesurfEnv);
+
+      const response = await handle(
+        request("/api/v1/tools/read_page", {
+          format: "raw",
+          links: true,
+          provider: "kitesurf",
+          url: "https://example.test/page",
+          waitForSelector: "p",
+        })
+      );
+
+      const payload: unknown = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(payload).toMatchObject({
+        provider: "kitesurf",
+        result: {
+          links: ["https://example.test/spec.pdf"],
+          rawHtml: "<p>Blue</p>",
+        },
+      });
+      expect(payload).not.toHaveProperty("result.raw");
+      expect(fetch).toHaveBeenCalledOnce();
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it("redacts the Cloudflare account and bearer token independently", async () => {
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        Response.json(
+          { message: `Rejected ${account} bearer ${token}` },
+          { status: 401 }
+        )
+      );
+
+    try {
+      const handle = gatewayFromEnvironment(kitesurfEnv);
+
+      const response = await handle(
+        request("/api/v1/tools/read_page", {
+          provider: "kitesurf",
+          url: "https://example.test/page",
+        })
+      );
+
+      const message = await response.text();
+
+      expect(response.status).toBe(502);
+      expect(message).toContain("[redacted]");
+      expect(message).not.toContain(token);
+      expect(message).not.toContain(account);
     } finally {
       fetch.mockRestore();
     }

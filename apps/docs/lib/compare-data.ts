@@ -620,21 +620,6 @@ export const COMPARE_BY_CAPABILITY: Readonly<
 export const COMPARE_VIEWS: readonly CompareCapabilityView[] =
   REPLAY_CAPABILITIES.map((capability) => COMPARE_BY_CAPABILITY[capability]);
 
-export const RECORDED_META = (() => {
-  const dates = [...new Set(COMPARE_VIEWS.map((view) => view.recordedAtLabel))];
-  const versions = [...new Set(COMPARE_VIEWS.map((view) => view.sdkVersion))];
-
-  const dateLabel =
-    dates.length <= 1
-      ? (dates[0] ?? "")
-      : `${dates[0] ?? ""} – ${dates.at(-1) ?? ""}`;
-
-  return {
-    dateLabel,
-    sdkLabel: versions.join(", "),
-  };
-})();
-
 const TEASER_IDS = ["tavily", "parallel", "firecrawl"] as const;
 
 export const HOME_TEASER = (() => {

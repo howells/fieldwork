@@ -12,6 +12,7 @@ export default defineConfig({
     image: "src/image.ts",
     index: "src/index.ts",
     kernel: "src/adapters/kernel.ts",
+    kitesurf: "src/adapters/kitesurf.ts",
     llamaparse: "src/adapters/llamaparse.ts",
     parallel: "src/adapters/parallel.ts",
     perplexity: "src/adapters/perplexity.ts",

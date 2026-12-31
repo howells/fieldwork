@@ -128,6 +128,18 @@ run.result;        // what the script returned
 session.raw;       // Kernel's own response`,
     label: "Kernel",
   },
+  {
+    code: `${imports("kitesurf")}
+const page = await web.read("https://frame.work/laptop13", {
+  links: true,
+  waitForSelector: "body",
+});
+
+page.markdown;     // the page after JavaScript runs
+page.links;        // links from the same snapshot
+page.raw;          // Cloudflare's own response`,
+    label: "Kitesurf",
+  },
 ];
 
 for (const sample of HERO_SAMPLES) {

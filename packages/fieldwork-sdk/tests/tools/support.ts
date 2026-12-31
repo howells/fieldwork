@@ -5,6 +5,7 @@ import { dataforseo } from "../../src/adapters/dataforseo.js";
 import { exa } from "../../src/adapters/exa.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { kernel } from "../../src/adapters/kernel.js";
+import { kitesurf } from "../../src/adapters/kitesurf.js";
 import { llamaparse } from "../../src/adapters/llamaparse.js";
 import { parallel } from "../../src/adapters/parallel.js";
 import { perplexity } from "../../src/adapters/perplexity.js";
@@ -54,6 +55,15 @@ const FACTORIES = new Map<string, Factory>([
   [
     "kernel",
     (fetchImpl) => kernel({ apiKey: "k", fetch: fetchImpl, retries: 0 }),
+  ],
+  [
+    "kitesurf",
+    (fetchImpl) =>
+      kitesurf({
+        apiKey: "0123456789abcdef0123456789abcdef:test",
+        fetch: fetchImpl,
+        retries: 0,
+      }),
   ],
   [
     "llamaparse",
@@ -180,6 +190,9 @@ const SAMPLES = new Map<string, JsonValue>([
   ["query", "oak flooring"],
   ["question", "How wide is the plank?"],
   ["questions", { fit: { question: "Is it oak?", type: "yesno" } }],
+  ["read_page.format", "raw"],
+  ["read_page.links", true],
+  ["read_page.waitForSelector", ".product"],
   ["recency", "week"],
   ["resume", "job-1"],
   ["run_browser_script.language", "python"],

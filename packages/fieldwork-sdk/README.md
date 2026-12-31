@@ -1,6 +1,6 @@
 # Fieldwork
 
-One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto.
+One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto.
 
 ```sh
 npm i @howells/fieldwork-sdk
@@ -24,27 +24,27 @@ Swap the adapter to switch providers. Everything below the constructor stays the
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
 
-| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | LlamaParse | Reducto |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |
-| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |
-| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |
-| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes |  |  |
-| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |
-| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |
-| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |
-| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |
-| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |
-| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |
-| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |
-| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |
-| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |
-| `act(code)` |  | yes |  |  |  |  |  |  |  | yes |  |  |
-| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |
-| `parse(document)` |  | yes |  |  |  |  |  |  |  |  | yes | yes |
-| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |
-| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |
-| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |
+| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf | LlamaParse | Reducto |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |  |
+| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |  |
+| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |  |
+| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes | yes |  |  |
+| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |  |
+| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |
+| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |  |
+| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |
+| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |
+| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |  |
+| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |  |
+| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |  |
+| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |  |
+| `act(code)` |  | yes |  |  |  |  |  |  |  | yes | yes |  |  |
+| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |
+| `parse(document)` |  | yes |  |  |  |  |  |  |  |  |  | yes | yes |
+| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |
+| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |
+| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |  |
 
 `web.capabilities` and `web.supports("crawl")` report the same table at runtime.
 
@@ -157,6 +157,25 @@ await web.browser.close(session.id);
 ```
 
 A schedule is `{ every: "day" }`, `{ every: "6h" }` or `{ cron: "0 9 * * 1" }`. A schedule the provider cannot express throws `InvalidRequest`.
+
+### Kitesurf
+
+Set `KITESURF_API_KEY` to your Cloudflare account ID and a token with **Browser Run Write**, joined by a colon. Each call uses a fresh [Kitesurf](https://developers.cloudflare.com/browser-run/kitesurf/) browser.
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
+
+const web = fieldwork({ adapter: kitesurf() });
+const page = await web.read("https://frame.work/laptop13", {
+  links: true,
+  waitForSelector: "body",
+});
+```
+
+`page.markdown` and `page.links` come from the same snapshot. Pass `format: "raw"` to get rendered HTML in `page.rawHtml` instead of Markdown. `page.meta?.usage?.units?.browser_ms` reports browser time in milliseconds when available.
+
+For an interaction, `web.act(code)` takes a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf) such as `async ({ send }) => { await send("Page.navigate", { url: "https://example.com/" }); return "loaded" }`. Use `send` for Chrome DevTools Protocol commands. The script returns a JSON value in `result` or a failure message in `error`. The browser closes after the call.
 
 ### Downloading files
 
@@ -272,7 +291,7 @@ await web.search("tiles", { retries: 0 }); // this call only
 
 ## Best images
 
-`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script: Kernel has both. An instance without a raw `read` and an `act` fails to compile, and one whose `act` is not Kernel's (Firecrawl's runs no Playwright script) throws `Unsupported` before any call, unless `render` is `"never"`.
+`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script. Kernel provides both. A router can also read with Browserbase or Kitesurf and render with Kernel. An instance without a raw `read` and an `act` fails to compile, and one whose `act` is not Kernel's (Firecrawl's runs no Playwright script) throws `Unsupported` before any call, unless `render` is `"never"`.
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
@@ -302,7 +321,7 @@ Images rank by pixel area: measured, else declared, else the original's size nam
 
 `timeout` bounds the read and the render together in milliseconds, `signal` cancels both, and `retries` applies to each, as on any call.
 
-The `find_images` tool runs `bestImages` with `url`, `limit` and `render`. `toolsFor` makes it only when the instance's `read` returns raw HTML (Browserbase or Kernel) and its `act` runs the render script (Kernel), so Kernel on its own or a router that reads with Browserbase and acts with Kernel. It is not left out with `act`: it runs only its own script.
+The `find_images` tool runs `bestImages` with `url`, `limit` and `render`. `toolsFor` makes it only when the instance's `read` returns raw HTML (Browserbase, Kernel or Kitesurf) and its `act` runs the render script (Kernel). It is not left out with `act`: it runs only its own script.
 
 `rendered` says whether the page was rendered. `raw` holds each call's response, as `raw.read` and `raw.act`, a list with one entry per render; `meta` adds up the usage of every call, and keeps `requestId` only when one call ran. A page that answers 404 or 410 throws `NotFound`, and any other error status or an empty page throws `ProviderError`, with the `meta` of the calls so far, so an empty `images` always means the page has no images. For the same reason, a page with no images that is a bot check (Cloudflare's "Just a moment", a PerimeterX or DataDome captcha, or a reCAPTCHA or hCaptcha under a title that asks for a check), an "Access Denied" page or a consent wall throws `ProviderError` naming which, read or rendered. Under `"auto"`, a render that fails after a read that found images returns the read's images with `rendered: false` and the failure, a `FieldworkError`, as `renderError`; `meta` still counts the render. A render that fails anywhere else throws, with the usage so far.
 
@@ -391,6 +410,7 @@ On a router, `raw` is keyed by provider name.
 | `dataforseo()`  | `DATAFORSEO_API_KEY` (`login:password`) |
 | `browserbase()` | `BROWSERBASE_API_KEY`                   |
 | `kernel()`      | `KERNEL_API_KEY`                        |
+| `kitesurf()`    | `KITESURF_API_KEY` (`accountId:token`)  |
 | `llamaparse()`  | `LLAMA_CLOUD_API_KEY`                   |
 | `reducto()`     | `REDUCTO_API_KEY`                       |
 

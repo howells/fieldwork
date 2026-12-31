@@ -36,7 +36,15 @@ const PREFERENCE: Readonly<Partial<Record<Capability, readonly ProviderId[]>>> =
     map: ["firecrawl", "tavily"],
     monitor: ["firecrawl", "exa", "parallel"],
     product: ["firecrawl"],
-    read: ["firecrawl", "exa", "tavily", "parallel", "browserbase", "kernel"],
+    read: [
+      "firecrawl",
+      "exa",
+      "tavily",
+      "parallel",
+      "browserbase",
+      "kernel",
+      "kitesurf",
+    ],
     readMany: ["firecrawl", "exa", "tavily", "parallel"],
     research: ["tavily", "exa", "parallel", "perplexity", "firecrawl"],
     search: [

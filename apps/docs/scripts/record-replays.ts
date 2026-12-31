@@ -27,6 +27,7 @@ import { browserbase } from "@howells/fieldwork-sdk/browserbase";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
 import { llamaparse } from "@howells/fieldwork-sdk/llamaparse";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 import { perplexity } from "@howells/fieldwork-sdk/perplexity";
@@ -34,14 +35,14 @@ import { reducto } from "@howells/fieldwork-sdk/reducto";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { tavily } from "@howells/fieldwork-sdk/tavily";
 
-import type { ReplayCapability, ReplayFixture } from "../lib/replay-types";
-import { REPLAY_CAPABILITIES } from "../lib/replay-types";
+import type { ReplayCapability, ReplayFixture } from "../lib/replay-types.ts";
+import { REPLAY_CAPABILITIES } from "../lib/replay-types.ts";
 import {
   OUT_DIR,
   REPO_ROOT,
   assertNoSecrets,
   runCapability,
-} from "./record-replays-helpers";
+} from "./record-replays-helpers.ts";
 import {
   DECIDE_CONTEXT,
   DECIDE_QUESTIONS,
@@ -55,7 +56,7 @@ import {
   shapeParse,
   shapeResearch,
   shapeSearch,
-} from "./record-replays-shapers";
+} from "./record-replays-shapers.ts";
 
 const SEARCH_QUERY = "Framework Laptop 13 AMD Ryzen AI 300 USB4 ports";
 const READ_URL = "https://frame.work/laptop13";
@@ -75,16 +76,6 @@ const TEST_PDF = path.join(
 
 const recordSearch = async () =>
   await runCapability<SearchResponse>({
-    allProviders: [
-      "exa",
-      "firecrawl",
-      "tavily",
-      "parallel",
-      "perplexity",
-      "brave",
-      "serpapi",
-      "browserbase",
-    ],
     capability: "search",
     codeSnippet: `const { results } = await web.search(\n  "${SEARCH_QUERY}",\n  { limit: 5 }\n);`,
     defaultSpeed: 1,
@@ -176,14 +167,6 @@ const recordSearch = async () =>
 
 const recordRead = async () =>
   await runCapability<Page>({
-    allProviders: [
-      "exa",
-      "firecrawl",
-      "tavily",
-      "parallel",
-      "browserbase",
-      "kernel",
-    ],
     capability: "read",
     codeSnippet: `const page = await web.read("${READ_URL}");`,
     defaultSpeed: 1,
@@ -232,12 +215,18 @@ const recordRead = async () =>
         optionsNote: "renders JS in headless Chromium",
         shape: shapePage,
       },
+      {
+        call: async (f) =>
+          await fieldwork({ adapter: kitesurf({ fetch: f }) }).read(READ_URL),
+        id: "kitesurf",
+        optionsNote: "renders JavaScript with Cloudflare Browser Run",
+        shape: shapePage,
+      },
     ],
   });
 
 const recordExtract = async () =>
   await runCapability<Extraction<unknown>>({
-    allProviders: ["exa", "firecrawl", "parallel"],
     capability: "extract",
     codeSnippet: `const { data, fields } = await web.extract("${READ_URL}", {\n  schema: laptopSpecsSchema,\n});`,
     defaultSpeed: 1,
@@ -280,7 +269,6 @@ const recordExtract = async () =>
 
 const recordAnswer = async () =>
   await runCapability<Answer<unknown>>({
-    allProviders: ["exa", "tavily", "parallel", "perplexity", "brave"],
     capability: "answer",
     codeSnippet: `const reply = await web.answer(\n  "${ANSWER_QUESTION}"\n);`,
     defaultSpeed: 1,
@@ -339,7 +327,6 @@ const recordAnswer = async () =>
 
 const recordResearch = async () =>
   await runCapability<Research<unknown>>({
-    allProviders: ["exa", "firecrawl", "tavily", "parallel", "perplexity"],
     capability: "research",
     codeSnippet: `const report = await web.research(\n  "${RESEARCH_QUESTION}"\n);`,
     defaultSpeed: 5,
@@ -406,7 +393,6 @@ const recordResearch = async () =>
 
 const recordImages = async () =>
   await runCapability<ImageSearch>({
-    allProviders: ["firecrawl", "tavily", "parallel", "brave", "serpapi"],
     capability: "images",
     codeSnippet: `const { results } = await web.images("${IMAGES_QUERY}");`,
     defaultSpeed: 1,
@@ -472,7 +458,6 @@ const recordImages = async () =>
 
 const recordMap = async () =>
   await runCapability<SiteMap>({
-    allProviders: ["firecrawl", "tavily"],
     capability: "map",
     codeSnippet: `const { links } = await web.map("https://frame.work", { limit: 25 });`,
     defaultSpeed: 1,
@@ -508,7 +493,6 @@ const recordParse = async () => {
   const doc = { data: pdfBytes, name: "test-document.pdf" };
 
   return await runCapability<ParsedDocument>({
-    allProviders: ["firecrawl", "llamaparse", "reducto"],
     capability: "parse",
     codeSnippet: "const doc = await web.parse(file);",
     defaultSpeed: 1,
@@ -550,7 +534,6 @@ const recordParse = async () => {
 
 const recordDecide = async () =>
   await runCapability<Decisions>({
-    allProviders: ["parallel", "perplexity"],
     capability: "decide",
     codeSnippet: `const { answers, citations } = await web.decide(\n  context,\n  { supportsUsb4, repairability, portFlexibility }\n);`,
     defaultSpeed: 1,

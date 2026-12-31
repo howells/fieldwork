@@ -4,6 +4,7 @@ import { dataforseo } from "@howells/fieldwork-sdk/dataforseo";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
 import { llamaparse } from "@howells/fieldwork-sdk/llamaparse";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 import { perplexity } from "@howells/fieldwork-sdk/perplexity";
@@ -20,6 +21,7 @@ export const FACTORIES = {
   exa,
   firecrawl,
   kernel,
+  kitesurf,
   llamaparse,
   parallel,
   perplexity,
@@ -39,13 +41,22 @@ export const PROVIDERS: readonly Provider[] = [
   "dataforseo",
   "browserbase",
   "kernel",
+  "kitesurf",
   "llamaparse",
   "reducto",
 ];
 
 export const SUITE_PROVIDERS: Record<Suite, readonly Provider[]> = {
   parse: ["firecrawl", "llamaparse", "reducto"],
-  read: ["exa", "firecrawl", "tavily", "parallel", "browserbase", "kernel"],
+  read: [
+    "exa",
+    "firecrawl",
+    "tavily",
+    "parallel",
+    "browserbase",
+    "kernel",
+    "kitesurf",
+  ],
   search: [
     "exa",
     "firecrawl",
@@ -66,6 +77,7 @@ export const KEY_NAMES: Record<Provider, string> = {
   exa: "EXA_API_KEY",
   firecrawl: "FIRECRAWL_API_KEY",
   kernel: "KERNEL_API_KEY",
+  kitesurf: "KITESURF_API_KEY",
   llamaparse: "LLAMA_CLOUD_API_KEY",
   parallel: "PARALLEL_API_KEY",
   perplexity: "PERPLEXITY_API_KEY",

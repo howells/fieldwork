@@ -1,7 +1,7 @@
 {
   "name": "@howells/fieldwork-sdk",
   "version": "0.16.0",
-  "description": "One API for web search, reverse image search, page reading, extraction, crawling, answers, research, browser sessions, monitoring and document parsing across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto.",
+  "description": "One API for web search, reverse image search, page reading, extraction, crawling, answers, research, browser sessions, monitoring and document parsing across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto.",
   "keywords": [
     "agents",
     "brave",
@@ -12,6 +12,7 @@
     "extraction",
     "firecrawl",
     "kernel",
+    "kitesurf",
     "llamaparse",
     "monitoring",
     "parallel",
@@ -84,6 +85,10 @@
     "./kernel": {
       "types": "./dist/kernel.d.ts",
       "import": "./dist/kernel.js"
+    },
+    "./kitesurf": {
+      "types": "./dist/kitesurf.d.ts",
+      "import": "./dist/kitesurf.js"
     },
     "./llamaparse": {
       "types": "./dist/llamaparse.d.ts",

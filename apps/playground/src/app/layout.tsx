@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   description:
-    "Try Fieldwork on your own keys: one agent, eight web providers, every call and its cost in view.",
+    "Try Fieldwork with your own API keys. Compare providers and see every call and its cost.",
   title: "Fieldwork Playground",
 };
 

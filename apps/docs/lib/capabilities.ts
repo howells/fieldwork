@@ -9,6 +9,7 @@ import { dataforseo } from "@howells/fieldwork-sdk/dataforseo";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
 import { llamaparse } from "@howells/fieldwork-sdk/llamaparse";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 import { perplexity } from "@howells/fieldwork-sdk/perplexity";
@@ -30,6 +31,12 @@ const adapters = [
   { adapter: dataforseo({ apiKey }), label: "DataForSEO" },
   { adapter: browserbase({ apiKey }), label: "Browserbase" },
   { adapter: kernel({ apiKey }), label: "Kernel" },
+  {
+    adapter: kitesurf({
+      apiKey: "0123456789abcdef0123456789abcdef:docs-build",
+    }),
+    label: "Kitesurf",
+  },
   { adapter: llamaparse({ apiKey }), label: "LlamaParse" },
   { adapter: reducto({ apiKey }), label: "Reducto" },
 ];

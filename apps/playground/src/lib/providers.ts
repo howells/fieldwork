@@ -17,6 +17,7 @@ export const PROVIDER_IDS = [
   "dataforseo",
   "browserbase",
   "kernel",
+  "kitesurf",
   "llamaparse",
   "reducto",
 ] as const;
@@ -30,6 +31,7 @@ export const PROVIDER_LABELS: Readonly<Record<ProviderId, string>> = {
   exa: "Exa",
   firecrawl: "Firecrawl",
   kernel: "Kernel",
+  kitesurf: "Kitesurf",
   llamaparse: "LlamaParse",
   parallel: "Parallel",
   perplexity: "Perplexity",

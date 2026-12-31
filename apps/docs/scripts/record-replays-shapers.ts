@@ -11,8 +11,8 @@ import type {
   SiteMap,
 } from "@howells/fieldwork-sdk";
 
-import type { ShapedPayload } from "./record-replays-helpers";
-import { truncateText, wordCount } from "./record-replays-helpers";
+import type { ShapedPayload } from "./record-replays-helpers.ts";
+import { truncateText, wordCount } from "./record-replays-helpers.ts";
 
 export const EXTRACT_SCHEMA = {
   properties: {

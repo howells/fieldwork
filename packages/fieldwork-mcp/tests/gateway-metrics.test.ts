@@ -198,15 +198,31 @@ describe("private gateway metrics", () => {
     );
   });
 
-  it("uses top-level cut paths for a single page", () => {
+  it("counts requested Kitesurf HTML as page content without retaining it", () => {
     const metrics = callMetrics(
       metricsKey,
       "read_page",
-      "exa",
-      { url },
+      "kitesurf",
+      { format: "raw", url },
+      { rawHtml: "<h1>Private heading</h1>" }
+    );
+
+    expect(metrics).toMatchObject({ emptyPages: 0, returnedPages: 1 });
+    expect(JSON.stringify(metrics)).not.toContain("Private heading");
+  });
+
+  it.each([
+    ["exa", "markdown"],
+    ["kitesurf", "rawHtml"],
+  ] as const)("uses the top-level %s cut path for %s", (provider, path) => {
+    const metrics = callMetrics(
+      metricsKey,
+      "read_page",
+      provider,
+      path === "rawHtml" ? { format: "raw", url } : { url },
       {
-        markdown: "\n\n[cut: 0 of 900 characters shown]",
-        truncated: [{ length: 900, path: "markdown", shown: 0 }],
+        [path]: "\n\n[cut: 0 of 900 characters shown]",
+        truncated: [{ length: 900, path, shown: 0 }],
       }
     );
 

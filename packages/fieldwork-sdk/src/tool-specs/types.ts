@@ -15,6 +15,7 @@ export type ProviderName =
   | "exa"
   | "firecrawl"
   | "kernel"
+  | "kitesurf"
   | "llamaparse"
   | "parallel"
   | "perplexity"

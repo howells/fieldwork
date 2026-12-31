@@ -11,7 +11,7 @@ import { readOnce } from "@/server/read-once";
 
 import { CompareContextSchema } from "../context";
 
-/** Providers that can read a page: Exa, Firecrawl, Tavily, Parallel and Browserbase. */
+/** At most five selected providers per comparison. */
 export const MAX_READERS = 5;
 
 const ReadRequestSchema = z.object({ provider: z.string(), url: z.url() });
@@ -54,6 +54,6 @@ export const compareReads = createWorkflow({
   requestContextSchema: CompareContextSchema,
 })
   // Every arm is one HTTP read to a different provider, so they all go at
-  // once; the input schema caps the arms at the five providers that read.
+  // once, up to the comparison limit.
   .foreach(readPage, { concurrency: MAX_READERS })
   .commit();

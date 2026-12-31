@@ -15,6 +15,9 @@ export const COST_ESTIMATES: Record<
     exa: 0.005,
     firecrawl: 0.01,
     kernel: 0.03,
+    // Cloudflare Browser Run Kitesurf beta is free as of 2026-12-31.
+    // https://developers.cloudflare.com/browser-run/kitesurf/
+    kitesurf: 0,
     parallel: 0.005,
     tavily: 0.004,
   },

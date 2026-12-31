@@ -1,33 +1,33 @@
 ---
 title: Capabilities
-description: Which of Fieldwork's 19 capabilities each of the twelve providers offers, and how an instance reports them at run time.
+description: Which of Fieldwork's 19 capabilities each of the thirteen providers offers, and how an instance reports them at run time.
 ---
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent.
 
 See the [provider guide](/tools) for a starting point, or compare [nine search APIs](/guides/web-search-apis-for-ai-agents) and [three PDF parsers](/guides/compare-pdf-parsers) on the same inputs.
 
-|  | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| `search` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |
-| `images` |  | ● | ● | ● |  | ● | ● | ● |  |  |
-| `reverseImage` |  |  |  |  |  |  | ● | ● |  |  |
-| `read` | ● | ● | ● | ● |  |  |  |  | ● | ● |
-| `readMany` | ● | ● | ● | ● |  |  |  |  |  |  |
-| `extract` | ● | ● |  | ● |  |  |  |  |  |  |
-| `product` |  | ● |  |  |  |  |  |  |  |  |
-| `map` |  | ● | ● |  |  |  |  |  |  |  |
-| `crawl` |  | ● | ● |  |  |  |  |  |  |  |
-| `answer` | ● |  | ● | ● | ● | ● |  | ● |  |  |
-| `research` | ● | ● | ● | ● | ● |  |  |  |  |  |
-| `discover` |  |  |  | ● |  |  |  |  |  |  |
-| `decide` |  |  |  | ● | ● |  |  |  |  |  |
-| `act` |  | ● |  |  |  |  |  |  |  | ● |
-| `browser` |  | ● |  |  |  |  |  |  | ● | ● |
-| `parse` |  | ● |  |  |  |  |  |  |  |  |
-| `download` |  | ● |  |  |  |  |  |  | ● | ● |
-| `monitor` | ● | ● |  | ● |  |  |  |  |  |  |
-| `usage` |  | ● | ● |  |  |  | ● | ● | ● |  |
+|  | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `search` | ● | ● | ● | ● | ● | ● | ● | ● | ● |  |  |
+| `images` |  | ● | ● | ● |  | ● | ● | ● |  |  |  |
+| `reverseImage` |  |  |  |  |  |  | ● | ● |  |  |  |
+| `read` | ● | ● | ● | ● |  |  |  |  | ● | ● | ● |
+| `readMany` | ● | ● | ● | ● |  |  |  |  |  |  |  |
+| `extract` | ● | ● |  | ● |  |  |  |  |  |  |  |
+| `product` |  | ● |  |  |  |  |  |  |  |  |  |
+| `map` |  | ● | ● |  |  |  |  |  |  |  |  |
+| `crawl` |  | ● | ● |  |  |  |  |  |  |  |  |
+| `answer` | ● |  | ● | ● | ● | ● |  | ● |  |  |  |
+| `research` | ● | ● | ● | ● | ● |  |  |  |  |  |  |
+| `discover` |  |  |  | ● |  |  |  |  |  |  |  |
+| `decide` |  |  |  | ● | ● |  |  |  |  |  |  |
+| `act` |  | ● |  |  |  |  |  |  |  | ● | ● |
+| `browser` |  | ● |  |  |  |  |  |  | ● | ● |  |
+| `parse` |  | ● |  |  |  |  |  |  |  |  |  |
+| `download` |  | ● |  |  |  |  |  |  | ● | ● |  |
+| `monitor` | ● | ● |  | ● |  |  |  |  |  |  |  |
+| `usage` |  | ● | ● |  |  |  | ● | ● | ● |  |  |
 
 LlamaParse and Reducto parse documents, and only that.
 
@@ -44,13 +44,13 @@ LlamaParse and Reducto parse documents, and only that.
 
 - `search` returns ranked pages for a query, and `images` returns images with the page each appears on.
 - `reverseImage` takes an image's URL and returns the pages it appears on, each with the matched image when the provider gives one. SerpApi (synchronous Google Lens and other engines) and DataForSEO (asynchronous Google Search by Image with `resume`) offer it.
-- `read` returns one page as Markdown. `readMany` reads several in one call and lists the ones it could not read.
+- `read` returns one page as Markdown. Kernel and Kitesurf run JavaScript before reading. Kitesurf can wait for a CSS selector and include links from the same snapshot. `readMany` reads several in one call and lists the ones it could not read.
 - `extract` returns the values a schema asks for from one page. `product` reads a product page's variants from its structured data, without a model.
 - `map` lists a site's URLs without reading them. `crawl` reads many pages from one starting URL.
 - `answer` is a provider's own cited answer, returned in one call. `research` is a longer job of many steps, polled until it finishes.
 - `discover` returns a list of entities, such as companies or products, that meet every condition you give.
 - `decide` answers closed questions about a context: yes or no, a choice, or a score on a rubric, each with a probability.
-- `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer. `act(code)` runs one script in a fresh session; on Kernel it is a Playwright script, and what it returns comes back as `result`.
+- `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer. `act(code)` runs one script in a fresh session. Kernel runs Playwright and [Kitesurf](/docs/monitors-and-browsers#kitesurf) accepts a JavaScript function that sends CDP commands.
 - `parse` turns a document file into Markdown, and with `blocks: true` lists its layout with boxes. Every box is in fractions of the page from its top-left corner, so boxes from different providers line up. LlamaParse and Reducto also place each word and table cell with `wordBoxes: true`, and LlamaParse each line.
 - `download` returns a file's bytes, its content type and the final URL after redirects, fetched through the provider's network: Firecrawl and Kernel up to 50 MiB, Browserbase up to 5 MB. It is SDK only; no tool returns file bytes.
 - `monitor` repeats a search or a page check on a schedule and reports what changed. Exa and Parallel monitors watch a query; Firecrawl monitors also watch specific pages (`urls`).

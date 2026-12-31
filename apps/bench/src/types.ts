@@ -17,6 +17,7 @@ export type Provider =
   | "dataforseo"
   | "browserbase"
   | "kernel"
+  | "kitesurf"
   | "llamaparse"
   | "reducto";
 

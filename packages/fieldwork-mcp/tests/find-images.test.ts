@@ -388,48 +388,52 @@ describe("find_images", () => {
     }
   });
 
-  it("serves cross-provider find_images for --read firecrawl,browserbase --act kernel without duplicating act", async () => {
-    const config = parseArgs([
-      "--read",
-      "firecrawl,browserbase",
-      "--act",
-      "kernel",
-      "--allow-act",
-    ]);
+  it.each(["browserbase", "kitesurf"])(
+    "serves cross-provider find_images with %s and Kernel without duplicating act",
+    async (reader) => {
+      const config = parseArgs([
+        "--read",
+        `firecrawl,${reader}`,
+        "--act",
+        "kernel",
+        "--allow-act",
+      ]);
 
-    const { clients, defaults } = clientsFor(config, {
-      browserbase: "test-browserbase-key",
-      firecrawl: "test-firecrawl-key",
-      kernel: "test-kernel-key",
-    });
-
-    const server = createFieldworkServer(clients, {
-      allow: config.allow,
-      defaults,
-    });
-
-    const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
-    await server.connect(serverSide);
-    const client = new Client({ name: "test", version: "0.0.0" });
-    await client.connect(clientSide);
-
-    try {
-      const { tools } = await client.listTools();
-      const findImages = tools.find((tool) => tool.name === "find_images");
-      const act = tools.find((tool) => tool.name === "run_browser_script");
-
-      expect(findImages?._meta).toStrictEqual({
-        "fieldwork/capability": "read",
-        "fieldwork/provider": "browserbase",
+      const { clients, defaults } = clientsFor(config, {
+        browserbase: "test-browserbase-key",
+        kitesurf: "0123456789abcdef0123456789abcdef:test",
+        firecrawl: "test-firecrawl-key",
+        kernel: "test-kernel-key",
       });
-      expect(act?._meta).toStrictEqual({
-        "fieldwork/capability": "act",
-        "fieldwork/provider": "kernel",
+
+      const server = createFieldworkServer(clients, {
+        allow: config.allow,
+        defaults,
       });
-      expect(findImages?.inputSchema).not.toHaveProperty("oneOf");
-    } finally {
-      await client.close();
-      await server.close();
+
+      const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
+      await server.connect(serverSide);
+      const client = new Client({ name: "test", version: "0.0.0" });
+      await client.connect(clientSide);
+
+      try {
+        const { tools } = await client.listTools();
+        const findImages = tools.find((tool) => tool.name === "find_images");
+        const act = tools.find((tool) => tool.name === "run_browser_script");
+
+        expect(findImages?._meta).toStrictEqual({
+          "fieldwork/capability": "read",
+          "fieldwork/provider": reader,
+        });
+        expect(act?._meta).toStrictEqual({
+          "fieldwork/capability": "act",
+          "fieldwork/provider": "kernel",
+        });
+        expect(findImages?.inputSchema).not.toHaveProperty("oneOf");
+      } finally {
+        await client.close();
+        await server.close();
+      }
     }
-  });
+  );
 });

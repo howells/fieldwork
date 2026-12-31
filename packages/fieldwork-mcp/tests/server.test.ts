@@ -470,12 +470,42 @@ describe("the command line", () => {
     expect(findImages?.inputSchema).not.toHaveProperty("oneOf");
   });
 
-  it("builds a server for each of the twelve providers", () => {
-    expect(PROVIDERS).toHaveLength(12);
+  it("exposes a one-shot CDP script only with --allow-act on Kitesurf", async () => {
+    const flags = parseArgs([
+      "--provider",
+      "kitesurf",
+      "--allow-act",
+      "--allow-browser",
+    ]);
+
+    const { clients, defaults } = clientsFor(flags, {
+      kitesurf: "0123456789abcdef0123456789abcdef:test",
+    });
+
+    const client = await connect(clients, { allow: flags.allow, defaults });
+    const { tools } = await client.listTools();
+    const script = tools.find((tool) => tool.name === "run_browser_script");
+
+    expect(tools.map((tool) => tool.name)).toStrictEqual([
+      "read_page",
+      "run_browser_script",
+    ]);
+    expect(script?.inputSchema).toMatchObject({
+      properties: { code: { description: expect.stringContaining("send") } },
+    });
+    expect(script?.inputSchema.properties).not.toHaveProperty("language");
+    expect(script?.inputSchema.properties).not.toHaveProperty("stealth");
+  });
+
+  it("builds a server for each of the thirteen providers", () => {
+    expect(PROVIDERS).toHaveLength(13);
 
     for (const provider of PROVIDERS) {
       const { clients } = clientsFor(parseArgs(["--provider", provider]), {
-        [provider]: "k",
+        [provider]:
+          provider === "kitesurf"
+            ? "0123456789abcdef0123456789abcdef:test"
+            : "k",
       });
 
       expect(clients[0]?.provider).toBe(provider);
@@ -497,6 +527,8 @@ describe("the command line", () => {
       "SERPAPI_API_KEY",
       "DATAFORSEO_API_KEY",
       "BROWSERBASE_API_KEY",
+      "KERNEL_API_KEY",
+      "KITESURF_API_KEY",
       "--browserbase-project",
       "LLAMA_CLOUD_API_KEY",
       "REDUCTO_API_KEY",

@@ -60,11 +60,11 @@ describe("benchmark runner", () => {
       const plan = createPlan(options);
       const estimate = estimatePlan(plan);
 
-      expect(plan).toHaveLength(318);
+      expect(plan).toHaveLength(338);
       expect(estimate).toMatchObject({
         maxEstimatedUsd: 4.15,
         skipped: 14,
-        totalCalls: 304,
+        totalCalls: 324,
       });
       expect(
         estimate.providers.find((entry) => entry.provider === "firecrawl")
@@ -84,6 +84,25 @@ describe("benchmark runner", () => {
       expect(renderPlan(plan)).toMatch(
         /4\.150000[\s\S]+Unsupported filters: includeDomains/u
       );
+    });
+
+    it("plans Kitesurf only for the 20 read cases", () => {
+      const plan = createPlan(
+        parseArguments([
+          "--dry-run",
+          "--suite",
+          "all",
+          "--providers",
+          "kitesurf",
+        ])
+      );
+
+      expect(plan).toHaveLength(20);
+      expect(estimatePlan(plan)).toMatchObject({
+        totalCalls: 20,
+        maxEstimatedUsd: 0,
+        skipped: 0,
+      });
     });
 
     it.each([
@@ -160,7 +179,7 @@ describe("benchmark runner", () => {
       await runCli(["--dry-run", "--suite", "all"]);
 
       expect(fetch).not.toHaveBeenCalled();
-      expect(output).toHaveBeenCalledWith(expect.stringContaining("304"));
+      expect(output).toHaveBeenCalledWith(expect.stringContaining("324"));
       expect(output).toHaveBeenCalledWith(expect.stringContaining("4.150000"));
     });
   });

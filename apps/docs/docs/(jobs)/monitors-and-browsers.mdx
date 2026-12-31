@@ -51,7 +51,7 @@ A session also carries `liveViewUrl`, where a person can watch it, and `expiresA
 <Accordion>
 <AccordionItem title="Run one script">
 
-`act(code)` runs one script in a fresh browser session and returns what it printed and returned. Firecrawl and Kernel offer it. On Kernel the script is the body of an async function with Playwright's `page`, `context` and `browser` in scope; its return value is `result`, and a script that throws comes back with `error` set.
+`act(code)` runs one script in a fresh browser session and returns what it printed and returned. Firecrawl, Kernel and Kitesurf offer it. On Kernel the script is the body of an async function with Playwright's `page`, `context` and `browser` in scope; its return value is `result`, and a script that throws comes back with `error` set.
 
 ```ts
 const run = await web.act(script);
@@ -67,3 +67,39 @@ run.result; // the value it returned
 
 </AccordionItem>
 </Accordion>
+
+## Kitesurf
+
+[Cloudflare Kitesurf](https://developers.cloudflare.com/browser-run/kitesurf/) runs each read or script in a fresh browser. Set [`KITESURF_API_KEY`](/docs/keys) to `accountId:token`. For a page that builds its content with JavaScript, wait for a selector and read the rendered page.
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
+
+const web = fieldwork({ adapter: kitesurf() });
+const page = await web.read("https://frame.work/laptop13", {
+  waitForSelector: "body",
+  links: true,
+});
+
+page.markdown;
+page.links;
+```
+
+For the rendered HTML, set `format: "raw"` and read `page.rawHtml`. To interact with a page, pass `act` a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf). Use `send` for Chrome DevTools Protocol commands in that page.
+
+```ts
+const run = await web.act(`async ({ send }) => {
+  await send("Page.navigate", { url: "https://example.com/" });
+  const { result } = await send("Runtime.evaluate", {
+    expression: "document.title",
+    returnByValue: true,
+  });
+  return result.value;
+}`);
+
+run.result;
+run.error;
+```
+
+`stdout` and `stderr` contain console messages. A thrown script sets `error`. There is no session to reopen, so keep every step of the interaction in one script.

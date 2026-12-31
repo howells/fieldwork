@@ -29,6 +29,17 @@ curl https://example.com/api/v1/tools/search_web \
 
 Each tool has a default provider. Set `provider` in the body to choose another one that serves the tool; the gateway never switches providers after an error. `timeout` caps the wait in milliseconds, at 45 seconds. A long job that outlasts it fails with `Timeout` and a `jobId`; send the `jobId` back as `resume` to collect it.
 
+For a page that loads its content with JavaScript, post this body to `/api/v1/tools/read_page`. Kitesurf waits for the CSS selector and returns Markdown and links from the same snapshot. Add `"format": "raw"` for rendered HTML in `rawHtml`. The hosted gateway does not run browser scripts.
+
+```json
+{
+  "provider": "kitesurf",
+  "url": "https://frame.work/laptop13",
+  "waitForSelector": "body",
+  "links": true
+}
+```
+
 For an MCP client:
 
 ```sh
@@ -53,7 +64,7 @@ Keys are at least 32 characters, and each agent's key must be distinct. The gate
 
 The hosted gateway keeps private metrics for 30 days from the end of each tool call. The HTTP API and remote MCP use the same log. It records the agent and request IDs, transport, tool, provider, timing, outcome, error code, reported usage and counts such as returned results, unreadable pages and shortened fields.
 
-A page counts as empty when the agent receives no nonblank Markdown or excerpt text. The report also counts how many of these pages had their text cut. The inline cut notice never counts as page text.
+A page counts as empty when the agent receives no nonblank Markdown, requested HTML or excerpt text. The report also counts how many of these pages had their text cut. The inline cut notice never counts as page text.
 
 Keyed fingerprints let the operator recognise an exact query or URL again and see when an agent asks to read a search result. The log excludes raw inputs, query and URL text, page content, files, credentials, job IDs and error messages. The gateway never sends fingerprints to the client. Direct SDK and local stdio calls stay outside this log.
 

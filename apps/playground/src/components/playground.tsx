@@ -32,6 +32,7 @@ const READ_ORDER: readonly ProviderId[] = [
   "tavily",
   "browserbase",
   "kernel",
+  "kitesurf",
 ];
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five"];

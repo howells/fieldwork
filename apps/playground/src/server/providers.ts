@@ -20,6 +20,7 @@ import { dataforseo } from "@howells/fieldwork-sdk/dataforseo";
 import { exa } from "@howells/fieldwork-sdk/exa";
 import { firecrawl } from "@howells/fieldwork-sdk/firecrawl";
 import { kernel } from "@howells/fieldwork-sdk/kernel";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
 import { llamaparse } from "@howells/fieldwork-sdk/llamaparse";
 import { parallel } from "@howells/fieldwork-sdk/parallel";
 import { perplexity } from "@howells/fieldwork-sdk/perplexity";
@@ -52,6 +53,7 @@ const FACTORIES: Readonly<
   exa: (option) => exa(option),
   firecrawl: (option) => firecrawl(option),
   kernel: (option) => kernel(option),
+  kitesurf: (option) => kitesurf(option),
   llamaparse: (option) => llamaparse(option),
   parallel: (option) => parallel(option),
   perplexity: (option) => perplexity(option),
@@ -62,7 +64,7 @@ const FACTORIES: Readonly<
 
 // Building an adapter needs a key; this one is never sent, because reading
 // `capabilities` makes no request.
-const CAPABILITY_PROBE = { apiKey: "capabilities-only" };
+const CAPABILITY_PROBE = { apiKey: "0123456789abcdef0123456789abcdef:test" };
 
 /** True when the SDK finds the provider's key in the server's environment. */
 const hasServerKey = (id: ProviderId): boolean => {
@@ -158,6 +160,7 @@ export const READ_PROVIDERS = [
   "parallel",
   "browserbase",
   "kernel",
+  "kitesurf",
 ] as const;
 
 export type ReadProvider = (typeof READ_PROVIDERS)[number];
@@ -184,6 +187,11 @@ const READERS: Readonly<Record<ReadProvider, (option: KeyOption) => ReadPage>> =
     },
     kernel: (option) => {
       const web = fieldwork({ adapter: kernel(option) });
+
+      return async (url, options) => await web.read(url, options);
+    },
+    kitesurf: (option) => {
+      const web = fieldwork({ adapter: kitesurf(option) });
 
       return async (url, options) => await web.read(url, options);
     },

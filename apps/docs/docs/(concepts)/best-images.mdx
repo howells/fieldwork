@@ -7,7 +7,7 @@ description: Find a page's main images, best first, each resolved to its largest
 
 If you already have an image and want to find the pages that use it, try [reverse image search](/guides/reverse-image-search) or [Google Lens](/guides/google-lens-api).
 
-The instance needs a `read` that returns raw HTML with `format: "raw"` (Kernel or Browserbase) and an `act` that runs the Playwright render script (Kernel). Kernel has both on its own:
+The instance needs a `read` that returns raw HTML with `format: "raw"` (Kernel, Browserbase or Kitesurf) and an `act` that runs the Playwright render script (Kernel). Kernel has both on its own:
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
@@ -24,7 +24,7 @@ result.rendered; // true if the page was rendered in a browser
 result.raw; // { read?, act[] }
 ```
 
-Or pair Browserbase's HTML read with Kernel's browser render through a [router](/docs/router):
+A [router](/docs/router) can pair a Browserbase or Kitesurf HTML read with a Kernel render.
 
 ```ts
 import { fieldwork, router } from "@howells/fieldwork-sdk";
@@ -55,7 +55,7 @@ Pages that stop responding, time out or crash the tab are rendered once more wit
 
 ## In agent tools and MCP
 
-In `@howells/fieldwork-sdk/tools` and `@howells/fieldwork-mcp`, `bestImages` is exposed as `find_images` (read-only, not destructive). The tool accepts only `url`, `limit`, and `render` (plus `maxCharacters`) and strips `raw` from its result. Over stdio it is offered automatically whenever the server has Kernel (or Browserbase reading with `--act kernel`), even without `--allow-act`.
+In `@howells/fieldwork-sdk/tools` and `@howells/fieldwork-mcp`, `bestImages` is exposed as `find_images` (read-only, not destructive). The tool accepts only `url`, `limit`, and `render` (plus `maxCharacters`) and strips `raw` from its result. Over stdio it is offered automatically whenever the server has Kernel (or Browserbase or Kitesurf reading with `--act kernel`), even without `--allow-act`.
 
 ## Lower-level helpers
 

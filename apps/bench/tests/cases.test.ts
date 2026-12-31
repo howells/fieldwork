@@ -63,7 +63,10 @@ describe("balanced assertion corpora", () => {
     for (const [suite, providers] of Object.entries(SUITE_PROVIDERS)) {
       for (const provider of providers) {
         const adapter = FACTORIES[provider]({
-          apiKey: "offline-schema-only",
+          apiKey:
+            provider === "kitesurf"
+              ? "0123456789abcdef0123456789abcdef:test"
+              : "offline-schema-only",
           retries: 0,
         });
 

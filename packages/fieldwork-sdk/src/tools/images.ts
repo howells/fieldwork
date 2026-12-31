@@ -12,7 +12,11 @@ import type { Operation } from "./dispatch.js";
 // reads the page's HTML through `read` and renders it through `act`.
 
 /** Providers whose `read` returns a page's HTML, with `format: "raw"`. */
-const HTML_READERS: readonly ProviderName[] = ["browserbase", "kernel"];
+const HTML_READERS: readonly ProviderName[] = [
+  "browserbase",
+  "kernel",
+  "kitesurf",
+];
 
 const Arguments = z.tuple([
   z.string(),

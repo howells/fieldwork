@@ -1,6 +1,6 @@
 # Fieldwork
 
-One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto.
+One API for searching the web, finding where an image appears, reading pages, extracting values, walking sites, answering and researching questions, finding entities, watching for changes, driving a browser, parsing documents and downloading files, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto.
 
 ```sh
 npm i @howells/fieldwork-sdk
@@ -24,27 +24,27 @@ Swap the adapter to switch providers. Everything below the constructor stays the
 
 Each instance has only the methods its provider offers, so a call the provider cannot serve does not compile. `fieldwork({ adapter: tavily() }).act(...)` is a type error, because Tavily has no browser. Untyped JavaScript gets a `FieldworkError` with code `Unsupported`, and no request is sent. Nothing falls back to another provider, and nothing is emulated: a provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
 
-| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | LlamaParse | Reducto |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |
-| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |
-| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |
-| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes |  |  |
-| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |
-| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |
-| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |
-| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |
-| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |
-| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |
-| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |
-| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |
-| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |
-| `act(code)` |  | yes |  |  |  |  |  |  |  | yes |  |  |
-| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |
-| `parse(document)` |  | yes |  |  |  |  |  |  |  |  | yes | yes |
-| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |
-| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |
-| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |
+| Method | Exa | Firecrawl | Tavily | Parallel | Perplexity | Brave | SerpApi | DataForSEO | Browserbase | Kernel | Kitesurf | LlamaParse | Reducto |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `search(query)` | yes | yes | yes | yes | yes | yes | yes | yes | yes |  |  |  |  |
+| `images(query)` |  | yes | yes | yes |  | yes | yes | yes |  |  |  |  |  |
+| `reverseImage(imageUrl)` |  |  |  |  |  |  | yes | yes |  |  |  |  |  |
+| `read(url)` | yes | yes | yes | yes |  |  |  |  | yes | yes | yes |  |  |
+| `readMany(urls)` | yes | yes | yes | yes |  |  |  |  |  |  |  |  |  |
+| `extract(url, { schema })` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |
+| `product(url)` |  | yes |  |  |  |  |  |  |  |  |  |  |  |
+| `map(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |
+| `crawl(url)` |  | yes | yes |  |  |  |  |  |  |  |  |  |  |
+| `answer(question)` | yes |  | yes | yes | yes | yes |  | yes |  |  |  |  |  |
+| `research(question)` | yes | yes | yes | yes | yes |  |  |  |  |  |  |  |  |
+| `discover(objective, { entityType, conditions })` |  |  |  | yes |  |  |  |  |  |  |  |  |  |
+| `decide(context, questions)` |  |  |  | yes | yes |  |  |  |  |  |  |  |  |
+| `act(code)` |  | yes |  |  |  |  |  |  |  | yes | yes |  |  |
+| `browser.open()`, `browser.close(id)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |
+| `parse(document)` |  | yes |  |  |  |  |  |  |  |  |  | yes | yes |
+| `download(url)` |  | yes |  |  |  |  |  |  | yes | yes |  |  |  |
+| `monitor.create()`, `.get`, `.list`, `.delete`, `.events` | yes | yes |  | yes |  |  |  |  |  |  |  |  |  |
+| `usage()` |  | yes | yes |  |  |  | yes | yes | yes |  |  |  |  |
 
 `web.capabilities` and `web.supports("crawl")` report the same table at runtime.
 
@@ -157,6 +157,25 @@ await web.browser.close(session.id);
 
 A schedule is `{ every: "day" }`, `{ every: "6h" }` or `{ cron: "0 9 * * 1" }`. A schedule the provider cannot express throws `InvalidRequest`.
 
+### Kitesurf
+
+Set `KITESURF_API_KEY` to your Cloudflare account ID and a token with **Browser Run Write**, joined by a colon. Each call uses a fresh [Kitesurf](https://developers.cloudflare.com/browser-run/kitesurf/) browser.
+
+```ts
+import { fieldwork } from "@howells/fieldwork-sdk";
+import { kitesurf } from "@howells/fieldwork-sdk/kitesurf";
+
+const web = fieldwork({ adapter: kitesurf() });
+const page = await web.read("https://frame.work/laptop13", {
+  links: true,
+  waitForSelector: "body",
+});
+```
+
+`page.markdown` and `page.links` come from the same snapshot. Pass `format: "raw"` to get rendered HTML in `page.rawHtml` instead of Markdown. `page.meta?.usage?.units?.browser_ms` reports browser time in milliseconds when available.
+
+For an interaction, `web.act(code)` takes a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf) such as `async ({ send }) => { await send("Page.navigate", { url: "https://example.com/" }); return "loaded" }`. Use `send` for Chrome DevTools Protocol commands. The script returns a JSON value in `result` or a failure message in `error`. The browser closes after the call.
+
 ### Downloading files
 
 `download(url)` returns the file the URL serves, fetched through the provider's own network: the provider makes the request, and Fieldwork only decodes what it returns. Nothing fetches the file directly, not even a redirect.
@@ -262,7 +281,7 @@ An error with a `jobId` is never `retryable`, because repeating the call would s
 
 ## Best images
 
-`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script: Kernel has both.
+`@howells/fieldwork-sdk/image` returns the images on a page, best first, each at its largest known URL. It reads the page through your instance's `read` and renders it through its `act`, so every request goes through the provider; Fieldwork fetches nothing itself. The instance needs a `read` that returns raw HTML with `format: "raw"` and an `act` that runs a Playwright script. Kernel provides both. A router can also read with Browserbase or Kitesurf and render with Kernel.
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
@@ -342,7 +361,7 @@ The [hosted gateway](https://fieldwork-sdk.dev/docs/http-gateway#call-metrics) k
 
 Each group covers one tool and provider. Timings cover completed calls. Error codes, failed pages, empty results and truncation are counted separately. Costs and credits include only calls reporting those units. A follow-up means the same agent key requested a result URL, or ran the same search with a different provider, within 30 minutes. Multiple threads can share a key. A follow-up alone cannot establish relevance.
 
-For reads, `emptyPages` counts returned pages with no visible Markdown or excerpt text beyond whitespace and cut notices. `emptyPagesAfterCut` counts the subset where the tool shortened the Markdown or excerpts. Both count pages, while `empty` counts affected calls.
+For reads, `emptyPages` counts returned pages with no visible Markdown, requested HTML or excerpt text beyond whitespace and cut notices. `emptyPagesAfterCut` counts the subset where the tool shortened the Markdown, HTML or excerpts. Both count pages, while `empty` counts affected calls.
 
 The repeat estimate matches successful searches and reads with identical provider options within 24 hours of the original response. It excludes explicit `maxAge`, resumed jobs and partial, failed or empty results. A repeat does not extend the window. Timeout and output character budget do not affect the match. Up to 100 URLs per list are fingerprinted for follow-up analysis. Fieldwork stores no response cache.
 
@@ -375,6 +394,7 @@ On a router, `raw` is keyed by provider name.
 | `dataforseo()`  | `DATAFORSEO_API_KEY` (`login:password`) |
 | `browserbase()` | `BROWSERBASE_API_KEY`                   |
 | `kernel()`      | `KERNEL_API_KEY`                        |
+| `kitesurf()`    | `KITESURF_API_KEY` (`accountId:token`)  |
 | `llamaparse()`  | `LLAMA_CLOUD_API_KEY`                   |
 | `reducto()`     | `REDUCTO_API_KEY`                       |
 

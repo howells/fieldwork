@@ -19,6 +19,7 @@ import { dataforseo } from "../../src/adapters/dataforseo.js";
 import { exa } from "../../src/adapters/exa.js";
 import { firecrawl } from "../../src/adapters/firecrawl.js";
 import { kernel } from "../../src/adapters/kernel.js";
+import { kitesurf } from "../../src/adapters/kitesurf.js";
 import { llamaparse } from "../../src/adapters/llamaparse.js";
 import { parallel } from "../../src/adapters/parallel.js";
 import { perplexity } from "../../src/adapters/perplexity.js";
@@ -520,6 +521,54 @@ return await page.evaluate(() => ({ title: document.title, images: document.imag
     } finally {
       await web().browser.close(session.id);
     }
+  });
+});
+
+describe.skipIf(!has("KITESURF_API_KEY"))("kitesurf, live", () => {
+  const web = lazy(() => fieldwork({ adapter: kitesurf({ retries: 0 }) }));
+
+  it("reads Markdown and rendered HTML with links from a product page", async () => {
+    const page = await web().read(PRODUCT, { timeout: 60_000 });
+
+    expect(page.statusCode).toBe(200);
+    expect(page.title).toMatch(/Portmore Aqua/iu);
+    expect(page.markdown).toMatch(/Portmore Aqua/iu);
+
+    const html = await web().read(PRODUCT, {
+      format: "raw",
+      links: true,
+      timeout: 60_000,
+      waitForSelector: "body",
+    });
+
+    expect(html.rawHtml).toMatch(/Portmore Aqua/iu);
+    expect(html.links?.some((link) => URL_PATTERN.test(link))).toBe(true);
+  });
+
+  it("reports the origin's missing page", async () => {
+    await expect(web().read(MISSING)).rejects.toMatchObject({
+      code: "NotFound",
+      status: 404,
+    });
+  });
+
+  it("uses the stateless CDP runner", async () => {
+    const run = await web().act(
+      `async ({ send }) => {
+        await send("Page.navigate", { url: "https://example.com/" });
+        const { result } = await send("Runtime.evaluate", {
+          expression: "navigator.userAgent",
+          returnByValue: true,
+        });
+        console.log("ready");
+        return result.value;
+      }`,
+      { timeout: 30_000 }
+    );
+
+    expect(run.result).toMatch(/Kitesurf/iu);
+    expect(run.stdout).toContain("ready");
+    expect(run.sessionId).toBeUndefined();
   });
 });
 

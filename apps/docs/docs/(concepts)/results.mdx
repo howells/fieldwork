@@ -16,6 +16,8 @@ page.markdown; // the page as Markdown
 page.raw; // the provider's own response
 ```
 
+Kitesurf reports the destination URL and HTTP status in `url` and `statusCode`. For a rendered page, `format: "raw"` puts the HTML in `rawHtml`. Browser time is in `meta.usage.units.browser_ms` and the Cloudflare Ray ID is in `meta.requestId` when reported.
+
 [Agent tools](/docs/agent-tools) strip `raw` before a model sees a result. The SDK never does.
 
 <Accordion>
@@ -23,7 +25,7 @@ page.raw; // the provider's own response
 
 - `search` returns `{ results, answer, images, meta, raw }`. Each result has `url`, `title`, `snippet` and, when the provider has them, `content`, `publishedAt`, `author`, `image`, `favicon` and `score`. Shopping, place, news, scholar and patent results set `kind` and carry `price`, `rating`, `reviewCount` and `place`.
 - `reverseImage` returns `{ results, meta, raw }`. Each match has `sourceUrl`, the page the image appears on, and, when the provider has them, `url` (the matched image), `thumbnailUrl`, `title`, `description`, `width`, `height`, `kind` (`"exact"` or `"visual"`), `siteName` (the site as the engine names it) and `publishedAt`.
-- `read` returns a `Page`: `url`, `title`, `description`, `markdown`, `html`, `links`, `images`, `image` (the page's main image), `excerpts`, `summary`, `publishedAt`, `author`, `language`, `statusCode` and `screenshot`, as the provider has them.
+- `read` returns a `Page`: `url`, `title`, `description`, `markdown`, `html`, `rawHtml`, `links`, `images`, `image` (the page's main image), `excerpts`, `summary`, `publishedAt`, `author`, `language`, `statusCode` and `screenshot`, as the provider has them.
 - `readMany` returns `{ pages, failed }`. A URL that could not be read is listed in `failed` with the reason; it does not throw.
 - `extract` returns `{ data, fields }`. `data` follows your schema; `fields` lists each field's citations when the provider returns them.
 - `product` returns the product and its `variants`, each with `sku`, option `values`, `price` (`amount`, `currency`, `formatted`), `originalPrice`, `availability`, `gtin` and `images` (`{ url, alt }`).

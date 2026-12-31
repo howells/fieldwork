@@ -1,5 +1,4 @@
 ---
-import { RECORDED_META } from "../../lib/compare-data";
 import type { CompareCapabilityView } from "../../lib/compare-data";
 
 interface Props {
@@ -374,7 +373,7 @@ const initialStatus =
       <p class="type-small text-graphite m-0">{line}</p>
     ))}
     <p class="type-small text-graphite m-0 tabular-nums">
-      Recorded {RECORDED_META.dateLabel}.
+      Recorded {view.recordedAtLabel}.
       {view.hasUnreportedCost &&
         " A dash means the provider didn’t report a cost."}
     </p>

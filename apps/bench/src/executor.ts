@@ -105,6 +105,7 @@ const search = async (
     }
 
     case "kernel":
+    case "kitesurf":
     case "llamaparse":
     case "reducto": {
       throw new Error(`${provider} has no search capability`);
@@ -151,6 +152,13 @@ const read = async (
 
     case "kernel": {
       return await FACTORIES.kernel(config).operations.read(url, CALL_OPTIONS);
+    }
+
+    case "kitesurf": {
+      return await FACTORIES.kitesurf(config).operations.read(
+        url,
+        CALL_OPTIONS
+      );
     }
 
     case "brave":
@@ -202,7 +210,8 @@ const parse = async (
     case "serpapi":
     case "dataforseo":
     case "browserbase":
-    case "kernel": {
+    case "kernel":
+    case "kitesurf": {
       throw new Error(`${provider} has no parse capability`);
     }
   }

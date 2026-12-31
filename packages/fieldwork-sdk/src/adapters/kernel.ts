@@ -29,6 +29,7 @@ import type {
 } from "../types.js";
 import {
   callSettings,
+  checkReadUrl,
   compact,
   meta,
   presentPage,
@@ -257,25 +258,6 @@ const markdownOf = (html: string): string => {
 };
 
 /**
- * Throws `InvalidRequest` unless the URL parses and is http or https, so no
- * session is created for a URL the browser should not open.
- */
-const checkUrl = (provider: string, url: string) => {
-  const parsed = URL.parse(url);
-
-  if (parsed === null) {
-    throw invalidRequest(provider, `cannot read ${url}: it is not a URL`);
-  }
-
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw invalidRequest(
-      provider,
-      `reads only http and https URLs, not ${parsed.protocol} (${url})`
-    );
-  }
-};
-
-/**
  * Runs the read script in the session and returns the rendered page with its
  * HTML and Kernel's reply. Throws `ProviderError` when the script failed or
  * returned no HTML.
@@ -328,7 +310,7 @@ const readPage = async (
 ): Promise<Page> => {
   const { provider } = raw;
   const { call, rest: o } = callSettings(options);
-  checkUrl(provider, url);
+  checkReadUrl(provider, url);
   const format = o.format ?? "markdown";
 
   const { billed, created, id, value } = await inSession(

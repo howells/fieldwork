@@ -18,6 +18,7 @@ const comparable = new Set([
 const Page = z.object({
   excerpts: z.optional(z.array(z.string())),
   markdown: z.optional(z.string()),
+  rawHtml: z.optional(z.string()),
   statusCode: z.optional(z.number()),
 });
 
@@ -56,6 +57,7 @@ const emptyPageCounts = (
 
     if (
       !visible(page.markdown ?? "", "markdown") &&
+      !visible(page.rawHtml ?? "", "rawHtml") &&
       !(page.excerpts ?? []).some((text, i) => visible(text, `excerpts[${i}]`))
     ) {
       emptyPages += 1;

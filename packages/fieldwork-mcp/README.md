@@ -1,6 +1,6 @@
 # Fieldwork MCP server
 
-Web search, image search, reverse image search, page reading, value extraction, site maps, crawls, answers, research, entity discovery, decisions, document parsing, remote browsers, monitors and account usage as tools for any MCP client, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto. It serves the tools from [`@howells/fieldwork-sdk`](https://www.npmjs.com/package/@howells/fieldwork-sdk) over stdio, or from an [HTTP gateway](#http-gateway) as a JSON API and remote MCP.
+Web search, image search, reverse image search, page reading, value extraction, site maps, crawls, answers, research, entity discovery, decisions, document parsing, remote browsers, monitors and account usage as tools for any MCP client, across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto. It serves the tools from [`@howells/fieldwork-sdk`](https://www.npmjs.com/package/@howells/fieldwork-sdk) over stdio, or from an [HTTP gateway](#http-gateway) as a JSON API and remote MCP.
 
 ```sh
 npx -y @howells/fieldwork-mcp --provider firecrawl
@@ -39,6 +39,7 @@ Each provider reads its key from the environment.
 | `dataforseo` | `DATAFORSEO_API_KEY` (`login:password`) | `search`, `images`, `reverseImage`, `answer`, `usage` |
 | `browserbase` | `BROWSERBASE_API_KEY`; the project comes from `--browserbase-project` when the key has several | `search`, `read`, `browser`, `usage` |
 | `kernel` | `KERNEL_API_KEY` | `read`, `act`, `browser` |
+| `kitesurf` | `KITESURF_API_KEY` (`accountId:token`) | `read`, `act` |
 | `llamaparse` | `LLAMA_CLOUD_API_KEY` | `parse` |
 | `reducto` | `REDUCTO_API_KEY` | `parse` |
 
@@ -53,6 +54,8 @@ Each provider reads its key from the environment.
 | `--allow-monitor` | Adds `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor` and `list_monitor_events`. A monitor keeps running, and billing, until it is deleted. Off by default. |
 | `--max-characters <n>` | The default shared long-text budget. Default 20,000; a tool call can override it with a positive integer `maxCharacters`. |
 | `--help`, `--version` | Show the usage text or the version. |
+
+For Cloudflare Kitesurf, set `KITESURF_API_KEY` to `accountId:token` with **Browser Run Write** access. Use `--read kitesurf` for rendered pages. The `read_page` tool accepts `waitForSelector`, `links: true` and `format: "raw"` for HTML. Add `--act kitesurf --allow-act` for a one-off CDP script in a fresh browser. The hosted gateway exposes reads only for Kitesurf.
 
 The three `--allow-*` options are separate on purpose. Each tool group starts remote browsers or creates a lasting, billed resource, so a client gets it only when you ask.
 
@@ -100,11 +103,11 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 | `search_web` | Ranked pages for a query. | Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase |
 | `search_images` | Images for a query, with the page each appears on. | Firecrawl, Tavily, Parallel, Brave, SerpApi, DataForSEO |
 | `search_by_image` | The pages an image appears on, from the image's URL. | SerpApi, DataForSEO |
-| `read_page` | One page as Markdown. Kernel loads it in a real browser, so JavaScript runs. | Exa, Firecrawl, Tavily, Parallel, Browserbase, Kernel |
+| `read_page` | One page as Markdown. Kernel and Kitesurf run JavaScript. Kitesurf also offers rendered HTML and links. | Exa, Firecrawl, Tavily, Parallel, Browserbase, Kernel, Kitesurf |
 | `read_pages` | Several pages in one call; pages that fail come back in `failed`. | Exa, Firecrawl, Tavily, Parallel |
 | `extract_values` | The values a JSON Schema asks for, from one page. | Exa, Firecrawl, Parallel |
 | `read_product` | A product page's variants, from its structured data. | Firecrawl |
-| `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel |
+| `find_images` | A page's images, best first, each at its largest known original. Reads the page, and renders it in a browser when the read leaves no clear best image. | Kernel, or Browserbase or Kitesurf reading with `--act kernel` |
 | `map_site` | A site's URLs, without reading them. | Firecrawl, Tavily |
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |
 | `answer_question` | A short answer with its sources, in one call. | Exa, Tavily, Parallel, Perplexity, Brave, DataForSEO |
@@ -113,7 +116,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 | `make_decisions` | Yes or no, choice and score answers about a context, with probabilities. | Parallel, Perplexity |
 | `parse_document` | A PDF, DOCX, XLSX, PPTX, HTML or CSV file as Markdown. | Firecrawl, LlamaParse, Reducto |
 | `check_usage` | Credits used and remaining. | Firecrawl, Tavily, SerpApi, DataForSEO, Browserbase |
-| `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl, Kernel |
+| `run_browser_script` | A script run in a remote browser. Only with `--allow-act`. | Firecrawl, Kernel, Kitesurf |
 | `open_browser` | A remote browser to drive over CDP. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `close_browser` | Closes a browser opened with `open_browser`. Only with `--allow-browser`. | Firecrawl, Browserbase, Kernel |
 | `create_monitor` | A monitor that checks the web on a schedule. Only with `--allow-monitor`. | Exa, Firecrawl, Parallel |

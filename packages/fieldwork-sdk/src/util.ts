@@ -2,7 +2,7 @@
 // request bodies and `Meta`, and refusing option combinations before a send.
 // Per-call deadlines live here (`callSettings`); the HTTP client is in http.ts.
 
-import { FieldworkError } from "./errors.js";
+import { FieldworkError, invalidRequest } from "./errors.js";
 import { isText, parseJsonText } from "./json.js";
 import type { JsonValue } from "./json.js";
 import type { Original, SourceBlock } from "./parse.js";
@@ -290,6 +290,25 @@ export const hours = (seconds: number | undefined): number | undefined => {
   }
 
   return seconds < 0 ? -1 : Math.ceil(seconds / 3600);
+};
+
+/**
+ * Throws `InvalidRequest` unless the URL parses and is http or https, so no
+ * browser is asked to open an unsupported URL.
+ */
+export const checkReadUrl = (provider: string, url: string) => {
+  const parsed = URL.parse(url);
+
+  if (parsed === null) {
+    throw invalidRequest(provider, `cannot read ${url}: it is not a URL`);
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw invalidRequest(
+      provider,
+      `reads only http and https URLs, not ${parsed.protocol} (${url})`
+    );
+  }
 };
 
 /** Statuses that mean the page is not there, so a read of it has no page to return. */

@@ -28,6 +28,8 @@ export interface RequestOptions extends CallOptions {
    * on, is retried, and any other failure is thrown not `retryable`.
    */
   creates?: boolean;
+  /** Receives the final response headers for provider metadata such as browser time. */
+  onResponseHeaders?: (headers: Headers) => void;
   /** The endpoint answers in text, such as an event stream, so its body is returned as a string. */
   text?: boolean;
 }
@@ -457,6 +459,7 @@ export const createRawClient = (config: ClientConfig): RawClient => {
           url,
         });
 
+        options.onResponseHeaders?.(response.headers);
         const text = await readText(config.provider, response, signal);
         const json = jsonOf(text);
         const parsed = json === undefined ? text : json.value;

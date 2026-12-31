@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { ProviderId, ProviderInfo } from "@/lib/providers";
 import { routesFor, usablePreferences } from "@/lib/routing";
-import { providerCatalogue } from "@/server/providers";
+import {
+  isReadProvider,
+  providerCatalogue,
+  readerFor,
+} from "@/server/providers";
 
 const providers: ProviderInfo[] = providerCatalogue();
 
@@ -38,6 +42,25 @@ describe(routesFor, () => {
     expect(() =>
       routesFor(providers, keyed("brave"), { read: "brave" })
     ).toThrow("brave can't serve read");
+  });
+
+  it("offers Kitesurf for reads and scripts without changing existing routing", () => {
+    const provider = providers.find((entry) => entry.id === "kitesurf");
+
+    expect(provider?.capabilities).toMatchObject({
+      act: true,
+      browser: false,
+      read: true,
+      search: false,
+    });
+    expect(isReadProvider("kitesurf")).toBe(true);
+    expect(
+      readerFor("kitesurf", "0123456789abcdef0123456789abcdef:test")
+    ).toStrictEqual(expect.any(Function));
+    expect(routesFor(providers, keyed("kitesurf")).read).toBe("kitesurf");
+    expect(routesFor(providers, keyed("firecrawl", "kitesurf")).read).toBe(
+      "firecrawl"
+    );
   });
 
   it("drops a stored pick whose key has gone", () => {

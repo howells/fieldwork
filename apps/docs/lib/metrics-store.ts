@@ -24,6 +24,7 @@ const Summary = z.object({
       credits: count,
       units: z.optional(
         z.object({
+          browser_ms: count,
           inputTokens: count,
           input_tokens: count,
           outputTokens: count,

@@ -1,11 +1,11 @@
 ---
 name: fieldwork
-description: "Search the web, read and extract pages, map and crawl sites, answer and research questions, and parse documents through Fieldwork's one API over Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto, by remote MCP, stdio MCP or the TypeScript SDK. Use for live-web lookups, crawls, structured extraction, PDFs and batch enrichment scripts."
+description: "Search the web, read and extract pages, map and crawl sites, answer and research questions, and parse documents through Fieldwork's one API over Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto, by remote MCP, stdio MCP or the TypeScript SDK. Use for live-web lookups, crawls, structured extraction, PDFs and batch enrichment scripts."
 ---
 
 # Fieldwork
 
-One set of tools over twelve web providers. Each tool runs on exactly one provider. Nothing falls back: a provider that lacks a capability or option is never called for it, and an error never switches provider.
+One set of tools over thirteen web providers. Each tool runs on exactly one provider. Nothing falls back: a provider that lacks a capability or option is never called for it, and an error never switches provider.
 
 ## Rules
 
@@ -54,17 +54,19 @@ Climb only as far as the job needs.
 8. **`answer_question`** for one short factual answer with sources; **`research_question`** for many sources compared, as a report or as `schema` output. Research runs for minutes and costs the most; `status: "partial"` with `stopReason` still has usable output. Ask a follow-up with `continueFrom: <continuationId>` instead of starting over.
 9. **`find_entities`** for a list of companies or products meeting every condition (Parallel). **`make_decisions`** to classify facts you supply, each answer with a probability (Parallel, Perplexity).
 10. **`parse_document`** for document conversion: use `url` with provider `llamaparse` or `reducto` for large public files, or `name` with its extension and `contentBase64` for inline bytes. These inputs are exclusive. Firecrawl accepts bytes here; for a public document use `read_page`. The SDK accepts `web.parse({ url })` with LlamaParse or Reducto, or `web.parse({ name, data })` for bytes.
-11. **Browser** only when clicking or typing changes what the page shows. Browserbase's `read_page` is a plain fetch that runs no JavaScript; Kernel's `read_page` loads the page in a real browser, for specs that only appear once JavaScript runs (add `stealth` when a site blocks it). `open_browser` (Browserbase, Firecrawl, Kernel) returns a CDP URL for Playwright; call `close_browser` when done, because it bills until closed or its `ttl` (Kernel: `idleTimeout`) runs out. `run_browser_script` runs one script in a fresh Firecrawl session.
+11. **Browser** only when clicking or typing changes what the page shows. Browserbase's `read_page` is a plain fetch that runs no JavaScript; Kernel's `read_page` loads the page in a real browser, for specs that only appear once JavaScript runs (add `stealth` when a site blocks it). `open_browser` (Browserbase, Firecrawl, Kernel) returns a CDP URL for Playwright; call `close_browser` when done, because it bills until closed or its `ttl` (Kernel: `idleTimeout`) runs out. `run_browser_script` runs one script in a fresh session with Firecrawl, Kernel or Kitesurf. For Kitesurf, pass a JavaScript function expression using `async ({ send }) => { ... }` and page-scoped CDP commands. The hosted gateway excludes browser scripts.
 12. **Monitors** for anything checked repeatedly, instead of reading the same page on a schedule. A monitor bills until `delete_monitor`. Exa and Parallel watch a query; Firecrawl also watches given `urls`.
 
 ## Providers
+
+For pages that load content with JavaScript, call `read_page` with `provider: "kitesurf"`. Use `waitForSelector` for a CSS selector, `links: true` for links from the same snapshot and `format: "raw"` for rendered HTML in `rawHtml`. Browser time is in `meta.usage.units.browser_ms`. The SDK and stdio adapter use `KITESURF_API_KEY` in `accountId:token` form with Cloudflare Browser Run Write access.
 
 | Job | Gateway default | Choose instead |
 | --- | --- | --- |
 | Search | Exa | Brave for lexical/keyword queries, search operators and token-budgeted chunks (`content: true`); Parallel for objective-driven semantic excerpts; Perplexity for hybrid token-budgeted snippets; SerpApi or DataForSEO for Google/Bing SERPs and AI Overviews |
 | Images | Brave | SerpApi, DataForSEO |
 | Image source (where an image appears) | SerpApi (Google Lens) | DataForSEO (async Google Search by Image with `resume`), or SerpApi's `engine`: `google_reverse_image`, `bing_reverse_image`, `yandex_images` |
-| Read | Firecrawl | Exa for clean full text and PDFs at a URL; Browserbase with `country` to fetch through a proxy; Kernel when the content loads with JavaScript |
+| Read | Firecrawl | Exa for clean full text and PDFs at a URL; Browserbase with `country` to fetch through a proxy; Kernel or Kitesurf when content loads with JavaScript |
 | Extract | Firecrawl | Parallel when each field needs its citation (`fields`) |
 | Answer | Exa | Parallel to restrict cited domains; Perplexity; DataForSEO for scraped ChatGPT/Gemini answers |
 | Research | Exa | Parallel when each field needs its source |

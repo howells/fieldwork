@@ -24,8 +24,17 @@ export const BROWSER_SPECS: Spec[] = [
     fields: [
       {
         name: "code",
+        providers: ["firecrawl", "kernel"],
         required: true,
         schema: text("The script to run."),
+      },
+      {
+        name: "code",
+        providers: ["kitesurf"],
+        required: true,
+        schema: text(
+          "Pass a JavaScript function expression such as async ({ send }) => { await send('Page.navigate', { url: 'https://example.com/' }); return 'ok' }. Return a JSON value."
+        ),
       },
       {
         name: "language",

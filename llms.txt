@@ -1,6 +1,6 @@
 # Fieldwork
 
-> One TypeScript API for web and image search, reverse image search, page reading, value extraction, product data, site maps, crawls, cited answers, research, entity discovery, closed-question decisions, monitors, remote browsers, document parsing and file downloads across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, LlamaParse and Reducto. Each instance has only the methods its provider offers; nothing falls back to another provider. Published as @howells/fieldwork-sdk, with an MCP server as @howells/fieldwork-mcp.
+> One TypeScript API for web and image search, reverse image search, page reading, value extraction, product data, site maps, crawls, cited answers, research, entity discovery, closed-question decisions, monitors, remote browsers, document parsing and file downloads across Exa, Firecrawl, Tavily, Parallel, Perplexity, Brave, SerpApi, DataForSEO, Browserbase, Kernel, Kitesurf, LlamaParse and Reducto. Each instance has only the methods its provider offers; nothing falls back to another provider. Published as @howells/fieldwork-sdk, with an MCP server as @howells/fieldwork-mcp.
 
 ## Packages
 
@@ -9,8 +9,9 @@
 
 ## Reference
 
-- [Capabilities by provider](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#capabilities): which of the 19 capabilities each of the twelve providers offers, and the shared option names including passage-level budgets.
+- [Capabilities by provider](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#capabilities): which of the 19 capabilities each of the thirteen providers offers, and the shared option names including passage-level budgets.
 - [Errors](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#errors): the eleven error codes, what each means and what to do, `retryable`, `retryAfter` and `jobId`.
+- [Kitesurf](https://fieldwork-sdk.dev/docs/monitors-and-browsers#kitesurf) renders JavaScript pages as Markdown or HTML with optional links. The SDK and opt-in stdio tool also run a single CDP script.
 - [Downloading files](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#downloading-files): `download(url)` returns a file's bytes, content type and final URL through Firecrawl, Kernel or Browserbase, with each provider's size ceiling and cost. SDK only.
 - [Best images](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#best-images): `@howells/fieldwork-sdk/image` (`bestImages`, `find_images`) ranks a page's images best first at their largest known URL through Kernel (`read` + `act`).
 - [Agent tools](https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/README.md#agent-tools): `toolsFor()` and `toolCatalog()` tool definitions with JSON Schema inputs, multi-provider `oneOf` branches, and output budgeting.

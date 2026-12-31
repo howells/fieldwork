@@ -32,6 +32,7 @@ const PROVIDER_ENV = {
   exa: "EXA_API_KEY",
   firecrawl: "FIRECRAWL_API_KEY",
   kernel: "KERNEL_API_KEY",
+  kitesurf: "KITESURF_API_KEY",
   llamaparse: "LLAMA_CLOUD_API_KEY",
   parallel: "PARALLEL_API_KEY",
   perplexity: "PERPLEXITY_API_KEY",
@@ -46,6 +47,7 @@ const LABELS = {
   exa: "Exa",
   firecrawl: "Firecrawl",
   kernel: "Kernel",
+  kitesurf: "Kitesurf",
   llamaparse: "LlamaParse",
   parallel: "Parallel",
   perplexity: "Perplexity",
@@ -68,7 +70,13 @@ export const hasKey = (providerId: string): boolean => {
 };
 
 const SECRET_VALUES = Object.values(PROVIDER_ENV)
-  .map((name) => envValue(name))
+  .flatMap((name) => {
+    const value = envValue(name);
+
+    return name === PROVIDER_ENV.kitesurf && value !== undefined
+      ? [value, ...value.split(":")]
+      : [value];
+  })
   .filter((value): value is string => value !== undefined && value.length >= 8);
 
 export const assertNoSecrets = (text: string, label: string): void => {
@@ -103,7 +111,7 @@ export const truncateText = (
 };
 
 const SENSITIVE_FIELD_RE =
-  /(?<prefix>"(?:csrf-token|google-apis-key|datadog-client-token|analytics-key)"\s*:\s*)"[^"]*"/giu;
+  /(?<prefix>"(?:csrf-token|google-apis-key|datadog-client-token|analytics-key|base_url|cdp_ws_url|webdriver_ws_url|session_id|set-cookie)"\s*:\s*)"[^"]*"/giu;
 
 const SIGNED_QUERY_RE =
   /\?[^"\\]*(?:X-Amz-Signature|X-Amz-Security-Token)=[^"\\]*/gu;
@@ -264,7 +272,6 @@ export interface CapabilityRunConfig<T> {
   defaultSpeed: 1 | 2 | 5;
   codeSnippet: string;
   requestSummary: string;
-  allProviders: readonly string[];
   tasks: readonly ProviderTask<T>[];
 }
 
@@ -328,7 +335,8 @@ const buildRunRecord = <T>(
 export const runCapability = async <T>(
   config: CapabilityRunConfig<T>
 ): Promise<ReplayFixture> => {
-  const unrecordedProviders = config.allProviders
+  const unrecordedProviders = config.tasks
+    .map((task) => task.id)
     .filter((id) => !hasKey(id))
     .map((id) => LABELS_MAP.get(id) ?? id);
 

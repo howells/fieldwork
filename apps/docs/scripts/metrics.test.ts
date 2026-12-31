@@ -93,7 +93,10 @@ describe("hosted call metrics", () => {
 
     entry.jobId = "private job";
     entry.errorDetail = "private error";
-    entry.usage = { ...entry.usage, units: { "private label": 1, pages: 2 } };
+    entry.usage = {
+      ...entry.usage,
+      units: { "private label": 1, browser_ms: 128, pages: 2 },
+    };
     await saveCall(entry, environment);
     const [command] = commands;
 
@@ -118,7 +121,7 @@ describe("hosted call metrics", () => {
     ]);
     expect(JSON.parse(record)).toMatchObject({
       metrics: { queryId: entry.metrics.queryId, returnedResults: 1 },
-      usage: { costUsd: 0.005, units: { pages: 2 } },
+      usage: { costUsd: 0.005, units: { browser_ms: 128, pages: 2 } },
     });
   });
 

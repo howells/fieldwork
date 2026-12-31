@@ -18,6 +18,7 @@ const KEY_NAMES: Record<Provider, string> = {
   exa: "EXA_API_KEY",
   firecrawl: "FIRECRAWL_API_KEY",
   kernel: "KERNEL_API_KEY",
+  kitesurf: "KITESURF_API_KEY",
   llamaparse: "LLAMA_CLOUD_API_KEY",
   parallel: "PARALLEL_API_KEY",
   perplexity: "PERPLEXITY_API_KEY",
@@ -105,6 +106,11 @@ export const gatewayFromEnvironment = (
     }
 
     keys.push(apiKey);
+
+    // Browser Run receives the token separately from the account ID.
+    if (provider === "kitesurf") {
+      keys.push(...apiKey.split(":").filter(Boolean));
+    }
 
     return [fieldwork({ adapter: adapterFor(provider, apiKey) })];
   });

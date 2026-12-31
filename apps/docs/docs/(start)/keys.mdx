@@ -17,8 +17,11 @@ Each adapter reads its key from the environment when you construct it.
 | `dataforseo()`  | `DATAFORSEO_API_KEY` (`login:password`) |
 | `browserbase()` | `BROWSERBASE_API_KEY`                   |
 | `kernel()`      | `KERNEL_API_KEY`                        |
+| `kitesurf()`    | `KITESURF_API_KEY` (`accountId:token`)  |
 | `llamaparse()`  | `LLAMA_CLOUD_API_KEY`                   |
 | `reducto()`     | `REDUCTO_API_KEY`                       |
+
+For [Kitesurf](https://developers.cloudflare.com/browser-run/kitesurf/), create a Cloudflare API token with **Browser Run Write** on the account that will run the browser. Join the 32-character account ID and token with a colon in `KITESURF_API_KEY`. Fieldwork uses the account ID in the API path and sends only the token in the authorization header.
 
 A missing key throws `Unauthorized` when the adapter is built, before any request.
 

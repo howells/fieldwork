@@ -23,7 +23,7 @@ import {
   PAGE_OUTPUT,
   PRODUCT_OUTPUT,
 } from "./outputs.js";
-import { choice, list, text, url, whole } from "./schema.js";
+import { choice, flag, list, text, url, whole } from "./schema.js";
 import type { Field, ProviderName, Spec } from "./types.js";
 
 /** Providers whose read takes `query`, to return the passages of a page that answer it. */
@@ -64,6 +64,26 @@ export const READ_SPECS: Spec[] = [
       maxAgeAtLeast600(),
       country(["browserbase"], "Fetch the page through a proxy in"),
       stealth(["kernel"]),
+      {
+        name: "format",
+        providers: ["kitesurf"],
+        schema: choice(
+          "Return Markdown (default) or the rendered HTML in rawHtml.",
+          ["markdown", "raw"]
+        ),
+      },
+      {
+        name: "links",
+        providers: ["kitesurf"],
+        schema: flag("Also return the links from the same rendered page."),
+      },
+      {
+        name: "waitForSelector",
+        providers: ["kitesurf"],
+        schema: text(
+          "Wait for a CSS selector to appear before reading the page."
+        ),
+      },
     ],
     idempotent: true,
     name: "read_page",
