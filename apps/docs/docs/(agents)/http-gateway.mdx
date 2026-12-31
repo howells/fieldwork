@@ -29,7 +29,7 @@ curl https://example.com/api/v1/tools/search_web \
 
 Each tool has a default provider. Set `provider` in the body to choose another one that serves the tool; the gateway never switches providers after an error. `timeout` caps the wait in milliseconds, at 45 seconds. A long job that outlasts it fails with `Timeout` and a `jobId`; send the `jobId` back as `resume` to collect it.
 
-For a page that loads its content with JavaScript, post this body to `/api/v1/tools/read_page`. Kitesurf waits for the CSS selector and returns Markdown and links from the same snapshot. Add `"format": "raw"` for rendered HTML in `rawHtml`. The hosted gateway does not run browser scripts.
+For a page that loads its content with JavaScript, post this body to `/api/v1/tools/read_page`. Kitesurf waits for the CSS selector. Fieldwork returns the main content as Markdown and links from the whole snapshot. Add `"format": "raw"` for the full HTML in `rawHtml`. The hosted gateway does not run browser scripts.
 
 ```json
 {

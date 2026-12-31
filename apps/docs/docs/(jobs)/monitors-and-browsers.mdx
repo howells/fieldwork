@@ -86,7 +86,9 @@ page.markdown;
 page.links;
 ```
 
-For the rendered HTML, set `format: "raw"` and read `page.rawHtml`. To interact with a page, pass `act` a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf). Use `send` for Chrome DevTools Protocol commands in that page.
+Fieldwork converts the rendered HTML to Markdown. When the page declares a single nonempty `<main>` or `role="main"`, Fieldwork reads that section. Otherwise it reads the body without site navigation. `page.links` includes links from the whole page. Set `format: "raw"` for the full HTML in `page.rawHtml`.
+
+To interact with a page, pass `act` a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf). Use `send` for Chrome DevTools Protocol commands in that page.
 
 ```ts
 const run = await web.act(`async ({ send }) => {

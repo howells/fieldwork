@@ -26,7 +26,7 @@ Lint extends Howells core, or its Next.js preset in the playground. Add the owne
 - A provider that lacks a capability or option is never called for it. No fallbacks and no emulation: the adapter omits the method, the types refuse the call, the runtime throws `Unsupported`, and the tool schema leaves the option out.
 - Every result keeps the provider's response in `raw`. Tools strip it; the SDK never does.
 - An error raised after a job starts carries `jobId`, and every asynchronous method accepts `resume`. Run every job through `runJob` in `src/job.ts`, which holds both; never poll by hand.
-- Zod, Turndown (Kernel's HTML to Markdown) and domino (`@mixmark-io/domino`, the HTML parser for `/image`) are the only runtime dependencies. Adapters still call each provider's REST API with `fetch`. Adding any other dependency needs Daniel's sign-off. Use `zod/mini` in `src`.
+- Zod, Turndown (browser HTML to Markdown) and domino (`@mixmark-io/domino`, the HTML parser) are the only runtime dependencies. Adapters still call each provider's REST API with `fetch`. Adding any other dependency needs Daniel's sign-off. Use `zod/mini` in `src`.
 - Configuration is flags and arguments; the environment holds API keys only.
 
 ## Boundaries
@@ -51,7 +51,7 @@ Never:
 
 1. Create `packages/fieldwork-sdk/src/adapters/<provider>.ts`, with option types in `<provider>/options.ts` and response parsing in `<provider>/parse.ts` once the file nears the 600-line lint limit. Export a factory that calls `requireKey`, builds `createRawClient`, and returns `defineAdapter({ name, operations, raw })`. Give `operations` only the capabilities the provider has, each typed with that provider's options.
 2. Add the entry to `tsdown.config.ts` and the subpath to `package.json` `exports`.
-3. In `src/tool-specs/<group>.ts`, add the provider to the `providers` list of each tool option it supports. The tools test proves each listed option reaches the provider's request.
+3. In `src/tool-specs/<group>.ts`, add the provider to the `providers` list of each tool option it supports. The tools test proves each listed option changes the provider request or the output format.
 4. Add request and result tests, and a block in `tests/live/providers.live.ts`.
 5. Add the provider to the capability table and the keys table in the README and the MCP README; to `PROVIDERS`, the factory map and the key list in the usage text in `packages/fieldwork-mcp/src/config.ts`; to `KEY_NAMES` in `src/gateway/environment.ts`; and update the provider count in `tests/server.test.ts`.
 

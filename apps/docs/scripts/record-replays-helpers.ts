@@ -127,12 +127,17 @@ const serializeRaw = (shaped: ShapedPayload): RawSerialization | undefined => {
   }
 
   const rawJson = JSON.stringify(shaped.raw);
+  const rawBytes = Buffer.byteLength(rawJson, "utf-8");
+
+  // Rendered pages can carry credentials in tags or scripts, outside JSON fields.
+  if (/<(?:!doctype\s+html|html|head|body)\b/iu.test(rawJson)) {
+    return { rawBytes, rawPreview: "[Rendered HTML omitted]" };
+  }
 
   const full = JSON.stringify(shaped.raw, null, 2)
     .replaceAll(SENSITIVE_FIELD_RE, '$<prefix>"[redacted]"')
     .replaceAll(SIGNED_QUERY_RE, "?[signed-params-redacted]");
 
-  const rawBytes = Buffer.byteLength(rawJson, "utf-8");
   const maxChars = 2400;
 
   const rawPreview =

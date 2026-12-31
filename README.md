@@ -172,7 +172,7 @@ const page = await web.read("https://frame.work/laptop13", {
 });
 ```
 
-`page.markdown` and `page.links` come from the same snapshot. Pass `format: "raw"` to get rendered HTML in `page.rawHtml` instead of Markdown. `page.meta?.usage?.units?.browser_ms` reports browser time in milliseconds when available.
+Fieldwork converts the rendered HTML to Markdown. It uses the page’s main section when there is one clear `<main>` or `role="main"`, and otherwise removes site navigation from the body. `page.links` covers the whole snapshot. Pass `format: "raw"` for the full HTML in `page.rawHtml`. `page.meta?.usage?.units?.browser_ms` reports browser time in milliseconds when available.
 
 For an interaction, `web.act(code)` takes a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf) such as `async ({ send }) => { await send("Page.navigate", { url: "https://example.com/" }); return "loaded" }`. Use `send` for Chrome DevTools Protocol commands. The script returns a JSON value in `result` or a failure message in `error`. The browser closes after the call.
 
@@ -400,4 +400,4 @@ On a router, `raw` is keyed by provider name.
 
 Pass `apiKey` (and Browserbase's `projectId`) to override, and `fetch` to supply your own. Requests follow redirects only within the provider's origin; a redirect to any other host, scheme or port fails before the key is sent there.
 
-ESM only, Node 22 or later. The dependencies are Zod, Turndown for Kernel's Markdown, and domino for parsing HTML in `/image`.
+ESM only, Node 22 or later. The dependencies are Zod, Turndown for browser Markdown, and domino for parsing HTML.

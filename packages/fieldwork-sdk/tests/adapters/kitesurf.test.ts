@@ -53,7 +53,7 @@ describe("Kitesurf", () => {
     const body = {
       messages: [{ message: "notice" }],
       meta: { finalUrl, status: 200, title: "  Blue  " },
-      result: "# Blue",
+      result: "<nav>Shop</nav><main><h1>Blue</h1></main>",
       success: true,
     };
 
@@ -66,7 +66,7 @@ describe("Kitesurf", () => {
     const page = await web.read(URL_READ);
     const call = nth(calls, 0);
 
-    expect(call.url.href).toBe(`${ROOT}/markdown?browser=kitesurf`);
+    expect(call.url.href).toBe(`${ROOT}/content?browser=kitesurf`);
     expect(call.method).toBe("POST");
     expect(call.headers.authorization).toBe("Bearer browser-token");
     expect(call.body).toStrictEqual({ url: URL_READ });
@@ -100,15 +100,18 @@ describe("Kitesurf", () => {
   });
 
   it.each([
-    ["raw", "content", "rawHtml"],
-    ["markdown", "markdown", "markdown"],
+    ["raw", "rawHtml"],
+    ["markdown", "markdown"],
   ] as const)(
     "gets %s and links in a single snapshot after the selector appears",
-    async (format, field, key) => {
+    async (format, key) => {
+      const content =
+        '<nav><a href="/shop">Shop</a></nav><main><h1>Blue</h1></main>';
+
       const body = {
         result: {
-          [field]: "Blue",
-          links: ["https://shop.test/spec.pdf", "", null],
+          content,
+          links: ["https://shop.test/shop", "", null],
         },
         success: true,
       };
@@ -124,17 +127,111 @@ describe("Kitesurf", () => {
       expect(calls).toHaveLength(1);
       expect(nth(calls, 0).url.href).toBe(`${ROOT}/snapshot?browser=kitesurf`);
       expect(nth(calls, 0).body).toStrictEqual({
-        formats: [field, "links"],
+        formats: ["content", "links"],
         url: URL_READ,
         waitForSelector: { selector: ".finish" },
       });
       expect(page).toMatchObject({
-        [key]: "Blue",
-        links: ["https://shop.test/spec.pdf"],
+        [key]: format === "raw" ? content : "# Blue",
+        links: ["https://shop.test/shop"],
         raw: body,
       });
     }
   );
+
+  it("reads the declared main content, including its own headings and references", async () => {
+    const body = {
+      meta: { finalUrl: "https://other.test/news/story/" },
+      result: `<head><base href="../"></head><body>
+        <div>Promotions</div><section role="main">
+          <header><h1>Report</h1></header>
+          <p><a href="file.pdf">PDF</a> <a href="#note">Note</a></p>
+          <p><img src="/chart.png" alt="Chart"></p>
+          <script>private()</script><aside id="note">References</aside>
+        </section><div>More stories</div></body>`,
+      success: true,
+    };
+
+    const { web } = client({ body });
+    const page = await web.read(URL_READ);
+
+    expect(page.markdown).toBe(
+      "# Report\n\n[PDF](https://other.test/news/file.pdf) [Note](#note)\n\n![Chart](https://other.test/chart.png)\n\nReferences"
+    );
+    expect(page.raw).toStrictEqual(body);
+    expect(page).not.toHaveProperty("rawHtml");
+  });
+
+  it.each([
+    "<article><header>Title</header><p>Body</p></article>",
+    "<main>Title</main><main>Body</main>",
+    "<main></main><h2>Title</h2><p>Body</p>",
+    "<main><script>boot()</script></main><h2>Title</h2><p>Body</p>",
+    "<main hidden>Inactive</main><h2>Title</h2><p>Body</p>",
+  ])(
+    "keeps the body when there is no single nonempty main in %s",
+    async (html) => {
+      const { web } = client({
+        body: {
+          result: `<nav>Shop</nav>${html}<footer>Legal</footer>`,
+          success: true,
+        },
+      });
+
+      const { markdown } = await web.read(URL_READ);
+
+      expect(markdown).toContain("Title");
+      expect(markdown).toContain("Body");
+      expect(markdown).not.toMatch(/Shop|Legal/u);
+    }
+  );
+
+  it("keeps link labels without sending script URLs or inline image data", async () => {
+    const { web } = client({
+      body: {
+        result:
+          '<main><a href="javascript:void(0)">Expand</a><img src="data:image/png;base64,aaaa"><a href="mailto:help@example.org">Help</a></main>',
+        success: true,
+      },
+    });
+
+    const { markdown } = await web.read(URL_READ);
+
+    expect(markdown).toBe("Expand[Help](mailto:help@example.org)");
+  });
+
+  it("keeps table values in their rows, including empty cells and links", async () => {
+    const { web } = client({
+      body: {
+        result: `<table><thead><tr><th>Name</th><th>Size</th></tr></thead>
+          <tbody><tr><td>A | B</td><td>5</td></tr>
+          <tr><td></td><td><a href="/sizes">Guide</a></td></tr></tbody></table>`,
+        success: true,
+      },
+    });
+
+    const { markdown } = await web.read(URL_READ);
+
+    expect(markdown).toBe(
+      "| Name | Size |\n| --- | --- |\n| A \\| B | 5 |\n|  | [Guide](https://shop.test/sizes) |"
+    );
+  });
+
+  it("reports the billed browser time when the HTML is too deep to convert", async () => {
+    const { web } = client({
+      body: {
+        result: `${"<div>".repeat(6000)}x${"</div>".repeat(6000)}`,
+        success: true,
+      },
+      headers: { "x-browser-ms-used": "175" },
+    });
+
+    await expect(web.read(URL_READ)).rejects.toMatchObject({
+      code: "ProviderError",
+      message: expect.stringContaining('format: "raw"'),
+      meta: { usage: { units: { browser_ms: 175 } } },
+    });
+  });
 
   it("refuses invalid input before making a call", async () => {
     const { calls, web } = client();

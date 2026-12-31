@@ -45,7 +45,7 @@ export interface KitesurfConfig {
 
 /** Options for a page loaded with JavaScript in a fresh Kitesurf browser. */
 export interface KitesurfReadOptions extends CallOptions {
-  /** Cloudflare's Markdown by default, or rendered HTML in `Page.rawHtml`. */
+  /** The main content as Markdown by default, or the full rendered HTML in `Page.rawHtml`. */
   format?: "markdown" | "raw";
   /** Ask for the links in the same snapshot as the page. */
   links?: boolean;
@@ -90,13 +90,12 @@ const ScriptFailure = z.looseObject({
 const Snapshot = looseObject({
   content: optionalAnyString,
   links: arrayOf(nonEmptyString),
-  markdown: optionalAnyString,
 });
 
 /** The API reports the request ID and browser time only in HTTP headers. */
 const run = async (
   raw: RawClient,
-  path: "/content" | "/markdown" | "/snapshot" | "/script",
+  path: "/content" | "/snapshot" | "/script",
   body: JsonObject,
   call: CallOptions
 ) => {
@@ -195,13 +194,11 @@ const readPage = async (
 
   // /snapshot requires two distinct formats. A single format has its own
   // endpoint and returns a string instead of an object.
-  const field = format === "raw" ? "content" : "markdown";
-
   const response = await run(
     raw,
-    links ? "/snapshot" : `/${field}`,
+    links ? "/snapshot" : "/content",
     compact({
-      formats: links ? [field, "links"] : undefined,
+      formats: links ? ["content", "links"] : undefined,
       url,
       waitForSelector:
         waitForSelector === undefined
@@ -212,7 +209,7 @@ const readPage = async (
   );
 
   const snapshot = links ? z.parse(Snapshot, response.result) : undefined;
-  const value = snapshot === undefined ? response.result : snapshot[field];
+  const value = snapshot === undefined ? response.result : snapshot.content;
   const { finalUrl, status } = response.details;
   const title = response.details.title?.trim();
 
@@ -231,7 +228,7 @@ const readPage = async (
   if (!isText(value)) {
     throw new FieldworkError(
       "ProviderError",
-      `kitesurf returned no ${field} for ${url}`,
+      `kitesurf returned no HTML for ${url}`,
       {
         cause: response.raw,
         provider,
@@ -239,9 +236,20 @@ const readPage = async (
     );
   }
 
-  return format === "raw"
-    ? { ...page, rawHtml: value }
-    : { ...page, markdown: value };
+  if (format === "raw") {
+    return { ...page, rawHtml: value };
+  }
+
+  const { renderedMarkdown } = await import("../markdown.js");
+
+  const markdown = renderedMarkdown(value, {
+    mainContent: true,
+    meta: page.meta,
+    provider,
+    url: page.url,
+  });
+
+  return { ...page, markdown };
 };
 
 const runScript = async (

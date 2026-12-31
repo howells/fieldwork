@@ -1,19 +1,26 @@
 // domino ships a declaration for the module name "domino", not the
 // "@mixmark-io/domino" it is published as; this names the one function used,
-// and the parts of its document the collector reads (see `CollectDocument`).
+// and the parts of its document used by image collection and Markdown.
 
 declare module "@mixmark-io/domino" {
-  /** A parsed element: the parts the collector reads. */
+  /** A parsed element. */
   interface DominoElement {
     readonly nodeName: string;
     readonly parentNode: DominoElement | null;
     readonly textContent: string | null;
+    readonly children: ArrayLike<DominoElement>;
+    readonly previousElementSibling: DominoElement | null;
+    closest: (selectors: string) => DominoElement | null;
+    querySelector: (selectors: string) => DominoElement | undefined;
     innerHTML: string;
     getAttribute: (name: string) => string | null;
+    remove: () => void;
+    removeAttribute: (name: string) => void;
+    setAttribute: (name: string, value: string) => void;
     querySelectorAll: (selectors: string) => ArrayLike<DominoElement>;
   }
 
-  /** A parsed document: the parts the collector reads. */
+  /** A parsed document. */
   interface DominoDocument {
     readonly body: DominoElement | null;
     readonly implementation: {

@@ -13,14 +13,15 @@ import {
   providersWith,
   requestsFor,
   sample,
+  toolNamed,
   webFor,
 } from "./support.js";
 
 /**
  * The provider lists in tool-specs are claims about each adapter's options.
  * These tests hold every claim to the adapter: a declared (field, provider)
- * pair must change the request the provider receives, and a pair that is not
- * declared must be refused before any request is sent.
+ * pair must change the provider request or the requested output format.
+ * Undeclared pairs must be refused before any request is sent.
  */
 
 // A tool with its own operation, such as find_images, takes options of that
@@ -35,6 +36,12 @@ const declared = SPECS.filter((spec) => spec.operation === undefined).flatMap(
       }))
     )
 );
+
+// Kitesurf always returns rendered HTML. Its read format determines the tool's output.
+const localFormat = ({ spec, field, provider }: (typeof declared)[number]) =>
+  spec.name === "read_page" &&
+  field.name === "format" &&
+  provider === "kitesurf";
 
 const undeclared = SPECS.flatMap((spec) =>
   providersServing(spec).flatMap((provider) => {
@@ -107,7 +114,31 @@ describe("the provider lists in the tool specs", () => {
     }
   );
 
-  it.each(declared)(
+  it.each(declared.filter(localFormat))(
+    "present the same $provider page as Markdown or raw HTML",
+    async ({ spec, provider }) => {
+      const html = "<main><h1>Title</h1></main>";
+      const body = { result: html, success: true };
+      const { calls, fetch } = fakeFetch({ body }, { body });
+      const tool = toolNamed(toolsFor(webFor(provider, fetch)), spec.name);
+      const { url } = baseInput(spec, provider);
+
+      await expect(tool.execute({ url, format: "raw" })).resolves.toStrictEqual(
+        {
+          rawHtml: html,
+          url,
+        }
+      );
+      await expect(tool.execute({ url })).resolves.toStrictEqual({
+        markdown: "# Title",
+        url,
+      });
+      expect(calls).toHaveLength(2);
+      expect(calls[0]).toStrictEqual(calls[1]);
+    }
+  );
+
+  it.each(declared.filter((pair) => !localFormat(pair)))(
     "send $field.name to $provider for $spec.name",
     async ({ field, provider, spec }) => {
       const base = {

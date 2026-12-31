@@ -59,7 +59,7 @@ Climb only as far as the job needs.
 
 ## Providers
 
-For pages that load content with JavaScript, call `read_page` with `provider: "kitesurf"`. Use `waitForSelector` for a CSS selector, `links: true` for links from the same snapshot and `format: "raw"` for rendered HTML in `rawHtml`. Browser time is in `meta.usage.units.browser_ms`. The SDK and stdio adapter use `KITESURF_API_KEY` in `accountId:token` form with Cloudflare Browser Run Write access.
+For pages that load content with JavaScript, `read_page` with `provider: "kitesurf"` returns the main content as Markdown. Use `waitForSelector` to wait for an element, `links: true` for links from the whole page and `format: "raw"` for the full rendered HTML in `rawHtml`. Browser time is in `meta.usage.units.browser_ms`. The SDK and stdio adapter use `KITESURF_API_KEY` in `accountId:token` form with Cloudflare Browser Run Write access.
 
 | Job | Gateway default | Choose instead |
 | --- | --- | --- |

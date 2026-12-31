@@ -4,7 +4,6 @@
 // deletes it whether or not the script succeeded, under a deadline of its
 // own. kernel/response.ts holds the response schemas.
 
-import TurndownService from "turndown";
 import * as z from "zod/mini";
 
 import { defineAdapter } from "../adapter.js";
@@ -19,6 +18,7 @@ import {
 import { FieldworkError, invalidRequest } from "../errors.js";
 import { createRawClient, requireKey, segment } from "../http.js";
 import type { RawClient } from "../http.js";
+import { renderedMarkdown } from "../markdown.js";
 import type {
   ActResult,
   BrowserSession,
@@ -190,12 +190,6 @@ if (body.length > ${limit}) return { ...result, tooLarge: body.length };
 return { ...result, data: body.toString("base64") };
 `;
 
-/** The elements that hold a page's content, inside which site chrome is kept. */
-const CONTENT = new Set(["main", "article"]);
-
-/** Site chrome: removed from the Markdown unless it is inside a main or article element. */
-const CHROME = new Set(["nav", "header", "footer", "aside"]);
-
 /**
  * The Playwright script `read` runs in the browser. It waits for the DOM and
  * then up to 3 seconds for the network to go quiet: pages that poll or
@@ -213,49 +207,6 @@ const rendered = await page.evaluate(() => ({
 }));
 return { ...rendered, status: response?.status() ?? null };
 `;
-
-/** The parts of a parsed HTML node that `inContent` reads. */
-interface HtmlNode {
-  nodeName: string;
-  parentNode: HtmlNode | null;
-}
-
-/** Whether the node has a main or article element among its ancestors. */
-const inContent = (node: HtmlNode): boolean =>
-  node.parentNode !== null &&
-  (CONTENT.has(node.parentNode.nodeName.toLowerCase()) ||
-    inContent(node.parentNode));
-
-/**
- * The rendered page as Markdown, without the site's navigation, header,
- * footer and sidebars, which on a retailer's page can be most of the text.
- * Those elements are kept inside a main or article element, where they are
- * the content's own; a page with neither loses all of them.
- */
-const markdownOf = (html: string): string => {
-  const service = new TurndownService({
-    bulletListMarker: "-",
-    codeBlockStyle: "fenced",
-    headingStyle: "atx",
-  });
-
-  // Turndown parses the document as a fragment, which drops <head> but keeps
-  // its <title>. The title is returned as `title`, so it is removed here.
-  service.remove([
-    "title",
-    "script",
-    "style",
-    "noscript",
-    "template",
-    "iframe",
-  ]);
-  service.remove(
-    (node: HtmlNode) =>
-      CHROME.has(node.nodeName.toLowerCase()) && !inContent(node)
-  );
-
-  return service.turndown(html).trim();
-};
 
 /**
  * Runs the read script in the session and returns the rendered page with its
@@ -321,23 +272,11 @@ const readPage = async (
   );
 
   const { html, page, response } = value;
-  const billedMeta = sessionMeta(id, billed);
-  let markdown: string | undefined;
 
-  try {
-    markdown = format === "markdown" ? markdownOf(html) : undefined;
-  } catch (error) {
-    // Turndown recurses through the tree, so a deeply nested page overflows the stack.
-    if (!(error instanceof RangeError)) {
-      throw error;
-    }
-
-    throw new FieldworkError(
-      "ProviderError",
-      `kernel rendered ${url} but its HTML is nested too deeply to convert to Markdown; read it with format: "raw"`,
-      { cause: error, meta: billedMeta, provider }
-    );
-  }
+  const markdown =
+    format === "markdown"
+      ? renderedMarkdown(html, { meta: sessionMeta(id, billed), provider, url })
+      : undefined;
 
   return presentPage(
     provider,

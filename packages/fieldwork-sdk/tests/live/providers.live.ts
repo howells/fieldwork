@@ -28,6 +28,7 @@ import { serpapi } from "../../src/adapters/serpapi.js";
 import { tavily } from "../../src/adapters/tavily.js";
 import { fieldwork } from "../../src/index.js";
 import { isJsonObject } from "../../src/json.js";
+import { DEFAULT_MAX_CHARACTERS } from "../../src/tools.js";
 
 const PAGE = "https://example.com/";
 const MISSING = "https://example.com/fieldwork-live-missing-page";
@@ -532,7 +533,11 @@ describe.skipIf(!has("KITESURF_API_KEY"))("kitesurf, live", () => {
 
     expect(page.statusCode).toBe(200);
     expect(page.title).toMatch(/Portmore Aqua/iu);
-    expect(page.markdown).toMatch(/Portmore Aqua/iu);
+
+    const first = page.markdown?.slice(0, DEFAULT_MAX_CHARACTERS);
+
+    expect(first).toMatch(/Portmore Aqua/iu);
+    expect(first).toContain("TLPRSRNAQU3X8");
 
     const html = await web().read(PRODUCT, {
       format: "raw",
