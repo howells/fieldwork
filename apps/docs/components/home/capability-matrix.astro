@@ -35,8 +35,8 @@ const sortButton =
     class="mx-auto mt-10 max-w-[1760px] px-5 pb-16 md:mt-14 md:px-8 md:pb-[120px] xl:px-12"
     data-matrix
   >
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
-      <label class="relative block shrink-0 lg:w-[260px]">
+    <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+      <label class="relative block shrink-0 md:w-[260px]">
         <span class="sr-only">Filter methods</span>
         <svg
           aria-hidden="true"
@@ -70,7 +70,7 @@ const sortButton =
         />
       </label>
 
-      <div class="flex min-w-0 items-center gap-3">
+      <div class="flex min-w-0 items-center gap-3 md:order-last md:w-full">
         <span
           class="type-small text-graphite shrink-0"
           id="matrix-compare-label"
@@ -95,7 +95,7 @@ const sortButton =
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-4 lg:ml-auto lg:justify-end">
+      <div class="flex items-center justify-between gap-4 md:ml-auto md:justify-end">
         <p
           aria-live="polite"
           class="type-small text-graphite m-0 whitespace-nowrap tabular-nums"
@@ -145,7 +145,7 @@ const sortButton =
                 scope="col"
               >
                 <button
-                  class:list={[sortButton, "matrix-sort justify-center"]}
+                  class:list={[sortButton, "matrix-sort w-full justify-center"]}
                   data-sort={label}
                   type="button"
                 >
@@ -284,7 +284,7 @@ const sortButton =
   }
 
   .matrix td[data-col]:not([data-col="method"], [data-col="count"]) {
-    min-width: 64px;
+    min-width: 44px;
   }
 
   /* The method column stays put while the providers scroll past it. */
@@ -312,6 +312,13 @@ const sortButton =
   .matrix [data-col="count"] {
     min-width: 76px;
     padding-right: 0;
+  }
+
+  /* On a smaller laptop the providers themselves need the room. */
+  @media (width < 84.5rem) {
+    .matrix [data-col="count"] {
+      display: none;
+    }
   }
 
   /* When every column fits, nothing scrolls sideways, so the header can
@@ -356,11 +363,17 @@ const sortButton =
     color: var(--color-map-blue);
   }
 
+  .matrix-sort {
+    position: relative;
+  }
+
+  /* Under the label, so the columns that aren't sorted keep no room for it. */
   .matrix-arrow {
-    display: inline-block;
+    position: absolute;
+    bottom: 2px;
+    left: calc(50% - 4px);
     width: 8px;
     height: 8px;
-    margin-left: 2px;
     border-right: 1.4px solid currentColor;
     border-bottom: 1.4px solid currentColor;
     opacity: 0;
