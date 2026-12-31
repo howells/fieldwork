@@ -38,10 +38,9 @@ import Panel from "./panel.astro";
         <li class="border-rule border-b pt-5 pb-[22px]">
           <h3 class="type-body text-ink m-0 font-medium">One error type</h3>
           <p class="type-small text-graphite m-0 mt-1.5">
-            Every failure is a{" "}
-            <code class="text-ink font-mono">FieldworkError</code> with an error
-            code, a <code class="text-ink font-mono">retryable</code> flag, and
-            the job’s id.
+            Every <code class="text-ink font-mono">FieldworkError</code> has a
+            code and a <code class="text-ink font-mono">retryable</code> flag.
+            If a job has started, the error also includes its id.
           </p>
         </li>
       </ul>

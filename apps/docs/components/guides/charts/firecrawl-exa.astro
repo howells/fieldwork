@@ -7,8 +7,8 @@ import Plot from "./timing-plot.astro";
   <Fragment slot="title">Firecrawl <br />vs Exa</Fragment>
   <div class="home-wrap guide-grid">
     <p class="prose-note type-prose">
-      Exa was faster. Firecrawl passed one more search, Exa two more reads. Dots
-      show seconds in test order.
+      Exa was faster and passed two more page reads, but Firecrawl passed one
+      more search. Dots show seconds in test order.
     </p>
     <ul class="legend prose-note type-prose">
       <li class="key">
@@ -42,7 +42,7 @@ import Plot from "./timing-plot.astro";
   </div>
   <div class="halves">
     <div class="half">
-      <h2 class="inset type-metric">Exa’s median search was faster.</h2>
+      <h2 class="inset type-metric">Exa’s median search was faster</h2>
       <Plot
         id="firecrawl-search"
         row="firecrawl"
@@ -66,7 +66,7 @@ import Plot from "./timing-plot.astro";
       </Plot>
     </div>
     <div class="half">
-      <h2 class="inset type-metric">Exa’s median page read was faster.</h2>
+      <h2 class="inset type-metric">Exa’s median page read was faster</h2>
       <Plot
         id="firecrawl-reads"
         row="firecrawl"

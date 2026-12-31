@@ -122,8 +122,8 @@ for (const block of doc.blocks ?? []) {
       </h1>
       <p class="type-lead text-graphite">
         On 10 December 2026, Firecrawl, Reducto and LlamaParse passed all 41
-        checks on what the PDFs say. They differed on where a word sits on the
-        page, which you need to highlight a source.
+        checks on what the PDFs say. The parsers disagreed on where a word sits
+        on the page, which you need to highlight a source.
       </p>
     </div>
   </header>
@@ -348,9 +348,9 @@ for (const block of doc.blocks ?? []) {
         </ol>
         <p class="type-body text-graphite">
           To try LlamaParse, change{" "}
-          <code class="type-note text-ink font-mono">reducto</code> to
+          <code class="type-note text-ink font-mono">reducto</code> to{" "}
           <code class="type-note text-ink font-mono">llamaparse</code>{" "}
-          throughout and set
+          throughout and set{" "}
           <code class="type-note text-ink font-mono">LLAMA_CLOUD_API_KEY</code>.
         </p>
       </div>
@@ -360,9 +360,9 @@ for (const block of doc.blocks ?? []) {
             <p class="type-note font-medium">What it prints</p>
             <p class="type-note">
               The page number and a box for each match.{" "}
-              <code class="font-mono">left</code>,
+              <code class="font-mono">left</code>,{" "}
               <code class="font-mono">top</code>,{" "}
-              <code class="font-mono">width</code> and
+              <code class="font-mono">width</code> and{" "}
               <code class="font-mono">height</code> are fractions of the page,
               measured from its top left corner.
             </p>

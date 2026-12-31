@@ -1,6 +1,6 @@
 {
   "capability": "decide",
-  "codeSnippet": "const { answers, citations } = await web.decide(\n  context,\n  { supportsUsb4, repairability, portFlexibility }\n);",
+  "codeSnippet": "import type { DecisionQuestion } from \"@howells/fieldwork-sdk\";\nconst context =\n  \"Framework Laptop 13 (AMD Ryzen AI 300 Series): 13.5-inch 3:2 display, four user-swappable Expansion Card bays (USB-C, USB-A, HDMI, DisplayPort, Ethernet, SD), user-replaceable battery and DDR5 SO-DIMM memory, and QR-coded fasteners.\";\n\nconst questions = {\n  supportsUsb4: {\n    type: \"yesno\",\n    question: \"Does the Framework Laptop 13 AMD Ryzen AI 300 support USB4?\",\n  },\n  repairability: {\n    type: \"choice\",\n    question: \"How repairable is this laptop?\",\n    choices: [\n      \"Modular and user-repairable\",\n      \"Partially upgradeable\",\n      \"Sealed and non-repairable\",\n    ],\n  },\n  portFlexibility: {\n    type: \"score\",\n    question: \"Rate port configurability from 1 to 5.\",\n    scale: {\n      1: \"Fixed minimal ports\",\n      3: \"Standard fixed port mix\",\n      5: \"User-swappable modular ports\",\n    },\n  },\n} satisfies Record<string, DecisionQuestion>;\n\nconst { answers, citations } = await web.decide(context, questions);",
   "defaultSpeed": 1,
   "label": "decide",
   "providers": [

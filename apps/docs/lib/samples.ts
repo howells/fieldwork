@@ -46,7 +46,7 @@ const { results } = await web.search("Framework Laptop 13 specs");
 const site = await web.map("https://frame.work");
 const reply = await web.answer("Does the Framework Laptop 13 support USB4?");
 
-site.links;        // every URL on the site
+site.links;        // URLs found on the site
 reply.citations;   // the sources the answer cites
 reply.raw;         // Tavily's own response`,
     label: "Tavily",
@@ -114,18 +114,25 @@ const session = await web.browser.open();
 
 page.markdown;     // the page as Markdown
 session.cdpUrl;    // connect Playwright here
-session.raw;       // Browserbase's own response`,
+session.raw;       // Browserbase's own response
+
+await web.browser.close(session.id);`,
     label: "Browserbase",
   },
   {
     code: `${imports("kernel")}
 const page = await web.read("https://frame.work/laptop13");
-const run = await web.act("return await page.title();");
+const run = await web.act(\`
+  await page.goto("https://frame.work/laptop13");
+  return await page.title();
+\`);
 const session = await web.browser.open();
 
 page.markdown;     // the page after its JavaScript runs
 run.result;        // what the script returned
-session.raw;       // Kernel's own response`,
+session.raw;       // Kernel's own response
+
+await web.browser.close(session.id);`,
     label: "Kernel",
   },
   {
@@ -193,7 +200,11 @@ export const RESUME_SAMPLE = `
 try {
   return await web.research(question, { timeout: 60_000 });
 } catch (error) {
-  if (error instanceof FieldworkError && error.jobId) {
+  if (
+    error instanceof FieldworkError &&
+    error.code === "Timeout" &&
+    error.jobId
+  ) {
     return await web.research(question, { resume: error.jobId });
   }
   throw error;

@@ -139,7 +139,7 @@ export const ANSWER_SPECS: Spec[] = [
   {
     capability: "discover",
     description:
-      "Find entities of one kind, such as companies, products or people, that meet every condition you list, and return each with its URL and description. Runs a job that can take minutes and costs more than a search. status is partial when the run stopped early (stopReason says why) but found entities. Use to build a list of things that match criteria. Do not use to answer a question (use answer_question or research_question) or to look up one named entity (use search_web).",
+      "Find companies, products or people that may meet your conditions, and return each with its URL and description. Keep results with matched: true when every condition must be met. Runs a job that can take minutes and costs more than a search. status is partial when the run stopped early (stopReason says why) but found entities. Use to build a list of things that match criteria. Do not use to answer a question (use answer_question or research_question) or to look up one named entity (use search_web).",
     destructive: false,
     fields: [
       {
@@ -159,9 +159,13 @@ export const ANSWER_SPECS: Spec[] = [
       {
         name: "conditions",
         required: true,
-        schema: list(condition, "Every entity found must meet all of these.", {
-          minItems: 1,
-        }),
+        schema: list(
+          condition,
+          "The conditions Parallel checks for each candidate. Check matched in the result.",
+          {
+            minItems: 1,
+          }
+        ),
       },
       limit("How many matching entities to find.", 1000, ["parallel"]),
       schemaField(
@@ -180,7 +184,7 @@ export const ANSWER_SPECS: Spec[] = [
   {
     capability: "decide",
     description:
-      "Answer closed questions about a context: yes or no, one choice from a list, or a score on a rubric. Each answer carries probabilities, not only a verdict. Use to classify or judge a piece of text or data. Do not use for open questions (use answer_question).",
+      "Answer closed questions about a context: yes or no, one choice from a list, or a score on a rubric. Each answer includes probabilities as well as a verdict. Use to classify or judge a piece of text or data. Do not use for open questions (use answer_question).",
     destructive: false,
     fields: [
       {

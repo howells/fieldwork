@@ -113,7 +113,7 @@ const recencyNote = (providers: readonly ProviderName[]) => {
       ? names.join("")
       : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
 
-  return ` ${list} refuse it together with publishedAfter or publishedBefore.`;
+  return ` ${list} ${names.length === 1 ? "refuses" : "refuse"} it together with publishedAfter or publishedBefore.`;
 };
 
 /**

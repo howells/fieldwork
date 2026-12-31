@@ -35,10 +35,10 @@ try {
 | `NotAFile` | A download reached a web page (HTML), not a file. | Use `read` for pages. |
 | `ProviderError` | Any other provider failure. | Repeat when `retryable` is true (5xx and network failures). |
 
-An error with a `jobId` is never `retryable`, because repeating the call would start and charge for a second job. Pass the id as `resume` instead; see [Long jobs](/docs/long-jobs). Nor is a failure, other than a rate limit, of the request that starts a job, session or monitor: the provider may already have started it, so check before repeating.
+An error with a `jobId` is never `retryable`, because repeating the call would start and charge for a second job. After `Timeout` or `Aborted`, pass the id as `resume` instead; see [Long jobs](/docs/long-jobs). A request that starts a job, session or monitor is `retryable` only after a rate limit. After any other failure the provider may already have started it, so check before repeating.
 
 <Accordion>
-<AccordionItem title="What it carries">
+<AccordionItem title="What an error includes">
 
 - `code`, one of the codes above;
 - `provider` and the HTTP `status`;
@@ -53,7 +53,7 @@ An error with a `jobId` is never `retryable`, because repeating the call would s
 </AccordionItem>
 <AccordionItem title="Retries">
 
-Fieldwork repeats a request that fails in a way that can succeed on repeat, twice by default, before throwing: a rate limit, a 5xx or a dropped connection. It waits as long as the provider's `retry-after` asks, up to 30 seconds, or backs off from half a second with jitter. A provider that asks for a longer wait gets the `RateLimited` error at once, with `retryAfter` set.
+Fieldwork repeats a request that fails in a way that can succeed on repeat, twice by default, before throwing: a rate limit, a 5xx or a dropped connection. The wait follows the provider's `Retry-After` header, up to 30 seconds. Without one, it starts at half a second and grows, with jitter. If the provider asks for a longer wait, the call throws `RateLimited` at once with `retryAfter` set.
 
 A request that starts a job, session or monitor, or runs a browser script, is repeated only after a rate limit. After a 5xx the provider may already have started it, and a second attempt could charge twice.
 

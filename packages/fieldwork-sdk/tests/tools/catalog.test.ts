@@ -33,8 +33,8 @@ describe("multi-provider tool catalog", () => {
       providers: ["exa", "brave"],
     });
     expect(search?.description).toContain("Choose provider by query style:");
-    expect(search?.description).toContain("exa for neural/semantic");
-    expect(search?.description).toContain("brave for lexical/keyword");
+    expect(search?.description).toContain("exa for queries by meaning");
+    expect(search?.description).toContain("brave for keyword queries");
     expect(read?.inputSchema).not.toHaveProperty("oneOf");
   });
 

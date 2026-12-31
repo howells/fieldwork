@@ -3,7 +3,7 @@ title: Introduction
 description: One TypeScript API for web search, reading, extraction, research, browsers and document parsing across fourteen providers.
 ---
 
-Pick a provider by passing its adapter. The instance you get back has only the methods that provider offers: search, image search, reading, crawling, monitors, remote browsers and document parsing, all with one shared result shape.
+Pick a provider by passing its adapter. The instance you get back has only the methods that provider offers: search, image search, reading, crawling, monitors, remote browsers and document parsing. Each method returns the same basic shape across providers.
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";
@@ -25,7 +25,7 @@ const product = await web.product(page.url);
 <Accordion>
 <AccordionItem title="No automatic fallbacks">
 
-Nothing falls back to another provider and nothing is emulated. A provider without an answer endpoint has no `answer`, even though search plus a model could imitate one.
+Nothing falls back to another provider and nothing is emulated. A provider without an answer endpoint has no `answer`.
 
 </AccordionItem>
 <AccordionItem title="The types refuse what the provider can't serve">
@@ -40,7 +40,7 @@ Results are normalized into shared shapes, and the provider's own response stays
 </AccordionItem>
 <AccordionItem title="Every failure is one error type">
 
-A `FieldworkError` carries an error code, a `retryable` flag, and the id of any job that had already started.
+A `FieldworkError` has an error code, a `retryable` flag and the id of any job that had already started.
 
 </AccordionItem>
 <AccordionItem title="Resume long jobs after a timeout">

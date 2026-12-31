@@ -194,8 +194,9 @@ const capabilities = [
             <div>
               <dt class="font-mono">hit.title, hit.url</dt>
               <dd>
-                Every provider’s results have these fields, so the loop doesn’t
-                change.
+                Every result has a URL. The title can be absent, so use{" "}
+                <code class="font-mono">hit.title ?? hit.url</code> when you
+                need a label.
               </dd>
             </div>
           </dl>
@@ -217,8 +218,12 @@ const capabilities = [
           <div>
             <dt>Plain JavaScript</dt>
             <dd>
-              In JavaScript, check the options you use against the{" "}
-              <a href="/reference">API reference</a>.
+              In JavaScript, check the options you use against{" "}
+              <a href="https://github.com/howells/fieldwork/blob/main/packages/fieldwork-sdk/src/adapters/exa/options.ts">
+                {" "}
+                Exa’s option types{" "}
+              </a>{" "}
+              .
             </dd>
           </div>
         </dl>

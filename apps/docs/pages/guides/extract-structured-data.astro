@@ -115,8 +115,8 @@ for (const item of data.variants) {
       </div>
       <p class="type-note text-graphite">
         Firecrawl returned two lists for{" "}
-        <a href="https://frame.work/laptop13">frame.work/laptop13</a>
-        on 5 December 2026. We paired names and US prices by order. Its answer
+        <a href="https://frame.work/laptop13">frame.work/laptop13</a> on 5
+        December 2026. We paired names and US prices by order. Its answer
         confirms $849 for the DIY edition. The drawings are ours. Prices may
         have changed.
       </p>
@@ -128,7 +128,7 @@ for (const item of data.variants) {
       <h2 class="type-section">We asked for one price, and the page had two</h2>
       <p class="type-prose text-graphite">
         Our schema had one startingPrice field and didn’t say which laptop to
-        price.
+        price.{" "}
         <span class="max-md:hidden">
           Firecrawl returned the DIY edition’s price. Exa returned null, and
           Parallel returned an empty string.
@@ -180,7 +180,7 @@ for (const item of data.variants) {
           </li>
         </ol>
         <p class="type-body text-graphite">
-          If a page already publishes its product data as structured markup, try
+          If a page already publishes its product data as structured markup, try{" "}
           <code class="type-note text-ink font-mono">web.product(url)</code>.
           Firecrawl reads that markup without a model. The same method on Zyte
           extracts the selected product and its specifications from the page

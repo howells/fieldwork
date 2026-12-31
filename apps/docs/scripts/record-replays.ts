@@ -57,6 +57,11 @@ import {
   shapeResearch,
   shapeSearch,
 } from "./record-replays-shapers.ts";
+import {
+  DECIDE_CODE,
+  EXTRACT_CODE,
+  PARSE_CODE,
+} from "./record-replays-snippets.ts";
 
 const SEARCH_QUERY = "Framework Laptop 13 AMD Ryzen AI 300 USB4 ports";
 const READ_URL = "https://frame.work/laptop13";
@@ -228,7 +233,7 @@ const recordRead = async () =>
 const recordExtract = async () =>
   await runCapability<Extraction<unknown>>({
     capability: "extract",
-    codeSnippet: `const { data, fields } = await web.extract("${READ_URL}", {\n  schema: laptopSpecsSchema,\n});`,
+    codeSnippet: EXTRACT_CODE,
     defaultSpeed: 1,
     label: "extract",
     requestSummary: `${READ_URL} → 5 spec fields`,
@@ -463,7 +468,7 @@ const recordMap = async () =>
     defaultSpeed: 1,
     label: "map",
     requestSummary: "https://frame.work (limit: 25)",
-    summary: "Every URL on a site",
+    summary: "URLs found on a site",
     tasks: [
       {
         call: async (f) =>
@@ -494,7 +499,7 @@ const recordParse = async () => {
 
   return await runCapability<ParsedDocument>({
     capability: "parse",
-    codeSnippet: "const doc = await web.parse(file);",
+    codeSnippet: PARSE_CODE,
     defaultSpeed: 1,
     label: "parse",
     requestSummary: "test-document.pdf (Markdown + layout boxes)",
@@ -535,7 +540,7 @@ const recordParse = async () => {
 const recordDecide = async () =>
   await runCapability<Decisions>({
     capability: "decide",
-    codeSnippet: `const { answers, citations } = await web.decide(\n  context,\n  { supportsUsb4, repairability, portFlexibility }\n);`,
+    codeSnippet: DECIDE_CODE,
     defaultSpeed: 1,
     label: "decide",
     requestSummary: "3 closed questions (yes/no, choice, 1–5 rubric)",

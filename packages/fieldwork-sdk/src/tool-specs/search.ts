@@ -34,7 +34,7 @@ export const SEARCH_SPECS: Spec[] = [
   {
     capability: "search",
     description:
-      "Search the web and return a ranked list of pages with their titles, URLs and matching snippets. Use when you need pages about a topic, product or fact and do not have a URL yet. Do not use to read a page you already have a URL for (use read_page), for pictures of a subject (use search_images), for where an image appears (use search_by_image), or for a question that needs several sources combined into an answer (use research_question).",
+      "Search the web and return a ranked list of URLs, with titles and matching snippets when available. Use when you need pages about a topic, product or fact and do not have a URL yet. Do not use to read a page you already have a URL for (use read_page), for pictures of a subject (use search_images), for where an image appears (use search_by_image), or for a question that needs several sources combined into an answer (use research_question).",
     destructive: false,
     fields: [
       {
@@ -128,7 +128,7 @@ export const SEARCH_SPECS: Spec[] = [
   {
     capability: "images",
     description:
-      "Search for images and return each image's URL, thumbnail, the page it appears on, its title and its size. Use when you need pictures of a subject. Do not use to find pages (use search_web) or to learn what is in an image.",
+      "Search for images and return their URLs. Results can also include a thumbnail, source page, title and dimensions. Use when you need pictures of a subject. Do not use to find pages (use search_web) or to learn what is in an image.",
     destructive: false,
     fields: [
       {

@@ -37,7 +37,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "exact-source",
     providers: ["Parallel"],
     title: "Find an exact source",
-    why: "Parallel's fast mode puts the official page in the first few results.",
+    why: "Parallel put the official site in the top three on all five of our official-site searches.",
   },
   {
     capabilities: ["search"],
@@ -51,7 +51,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "broad-question",
     providers: ["Exa", "Parallel", "Perplexity"],
     title: "Find sources for a broad question",
-    why: "Exa and Parallel rank by meaning; Perplexity blends lexical and semantic search with token-budgeted snippets.",
+    why: "Exa and Parallel rank by meaning. Perplexity combines keyword and semantic search, and you can cap the length of its snippets in tokens.",
   },
   {
     capabilities: ["search"],
@@ -61,7 +61,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "exact-keywords",
     providers: ["Brave", "SerpApi", "DataForSEO"],
     title: "Search by exact keywords",
-    why: "Brave handles keywords and search operators, with passages capped by tokens (content: true). SerpApi and DataForSEO return Google's own ranking; DataForSEO also returns AI Overviews at low per-query cost.",
+    why: "Brave accepts keywords and search operators. Set content: true to get passages from each page, capped in tokens. SerpApi and DataForSEO return Google's own ranking, and DataForSEO also returns AI Overviews at a low cost per query.",
   },
   {
     capabilities: ["read", "readMany"],
@@ -71,7 +71,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "known-page",
     providers: ["Exa"],
     title: "Read a known page",
-    why: "Exa returns clean, complete page text. Use readMany for a set of URLs.",
+    why: "Exa passed all 19 page reads in our test. Use readMany for a set of URLs.",
   },
   {
     capabilities: ["read"],
@@ -97,7 +97,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "structured-fields",
     providers: ["Firecrawl", "Parallel"],
     title: "Extract structured fields",
-    why: "Firecrawl is fastest. Parallel's Task links every field to its source.",
+    why: "Firecrawl extracted the DIY laptop's price in our test. Parallel can return sources for individual fields.",
   },
   {
     capabilities: ["product"],
@@ -120,7 +120,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "precise-answer",
     providers: ["Exa", "Parallel"],
     title: "Answer a precise question",
-    why: "Exa answers fastest. Parallel lets you limit which sites it cites.",
+    why: "Exa answered our USB4 question in 1.25 seconds, the fastest of the three successful calls. Parallel lets you limit which sites are cited.",
   },
   {
     capabilities: ["research"],
@@ -192,7 +192,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "page-images",
     providers: ["Kernel"],
     title: "Find a page's best images",
-    why: "Kernel reads the page, and renders it in a browser when the HTML leaves no clear best image. Each image is returned at its largest available resolution.",
+    why: "Kernel reads the page, and renders it in a browser when the HTML leaves no clear best image. Each result includes the largest known image URL. Check verified before using a rewritten URL.",
   },
   {
     capabilities: ["images"],
@@ -215,7 +215,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "image-source",
     providers: ["SerpApi", "DataForSEO"],
     title: "Find where an image appears",
-    why: "SerpApi (synchronous Google Lens) and DataForSEO (asynchronous Google Search by Image with resume) return the pages that show an image.",
+    why: "Both return the pages that show an image. SerpApi answers in one call through Google Lens. DataForSEO runs Google Search by Image as a job you can resume.",
   },
   {
     capabilities: ["decide"],
@@ -235,7 +235,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "matching-entities",
     providers: ["Parallel"],
     title: "Find matching entities",
-    why: "FindAll returns the companies or products that meet all your conditions.",
+    why: "FindAll checks companies or products against your conditions. Keep the candidates with matched: true.",
   },
   {
     capabilities: ["monitor"],
@@ -261,7 +261,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "check-quota",
     providers: ["Firecrawl", "Tavily", "SerpApi", "DataForSEO", "Browserbase"],
     title: "Check credits",
-    why: "These five report credits or balance used and remaining before you start a large job.",
+    why: "Check the credits or balance you have left before you start a large job.",
   },
 ];
 
@@ -282,12 +282,12 @@ export const GUIDE_RULES = [
   },
   {
     detail:
-      "Extract for fields on one page. Answer for one question. Research when facts are scattered across sources.",
+      "Use extract for fields on one page, answer for one question and research when the facts are spread across sources.",
     title: "Choose how much reasoning",
   },
   {
     detail:
-      "Set page, depth and effort limits, and take the cheaper call when it does the job.",
+      "Set page, depth and effort limits. Use the cheaper call when its result is good enough.",
     title: "Set the limits",
   },
 ];

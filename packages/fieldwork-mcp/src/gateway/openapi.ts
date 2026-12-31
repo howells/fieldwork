@@ -5,6 +5,7 @@ import type { FieldworkErrorCode, JsonSchema } from "@howells/fieldwork-sdk";
 
 import { VERSION } from "../version.js";
 import type { GatewayTool } from "./catalog.js";
+import { EXAMPLES } from "./examples.js";
 
 /** Every code, keyed so the compiler finds one the SDK adds. */
 const ERROR_CODES: Record<FieldworkErrorCode, true> = {
@@ -28,7 +29,7 @@ const ERROR: JsonSchema = {
         code: { enum: Object.keys(ERROR_CODES), type: "string" },
         jobId: {
           description:
-            "A job that was already started. Pass it as resume instead of repeating the call.",
+            "A job that had started. After Timeout or Aborted, pass it as resume instead of repeating the call. After JobFailed, start a new job.",
           type: "string",
         },
         message: { type: "string" },
@@ -53,6 +54,19 @@ const json = (schema: JsonSchema, description: string) => ({
   description,
 });
 
+/** A timed-out job: `jobId` never comes with `retryable: true`. */
+const ERROR_EXAMPLE = {
+  error: {
+    code: "Timeout",
+    jobId: "run_123",
+    message:
+      "stopped waiting for parallel job run_123; it may still be running",
+    provider: "parallel",
+    retryable: false,
+  },
+  requestId: "req_123",
+};
+
 const errorResponse = {
   $ref: "#/components/responses/Error",
 };
@@ -62,7 +76,17 @@ const toolOperation = (tool: GatewayTool) => ({
     description: tool.description,
     operationId: tool.name,
     requestBody: {
-      content: { "application/json": { schema: tool.inputSchema } },
+      content: {
+        "application/json": {
+          example: EXAMPLES.has(tool.name)
+            ? {
+                provider: tool.defaultProvider ?? tool.providers[0],
+                ...EXAMPLES.get(tool.name),
+              }
+            : undefined,
+          schema: tool.inputSchema,
+        },
+      },
       required: true,
     },
     responses: {
@@ -89,8 +113,8 @@ const toolOperation = (tool: GatewayTool) => ({
 /**
  * The OpenAPI 3.1 description of one running gateway: only the tools it serves.
  *
- * It is served without a key. It holds tool names, providers and schemas,
- * never an input, a result or a key. `servers` is `/`, which OpenAPI resolves
+ * It is served without a key. It holds tool names, providers, schemas
+ * and sample requests, never a caller's input, a result or a key. `servers` is `/`, which OpenAPI resolves
  * against wherever the document was fetched, so no request header is echoed.
  * Its `/openapi.json` operation sets `security: []`; everything else needs the
  * bearer key.
@@ -102,10 +126,11 @@ export const gatewayOpenApi = (
   components: {
     responses: {
       Error: {
-        ...json(
-          ERROR,
-          "A refusal or a failed call. Branch on error.code; never parse the message."
-        ),
+        content: {
+          "application/json": { example: ERROR_EXAMPLE, schema: ERROR },
+        },
+        description:
+          "A refusal or a failed call. Branch on error.code; never parse the message.",
         headers: {
           Link: {
             description: "rel=help: what each code means and what to do.",
@@ -128,8 +153,7 @@ export const gatewayOpenApi = (
     },
   },
   info: {
-    description:
-      "Fieldwork's tools over HTTP. Every request needs a bearer key. Each response carries x-request-id. A call that returns an error with jobId has started a provider job: pass jobId as resume to collect it instead of repeating the call. The same tools are served as MCP over Streamable HTTP.",
+    description: `Fieldwork's tools over HTTP. Every request except GET ${paths.apiPath}/openapi.json needs a bearer key. Each response has an x-request-id header. A call that returns an error with jobId has started a provider job. After Timeout or Aborted, pass jobId as resume to collect it instead of repeating the call. The same tools are served as MCP over Streamable HTTP.`,
     title: "Fieldwork gateway",
     version: VERSION,
   },
@@ -140,7 +164,7 @@ export const gatewayOpenApi = (
         operationId: "getOpenApi",
         responses: { "200": json({ type: "object" }, "This document.") },
         security: [],
-        summary: "This description",
+        summary: "Get the OpenAPI description",
         tags: ["gateway"],
       },
     },
@@ -177,7 +201,17 @@ export const gatewayOpenApi = (
           "The same tools as an MCP server over Streamable HTTP, answering with JSON.",
         operationId: "mcp",
         requestBody: {
-          content: { "application/json": { schema: { type: "object" } } },
+          content: {
+            "application/json": {
+              example: {
+                id: 1,
+                jsonrpc: "2.0",
+                method: "tools/list",
+                params: {},
+              },
+              schema: { type: "object" },
+            },
+          },
           required: true,
         },
         responses: {

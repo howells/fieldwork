@@ -68,7 +68,7 @@ const tasksToTry = [
   {
     pick: "Try SerpApi or DataForSEO",
     task: "Find where a photo appears",
-    why: "They are the only two of the nine with reverse image search.",
+    why: "Only SerpApi and DataForSEO support reverse image search.",
   },
 ];
 
@@ -98,7 +98,7 @@ for (const web of [a, b]) {
       </h1>
       <div class="guide-grid">
         <div class="verdict">
-          <h2 class="type-metric">Four of the nine passed all 15 searches.</h2>
+          <h2 class="type-metric">Four of the nine passed all 15 searches</h2>
           <a class="type-prose font-medium" href="#choose">
             Choose by task
           </a>
@@ -131,9 +131,9 @@ for (const web of [a, b]) {
 
   <section id="choose" class="home-wrap band">
     <div class="head">
-      <h2 class="type-section">Choose by what your agent needs to do.</h2>
+      <h2 class="type-section">Choose by what your agent needs to do</h2>
       <p class="type-prose text-graphite">
-        These services can share an index. Browserbase, for example, can
+        These services can share an index. Browserbase, for example, can{" "}
         <a href="https://www.browserbase.com/search">
           search through Parallel or Exa
         </a>
@@ -161,13 +161,13 @@ for (const web of [a, b]) {
   <section class="home-wrap band">
     <div class="head">
       <h2 class="type-section">
-        Parallel and Browserbase returned the same five titles. Only Parallel
-        passed.
+        Parallel and Browserbase returned the same five titles, but only
+        Parallel passed
       </h2>
       <p class="type-prose text-graphite">
         We looked for Dogger or Fisher in what each API returned. Browserbase
         had the same Met Office forecast first, but no page text, and neither
-        word was in a title. If you choose it, read the page before your agent
+        word was in a title. With Browserbase, read the page before your agent
         answers.
       </p>
     </div>
@@ -177,14 +177,13 @@ for (const web of [a, b]) {
   <section class="guide-wash">
     <div class="home-wrap band">
       <h2 class="type-section">
-        Perplexity was fastest. <br />
-        DataForSEO was slowest and returned five errors.
+        Perplexity was fastest, and DataForSEO was slowest with five errors
       </h2>
       <ResultsTable />
       <div class="guide-grid">
         <p class="type-subhead">
-          We ran each search once. Test two APIs on your own searches before you
-          choose.
+          We scored one result per provider and search. Test two APIs on your
+          own searches before you choose.
         </p>
         <div class="limits">
           <p class="type-body text-graphite">
@@ -208,8 +207,7 @@ for (const web of [a, b]) {
 
   <section class="home-wrap band">
     <h2 class="type-section">
-      Check what each price includes <br />
-      before you compare them.
+      Check what each price includes before you compare them
     </h2>
     <div>
       <p class="published type-body font-medium">
@@ -232,13 +230,13 @@ for (const web of [a, b]) {
 
   <section id="try" class="home-wrap band try">
     <div class="setup">
-      <h2 class="type-section">Run your own query through two of them.</h2>
+      <h2 class="type-section">Run your own query through two of them</h2>
       <p class="type-body text-graphite">
         Set <code class="font-mono">PARALLEL_API_KEY</code> and{" "}
         <code class="font-mono">BROWSERBASE_API_KEY</code> first. Then change{" "}
-        <code class="font-mono">query</code> to your own search.
-        <a href="/compare?cap=search">To try another provider</a>, change its
-        import, its adapter and its key.
+        <code class="font-mono">query</code> to your own search. To try another
+        provider in the example, change its import, adapter and key. You can
+        also <a href="/compare?cap=search">compare saved search results</a>.
       </p>
       <p class="type-body text-graphite">
         Each run makes two billable searches.
@@ -266,22 +264,22 @@ for (const web of [a, b]) {
       {
         href: "/compare/exa-vs-tavily",
         label: "Exa vs Tavily",
-        note: "Exa put four of five official sites in its top three. Tavily was faster.",
+        note: "Exa put four of five official sites in its top three, but Tavily was faster.",
       },
       {
         href: "/compare/firecrawl-vs-tavily",
         label: "Firecrawl vs Tavily",
-        note: "Firecrawl passed all 15 searches. Tavily passed 11.",
+        note: "Firecrawl passed all 15 searches, and Tavily passed 11.",
       },
       {
         href: "/compare/firecrawl-vs-exa",
         label: "Firecrawl vs Exa",
-        note: "Firecrawl passed more searches. Exa passed more page reads.",
+        note: "Firecrawl passed more searches, and Exa passed more page reads.",
       },
       {
         href: "/compare/serpapi-vs-dataforseo",
         label: "SerpApi vs DataForSEO",
-        note: "SerpApi linked to sites directly. DataForSEO linked through Google.",
+        note: "SerpApi linked to sites directly, but DataForSEO linked through Google.",
       },
       {
         href: "/docs/mcp-server",

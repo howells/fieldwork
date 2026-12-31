@@ -1,6 +1,7 @@
 import { fieldwork } from "@howells/fieldwork-sdk";
 import { serpapi } from "@howells/fieldwork-sdk/serpapi";
 import { describe, expect, it, vi } from "vitest";
+import { fromJSONSchema } from "zod";
 import * as z from "zod/mini";
 
 import { gatewayCatalog } from "../src/gateway/catalog.js";
@@ -31,7 +32,57 @@ const ProductCatalog = z.object({
   ),
 });
 
+const Described = z.object({
+  paths: z.record(
+    z.string(),
+    z.object({
+      post: z.optional(
+        z.object({
+          requestBody: z.object({
+            content: z.object({
+              "application/json": z.object({
+                example: z.record(z.string(), z.json()),
+                schema: z.record(z.string(), z.json()),
+              }),
+            }),
+          }),
+        })
+      ),
+    })
+  ),
+});
+
 describe("gateway configuration and advertised options", () => {
+  it("describes every tool with a request its own schema accepts", async () => {
+    const handle = gatewayFromEnvironment({
+      BROWSERBASE_API_KEY: "test-browserbase-key",
+      EXA_API_KEY: "test-exa-key",
+      FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+      FIRECRAWL_API_KEY: "test-firecrawl-key",
+      KERNEL_API_KEY: "test-kernel-key",
+      PARALLEL_API_KEY: "test-parallel-key",
+      SERPAPI_API_KEY: "test-serpapi-key",
+      TAVILY_API_KEY: "test-tavily-key",
+    });
+
+    const response = await handle(request("/api/v1/openapi.json"));
+    const { paths } = z.parse(Described, await response.json());
+
+    const bodies = Object.entries(paths).flatMap(([path, { post }]) =>
+      post === undefined || path === "/mcp"
+        ? []
+        : [{ path, ...post.requestBody.content["application/json"] }]
+    );
+
+    expect(bodies).toHaveLength(16);
+    expect(
+      bodies.filter(
+        ({ example, schema }) =>
+          !fromJSONSchema(schema).safeParse(example).success
+      )
+    ).toStrictEqual([]);
+  });
+
   it("offers only read_product when Zyte is the only provider", async () => {
     const handle = gatewayFromEnvironment({
       FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
@@ -198,7 +249,7 @@ describe("gateway configuration and advertised options", () => {
     const search = catalog.tools.find((tool) => tool.name === "search_web");
 
     expect(search?.description).toContain("Choose provider by query style:");
-    expect(search?.description).toContain("exa for neural/semantic");
+    expect(search?.description).toContain("exa for queries by meaning");
     expect(search?.description).toContain("firecrawl for web search");
     expect(search?.description).not.toContain("brave for");
   });

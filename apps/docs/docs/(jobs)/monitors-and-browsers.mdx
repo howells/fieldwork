@@ -3,7 +3,7 @@ title: Monitors and browsers
 description: Watch a query or a page on a schedule with monitor, and open a remote browser for Playwright or Puppeteer with browser.
 ---
 
-`monitor` and `browser` are groups of methods rather than single calls. Both create something that keeps running, and billing, until it is deleted, closed or expires.
+`monitor` and `browser` are groups of methods. A monitor keeps running, and billing, until you delete it. A browser session does until you close it or it expires.
 
 ## Monitors
 
@@ -46,7 +46,7 @@ const session = await web.browser.open();
 await web.browser.close(session.id);
 ```
 
-A session also carries `liveViewUrl`, where a person can watch it, and `expiresAt`, when the provider will close it, when the provider returns them.
+When the provider returns them, a session also has `liveViewUrl`, where a person can watch it, and `expiresAt`, when the provider will close it.
 
 <Accordion>
 <AccordionItem title="Run one script">
@@ -86,7 +86,7 @@ page.markdown;
 page.links;
 ```
 
-Fieldwork converts the rendered HTML to Markdown. When the page declares a single nonempty `<main>` or `role="main"`, Fieldwork reads that section. Otherwise it reads the body without site navigation. `page.links` includes links from the whole page. Set `format: "raw"` for the full HTML in `page.rawHtml`.
+Fieldwork converts the rendered HTML to Markdown. When the page declares a single nonempty `<main>` or `role="main"`, Fieldwork reads that section. Otherwise the Markdown comes from the body, excluding site navigation. `page.links` includes links from the whole page. Set `format: "raw"` for the full HTML in `page.rawHtml`.
 
 To interact with a page, pass `act` a [JavaScript function expression](https://developers.cloudflare.com/browser-run/script/#run-a-script-on-kitesurf). Use `send` for Chrome DevTools Protocol commands in that page.
 

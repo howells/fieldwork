@@ -3,7 +3,7 @@ title: Long jobs
 description: How research, discovery, crawls and batch reads are polled, how to bound or cancel them, and how to collect a job after a timeout with resume.
 ---
 
-Research, discovery, crawls, batch reads and Parallel extraction run as jobs on the provider. Fieldwork starts the job and polls it until it finishes, so the call returns the finished result. A job status the provider does not document throws `ProviderError` with `jobId` at once, instead of polling until the timeout.
+These run as jobs on the provider: research, discovery, Firecrawl crawls and batch reads, Parallel extraction, DataForSEO reverse image search, and LlamaParse and Reducto parses. Fieldwork starts the job and polls it until it finishes, so the call returns the finished result. A job status the provider does not document throws `ProviderError` with `jobId` at once, instead of polling until the timeout.
 
 ## Bound or cancel a call
 
@@ -20,7 +20,7 @@ const report = await web.research(question, {
 
 ## Collect a job after a timeout
 
-When a job outlasts `timeout`, or `signal` stops the wait, the provider keeps running it and charging for it. The error carries the job's id as `jobId`. Pass it back as `resume` to collect the result instead of starting another job:
+When a job outlasts `timeout`, or `signal` stops the wait, the provider keeps running it and charging for it. The error includes the job's id as `jobId`. Pass it back as `resume` to collect the result instead of starting another job:
 
 ```ts
 import { FieldworkError } from "@howells/fieldwork-sdk";
@@ -28,7 +28,11 @@ import { FieldworkError } from "@howells/fieldwork-sdk";
 try {
   return await web.research(question, { timeout: 60_000 });
 } catch (error) {
-  if (error instanceof FieldworkError && error.jobId) {
+  if (
+    error instanceof FieldworkError &&
+    error.code === "Timeout" &&
+    error.jobId
+  ) {
     return await web.research(question, { resume: error.jobId });
   }
   throw error;

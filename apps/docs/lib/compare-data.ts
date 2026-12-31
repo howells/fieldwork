@@ -321,19 +321,21 @@ const buildFooterLines = (
   const recordedLabels = new Set(fixture.providers.map((run) => run.label));
 
   const extraUnrecorded = (capRow?.providers ?? []).filter(
-    (label) => !recordedLabels.has(label)
+    (label) =>
+      !recordedLabels.has(label) &&
+      !skippedAccounts.some((skipped) => skipped.label === label)
   );
 
   const notRecorded = [
-    ...new Set([
-      ...fixture.unrecordedProviders,
-      ...skippedAccounts.map((skipped) => skipped.label),
-      ...extraUnrecorded,
-    ]),
+    ...new Set([...fixture.unrecordedProviders, ...extraUnrecorded]),
   ];
 
   if (notRecorded.length > 0) {
     lines.push(`Not recorded: ${notRecorded.join(", ")}`);
+  }
+
+  for (const { label, reason } of skippedAccounts) {
+    lines.push(`Left out: ${label}, because ${reason}`);
   }
 
   return lines;

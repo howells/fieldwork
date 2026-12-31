@@ -101,6 +101,6 @@
   "recordedAt": "2026-12-05T10:40:00.497Z",
   "requestSummary": "https://frame.work (limit: 25)",
   "sdkVersion": "0.13.0",
-  "summary": "Every URL on a site",
+  "summary": "URLs found on a site",
   "unrecordedProviders": []
 }

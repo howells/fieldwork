@@ -31,7 +31,7 @@ Output that does not match throws `ProviderError` with the first paths that fail
 price: Invalid input: expected number, received string
 ```
 
-The error carries `jobId` when the call was a job, so you can [resume](/docs/long-jobs) it rather than paying for another run.
+Check the failing fields first. If the call was a job and the schema was too strict, correct the schema and [resume](/docs/long-jobs) with the error's `jobId` to check the saved output again without paying for another run.
 
 </AccordionItem>
 <AccordionItem title="With plain JSON Schema">

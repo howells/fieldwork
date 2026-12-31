@@ -48,7 +48,7 @@ const overlaps = [
   },
 ];
 
-const title = "Three PDF parsers read 11:58. Two could point to it";
+const title = "Three PDF parsers read 11:58, but only two located it";
 
 const code = `import { fieldwork } from "@howells/fieldwork-sdk";
 import { reducto } from "@howells/fieldwork-sdk/reducto";
@@ -85,8 +85,7 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
         </span>
       </p>
       <h1 class="type-guide" style="--guide-phone: 46px">
-        Three PDF parsers read 11:58. <br />
-        Two could point to it.
+        Three PDF parsers read 11:58, but only two located it
       </h1>
       <p class="type-prose lede text-graphite">
         We asked Reducto and LlamaParse for a box around each word. With
@@ -232,9 +231,9 @@ console.log(JSON.stringify(doc.blocks, null, 2));`;
     keyName="REDUCTO_API_KEY"
     keyOwner="Reducto"
   >
-    Run <code class="text-ink font-mono">node alpine.ts</code> with Node 24 and
-    find 11:58 in the output. Reducto may charge for this parse. To try
-    LlamaParse, change reducto to llamaparse throughout and set
+    Run <code class="text-ink font-mono">node alpine.ts</code> with Node 22.18
+    or later and find 11:58 in the output. Reducto may charge for this parse. To
+    try LlamaParse, change reducto to llamaparse throughout and set
     <code class="text-ink font-mono">LLAMA_CLOUD_API_KEY</code>.
   </Run>
 

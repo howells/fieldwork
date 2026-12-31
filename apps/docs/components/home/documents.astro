@@ -73,7 +73,7 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
         Parse the PDFs a search turns up.
       </h2>
       <p class="type-lead text-graphite m-0 lg:max-w-[480px]">
-        Some answers live in a PDF spec sheet or report, not a web page.{" "}
+        Some answers are only in a PDF spec sheet or report.{" "}
         <code class="text-ink font-mono">parse</code> turns a PDF into Markdown
         and positioned blocks with LlamaParse, Reducto or Firecrawl.
       </p>
@@ -286,8 +286,8 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
 
     <div class="mt-6 flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-10">
       <p class="type-small text-graphite m-0 md:max-w-[620px]">
-        Every box is a fraction of the page from its top-left corner, so a table
-        cell lands in the same place whichever parser you use. LlamaParse and
+        All three parsers measure boxes from the page’s top-left corner in
+        fractions of its width and height. The boxes can differ. LlamaParse and
         Reducto place each word and cell; Firecrawl places blocks.
       </p>
       <a

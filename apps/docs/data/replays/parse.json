@@ -1,6 +1,6 @@
 {
   "capability": "parse",
-  "codeSnippet": "const doc = await web.parse(file);",
+  "codeSnippet": "import { readFile } from \"node:fs/promises\";\nconst file = {\n  name: \"test-document.pdf\",\n  data: await readFile(\"test-document.pdf\"),\n};\n\nconst doc = await web.parse(file);",
   "defaultSpeed": 1,
   "label": "parse",
   "providers": [

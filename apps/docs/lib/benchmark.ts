@@ -91,13 +91,13 @@ export const tasks = [
   {
     heading: "Web pages",
     id: "read",
-    note: "One page linked to the wrong film. We left it out of every score.",
+    note: "One page linked to the wrong film, so we left it out of every score.",
     title: "Read",
   },
   {
     heading: "Test PDFs",
     id: "pdf",
-    note: "Six test files spanning seven pages. Results apply to these files alone.",
+    note: "Six test files with seven pages in total. The results apply only to these files.",
     title: "PDF",
   },
 ].map((task) => {

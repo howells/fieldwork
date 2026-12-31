@@ -162,7 +162,9 @@ const entity = object(
     data: anything("Values the run filled for the entity."),
     description: str,
     fields: fieldSources,
-    matched: flag("Whether the entity met every condition."),
+    matched: flag(
+      "Whether the entity met every condition. Absent when Parallel has not decided."
+    ),
     name: str,
     url: str,
   },
@@ -218,7 +220,9 @@ const bestImage = object(
     measured: flag(
       "True when width and height were measured from loaded pixels; false when the page declared them or the CDN's URL names them."
     ),
-    score: number("How good the image is; higher is better."),
+    score: number(
+      "The image's pixel area, weighted by how the page uses it. Higher scores rank first."
+    ),
     sources: texts(
       "Where the page names the image, such as og:image, img or srcset, and lcp when it was the rendered page's largest contentful paint."
     ),

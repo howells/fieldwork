@@ -13,7 +13,7 @@ Options are typed per provider, so your editor offers only the options the provi
 | `includeDomains`, `excludeDomains` | Plain domains such as `example.com`. Options that take regular expressions or paths have their own names, such as Firecrawl's `includePaths`. |
 | `publishedAfter`, `publishedBefore` | Dates as `YYYY-MM-DD`. |
 | `recency` | `"hour"`, `"day"`, `"week"`, `"month"` or `"year"`, narrowed to what the provider supports. |
-| `maxAge` | Seconds a cached copy may be old; `0` always fetches the page fresh. |
+| `maxAge` | Maximum age of a cached copy in seconds. Use `0` for a fresh copy where supported. Parallel requires at least 600. |
 | `country` | An ISO 3166-1 code such as `"GB"`. |
 | `language` | An ISO 639-1 code such as `"de"`. |
 | `schema`, `prompt` | A JSON Schema or a Standard Schema such as Zod for structured output, and extraction instructions in plain words. See [Structured output](/docs/structured-output). |
@@ -54,12 +54,12 @@ Every method takes these, whatever the provider:
 </AccordionItem>
 <AccordionItem title="Options only one provider has">
 
-An option only one provider has keeps that provider's meaning and values, such as Tavily's `topic`, Exa's `category`, SerpApi's `engine` or Firecrawl's `proxy`. It appears in the types only for that provider's adapter.
+An option only one provider has keeps that provider's meaning and values, such as Tavily's `topic`, Exa's `category` or Firecrawl's `proxy`. It appears in the types only for that provider's adapter.
 
 </AccordionItem>
 <AccordionItem title="Refused combinations">
 
-A combination a provider would reject or silently ignore throws `InvalidRequest` before anything is sent. For example, Parallel refuses `includeDomains` together with `excludeDomains`, and Firecrawl refuses `recency` together with `publishedAfter` or `publishedBefore`. The message names the options that clashed.
+A combination a provider would reject or silently ignore throws `InvalidRequest` before anything is sent. For example, Parallel refuses `includeDomains` together with `excludeDomains`, and Firecrawl refuses `recency` together with `publishedAfter` or `publishedBefore`. The message names the refused options.
 
 </AccordionItem>
 </Accordion>

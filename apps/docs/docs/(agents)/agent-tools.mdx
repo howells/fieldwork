@@ -61,7 +61,7 @@ const tools = Object.fromEntries(
 | `open_browser`, `close_browser` | `browser` |
 | `create_monitor`, `get_monitor`, `list_monitors`, `delete_monitor`, `list_monitor_events` | `monitor` |
 
-`toolsFor` makes a tool only for the capabilities the instance supports. On a [router](/docs/router), each tool is served by the provider its capability routes to. To expose several providers behind one tool name — such as lexical search (`brave`) and semantic search (`exa`) behind `search_web` — use `toolCatalog(clients, { defaults })`: multi-provider tools expose a `provider` enum with per-provider `oneOf` option branches and query-style guidance in `search_web`'s description, and never fall back on error.
+`toolsFor` makes a tool only for the capabilities the instance supports. On a [router](/docs/router), each tool is served by the provider its capability routes to. To offer several providers under one tool name, such as keyword search (`brave`) and semantic search (`exa`) under `search_web`, use `toolCatalog(clients, { defaults })`. Each of these tools takes a `provider` and lists the options that provider supports in a `oneOf` branch. The `search_web` description says which kinds of query suit each provider. A failed call never falls back to another one.
 
 </AccordionItem>
 <AccordionItem title="Tools left out by default">
@@ -73,7 +73,7 @@ toolsFor(web, { allow: ["act", "browser", "monitor"] });
 ```
 
 <AutoTypeTable
-  path="../../packages/fieldwork-sdk/src/tools.ts"
+  path="../../packages/fieldwork-sdk/src/tools/build.ts"
   name="ToolsOptions"
 />
 

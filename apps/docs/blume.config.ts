@@ -79,7 +79,7 @@ export default defineConfig({
   agents: {
     llmsTxt: {
       details:
-        "Reach for Fieldwork when a TypeScript or JavaScript project needs to search the web, read pages, extract values, crawl sites, answer or research questions, watch for changes or drive a remote browser, without tying its code to one provider. Install with `npm i @howells/fieldwork-sdk`, construct `fieldwork({ adapter: firecrawl() })` with an adapter from its own subpath, and call the methods that provider offers. `@howells/fieldwork-mcp` serves the same capabilities as MCP tools over stdio, or as an HTTP gateway with a JSON API and remote MCP behind a bearer key per agent. A running gateway describes itself at `/api/v1/openapi.json`." +
+        "Use Fieldwork when a TypeScript or JavaScript project needs to search the web, read pages, extract values, crawl sites, answer or research questions, watch for changes or drive a remote browser, without tying its code to one provider. Install with `npm i @howells/fieldwork-sdk`, construct `fieldwork({ adapter: firecrawl() })` with an adapter from its own subpath, and call the methods that provider offers. `@howells/fieldwork-mcp` serves the same capabilities as MCP tools over stdio, or as an HTTP gateway with a JSON API and remote MCP behind a bearer key per agent. A running gateway describes itself at `/api/v1/openapi.json`." +
         `\n\n[Replay requests](${site}/compare), [check the benchmark](${site}/benchmark) or read the guides.\n\n${guideLinks}`,
     },
     // Hand-written skills; skills/fieldwork replaces the one Blume generates from the navigation.
@@ -92,7 +92,7 @@ export default defineConfig({
   // The canonical origin, for the sitemap, canonical tags and absolute llms.txt links.
   deployment: vercel({ maxDuration: 60, site }),
   description:
-    "Search the web, read pages, extract data and parse PDFs with one TypeScript SDK and MCP server for Exa, Firecrawl, Tavily and nine other providers.",
+    "Search the web, read pages, extract data and parse PDFs with one TypeScript SDK and MCP server for Exa, Firecrawl, Tavily and eleven other providers.",
   footer: {
     copyright: "© 2026 Daniel Howells · MIT License",
     links: [
@@ -135,6 +135,7 @@ export default defineConfig({
   reference: [
     openapi({
       route: "/reference",
+      overlays: ["./openapi-overlay.yaml"],
       spec: "https://fieldwork-sdk.dev/api/v1/openapi.json",
     }),
   ],

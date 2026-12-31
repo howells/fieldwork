@@ -90,9 +90,10 @@ const SHEET = `const sheet = {
 const CELL_CODE = `${SHEET}const { blocks } = await web.parse(sheet, {
   wordBoxes: true,
 });
-const table = blocks.find((b) => b.cells);
+const cell = blocks?.find((b) => b.cells)?.cells?.[1];
+if (!cell) throw new Error("No second table cell");
 
-table.cells[1].box;`;
+cell.box;`;
 
 export const PARSER_BOXES: ParserBox[] = [
   { box: LLAMAPARSE, code: CELL_CODE, label: "LlamaParse" },
@@ -102,7 +103,8 @@ export const PARSER_BOXES: ParserBox[] = [
     code: `${SHEET}const { blocks } = await web.parse(sheet, {
   blocks: true,
 });
-const table = blocks.find((b) => b.type === "table");
+const table = blocks?.find((b) => b.type === "table");
+if (!table) throw new Error("No table found");
 
 // Firecrawl places blocks, not cells
 table.box;`,

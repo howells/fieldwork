@@ -118,9 +118,9 @@ const checks = [
     </div>
     <Step title="3. Ask Lens and DataForSEO" as="h3">
       <p slot="text">
-        Save this as <code>trace.ts</code>. It asks Google Lens for exact
-        matches, then for similar pictures, then asks DataForSEO. It prints the
-        page and file address of each result.
+        Save this as <code>trace.ts</code>. Run three searches to print each
+        result’s page and file address. The first two use Lens for exact and
+        visual matches. The third uses DataForSEO.
       </p>
       <Sample code={trace} label="trace.ts">
         <Notes
@@ -164,7 +164,7 @@ const checks = [
   <section class="guide-wash">
     <div class="home-wrap guide-space checks">
       <h2 class="type-section">
-        A match shows where a photo appears. Who took it is a separate question.
+        A match shows where a photo appears, but not who took it
       </h2>
       <ul>
         {checks.map((check) => (

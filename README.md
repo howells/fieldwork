@@ -51,7 +51,7 @@ Each instance has only the methods its provider offers, so a call the provider c
 `web.capabilities` and `web.supports("crawl")` report the same table at runtime.
 
 - `answer` is a provider's own cited answer, returned in one call. `research` is a longer job of many steps, polled until it finishes.
-- `discover` returns a list of entities, such as companies or products, that meet every condition you give.
+- `discover` returns a list of entities, such as companies or products, and says with `matched` whether each one meets your conditions.
 - `decide` answers closed questions about a context: yes or no, a choice, or a score on a rubric, each with a probability. Parallel's `decide` searches the live web and returns citations; Perplexity's `decide` judges only the given `context` (`citations` is empty), which suits pure-context checks such as verifying whether retrieved passages support a claim.
 - `browser.open()` starts a remote browser and returns its CDP URL for Playwright or Puppeteer; `act(code)` runs one script in a fresh session; on Kernel it is a Playwright script with `page`, `context` and `browser` in scope, and what it returns comes back as `result`.
 - `download` returns a file's bytes, its content type and the final URL after redirects, fetched through the provider's network. See [Downloading files](#downloading-files).
@@ -110,7 +110,7 @@ See [the variant price extraction example](https://fieldwork-sdk.dev/guides/extr
 
 Every result is normalized and keeps the provider's response in `raw`. Most also carry `meta`: the provider's `requestId`, `usage` (credits, US dollars, or counted units such as tokens) and `warnings`, when the provider returns them.
 
-- `search` returns `{ results, answer, images, meta, raw }`. Each result has `url`, `title`, `snippet` and, when the provider has them, `content`, `publishedAt`, `author`, `image`, `favicon` and `score`. Shopping, place, news, scholar and patent results set `kind` and carry `price`, `rating`, `reviewCount` and `place`.
+- `search` returns `{ results, answer, images, meta, raw }`. Every result has `url`. The provider may also supply `title`, `snippet`, `content`, `publishedAt`, `author`, `image`, `favicon` and `score`. Shopping, place, news, scholar and patent results set `kind` and carry `price`, `rating`, `reviewCount` and `place`.
 - `reverseImage` returns `{ results, meta, raw }`. Each match has `sourceUrl` and, when the provider has them, `url` (the matched image), `thumbnailUrl`, `title`, `description`, `width`, `height` and `kind`.
 - `read` returns a `Page`: `url`, `title`, `description`, `markdown`, `html`, `links`, `images`, `image` (the page's main image), `excerpts`, `summary`, `publishedAt`, `author`, `language`, `statusCode` and `screenshot`, as the provider has them. A page that answered 404 or 410 is not returned: `read` throws `NotFound` on every provider, and `readMany` lists the URL in `failed`.
 - `readMany` returns `{ pages, failed }`. A URL that could not be read is listed in `failed` with the reason; it does not throw.
@@ -145,7 +145,7 @@ Treat missing variant fields as unknown. Never copy the selected SKU or price on
 
 ### Long jobs
 
-Research, discovery, crawls, batch reads and Parallel extraction are polled until they finish. A job status the provider does not document throws `ProviderError` with `jobId` at once, instead of polling until the timeout. Pass `timeout` and `signal` to bound or cancel any call.
+Research, discovery, Firecrawl crawls and batch reads, Parallel extraction, DataForSEO reverse image search, and LlamaParse and Reducto parses are polled until they finish. A job status the provider does not document throws `ProviderError` with `jobId` at once, instead of polling until the timeout. Pass `timeout` and `signal` to bound or cancel any call.
 
 When a job outlasts `timeout`, or `signal` stops the wait, the provider keeps running it and charging for it. The error carries the job's id as `jobId`; pass it back as `resume` to collect the result instead of starting another job:
 
@@ -153,7 +153,11 @@ When a job outlasts `timeout`, or `signal` stops the wait, the provider keeps ru
 try {
   return await web.research(question, { timeout: 60_000 });
 } catch (error) {
-  if (error instanceof FieldworkError && error.jobId) {
+  if (
+    error instanceof FieldworkError &&
+    error.code === "Timeout" &&
+    error.jobId
+  ) {
     return await web.research(question, { resume: error.jobId });
   }
   throw error;
@@ -361,7 +365,7 @@ Exa extraction refuses JSON Schema `type` arrays (including nullable unions) wit
 
 Tools that start remote browsers or create lasting, billed resources are left out unless you allow them: `toolsFor(web, { allow: ["act", "browser", "monitor"] })`. `toolError(error)` formats an error for a model.
 
-To expose multiple providers behind one tool name without bloating the tool list — for example, both lexical search (`brave`) and semantic search (`exa`) behind one `search_web` tool — use `toolCatalog(clients, { defaults })`:
+To offer several providers under one tool name, such as keyword search (`brave`) and semantic search (`exa`) under `search_web`, use `toolCatalog(clients, { defaults })`:
 
 ```ts
 import { fieldwork } from "@howells/fieldwork-sdk";

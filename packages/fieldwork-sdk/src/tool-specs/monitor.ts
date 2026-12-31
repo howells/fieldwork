@@ -62,7 +62,7 @@ const schedules: Field[] = [
     requiredFor: ["parallel"],
     schema: {
       ...closed(every),
-      description: `${SCHEDULE_NOTE} This provider takes every only, from one hour (Parallel: up to 30 days); it has no cron.`,
+      description: `${SCHEDULE_NOTE} This provider accepts every, from one hour (Parallel: up to 30 days), but not cron.`,
     },
   },
   {
@@ -104,7 +104,7 @@ export const MONITOR_SPECS: Spec[] = [
   {
     capability: "monitor",
     description:
-      "Create a monitor that checks the web on a schedule and records what is new or changed, delivering it to a webhook and to list_monitor_events. A monitor keeps running, and billing, until delete_monitor removes it. Use when the user wants ongoing watching. Do not use for a one-time check (use search_web or read_page).",
+      "Create a monitor that checks the web on a schedule and records what is new or changed, delivering it to a webhook and to list_monitor_events. A monitor keeps running, and billing, until delete_monitor removes it. Use when the user wants to watch something over time. Do not use for a one-time check (use search_web or read_page).",
     destructive: false,
     fields: [
       {
@@ -194,7 +194,7 @@ export const MONITOR_SPECS: Spec[] = [
     capability: "monitor",
     confirmAs: "deleted",
     description:
-      "Delete a monitor so it stops running and billing. Its history may go with it, and this cannot be undone. Use when the watching is no longer wanted. Do not use to pause a monitor.",
+      "Delete a monitor so it stops running and billing. Its history may be deleted too, and this cannot be undone. Use when the monitor is no longer wanted. Do not use to pause a monitor.",
     destructive: true,
     fields: [monitorId],
     idempotent: true,

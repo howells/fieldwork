@@ -3,7 +3,7 @@ title: The router
 description: Send each capability to exactly one provider with router, checked by the types, or with runtimeRouter for routes from flags or configuration.
 ---
 
-`router` sends each capability to exactly one adapter, so you can use the provider that does each job best:
+`router` sends each capability to exactly one adapter, so you can choose a provider for each job:
 
 ```ts
 import { fieldwork, router } from "@howells/fieldwork-sdk";
@@ -37,7 +37,7 @@ const web = fieldwork({
 </AccordionItem>
 <AccordionItem title="Routes from configuration">
 
-For routes known only at run time, such as from flags or configuration, use `runtimeRouter(routes)`. It makes the same check when it is called and throws `Unsupported` for a route to an adapter that lacks the capability.
+For routes known only at run time, such as from flags or configuration, use `runtimeRouter(routes)`. `runtimeRouter` checks the routes at run time and throws `Unsupported` for a route to an adapter that lacks the capability.
 
 ```ts
 import { runtimeRouter } from "@howells/fieldwork-sdk";

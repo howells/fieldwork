@@ -62,7 +62,7 @@ Set `ZYTE_API_KEY` and use `--product firecrawl,zyte` to offer both readers with
 
 For Cloudflare Kitesurf, set `KITESURF_API_KEY` to `accountId:token` with **Browser Run Write** access. Use `--read kitesurf` for rendered pages. The `read_page` tool accepts `waitForSelector`, `links: true` and `format: "raw"` for HTML. Add `--act kitesurf --allow-act` for a one-off CDP script in a fresh browser. The hosted gateway exposes reads only for Kitesurf.
 
-The three `--allow-*` options are separate on purpose. Each tool group starts remote browsers or creates a lasting, billed resource, so a client gets it only when you ask.
+Each of the three `--allow-*` options turns on one group of tools. Each group starts remote browsers or creates a lasting, billed resource, so a client gets it only when you ask.
 
 ## Client configuration
 
@@ -117,7 +117,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 | `crawl_site` | The text of many pages from one site. | Firecrawl, Tavily |
 | `answer_question` | A short answer with its sources, in one call. | Exa, Tavily, Parallel, Perplexity, Brave, DataForSEO |
 | `research_question` | An answer with sources, from a job of many steps. | Exa, Firecrawl, Tavily, Parallel, Perplexity |
-| `find_entities` | Entities of one kind that meet every condition you list. | Parallel |
+| `find_entities` | Companies, products or people that may meet your conditions. `matched` says whether each one does. | Parallel |
 | `make_decisions` | Yes or no, choice and score answers about a context, with probabilities. | Parallel, Perplexity |
 | `parse_document` | A PDF, DOCX, XLSX, PPTX, HTML or CSV file as Markdown. | Firecrawl, LlamaParse, Reducto |
 | `check_usage` | Credits used and remaining. | Firecrawl, Tavily, SerpApi, DataForSEO, Browserbase |
@@ -130,7 +130,7 @@ Each tool serves one capability, or one method of `browser` or `monitor`; `find_
 
 Every tool's input schema lists only the options its provider supports, so a client is never offered an option that would be ignored. Results come back as `structuredContent`, without the provider's own response. Lists come back as an object (`list_monitors` returns `{ "monitors": [...] }`), and `delete_monitor` and `close_browser` return `{ "deleted": true, "id": … }` and `{ "closed": true, "id": … }`.
 
-Failures come back as results with `isError: true` and a JSON body: `code`, `message`, `retryable`, `retryAfter`, and `jobId` for a job that may still be running. Pass a `jobId` back as `resume` to collect the job instead of starting another.
+Failures come back as results with `isError: true` and a JSON body: `code`, `message`, `retryable`, `retryAfter`, and `jobId` when a job had started. After `Timeout` or `Aborted`, pass the `jobId` back as `resume` to collect the job instead of starting another. After `JobFailed`, start a new job.
 
 ## Embedding
 

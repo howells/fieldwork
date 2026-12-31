@@ -1,366 +1,340 @@
 ---
-import Entry from "../../components/guides/directory/entry.astro";
-import Install from "../../components/guides/directory/install.astro";
-import Panel from "../../components/guides/directory/panel.astro";
-import Results from "../../components/guides/directory/results.astro";
-import Tools from "../../components/guides/directory/tools.astro";
 import GuideLayout from "../../components/guides/layout.astro";
-
-const groups = [
-  {
-    href: "#choose",
-    lines: ["Choose a search", "provider"],
-    note: "Compare two at a time, or all nine at once",
-    range: "1 to 5",
-  },
-  {
-    href: "#connect",
-    lines: ["Connect an agent", "or switch providers"],
-    note: "Claude Code, Codex or Cursor, or your own TypeScript",
-    range: "6 and 7",
-  },
-  {
-    href: "#images-and-documents",
-    lines: ["Search by image, extract", "data or parse PDFs"],
-    note: "Google Lens, SerpApi, DataForSEO, Exa, Firecrawl, Reducto and LlamaParse",
-    range: "8 to 11",
-  },
-  {
-    href: "#results",
-    lines: ["See what one", "test returned"],
-    note: "Kew Gardens, a bread recipe or a rail timetable",
-    range: "12 to 14",
-  },
-];
+import { guides } from "../../lib/guides";
 
 const comparisons = [
-  [
-    "exa-tavily",
-    "Exa vs Tavily",
-    "Exa put the official site in its top three in four of five searches. Tavily did in one.",
-  ],
-  [
-    "firecrawl-tavily",
-    "Firecrawl vs Tavily",
-    "Firecrawl passed more tests. Tavily had faster median searches and page reads.",
-  ],
-  [
-    "firecrawl-exa",
-    "Firecrawl vs Exa",
-    "Firecrawl passed all 15 searches. Exa passed all 19 page reads.",
-  ],
-  [
-    "serpapi-dataforseo",
-    "SerpApi vs DataForSEO",
-    "For the Tour de France, SerpApi linked to letour.fr and DataForSEO to Google redirects.",
-  ],
-  [
-    "search",
-    "Web search APIs for AI agents",
-    "Nine providers on the same 15 searches, with times and prices.",
-  ],
+  {
+    name: "exa-tavily",
+    note: "Exa put the official site in its top three in four of five searches, and Tavily did in one.",
+    title: "Exa vs Tavily",
+  },
+  {
+    name: "firecrawl-tavily",
+    note: "Firecrawl passed more tests, but Tavily’s median search and page read were faster.",
+    title: "Firecrawl vs Tavily",
+  },
+  {
+    name: "firecrawl-exa",
+    note: "Firecrawl passed all 15 searches, and Exa passed all 19 page reads.",
+    title: "Firecrawl vs Exa",
+  },
+  {
+    name: "serpapi-dataforseo",
+    note: "For the Tour de France, SerpApi linked to letour.fr and DataForSEO to Google redirects.",
+    title: "SerpApi vs DataForSEO",
+  },
+] as const;
+
+const results = [
+  {
+    art: { height: 520, name: "leaf", width: 318 },
+    name: "kew",
+    title: "Five links to kew.org from Exa, none from Tavily",
+  },
+  {
+    art: { height: 348, name: "loaf", width: 436 },
+    name: "bread",
+    title: "Firecrawl read 1,559 words of a bread recipe but missed the salt",
+  },
+  {
+    art: { height: 299, name: "carriage", width: 680 },
+    name: "train",
+    title: "Three PDF parsers read a train time, but only two located it",
+  },
+] as const;
+
+const tasks = [
+  { name: "mcp", title: "Give a coding agent web search" },
+  { name: "switch", title: "Switch search providers in TypeScript" },
+  { name: "lens", title: "Search by image with Google Lens" },
+  { name: "reverse", title: "Find where a photo is used" },
+  { name: "extract", title: "Extract structured data from a web page" },
+  { name: "pdf", title: "Compare PDF parsers" },
 ] as const;
 ---
 
 <GuideLayout name="index">
-  <header class="intro home-wrap">
-    <div class="title-row">
-      <h1 class="type-guide" style="--guide-size: 88px; --guide-phone: 46px">
-        Guides to web <br class="phone-break" />
-        search, <br class="wide-break" />
-        extraction <br class="phone-break" />
-        and PDF APIs
-      </h1>
-      <p class="type-prose">
-        14 guides, with TypeScript examples and dated test results.
-        <span class="wide-only">
-          The numbers in the drawing match the list below.
-        </span>
-        <span class="phone-only">
-          The numbers in each drawing match the list below it.
-        </span>
-      </p>
+  <header>
+    <h1
+      class="type-guide home-wrap"
+      style="--guide-size: 88px; --guide-phone: 46px"
+    >
+      Guides to web search, <br class="wide-break" />
+      extraction and PDF APIs
+    </h1>
+    <picture>
+      <source
+        media="(width < 40rem)"
+        srcset="/guides/directory-coast-phone.webp"
+        width="1150"
+        height="612"
+      />
+      <img
+        class="coast"
+        src="/guides/directory-coast-2880.webp"
+        srcset="
+          /guides/directory-coast-1440.webp 1440w,
+          /guides/directory-coast-2880.webp 2880w
+        "
+        sizes="max(100vw, 1294px)"
+        alt="Engraving of a coastline, with a lighthouse, a line of telegraph poles and a train crossing a viaduct below mountains"
+        width="2880"
+        height="463"
+        fetchpriority="high"
+      />
+    </picture>
+  </header>
+
+  <section id="choose" class="home-wrap" aria-labelledby="choose-title">
+    <div class="split">
+      <div class="about">
+        <h2 id="choose-title" class="type-body font-medium">
+          Choose a search provider
+        </h2>
+        <p class="type-note">
+          We scored one result per provider and test on 10 December 2026.{" "}
+          <a href="/benchmark#method">Read the method</a>
+        </p>
+      </div>
+      <div class="choices">
+        <div class="entry">
+          <h3 class="type-section">
+            <a href={guides.search.href}>Web search APIs for AI agents</a>
+          </h3>
+          <p class="type-prose">
+            Nine providers on the same 15 searches, with times and prices.
+          </p>
+        </div>
+        <ul class="comparisons">
+          {comparisons.map(({ name, note, title }) => (
+            <li class="entry">
+              <h3 class="type-legend">
+                <a href={guides[name].href}>{title}</a>
+              </h3>
+              <p class="type-note">{note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
-    <nav aria-label="Guide families">
-      <ul class="families">
-        {groups.map(({ href, lines, note, range }) => (
-          <li>
-            <a class="family-name type-body font-medium" href={href}>
-              <span class="type-legend wide-only">
-                {lines[0]}
-                <br />
-                {lines[1]}
-              </span>
-              <span class="phone-only">{lines.join(" ")}</span>
-            </a>
-            <p class="type-note wide-only">{note}</p>
-            <p class="type-small family-range">
-              <span class="wide-only font-medium">Guides </span>
-              {range}
-            </p>
+  </section>
+
+  <section id="results" class="home-wrap" aria-labelledby="results-title">
+    <div class="ruled">
+      <h2 id="results-title" class="type-body font-medium">
+        Three test results
+      </h2>
+      <ul class="results">
+        {results.map(({ art, name, title }) => (
+          <li class="entry">
+            <img
+              class={art.name}
+              src={`/guides/directory-${art.name}.webp`}
+              alt=""
+              width={art.width}
+              height={art.height}
+              loading="lazy"
+            />
+            <h3 class="type-legend">
+              <a href={guides[name].href}>{title}</a>
+            </h3>
           </li>
         ))}
       </ul>
-    </nav>
-  </header>
+    </div>
+  </section>
 
-  <div class="map">
-    <Panel
-      art="panel-1"
-      alt="Drawing of a hill, a ship, a satellite dish, a tree stump and a bicycle by the water"
-      dot
-      marks={[
-        { name: "exa-tavily", number: 1, x: 66, y: 146 },
-        { name: "firecrawl-tavily", number: 2, x: 78, y: 342 },
-        { name: "firecrawl-exa", number: 3, x: 320, y: 64 },
-        { name: "serpapi-dataforseo", number: 4, x: 254, y: 328 },
-        { name: "search", number: 5, x: 214, y: 216 },
-      ]}
-    />
-
-    <section id="choose" class="band" aria-labelledby="choose-title">
-      <div class="home-wrap choose">
-        <div class="lead">
-          <h2 id="choose-title" class="type-legend">
-            Choose a search provider
-          </h2>
-          <p class="type-body text-graphite">
-            We ran each test once on 10 December 2026. We compared page reads
-            where both providers could read a URL.
-          </p>
-          <a class="type-small font-medium" href="/benchmark#method">
-            Read the method
-          </a>
-        </div>
-        <ol class="rows">
-          {comparisons.map(([name, title, note], index) => (
-            <Entry
-              name={name}
-              number={index + 1}
-              title={title}
-              note={note}
-              layout="row"
-            />
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <Panel
-      art="panel-2"
-      alt="Drawing of telegraph poles and wires running past a small house to a leafy stem"
-      marks={[
-        { name: "mcp", number: 6, x: 92, y: 104 },
-        { name: "switch", number: 7, x: 294, y: 150 },
-      ]}
-    />
-    <Tools />
-
-    <Panel
-      art="panel-3"
-      alt="Drawing of a lighthouse on the coast, a setting sun, a laptop, a chair and a filing cabinet"
-      marks={[
-        { name: "lens", number: 8, x: 238, y: 256 },
-        { name: "reverse", number: 9, x: 63, y: 112 },
-        { name: "extract", number: 10, x: 92, y: 336 },
-        { name: "pdf", number: 11, x: 326, y: 298 },
-      ]}
-    />
-    <Results part="documents" />
-
-    <Panel
-      art="panel-4"
-      alt="Drawing of a train crossing a viaduct below mountains, with leaves and a loaf of bread in front"
-      marks={[
-        { name: "kew", number: 12, x: 74, y: 272 },
-        { name: "bread", number: 13, x: 272, y: 330 },
-        { name: "train", number: 14, x: 232, y: 220 },
-      ]}
-    />
-    <Results part="tests" />
-  </div>
-
-  <Install />
+  <section id="how-to" class="home-wrap" aria-labelledby="how-to-title">
+    <div class="ruled split">
+      <h2 id="how-to-title" class="type-body font-medium">
+        How to
+      </h2>
+      <ul class="tasks">
+        {tasks.map(({ name, title }) => (
+          <li>
+            <h3 class="type-legend">
+              <a href={guides[name].href}>{title}</a>
+            </h3>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 </GuideLayout>
 
 <style>
-  .intro {
-    padding-top: 28px;
-    padding-bottom: 12px;
+  h1 {
+    padding-block: 32px 28px;
+    text-wrap: balance;
   }
-  .title-row {
-    display: grid;
-    gap: 18px;
-  }
-  .title-row p {
-    color: var(--color-graphite);
-  }
-  .wide-only,
   .wide-break {
     display: none;
   }
-  .families {
-    margin-top: 18px;
+  .coast {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  section {
+    padding-bottom: 56px;
+  }
+  #choose {
+    padding-top: 48px;
+  }
+  ul {
     padding: 0;
     list-style: none;
+  }
+  h3 {
+    --diagram-size: 26px;
+    text-wrap: balance;
+  }
+  h3 a {
+    color: var(--color-ink);
+  }
+  p {
+    color: var(--color-graphite);
+  }
+  .ruled {
+    padding-top: 24px;
     border-top: 1px solid var(--color-rule);
   }
-  .families li {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  .split {
+    display: grid;
     gap: 20px;
-    padding-block: 11px;
-    border-bottom: 1px solid var(--color-rule);
   }
-  .family-name::after {
+  .about,
+  .entry {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  /* The whole entry follows its title's link. */
+  .entry {
+    position: relative;
+  }
+  .entry a::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .family-range {
-    flex-shrink: 0;
-    color: var(--color-graphite);
-  }
-  .map {
+  .choices,
+  .comparisons {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
-  .choose {
+  .choices {
+    padding-top: 12px;
+  }
+  .results {
     display: grid;
-    gap: 24px;
+    gap: 40px;
     padding-top: 36px;
-    padding-bottom: 12px;
   }
-  .lead {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+  .results .entry {
+    gap: 20px;
   }
-  h2 {
-    --diagram-size: 36px;
+  .results img {
+    height: auto;
   }
-  .rows {
-    min-width: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--color-rule);
+  .leaf {
+    width: 116px;
+  }
+  .loaf {
+    width: 163px;
+  }
+  .carriage {
+    width: 262px;
+  }
+  /* Each link is at least 44px tall. */
+  .tasks a {
+    display: block;
+    padding-block: 7px;
+  }
+
+  @media (hover: hover) {
+    h3 a:hover {
+      color: var(--color-map-blue);
+      text-decoration: none;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .coast {
+      height: max(208px, 16.08vw);
+      object-fit: cover;
+      object-position: left;
+    }
   }
 
   @media (width >= 48rem) {
-    span.wide-only {
-      display: inline;
-    }
-    p.wide-only {
-      display: block;
-    }
-    .phone-only,
-    .phone-break {
-      display: none;
+    h1 {
+      padding-block: 72px 56px;
     }
     .wide-break {
       display: inline;
     }
-    .intro {
-      padding-top: 44px;
-      padding-bottom: 0;
+    h3 {
+      --diagram-size: 30px;
     }
-    .families {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin-top: 36px;
-      border: 0;
+    section {
+      padding-bottom: 112px;
     }
-    .families li {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 10px;
-      padding: 0 16px 20px;
-      border: 0;
-      border-left: 1px solid var(--color-rule);
-    }
-    .families li:first-child {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .families li:last-child {
-      padding-right: 0;
-    }
-    .family-name .type-legend {
-      --diagram-size: 22px;
-    }
-    .families p {
-      color: var(--color-graphite);
-    }
-    .families .family-range {
-      color: var(--color-ink);
-    }
-    /* The four drawings join into one panorama above the lists. */
-    .map {
-      grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 360px)) minmax(
-          0,
-          1fr
-        );
-    }
-    .map > :global(figure:nth-of-type(1)) {
-      grid-column: 2;
-    }
-    .map > :global(figure:nth-of-type(2)) {
-      grid-column: 3;
-    }
-    .map > :global(figure:nth-of-type(3)) {
-      grid-column: 4;
-    }
-    .map > :global(figure:nth-of-type(4)) {
-      grid-column: 5;
-    }
-    .map > :global(figure) {
-      grid-row: 1;
-    }
-    .map > :global(section) {
-      grid-column: 1 / -1;
-    }
-    .choose {
+    #choose {
       padding-top: 80px;
-      padding-bottom: 96px;
     }
-    h2 {
-      --diagram-size: 48px;
+    .ruled {
+      padding-top: 32px;
+    }
+    .comparisons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px 64px;
+    }
+    .choices {
+      gap: 64px;
+    }
+    .choices > .entry {
+      gap: 14px;
+    }
+    .results {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(32px, 4.45vw, 64px);
+      padding-top: 56px;
+    }
+    /* The drawings share a ground line. */
+    .results .entry {
+      grid-template-rows: 260px auto;
+      gap: 32px;
+    }
+    .results img {
+      align-self: end;
+      max-width: 100%;
+    }
+    .leaf {
+      width: 159px;
+    }
+    .loaf {
+      width: 218px;
+    }
+    .carriage {
+      width: 340px;
     }
   }
 
   @media (width >= 64rem) {
-    .title-row {
-      container-type: inline-size;
-      grid-template-columns: minmax(0, 1fr) 25.65%;
-      align-items: end;
-      gap: 32px;
-    }
-    .title-row h1 {
-      --guide-limit: 7.1cqw;
-    }
-    .title-row p {
-      padding-bottom: 10px;
-    }
-    .choose {
-      grid-template-columns: minmax(0, 400fr) minmax(0, 784fr);
+    .split {
+      grid-template-columns: 248px minmax(0, 1fr);
       gap: 64px;
-      align-items: start;
     }
-    .rows {
-      border-top-color: var(--color-ink);
+    /* The headings sit level with the first line of the titles beside them. */
+    .about {
+      padding-top: 20px;
     }
-  }
-
-  @media (width >= 80rem) {
-    .families .type-legend {
-      --diagram-size: 28px;
+    .choices {
+      padding-top: 0;
     }
-    .families li {
-      padding-inline: 24px;
+    #how-to-title {
+      padding-top: 13px;
     }
   }
 </style>

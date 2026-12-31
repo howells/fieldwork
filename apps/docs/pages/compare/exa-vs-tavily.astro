@@ -31,13 +31,13 @@ console.log(b.results.map((r) => r.url));`;
 
 <GuideLayout name="exa-tavily">
   <Chart />
-  <Band title="Tavily returned results faster.">Across 15 searches, the median
+  <Band title="Tavily returned results faster">Across 15 searches, the median
     was 1.11 seconds for Tavily and 2.48 seconds for Exa.</Band>
   <Rankings {study} {providers}>All five Exa links went to kew.org. Tavily’s
     first three went to Visit London and the other two to The London Pass.</Rankings>
   <section class="home-wrap topics">
     <div>
-      <h2 class="type-section">Both passed all ten topic searches.</h2>
+      <h2 class="type-section">Both passed all ten topic searches</h2>
       <p class="type-prose text-graphite">
         Each search had to return at least three results and mention an expected
         term. For the Shipping Forecast, “Dogger” or “Fisher” counted. We didn’t
@@ -52,12 +52,12 @@ console.log(b.results.map((r) => r.url));`;
   </section>
   <Scores
     providers={providers}
-    title="Tavily was faster. Exa passed more checks."
+    title="Tavily was faster, but Exa passed more checks"
   >
     We tried only five official sites. The searches ran at different times on a
     shared machine, so the timings are approximate.
   </Scores>
-  <Try title="Try both APIs in TypeScript." file="compare.ts" code={code}>
+  <Try title="Try both APIs in TypeScript" file="compare.ts" code={code}>
     Set both API keys. Each run uses one search on each account. Try Kew first,
     then change the query.
   </Try>
@@ -76,7 +76,7 @@ console.log(b.results.map((r) => r.url));`;
       {
         title: "Compare provider features",
         href: "/tools",
-        note: "Exa can extract data. Tavily can map and crawl a site.",
+        note: "Exa can extract data, and Tavily can map and crawl a site.",
       },
     ]}
   />

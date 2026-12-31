@@ -23,13 +23,23 @@ if (COMPARE_VIEWS.length === 0) {
   throw new Error("compare page requires at least one replay fixture");
 }
 
-const fullSnippet = (capability: string, providerId: string, snippet: string) =>
-  `import { fieldwork } from "@howells/fieldwork-sdk";
-import { ${providerId} } from "@howells/fieldwork-sdk/${providerId}";
+const fullSnippet = (
+  capability: string,
+  providerId: string,
+  snippet: string
+) => {
+  const lines = snippet.split("\n");
 
-const web = fieldwork({ adapter: ${providerId}() });
-${snippet}
-// Swap ${providerId}() for any provider that offers ${capability}.`;
+  return [
+    'import { fieldwork } from "@howells/fieldwork-sdk";',
+    `import { ${providerId} } from "@howells/fieldwork-sdk/${providerId}";`,
+    ...lines.filter((line) => line.startsWith("import ")),
+    "",
+    `const web = fieldwork({ adapter: ${providerId}() });`,
+    ...lines.filter((line) => !line.startsWith("import ")),
+    `// Swap ${providerId}() for any provider that offers ${capability}.`,
+  ].join("\n");
+};
 
 const capLabel = (label: string) =>
   label.length === 0
@@ -66,7 +76,7 @@ const capLabel = (label: string) =>
         <h1 class="type-heading text-ink m-0 max-w-3xl">Compare providers</h1>
         <p class="type-lead text-graphite mt-4 mb-0 max-w-[60ch]">
           Replay one request to see what each provider returned and how long it
-          took.
+          took.{" "}
           <a
             href="/benchmark"
             class="text-map-blue underline-offset-4 hover:underline"

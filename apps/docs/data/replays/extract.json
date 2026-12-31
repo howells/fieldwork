@@ -1,6 +1,6 @@
 {
   "capability": "extract",
-  "codeSnippet": "const { data, fields } = await web.extract(\"https://frame.work/laptop13\", {\n  schema: laptopSpecsSchema,\n});",
+  "codeSnippet": "const laptopSpecsSchema = {\n  type: \"object\",\n  properties: {\n    productName: { type: \"string\", description: \"Official product name\" },\n    display: {\n      type: \"string\",\n      description: \"Display diagonal size and aspect ratio or resolution\",\n    },\n    expansionCards: {\n      type: \"string\",\n      description: \"Number of modular Expansion Card slots\",\n    },\n    maxMemory: {\n      type: \"string\",\n      description: \"Maximum supported RAM or memory type\",\n    },\n    startingPrice: {\n      type: \"string\",\n      description: \"Starting price shown on the page with currency\",\n    },\n  },\n  required: [\"productName\"],\n};\n\nconst { data, fields } = await web.extract(\"https://frame.work/laptop13\", {\n  schema: laptopSpecsSchema,\n});",
   "defaultSpeed": 1,
   "label": "extract",
   "providers": [

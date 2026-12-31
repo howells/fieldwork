@@ -86,25 +86,25 @@ export interface ToolCatalog {
 const SEARCH_PROVIDER_ROLES = new Map<string, string>([
   [
     "brave",
-    "brave for lexical/keyword queries, search operators and token-budgeted passages (content: true)",
+    "brave for keyword queries, search operators and passages with a token limit (content: true)",
   ],
   ["browserbase", "browserbase for managed web search"],
   [
     "dataforseo",
-    "dataforseo for Google/Bing SERPs, AI Overviews and exact keyword queries at low per-query cost",
+    "dataforseo for Google and Bing results, AI Overviews and exact keyword queries at a low cost per query",
   ],
-  ["exa", "exa for neural/semantic queries and capped highlights"],
+  ["exa", "exa for queries by meaning and short highlights"],
   ["firecrawl", "firecrawl for web search with full-page Markdown"],
   [
     "parallel",
-    "parallel for objective-driven semantic search and char-budgeted excerpts",
+    "parallel for searches that describe a goal, and excerpts with a character limit",
   ],
   [
     "perplexity",
-    "perplexity for hybrid lexical+semantic search with token-budgeted snippets",
+    "perplexity for combined keyword and semantic search, and snippets with a token limit",
   ],
-  ["serpapi", "serpapi for Google/Bing SERPs and exact keyword queries"],
-  ["tavily", "tavily for hybrid search with chunked passages"],
+  ["serpapi", "serpapi for Google and Bing results and exact keyword queries"],
+  ["tavily", "tavily for combined search with passages from each page"],
 ]);
 
 const searchProviderGuidance = (providers: readonly string[]): string => {
