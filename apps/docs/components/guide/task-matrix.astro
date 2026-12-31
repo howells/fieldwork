@@ -40,14 +40,19 @@ const blueLink =
       <div class="guide-scroll-fade relative md:after:hidden">
         <div
           aria-label="Task type"
-          class="tab-strip flex items-center gap-6 pr-14 md:gap-8 md:pr-0"
+          class="tab-strip strip-edge relative flex items-center gap-6 pr-14 md:gap-8 md:pr-0"
+          data-task-groups
           role="group"
         >
+          <span
+            aria-hidden="true"
+            class="tab-indicator tab-indicator-edge"
+          ></span>
           {TASK_GROUPS.map((group) => (
             <button
               aria-controls="task-list"
               aria-pressed={group.id === "all" ? "true" : "false"}
-              class="guide-group type-small text-graphite hover:text-ink inline-flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors"
+              class="type-small text-graphite hover:text-ink relative inline-flex h-12 shrink-0 cursor-pointer items-center whitespace-nowrap transition-colors"
               data-task-group={group.id}
               type="button"
             >
@@ -231,6 +236,8 @@ const blueLink =
 
 <script>
   import { bindAll } from "../../lib/bind";
+  import { byPointer } from "../../lib/enter";
+  import { bindIndicator } from "../../lib/indicator";
 
   const matchesTask = (
     row: HTMLDetailsElement,
@@ -260,6 +267,7 @@ const blueLink =
       "[data-task-provider]"
     );
 
+    const groups = root.querySelector<HTMLElement>("[data-task-groups]");
     const count = root.querySelector<HTMLElement>("[data-task-count]");
     const empty = root.querySelector<HTMLElement>("[data-no-tasks]");
 
@@ -267,9 +275,9 @@ const blueLink =
       "[data-clear-filters][hidden]"
     );
 
-    if (!search || !provider || !count || !empty || !toolbarClear) {
+    if (!search || !provider || !groups || !count || !empty || !toolbarClear) {
       throw new Error(
-        "the task matrix is missing its search, provider, count, clear button or empty state"
+        "the task matrix is missing its search, provider, task types, count, clear button or empty state"
       );
     }
 
@@ -281,6 +289,7 @@ const blueLink =
       ...root.querySelectorAll<HTMLDetailsElement>("[data-task-row]"),
     ];
 
+    const place = bindIndicator(groups);
     let group = "all";
 
     const update = () => {
@@ -322,6 +331,7 @@ const blueLink =
       if (button) {
         group = button.dataset.taskGroup ?? "all";
         update();
+        place(byPointer(event));
       }
 
       if (event.target.closest("[data-clear-filters]")) {
@@ -329,6 +339,7 @@ const blueLink =
         provider.value = "";
         group = "all";
         update();
+        place(byPointer(event));
         search.focus();
       }
     });
@@ -339,11 +350,6 @@ const blueLink =
 </script>
 
 <style>
-  /* The current task type: ink text and an ink edge on the strip's rule, as on Compare. */
-  .guide-group[aria-pressed="true"] {
-    color: var(--color-ink);
-    box-shadow: inset 0 -2px 0 var(--color-ink);
-  }
   .guide-scroll-fade::after {
     pointer-events: none;
     position: absolute;

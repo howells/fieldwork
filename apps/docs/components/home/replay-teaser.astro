@@ -65,10 +65,13 @@ const { results } = await web.search(
                   class="teaser-bar bg-ink block h-full rounded-[2px]"
                   data-teaser-bar
                   data-target-pct={row.barPct}
-                  style={`width: ${row.barPct}%;`}
+                  style={`transform: translateX(${row.barPct - 100}%);`}
                 />
               </span>
-              <span class="teaser-time type-small text-ink col-start-2 row-start-1 text-right font-medium tabular-nums sm:col-start-3">
+              <span
+                class="teaser-time type-small text-ink col-start-2 row-start-1 text-right font-medium tabular-nums sm:col-start-3"
+                data-teaser-time
+              >
                 {row.durationLabel}
               </span>
               <span class="col-span-2 row-start-3 flex justify-between gap-4 sm:col-span-1 sm:col-start-2 sm:row-start-2">
@@ -95,7 +98,9 @@ const { results } = await web.search(
 
 <script>
   import { bindAll } from "../../lib/bind";
-  import { reducedMotion } from "../../lib/reveal";
+  import { formatClock } from "../../lib/clock";
+  import { flashChanges } from "../../lib/code-dom";
+  import { onReveal, reducedMotion } from "../../lib/reveal";
 
   bindAll("[data-replay-teaser]", (root) => {
     const rows = [
@@ -117,8 +122,17 @@ const { results } = await web.search(
         row.setAttribute("aria-pressed", String(row.dataset.teaserRow === id));
       }
 
-      for (const panel of codePanels) {
-        panel.hidden = panel.dataset.teaserCode !== id;
+      const previous = codePanels.find((panel) => !panel.hidden);
+      const next = codePanels.find((panel) => panel.dataset.teaserCode === id);
+
+      if (previous === undefined || next === undefined) {
+        throw new Error(`the replay teaser has no sample for ${id}`);
+      }
+
+      if (previous !== next) {
+        previous.hidden = true;
+        next.hidden = false;
+        flashChanges(previous, next);
       }
     };
 
@@ -132,67 +146,84 @@ const { results } = await web.search(
       });
     }
 
-    replayBtn?.addEventListener("click", () => {
-      cancelAnimationFrame(frame);
+    const lanes = rows.map((row) => {
+      const bar = row.querySelector<HTMLElement>("[data-teaser-bar]");
+      const time = row.querySelector<HTMLElement>("[data-teaser-time]");
+      const { durationMs } = row.dataset;
+      const targetPct = bar?.dataset.targetPct;
 
-      const bars = rows.map((row) => {
-        const bar = row.querySelector<HTMLElement>("[data-teaser-bar]");
-        const rawDuration = row.dataset.durationMs;
-        const rawTarget = bar?.dataset.targetPct;
-
-        if (
-          bar === null ||
-          rawDuration === undefined ||
-          rawTarget === undefined
-        ) {
-          throw new Error(
-            "replay teaser row is missing bar, duration or target width"
-          );
-        }
-
-        return {
-          bar,
-          durationMs: Number(rawDuration),
-          targetPct: Number(rawTarget),
-        };
-      });
-
-      if (reducedMotion()) {
-        for (const item of bars) {
-          if (item.bar !== null) {
-            item.bar.style.width = `${item.targetPct}%`;
-          }
-        }
-
-        return;
+      if (
+        bar === null ||
+        time === null ||
+        durationMs === undefined ||
+        targetPct === undefined
+      ) {
+        throw new Error(
+          "replay teaser row is missing its bar, time, duration or target"
+        );
       }
 
-      const maxDuration = Math.max(1, ...bars.map((b) => b.durationMs));
+      return {
+        bar,
+        durationMs: Number(durationMs),
+        row,
+        targetPct: Number(targetPct),
+        time,
+      };
+    });
+
+    const longest = Math.max(...lanes.map((lane) => lane.durationMs));
+
+    const renderAt = (elapsed: number) => {
+      for (const { bar, durationMs, row, targetPct, time } of lanes) {
+        const spent = Math.min(elapsed, durationMs);
+        const pct = targetPct * (spent / durationMs);
+        bar.style.transform = `translateX(${pct - 100}%)`;
+        time.textContent = formatClock(spent, "s");
+        row.toggleAttribute("data-running", elapsed < durationMs);
+      }
+    };
+
+    // The race runs at the speed the calls really took.
+    const race = () => {
+      cancelAnimationFrame(frame);
       const began = performance.now();
 
       const step = (now: number) => {
-        const elapsed = now - began;
+        const elapsed = Math.max(0, now - began);
+        renderAt(elapsed);
 
-        for (const item of bars) {
-          if (item.bar === null) {
-            continue;
-          }
-
-          const progress = Math.min(1, elapsed / item.durationMs);
-          item.bar.style.width = `${item.targetPct * progress}%`;
-        }
-
-        if (elapsed < maxDuration) {
+        if (elapsed < longest) {
           frame = requestAnimationFrame(step);
         }
       };
 
       frame = requestAnimationFrame(step);
+    };
+
+    replayBtn?.addEventListener("click", () => {
+      if (!reducedMotion()) {
+        race();
+      }
     });
+
+    if (onReveal(root, race)) {
+      renderAt(0);
+    }
   });
 </script>
 
 <style>
+  .teaser-bar,
+  .teaser-track {
+    transition: background-color 160ms ease;
+  }
+
+  .teaser-name,
+  .teaser-time {
+    transition: color 160ms ease;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .teaser-row[aria-pressed="false"]:hover {
       background: var(--color-wash);
@@ -214,5 +245,14 @@ const { results } = await web.search(
 
   .teaser-row[aria-pressed="true"] .teaser-track {
     background: var(--color-paper);
+  }
+
+  /* A call still running is pale, and takes its colour when it answers. */
+  .teaser-row[data-running] .teaser-bar {
+    background: var(--color-contour);
+  }
+
+  .teaser-row[data-running] .teaser-time {
+    color: var(--color-graphite);
   }
 </style>

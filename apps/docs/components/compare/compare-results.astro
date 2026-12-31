@@ -55,12 +55,14 @@ const sourceLink =
 
       <div
         aria-label="Output view"
-        class="bg-wash inline-flex items-center gap-0.5 rounded-[9px] p-[3px]"
+        class="strip-pill bg-wash relative inline-flex items-center gap-0.5 rounded-[9px] p-[3px]"
+        data-views
         role="group"
       >
+        <span aria-hidden="true" class="tab-indicator"></span>
         <button
           aria-pressed="true"
-          class="compare-seg type-small text-graphite hover:text-ink inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 transition-colors md:h-[30px]"
+          class="type-small text-graphite hover:text-ink relative inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 transition-colors md:h-[30px]"
           data-view-mode="normalized"
           type="button"
         >
@@ -68,7 +70,7 @@ const sourceLink =
         </button>
         <button
           aria-pressed="false"
-          class="compare-seg type-small text-graphite hover:text-ink inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 transition-colors md:h-[30px]"
+          class="type-small text-graphite hover:text-ink relative inline-flex h-11 cursor-pointer items-center rounded-[6px] px-3.5 transition-colors md:h-[30px]"
           data-view-mode="raw"
           type="button"
         >
@@ -97,7 +99,7 @@ const sourceLink =
                 <div class="divide-rule border-rule divide-y border-b">
                   {view.searchRows.map((row, rowIdx) => (
                     <div
-                      class="compare-reveal flex h-[52px] items-center gap-2 px-3 transition-opacity"
+                      class="compare-reveal flex h-[52px] items-center gap-2 px-3"
                       data-arrived="true"
                       data-reveal-provider={row.id}
                     >
@@ -395,7 +397,7 @@ const sourceLink =
                       {row.cells.map((cell) => (
                         <td
                           class:list={[
-                            "compare-reveal px-3 py-4 align-top transition-opacity",
+                            "compare-reveal px-3 py-4 align-top",
                             cell.citation !== undefined && "bg-selected-wash",
                           ]}
                           data-arrived="true"
@@ -472,7 +474,7 @@ const sourceLink =
           <div class="divide-rule border-ink border-b-rule divide-y border-t border-b">
             {view.answerCards.map((card) => (
               <article
-                class="compare-reveal flex flex-col gap-3 py-6 transition-opacity md:py-8"
+                class="compare-reveal flex flex-col gap-3 py-6 md:py-8"
                 data-arrived="true"
                 data-reveal-provider={card.id}
               >
@@ -524,7 +526,7 @@ const sourceLink =
             <div class="divide-rule border-ink border-b-rule divide-y border-t border-b">
               {view.researchReports.map((report) => (
                 <article
-                  class="compare-reveal flex flex-col gap-4 py-6 transition-opacity md:py-8"
+                  class="compare-reveal flex flex-col gap-4 py-6 md:py-8"
                   data-arrived="true"
                   data-reveal-provider={report.id}
                 >
@@ -662,7 +664,7 @@ const sourceLink =
           <div class="grid gap-x-12 gap-y-12 lg:grid-cols-2">
             {view.mapProviders.map((prov) => (
               <div
-                class="compare-reveal border-ink min-w-0 border-t transition-opacity"
+                class="compare-reveal border-ink min-w-0 border-t"
                 data-arrived="true"
                 data-reveal-provider={prov.id}
               >
@@ -738,7 +740,7 @@ const sourceLink =
               const firstBlock = prov.blocksSample[0];
               return (
                 <div
-                  class="compare-reveal border-ink flex min-w-0 flex-col border-t transition-opacity"
+                  class="compare-reveal border-ink flex min-w-0 flex-col border-t"
                   data-arrived="true"
                   data-reveal-provider={prov.id}
                 >
@@ -809,7 +811,7 @@ const sourceLink =
           <div class="flex flex-col gap-12">
             {view.decideProviders.map((prov) => (
               <div
-                class="compare-reveal border-ink border-t transition-opacity"
+                class="compare-reveal border-ink border-t"
                 data-arrived="true"
                 data-reveal-provider={prov.id}
               >

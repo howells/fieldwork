@@ -184,6 +184,17 @@ const offers = Object.fromEntries(
     background: var(--color-map-blue);
   }
 
+  /* A provider's port fills as the wire reaches it, so it is hollow until the
+     first wires draw in. */
+  .bay[data-waiting] .bay-provider .bay-port {
+    border-color: var(--color-rule-strong);
+    background: var(--color-paper);
+  }
+
+  .bay-provider[data-used] .bay-port {
+    transition-delay: 140ms;
+  }
+
   /* What could be wired to what's under the pointer or chosen. */
   .bay-capability[data-can],
   .bay-provider[data-can] {
@@ -226,8 +237,9 @@ const offers = Object.fromEntries(
     outline-offset: 2px;
   }
 
-  /* Wires: map blue, stepping back while another capability is chosen, and
-     drawn in from the capability when made. */
+  /* Wires: map blue, stepping back while another capability is chosen.
+     lib/router-bay.ts runs each one out from its capability when made and
+     back into it when removed. */
   .bay :global([data-wire]) {
     fill: none;
     stroke: var(--color-map-blue);
@@ -245,14 +257,9 @@ const offers = Object.fromEntries(
     stroke-width: 2;
   }
 
-  .bay :global([data-wire][data-drawing]) {
-    transition: stroke-dashoffset 420ms var(--ease-out-quint);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .bay-port,
-    .bay :global([data-wire]),
-    .bay :global([data-wire][data-drawing]) {
+    .bay :global([data-wire]) {
       transition: none;
     }
   }

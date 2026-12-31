@@ -92,14 +92,19 @@ const capLabel = (label: string) =>
         <div class="compare-scroll-fade relative md:after:hidden">
           <div
             aria-label="Capabilities"
-            class="tab-strip flex items-center gap-6 pr-14 md:gap-8 md:pr-0"
+            class="tab-strip strip-edge relative flex items-center gap-6 pr-14 md:gap-8 md:pr-0"
+            data-cap-tabs
             role="tablist"
           >
+            <span
+              aria-hidden="true"
+              class="tab-indicator tab-indicator-edge"
+            ></span>
             {COMPARE_VIEWS.map((view, idx) => (
               <button
                 aria-controls={`cap-panel-${view.capability}`}
                 aria-selected={idx === 0 ? "true" : "false"}
-                class="compare-cap-tab type-small text-graphite hover:text-ink inline-flex h-12 shrink-0 cursor-pointer items-center transition-colors"
+                class="type-small text-graphite hover:text-ink relative inline-flex h-12 shrink-0 cursor-pointer items-center transition-colors"
                 data-cap-tab={view.capability}
                 id={`cap-tab-${view.capability}`}
                 role="tab"
@@ -188,19 +193,6 @@ const capLabel = (label: string) =>
     outline-offset: 2px;
   }
 
-  /* The current capability: ink text and an ink edge sitting on the strip's rule. */
-  .compare-cap-tab[aria-selected="true"] {
-    color: var(--color-ink);
-    box-shadow: inset 0 -2px 0 var(--color-ink);
-  }
-
-  /* Segmented controls share the home tab strip's shape: a paper pill on a wash track. */
-  .compare-seg[aria-pressed="true"] {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    box-shadow: 0 0 0 1px var(--color-rule);
-  }
-
   .compare-chip[aria-pressed="true"] {
     border-color: var(--color-contour);
     background: var(--color-selected-wash);
@@ -215,8 +207,8 @@ const capLabel = (label: string) =>
     background: var(--color-selected-wash);
   }
 
-  .compare-lane[data-selected="true"][data-ok="true"] .compare-lane-name,
-  .compare-lane[data-selected="true"][data-ok="true"] .compare-lane-time {
+  .compare-lane[data-selected="true"][data-state="done"] .compare-lane-name,
+  .compare-lane[data-selected="true"][data-state="done"] .compare-lane-time {
     color: var(--color-map-blue);
   }
 
@@ -224,11 +216,11 @@ const capLabel = (label: string) =>
     background: var(--color-paper);
   }
 
-  .compare-lane[data-selected="true"][data-ok="true"] .compare-bar {
+  .compare-lane[data-selected="true"][data-state="done"] .compare-bar {
     background: var(--color-map-blue);
   }
 
-  .compare-lane[data-selected="true"][data-ok="true"] .compare-bar-svg {
+  .compare-lane[data-selected="true"][data-state="done"] .compare-bar-svg {
     fill: var(--color-map-blue);
   }
 
@@ -276,8 +268,34 @@ const capLabel = (label: string) =>
     background: var(--color-map-blue);
   }
 
+  /* While a replay runs, each provider's output is faint until its call has
+     answered. */
+  .compare-reveal {
+    transition:
+      background-color 160ms ease,
+      opacity 240ms ease;
+  }
+
   .compare-reveal[data-arrived="false"] {
     opacity: 0.22;
+  }
+
+  .compare-lane[data-state="waiting"] .compare-lane-result {
+    opacity: 0;
+  }
+
+  .compare-bar,
+  .compare-bar-svg,
+  .compare-track,
+  .compare-lane-name,
+  .compare-lane-result,
+  .compare-lane-time,
+  .compare-playhead {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      fill 160ms ease,
+      opacity 160ms ease;
   }
 
   .compare-scroll-fade::after {

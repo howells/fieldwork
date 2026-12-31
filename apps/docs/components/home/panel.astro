@@ -26,6 +26,7 @@ const dark = tone === "dark";
 ---
 
 <figure
+  data-reveal={fault === undefined ? undefined : ""}
   class:list={[
     "m-0 min-w-0 overflow-clip rounded-[8px]",
     dark ? "bg-ink" : "border-rule bg-paper border",
@@ -58,3 +59,7 @@ const dark = tone === "dark";
     <Code code={code} fault={fault} tone={tone} />
   </div>
 </figure>
+
+<script>
+  import "../../lib/reveal";
+</script>

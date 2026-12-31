@@ -95,6 +95,7 @@ const initial = HERO_SAMPLES.findIndex(
 
 <script>
   import { bindAll } from "../../lib/bind";
+  import { flashChanges } from "../../lib/code-dom";
 
   bindAll("[data-hero-switcher]", (root) => {
     const select = root.querySelector<HTMLSelectElement>("[data-hero-select]");
@@ -106,10 +107,16 @@ const initial = HERO_SAMPLES.findIndex(
 
     select.addEventListener("change", () => {
       const { value } = select;
+      const previous = panels.find((panel) => !panel.hidden);
+      const next = panels.find((panel) => panel.dataset.heroPanel === value);
 
-      for (const panel of panels) {
-        panel.hidden = panel.dataset.heroPanel !== value;
+      if (previous === undefined || next === undefined) {
+        throw new Error(`the hero has no sample ${value}`);
       }
+
+      previous.hidden = true;
+      next.hidden = false;
+      flashChanges(previous, next);
 
       // A new provider, a new landscape under the same calls.
       root

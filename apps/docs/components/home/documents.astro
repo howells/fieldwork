@@ -331,7 +331,7 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
   import { bindAll } from "../../lib/bind";
   import type { Box } from "../../lib/parse-figure";
   import { boxGeometry, PARSER_BOXES, readouts } from "../../lib/parse-figure";
-  import { reducedMotion } from "../../lib/reveal";
+  import { onReveal, reducedMotion } from "../../lib/reveal";
 
   interface State {
     box: Box;
@@ -341,6 +341,8 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
 
   const inOutQuart = (p: number) =>
     p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2;
+
+  const outQuint = (p: number) => 1 - (1 - p) ** 5;
 
   const lerp = (from: number, to: number, p: number) => from + (to - from) * p;
 
@@ -406,7 +408,8 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
     ) => {
       cancelAnimationFrame(frame);
 
-      if (reducedMotion()) {
+      if (duration === 0 || reducedMotion()) {
+        figure.dataset.reveal = "shown";
         state = to;
         render(state);
 
@@ -445,7 +448,7 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
     };
 
     const buttons = [...tabs.querySelectorAll('[role="tab"]')];
-    tabs.addEventListener("tabchange", () => {
+    tabs.addEventListener("tabchange", (event) => {
       const selected = buttons.findIndex(
         (button) => button.getAttribute("aria-selected") === "true"
       );
@@ -457,8 +460,20 @@ const [readLeft, readTop] = [readouts(first, 1).left, readouts(first, 1).top];
       }
 
       goal = next.box;
-      tween({ box: goal, reach: 1 }, 600, inOutQuart);
+      const byPointer = event instanceof CustomEvent && event.detail === true;
+      tween({ box: goal, reach: 1 }, byPointer ? 600 : 0, inOutQuart);
     });
+
+    // The first time the figure comes into view, the guides draw in from the
+    // page edges and the readouts count up to where the box sits.
+    const waiting = onReveal(figure, () => {
+      tween({ box: goal, reach: 1 }, 1100, outQuint);
+    });
+
+    if (waiting) {
+      state = { box: start, reach: 0 };
+      figure.dataset.reveal = "waiting";
+    }
 
     render(state);
   });

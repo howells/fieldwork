@@ -5,19 +5,11 @@
 // synced to `?cap=`, `Normalized | Raw` switcher keeping the race panel intact,
 // 2-of-N raw payload picker, and interactive result/silhouette selection.
 import { bindAll } from "./bind";
+import { formatClock } from "./clock";
+import { bindRawPicker, bindViewToggle, need } from "./compare-panes";
+import { byPointer, enter } from "./enter";
+import { bindIndicator } from "./indicator";
 import { reducedMotion } from "./reveal";
-
-const formatClock = (ms: number, unit: "s" | "min"): string => {
-  if (unit === "min") {
-    const totalSeconds = Math.round(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-
-    return `${minutes}:${String(seconds).padStart(2, "0")}`;
-  }
-
-  return `${(ms / 1000).toFixed(2)} s`;
-};
 
 const formatReplayStatus = (
   okDone: number,
@@ -51,7 +43,7 @@ const updateBarElement = (bar: HTMLElement | null, barPct: number): void => {
   if (bar.tagName.toLowerCase() === "rect") {
     bar.setAttribute("width", String((barPct / 100) * 1000));
   } else {
-    bar.style.width = `${barPct}%`;
+    bar.style.transform = `translateX(${barPct - 100}%)`;
   }
 };
 
@@ -73,19 +65,26 @@ const applyLaneText = (
 ): void => {
   const outEl = lane.querySelector<HTMLElement>("[data-lane-output]");
   const costEl = lane.querySelector<HTMLElement>("[data-lane-cost]");
-  const timeEl = lane.querySelector<HTMLElement>("[data-lane-time]");
+  // Phones and desktops each have their own time.
+  const timeEls = lane.querySelectorAll<HTMLElement>("[data-lane-time]");
 
   if (done) {
     setText(outEl, lane.dataset.outputLabel ?? "");
     setText(costEl, lane.dataset.costLabel ?? "—");
-    setText(timeEl, lane.dataset.durationLabel ?? "");
+
+    for (const timeEl of timeEls) {
+      setText(timeEl, lane.dataset.durationLabel ?? "");
+    }
 
     return;
   }
 
   setText(outEl, "Running");
   setText(costEl, "");
-  setText(timeEl, formatClock(clamped, unit));
+
+  for (const timeEl of timeEls) {
+    setText(timeEl, formatClock(clamped, unit));
+  }
 };
 
 const updateLaneAt = (
@@ -238,7 +237,7 @@ const bindReplayControls = (
     }
 
     for (const head of els.playheads) {
-      head.style.left = `${headPct}%`;
+      head.style.transform = `translateX(${headPct}cqw)`;
       head.style.opacity = state.running || !finished ? "1" : "0";
     }
 
@@ -288,13 +287,14 @@ const bindReplayControls = (
       slowestMs,
       state.elapsedMs + delta * state.speed
     );
-    renderAt(state.elapsedMs);
 
     if (state.elapsedMs >= slowestMs) {
-      stop();
+      jumpToEnd();
 
       return;
     }
+
+    renderAt(state.elapsedMs);
 
     state.frame = requestAnimationFrame(step);
   };
@@ -328,10 +328,13 @@ const bindReplayControls = (
 
   els.jumpButton?.addEventListener("click", jumpToEnd);
 
+  const placeSpeed = bindIndicator(need(panel, "[data-speeds]"));
+
   for (const btn of els.speedButtons) {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (event) => {
       state.speed = Number(btn.dataset.speed ?? "1");
       updateControls();
+      placeSpeed(byPointer(event));
     });
   }
 
@@ -339,101 +342,6 @@ const bindReplayControls = (
   updateControls();
 
   return { stop };
-};
-
-const bindViewToggle = (panel: HTMLElement): void => {
-  const viewButtons = [
-    ...panel.querySelectorAll<HTMLButtonElement>("[data-view-mode]"),
-  ];
-
-  const normalizedPane = panel.querySelector<HTMLElement>(
-    "[data-pane-normalized]"
-  );
-
-  const rawPane = panel.querySelector<HTMLElement>("[data-pane-raw]");
-  const legendEl = panel.querySelector<HTMLElement>("[data-normalized-legend]");
-
-  const setViewMode = (mode: "normalized" | "raw") => {
-    for (const btn of viewButtons) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.viewMode === mode));
-    }
-
-    if (normalizedPane !== null) {
-      normalizedPane.hidden = mode !== "normalized";
-    }
-
-    if (rawPane !== null) {
-      rawPane.hidden = mode !== "raw";
-    }
-
-    if (legendEl !== null) {
-      legendEl.hidden = mode !== "normalized";
-    }
-  };
-
-  for (const btn of viewButtons) {
-    btn.addEventListener("click", () => {
-      const mode = btn.dataset.viewMode === "raw" ? "raw" : "normalized";
-      setViewMode(mode);
-    });
-  }
-};
-
-const bindRawPicker = (panel: HTMLElement): void => {
-  const rawPickers = [
-    ...panel.querySelectorAll<HTMLButtonElement>("[data-raw-pick]"),
-  ];
-
-  if (rawPickers.length === 0) {
-    return;
-  }
-
-  const rawCards = [...panel.querySelectorAll<HTMLElement>("[data-raw-card]")];
-  const rawCountEl = panel.querySelector<HTMLElement>("[data-raw-count]");
-
-  const selectedRaw = rawPickers.flatMap((btn) =>
-    btn.getAttribute("aria-pressed") === "true"
-      ? [btn.dataset.rawPick ?? ""]
-      : []
-  );
-
-  const maxRaw = Math.min(2, rawPickers.length);
-
-  const syncRaw = () => {
-    for (const btn of rawPickers) {
-      const active = selectedRaw.includes(btn.dataset.rawPick ?? "");
-      btn.setAttribute("aria-pressed", String(active));
-    }
-
-    for (const card of rawCards) {
-      card.hidden = !selectedRaw.includes(card.dataset.rawCard ?? "");
-    }
-
-    if (rawCountEl !== null) {
-      rawCountEl.textContent = `${selectedRaw.length} of ${rawPickers.length} selected`;
-    }
-  };
-
-  for (const btn of rawPickers) {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.rawPick ?? "";
-      const idx = selectedRaw.indexOf(id);
-
-      if (idx === -1) {
-        if (selectedRaw.length >= maxRaw) {
-          selectedRaw.shift();
-        }
-
-        selectedRaw.push(id);
-      } else if (selectedRaw.length > 1) {
-        selectedRaw.splice(idx, 1);
-      }
-
-      syncRaw();
-    });
-  }
-
-  syncRaw();
 };
 
 const createProviderSelector =
@@ -621,20 +529,26 @@ const bindCapabilityPanel = (panel: HTMLElement): ReplayController => {
   for (const moreBtn of panel.querySelectorAll<HTMLButtonElement>(
     "[data-show-more-results]"
   )) {
-    moreBtn.addEventListener("click", () => {
+    moreBtn.addEventListener("click", (event) => {
       const container = moreBtn.closest<HTMLElement>("[data-provider-panel]");
 
       if (container === null) {
         return;
       }
 
-      for (const extra of container.querySelectorAll<HTMLElement>(
-        "[data-extra-result]"
-      )) {
+      const extras = [
+        ...container.querySelectorAll<HTMLElement>("[data-extra-result]"),
+      ];
+
+      for (const extra of extras) {
         extra.hidden = false;
       }
 
       moreBtn.hidden = true;
+
+      if (byPointer(event)) {
+        enter(...extras);
+      }
     });
   }
 
@@ -655,7 +569,9 @@ export const initCompareApp = (): void => {
       controllers.set(cap, bindCapabilityPanel(panel));
     }
 
-    const activate = (cap: string, updateUrl: boolean) => {
+    const place = bindIndicator(need(root, "[data-cap-tabs]"));
+
+    const activate = (cap: string, updateUrl: boolean, animate: boolean) => {
       if (!panels.some((panel) => panel.dataset.capPanel === cap)) {
         return;
       }
@@ -671,8 +587,16 @@ export const initCompareApp = (): void => {
       }
 
       for (const panel of panels) {
-        panel.hidden = panel.dataset.capPanel !== cap;
+        const entering = panel.dataset.capPanel === cap;
+
+        if (entering && animate && panel.hasAttribute("hidden")) {
+          enter(panel);
+        }
+
+        panel.hidden = !entering;
       }
+
+      place(animate);
 
       if (updateUrl) {
         const url = new URL(window.location.href);
@@ -682,8 +606,8 @@ export const initCompareApp = (): void => {
     };
 
     for (const [index, tab] of tabs.entries()) {
-      tab.addEventListener("click", () => {
-        activate(tab.dataset.capTab ?? "", true);
+      tab.addEventListener("click", (event) => {
+        activate(tab.dataset.capTab ?? "", true, byPointer(event));
       });
       tab.addEventListener("keydown", (event) => {
         const nextIdx = new Map([
@@ -701,7 +625,7 @@ export const initCompareApp = (): void => {
         const next = tabs[nextIdx];
 
         if (next !== undefined) {
-          activate(next.dataset.capTab ?? "", true);
+          activate(next.dataset.capTab ?? "", true, false);
           next.focus();
         }
       });
@@ -716,7 +640,7 @@ export const initCompareApp = (): void => {
       requested !== "" &&
       panels.some((panel) => panel.dataset.capPanel === requested)
     ) {
-      activate(requested, false);
+      activate(requested, false, false);
       const selected = tabs.find((tab) => tab.dataset.capTab === requested);
       const strip = selected?.parentElement;
 

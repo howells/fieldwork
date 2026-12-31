@@ -1,6 +1,6 @@
 ---
 // The contour map behind the hero and the closing call (lib/terrain.ts). It
-// drifts slowly, rises under the pointer, and reshapes when its container gets
+// rises from flat ground on first view, drifts slowly, rises under the pointer, and reshapes when its container gets
 // a "terrain:seed" event. With reduced motion it is a still map.
 interface Props {
   class?: string;
@@ -43,9 +43,12 @@ const { class: className, seed = 0 } = Astro.props;
   const LEVELS = 16;
   const POINTER_HEIGHT = 0.5;
   const RESEED_MS = 1400;
+  const RISE_MS = 1800;
 
   const inOutCubic = (p: number) =>
     p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+
+  const outQuart = (p: number) => 1 - (1 - p) ** 4;
 
   bindAll("[data-contours]", (element) => {
     if (!(element instanceof HTMLCanvasElement)) {
@@ -66,13 +69,26 @@ const { class: className, seed = 0 } = Astro.props;
     const line = "rgb(31 63 209 / 0.14)";
     const index = "rgb(31 63 209 / 0.28)";
 
-    let hills: Hill[] = landscape(Number(element.dataset.seed));
-    let reseed: { from: Hill[]; to: Hill[]; began: number } | null = null;
+    const first = landscape(Number(element.dataset.seed));
+    const flat = first.map((hill) => ({ ...hill, height: 0 }));
+    let hills: Hill[] = reducedMotion() ? first : flat;
+    let risen = reducedMotion();
+
+    // The hills on their way to another landscape, or up from flat ground.
+    let move: {
+      began: number;
+      duration: number;
+      ease: (p: number) => number;
+      from: Hill[];
+      to: Hill[];
+    } | null = null;
+
     // The pointer's hill follows the pointer a little behind it, and grows
     // in and out rather than appearing.
     const pointer = { height: 0, target: 0, tx: 0, ty: 0, x: 0, y: 0 };
     let visible = false;
     let frame = 0;
+    let last = 0;
     const began = performance.now();
 
     const width = () => element.clientWidth;
@@ -116,18 +132,23 @@ const { class: className, seed = 0 } = Astro.props;
     const tick = (now: number) => {
       frame = 0;
 
-      if (reseed !== null) {
-        const p = Math.min(1, (now - reseed.began) / RESEED_MS);
-        hills = lerpHills(reseed.from, reseed.to, inOutCubic(p));
+      if (move !== null) {
+        const p = Math.min(1, Math.max(0, now - move.began) / move.duration);
+        hills = lerpHills(move.from, move.to, move.ease(p));
 
         if (p === 1) {
-          reseed = null;
+          move = null;
         }
       }
 
-      pointer.x += (pointer.tx - pointer.x) * 0.12;
-      pointer.y += (pointer.ty - pointer.y) * 0.12;
-      pointer.height += (pointer.target - pointer.height) * 0.06;
+      // Follow at the same pace whatever the display's refresh rate.
+      const frames = Math.min(100, now - last) / (1000 / 60);
+      last = now;
+      const follow = 1 - 0.88 ** frames;
+      pointer.x += (pointer.tx - pointer.x) * follow;
+      pointer.y += (pointer.ty - pointer.y) * follow;
+      pointer.height +=
+        (pointer.target - pointer.height) * (1 - 0.94 ** frames);
       draw((now - began) / 1000);
 
       if (visible && !document.hidden) {
@@ -150,6 +171,18 @@ const { class: className, seed = 0 } = Astro.props;
 
     new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
+
+      if (visible && !risen) {
+        risen = true;
+        move = {
+          began: performance.now(),
+          duration: RISE_MS,
+          ease: outQuart,
+          from: flat,
+          to: first,
+        };
+      }
+
       start();
     }).observe(element);
     document.addEventListener("visibilitychange", start);
@@ -171,7 +204,14 @@ const { class: className, seed = 0 } = Astro.props;
         return;
       }
 
-      reseed = { began: performance.now(), from: hills, to };
+      risen = true;
+      move = {
+        began: performance.now(),
+        duration: RESEED_MS,
+        ease: inOutCubic,
+        from: hills,
+        to,
+      };
       start();
     });
 

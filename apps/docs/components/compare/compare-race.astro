@@ -65,13 +65,15 @@ const initialStatus =
 
         <div
           aria-label="Replay speed"
-          class="bg-wash inline-flex items-center gap-0.5 rounded-[9px] p-[3px]"
+          class="strip-pill bg-wash relative inline-flex items-center gap-0.5 rounded-[9px] p-[3px]"
+          data-speeds
           role="group"
         >
+          <span aria-hidden="true" class="tab-indicator"></span>
           {speeds.map((s) => (
             <button
               aria-pressed={s.value === view.defaultSpeed ? "true" : "false"}
-              class="compare-seg type-small text-graphite hover:text-ink inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[6px] px-3 tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:h-[30px]"
+              class="type-small text-graphite hover:text-ink relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[6px] px-3 tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:h-[30px]"
               data-speed={s.value}
               type="button"
             >
@@ -185,12 +187,13 @@ const initialStatus =
                       ? "text-graphite"
                       : "text-ink",
                 ]}
+                data-lane-time
               >
                 {lane.durationLabel}
               </span>
             </span>
 
-            <span class="relative flex h-5 flex-1 items-center lg:mr-5">
+            <span class="@container relative flex h-5 flex-1 items-center lg:mr-5">
               {lane.pollsCount > 0 ? (
                 <svg
                   aria-hidden="true"
@@ -246,19 +249,18 @@ const initialStatus =
                           : "bg-ink",
                     ]}
                     data-bar
-                    style={`width: ${lane.barPct}%;`}
+                    style={`transform: translateX(${lane.barPct - 100}%);`}
                   />
                 </span>
               )}
               <span
                 aria-hidden="true"
-                class="bg-map-blue pointer-events-none absolute top-0 bottom-0 w-[2px] opacity-0"
+                class="compare-playhead bg-map-blue pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] opacity-0"
                 data-playhead
-                style="left: 0%"
               />
             </span>
 
-            <span class="flex items-baseline justify-between gap-2 lg:hidden">
+            <span class="compare-lane-result flex items-baseline justify-between gap-2 lg:hidden">
               <span
                 class:list={[
                   "type-small tabular-nums",

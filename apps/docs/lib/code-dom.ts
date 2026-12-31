@@ -58,3 +58,22 @@ export const renderCode = (
       .map((text) => line(text, text.trim() !== "" && !before.has(text)))
   );
 };
+
+const linesOf = (root: Element) => [
+  ...root.querySelectorAll<HTMLElement>("pre > code > span"),
+];
+
+/**
+ * Lights up the lines of a sample that the one it replaced did not have. Call
+ * it once `next` is showing.
+ */
+export const flashChanges = (previous: Element, next: Element) => {
+  const before = new Set(linesOf(previous).map((item) => item.textContent));
+
+  for (const item of linesOf(next)) {
+    item.classList.toggle(
+      "code-line-fresh",
+      item.textContent.trim() !== "" && !before.has(item.textContent)
+    );
+  }
+};

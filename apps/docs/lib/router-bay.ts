@@ -6,7 +6,8 @@
 // the bay's data, so the bay never offers a route router() would refuse.
 
 import { renderCode } from "./code-dom";
-import { reducedMotion } from "./reveal";
+import { byPointer } from "./enter";
+import { onReveal, reducedMotion } from "./reveal";
 import { INITIAL_FOCUS, routerCode } from "./router-code";
 
 interface BayData {
@@ -36,8 +37,10 @@ interface Bay {
   /** A capability or provider under the pointer. */
   previewed: string | null;
   sample: string;
-  /** Capabilities whose wire was just made, to draw in. */
-  fresh: Set<string>;
+  /** The wires on screen, by capability, with the provider each lands on. */
+  drawn: Map<string, { name: string; path: SVGPathElement }>;
+  /** Not yet in view, so the first wires have still to draw in. */
+  waiting: boolean;
 }
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -102,13 +105,14 @@ const bayOf = (root: HTMLElement): Bay => {
       HTMLElement
     ),
     data,
+    drawn: new Map(),
     focus: INITIAL_FOCUS,
-    fresh: new Set(),
     previewed: null,
     providers,
     reset: need(root, "[data-bay-reset]", HTMLButtonElement),
     routes,
     sample: routerCode(routes, INITIAL_FOCUS),
+    waiting: false,
     wires: need(root, "[data-bay-wires]", SVGSVGElement),
   };
 };
@@ -143,7 +147,7 @@ const portOf = (state: Bay, button: HTMLButtonElement) => {
   };
 };
 
-const wire = (state: Bay, capability: string, name: string) => {
+const curve = (state: Bay, capability: string, name: string) => {
   const from = state.capabilities.get(capability);
   const to = state.providers.get(name);
 
@@ -154,49 +158,111 @@ const wire = (state: Bay, capability: string, name: string) => {
   const a = portOf(state, from);
   const b = portOf(state, to);
   const bend = (b.x - a.x) * 0.5;
-  const path = document.createElementNS(SVG, "path");
-  path.setAttribute(
-    "d",
-    `M${a.x} ${a.y}C${a.x + bend} ${a.y} ${b.x - bend} ${b.y} ${b.x} ${b.y}`
-  );
-  path.dataset.wire = capability;
-  const spotlight = state.chosen ?? state.previewed;
 
-  if (spotlight !== null) {
-    const hot = capability === spotlight || name === spotlight;
-    path.toggleAttribute("data-hot", hot);
-    path.toggleAttribute("data-dim", !hot);
+  return `M${a.x} ${a.y}C${a.x + bend} ${a.y} ${b.x - bend} ${b.y} ${b.x} ${b.y}`;
+};
+
+/**
+ * Runs a wire out from its capability, or back into it, from however much of
+ * it is showing.
+ */
+const run = (
+  path: SVGPathElement,
+  way: "back" | "out",
+  options: KeyframeAnimationOptions
+) => {
+  const length = path.getTotalLength();
+  const current = path.getAnimations().find((item) => item.id === "run");
+
+  const showing =
+    current === undefined
+      ? Number(way === "back")
+      : 1 -
+        Number(getComputedStyle(path).strokeDashoffset.replace("px", "")) /
+          length;
+
+  current?.cancel();
+
+  const at = (shown: number) => ({
+    strokeDasharray: `${length}`,
+    strokeDashoffset: `${length * (1 - shown)}`,
+  });
+
+  return path.animate([at(showing), at(Number(way === "out"))], {
+    easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    fill: "both",
+    id: "run",
+    ...options,
+  });
+};
+
+/** Takes a wire off the board, back into its capability when `animate` is set. */
+const unwire = (state: Bay, capability: string, animate: boolean) => {
+  const path = state.drawn.get(capability)?.path;
+  state.drawn.delete(capability);
+
+  if (path === undefined) {
+    return;
   }
 
-  return path;
+  if (!animate) {
+    path.remove();
+
+    return;
+  }
+
+  run(path, "back", { duration: 220 }).addEventListener("finish", () => {
+    path.remove();
+  });
 };
 
-/** A wire just made draws in from its capability. */
-const drawIn = (path: SVGPathElement) => {
-  const length = path.getTotalLength();
-  path.style.strokeDasharray = `${length}`;
-  path.style.strokeDashoffset = `${length}`;
-  path.getBoundingClientRect();
-  path.dataset.drawing = "";
-  path.style.strokeDashoffset = "0";
-};
+/**
+ * Brings the wires on screen in line with the routes. A wire that stays keeps
+ * its element, so its weight and opacity ease between states; one that is made
+ * or removed runs along its length when `animate` is set.
+ */
+const drawWires = (state: Bay, animate: boolean) => {
+  if (state.waiting) {
+    return;
+  }
 
-const drawWires = (state: Bay) => {
-  const paths = [...state.routes].map(([capability, name]) =>
-    wire(state, capability, name)
-  );
+  const moves = animate && !reducedMotion();
+  const spotlight = state.chosen ?? state.previewed;
+  let made = 0;
 
-  state.wires.replaceChildren(...paths);
-
-  if (!reducedMotion()) {
-    for (const path of paths) {
-      if (state.fresh.has(path.dataset.wire ?? "")) {
-        drawIn(path);
-      }
+  for (const [capability, { name }] of state.drawn) {
+    if (state.routes.get(capability) !== name) {
+      unwire(state, capability, moves);
     }
   }
 
-  state.fresh.clear();
+  for (const [capability, name] of state.routes) {
+    const existing = state.drawn.get(capability)?.path;
+    const path = existing ?? document.createElementNS(SVG, "path");
+    const hot = capability === spotlight || name === spotlight;
+    path.dataset.wire = capability;
+    path.setAttribute("d", curve(state, capability, name));
+    path.toggleAttribute("data-hot", spotlight !== null && hot);
+    path.toggleAttribute("data-dim", spotlight !== null && !hot);
+
+    if (existing === undefined) {
+      state.wires.append(path);
+      state.drawn.set(capability, { name, path });
+
+      if (moves) {
+        run(path, "out", { delay: made * 80, duration: 520 }).addEventListener(
+          "finish",
+          (event) => {
+            // Leave the wire undashed, so it can stretch when the bay resizes.
+            if (event.target instanceof Animation) {
+              event.target.cancel();
+            }
+          }
+        );
+        made += 1;
+      }
+    }
+  }
 };
 
 const renderCapabilities = (state: Bay) => {
@@ -286,7 +352,7 @@ const captionText = (state: Bay) => {
     : `${who} Routed to ${label(state, target)}. Select it again to remove.`;
 };
 
-const render = (state: Bay) => {
+const render = (state: Bay, animate = false) => {
   state.bay.toggleAttribute("data-choosing", state.chosen !== null);
   renderCapabilities(state);
   renderProviders(state);
@@ -304,7 +370,7 @@ const render = (state: Bay) => {
     [...state.routes].every(
       ([capability, name]) => initial.get(capability) === name
     );
-  drawWires(state);
+  drawWires(state, animate);
 };
 
 const preview = (state: Bay, button: HTMLButtonElement, key: string) => {
@@ -325,7 +391,7 @@ const choose = (state: Bay, capability: string) => {
 };
 
 /** Wires the chosen capability to a provider, or unwires it when it already goes there. */
-const route = (state: Bay, name: string) => {
+const route = (state: Bay, name: string, animate: boolean) => {
   const { chosen } = state;
 
   if (chosen === null || !offers(state, chosen).includes(name)) {
@@ -338,11 +404,10 @@ const route = (state: Bay, name: string) => {
     next.delete(chosen);
   } else {
     next.set(chosen, name);
-    state.fresh.add(chosen);
   }
 
   state.routes = ordered(state, next);
-  render(state);
+  render(state, animate);
 };
 
 export const bindBay = (root: HTMLElement) => {
@@ -356,17 +421,17 @@ export const bindBay = (root: HTMLElement) => {
   }
 
   for (const [name, button] of state.providers) {
-    button.addEventListener("click", () => {
-      route(state, name);
+    button.addEventListener("click", (event) => {
+      route(state, name, byPointer(event));
     });
     preview(state, button, name);
   }
 
-  state.reset.addEventListener("click", () => {
+  state.reset.addEventListener("click", (event) => {
     state.routes = new Map(state.data.initial);
     state.chosen = null;
     state.focus = INITIAL_FOCUS;
-    render(state);
+    render(state, byPointer(event));
   });
   root.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && state.chosen !== null) {
@@ -375,7 +440,15 @@ export const bindBay = (root: HTMLElement) => {
     }
   });
   new ResizeObserver(() => {
-    drawWires(state);
+    drawWires(state, false);
   }).observe(state.bay);
+
+  // The opening routes draw in, one after another, on first view.
+  state.waiting = onReveal(state.bay, () => {
+    state.waiting = false;
+    delete state.bay.dataset.waiting;
+    drawWires(state, true);
+  });
+  state.bay.toggleAttribute("data-waiting", state.waiting);
   render(state);
 };

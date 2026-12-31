@@ -2,7 +2,8 @@
 // The provider tabs of a code panel: a strip of buttons that shows one
 // tabpanel at a time. Each panel's id is `${id}-panel-${index}`; put the
 // panels beside this strip inside an element with data-provider-tabs, which
-// receives a "tabchange" event after each selection.
+// receives a "tabchange" event after each selection, whose detail says whether
+// a pointer made it.
 interface Props {
   id: string;
   initial?: number;
@@ -18,7 +19,7 @@ const { id, initial = 0, label, tabs } = Astro.props;
   role="tablist"
   aria-label={label}
 >
-  <span aria-hidden="true" class="tab-indicator" data-tab-indicator></span>
+  <span aria-hidden="true" class="tab-indicator"></span>
   {tabs.map((tab, index) => (
     <button
       aria-controls={`${id}-panel-${index}`}
@@ -36,27 +37,18 @@ const { id, initial = 0, label, tabs } = Astro.props;
 
 <script>
   import { bindAll } from "../../lib/bind";
+  import { byPointer } from "../../lib/enter";
+  import { bindIndicator } from "../../lib/indicator";
 
   bindAll("[data-provider-tabs]", (root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const indicator = root.querySelector<HTMLElement>("[data-tab-indicator]");
+    const tablist = root.querySelector<HTMLElement>('[role="tablist"]');
 
-    // The highlight slides to a clicked tab; it jumps for the keyboard and
-    // on resize, where motion would only lag behind.
-    const place = (animate: boolean) => {
-      const current = tabs.find(
-        (tab) => tab.getAttribute("aria-selected") === "true"
-      );
+    if (tablist === null) {
+      throw new Error("the provider tabs have no tab list");
+    }
 
-      if (indicator === null || current === undefined) {
-        return;
-      }
-
-      indicator.style.transitionDuration = animate ? "" : "0s";
-      indicator.style.width = `${current.offsetWidth}px`;
-      indicator.style.height = `${current.offsetHeight}px`;
-      indicator.style.transform = `translate(${current.offsetLeft}px, ${current.offsetTop}px)`;
-    };
+    const place = bindIndicator(tablist);
 
     const select = (next: HTMLButtonElement, animate: boolean) => {
       for (const tab of tabs) {
@@ -74,18 +66,11 @@ const { id, initial = 0, label, tabs } = Astro.props;
       }
 
       place(animate);
-      root.dispatchEvent(new Event("tabchange"));
+      root.dispatchEvent(new CustomEvent("tabchange", { detail: animate }));
     };
 
-    const tablist = root.querySelector('[role="tablist"]');
-
-    if (indicator !== null && tablist !== null) {
-      new ResizeObserver(() => place(false)).observe(tablist);
-      root.dataset.tabsReady = "";
-    }
-
     for (const [index, tab] of tabs.entries()) {
-      tab.addEventListener("click", (event) => select(tab, event.detail !== 0));
+      tab.addEventListener("click", (event) => select(tab, byPointer(event)));
       tab.addEventListener("keydown", (event) => {
         const targets = new Map([
           ["ArrowLeft", (index - 1 + tabs.length) % tabs.length],

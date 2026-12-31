@@ -19,9 +19,10 @@
   --color-error-rule: #f3d3cd;
   --color-error-wash: #fdf3f1;
   --color-fault: #e5484d;
-  /* Motion: entrances and exits, and movement between two places. */
+  /* Motion: entrances and exits, movement between two places, and drawers. */
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
@@ -517,14 +518,15 @@ html {
   }
 }
 
-/* Live right-edge fade on horizontally scrollable site code blocks. */
+/* Live right-edge fade on horizontally scrollable site code blocks, which
+   reach 4px past their column to leave room for a changed line's highlight. */
 .code-scroll[data-overflow-right="true"]::after {
   pointer-events: none;
   position: absolute;
   top: 0;
-  right: 0;
+  right: -4px;
   bottom: 0;
-  width: 36px;
+  width: 40px;
   background: linear-gradient(90deg, transparent 0%, var(--color-paper) 90%);
   content: "";
 }
@@ -696,70 +698,85 @@ html {
   color: var(--tok-gutter);
 }
 
-/* The install command's copy icon crossfades to a tick. */
-[data-install-command] :is(.copy-icon, .check-icon) {
-  transition: opacity 160ms ease-out;
+/* A copy button's icon: the sheets step back and a tick draws itself. On the
+   way out the tick fades whole. */
+.copy-icon {
+  display: grid;
+  flex-shrink: 0;
 }
 
-[data-install-command] .check-icon,
-[data-install-command][data-copied] .copy-icon {
+.copy-icon > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 160ms ease,
+    transform 160ms var(--ease-out-quint);
+}
+
+.copy-tick,
+[data-copied] .copy-icon > svg:not(.copy-tick) {
   opacity: 0;
 }
 
-[data-install-command][data-copied] .check-icon {
+[data-copied] .copy-icon > svg:not(.copy-tick) {
+  transform: scale(0.9);
+}
+
+.copy-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s 160ms;
+}
+
+[data-copied] .copy-tick {
   opacity: 1;
 }
 
-/* Disclosure: a row that names a thing and opens to its detail. One pattern
-   for the home page, the provider guide and its task rows. */
-.disclosure > summary {
-  display: flex;
-  min-height: 56px;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  list-style: none;
+[data-copied] .copy-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 280ms var(--ease-out-quint) 60ms;
 }
 
-.disclosure > summary::-webkit-details-marker {
-  display: none;
-}
+@media (prefers-reduced-motion: reduce) {
+  [data-copied] .copy-icon > svg:not(.copy-tick) {
+    transform: none;
+  }
 
-@media (hover: hover) and (pointer: fine) {
-  .disclosure > summary:hover .type-body {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .copy-tick path,
+  [data-copied] .copy-tick path {
+    stroke-dashoffset: 0;
+    transition: none;
   }
 }
 
+/* Disclosures, in the provider guide, the benchmark and the docs, open to their
+   height instead of jumping, where the browser can animate to auto. Elsewhere
+   they open at once. */
 .disclosure-chevron {
   flex-shrink: 0;
   color: var(--color-graphite);
-  transition: transform 150ms ease-out;
+  transition: transform 220ms var(--ease-out-quint);
 }
 
 details[open] > summary .disclosure-chevron {
   transform: rotate(180deg);
 }
 
-/* Disclosures open to their height instead of jumping, where the browser
-   can animate to auto. Elsewhere they open as before. */
 @supports (interpolate-size: allow-keywords) {
-  :is(.disclosure, .guide-task) {
+  :is(.guide-task, .benchmark details, .prose details) {
     interpolate-size: allow-keywords;
   }
 
-  :is(.disclosure, .guide-task)::details-content {
+  :is(.guide-task, .benchmark details, .prose details)::details-content {
     block-size: 0;
     overflow: clip;
     opacity: 0;
     transition:
       block-size 220ms var(--ease-out-quint),
-      opacity 160ms ease-out,
+      opacity 160ms ease,
       content-visibility 220ms allow-discrete;
   }
 
-  :is(.disclosure, .guide-task)[open]::details-content {
+  :is(.guide-task, .benchmark details, .prose details)[open]::details-content {
     block-size: auto;
     opacity: 1;
   }
@@ -770,9 +787,9 @@ details[open] > summary .disclosure-chevron {
     transition: none;
   }
 
-  :is(.disclosure, .guide-task)::details-content {
+  :is(.guide-task, .benchmark details, .prose details)::details-content {
     transition:
-      opacity 160ms ease-out,
+      opacity 160ms ease,
       content-visibility 160ms allow-discrete;
   }
 }
@@ -810,8 +827,9 @@ details[open] > summary .disclosure-chevron {
   display: none;
 }
 
-/* The selected tab's highlight, one shape that slides between tabs. Until the
-   script places it, each selected tab draws its own. */
+/* The highlight of a strip of tabs or toggles, one shape that slides between
+   them (lib/indicator.ts): a paper pill, or an ink edge on the strip's rule.
+   Until the script places it, each selected item draws its own. */
 .tab-indicator {
   position: absolute;
   top: 0;
@@ -820,18 +838,41 @@ details[open] > summary .disclosure-chevron {
   background: var(--color-paper);
   box-shadow: 0 0 0 1px var(--color-rule);
   opacity: 0;
+  pointer-events: none;
   transition:
     transform 220ms var(--ease-in-out-quart),
     width 220ms var(--ease-in-out-quart);
 }
 
-[data-tabs-ready] .tab-indicator {
+.tab-indicator-edge {
+  border-radius: 0;
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+[data-indicator-ready] > .tab-indicator {
   opacity: 1;
 }
 
-[data-tabs-ready] [role="tab"][aria-selected="true"] {
+[data-indicator-ready] > :is([aria-selected="true"], [aria-pressed="true"]) {
   background: transparent;
   box-shadow: none;
+}
+
+:is(.strip-edge, .strip-pill)
+  > :is([aria-selected="true"], [aria-pressed="true"]) {
+  color: var(--color-ink);
+}
+
+.strip-edge:not([data-indicator-ready])
+  > :is([aria-selected="true"], [aria-pressed="true"]) {
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+
+.strip-pill:not([data-indicator-ready])
+  > :is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-rule);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -968,6 +1009,103 @@ pre,
   [data-blume-header]::before,
   [data-blume-header] > :is(div:first-child, div:last-child) {
     transition: none;
+  }
+}
+
+/* The docs menu on a phone: the drawer glides in over a page that dims with
+   it, and both leave the way they came. */
+@media (width < 64rem) {
+  [data-blume-nav-drawer] {
+    transition: translate 320ms var(--ease-sheet);
+  }
+
+  button[data-blume-nav-toggle].fixed {
+    opacity: 0;
+    transition:
+      opacity 240ms ease,
+      display 240ms allow-discrete;
+  }
+
+  [data-blume-nav-open] button[data-blume-nav-toggle].fixed {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion: reduce) {
+  [data-blume-nav-drawer] {
+    transition: none;
+  }
+}
+
+/* The docs' page menus grow from the row that opens them. */
+[data-blume-dropdown][open] > [data-blume-menu] {
+  transform-origin: top;
+  transition:
+    opacity 180ms var(--ease-out-quint),
+    transform 180ms var(--ease-out-quint);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-blume-dropdown][open] > [data-blume-menu] {
+    transition: opacity 180ms ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
+/* Changing page. The old page clears before the new one arrives, so two texts
+   never show through each other; the header and the docs sidebar stay put. A
+   click during the change goes to the new page. */
+[data-blume-header] {
+  view-transition-name: site-header;
+}
+
+@media (width >= 64rem) {
+  [data-blume-doc-grid] > [data-blume-nav-drawer] {
+    view-transition-name: docs-sidebar;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 180ms;
+  }
+
+  ::view-transition-old(root) {
+    animation: page-out 80ms ease both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 180ms var(--ease-out-quint) 60ms both;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -1174,23 +1312,25 @@ body:has([data-blume-nav-tree] a[aria-current="page"][href^="/reference"])
   font-weight: 500;
 }
 
-/* A line a code sample gains while the reader works it flashes once, then
-   settles. */
+/* A line a code sample gains, or one that differs from the provider before,
+   lights up long enough to find, then settles. */
 @keyframes code-line-fresh {
-  from {
-    background-color: var(--color-selected-wash);
+  from,
+  30% {
+    background-color: var(--color-contour);
   }
 }
 
-.code-line-fresh {
-  margin-inline: -6px;
-  padding-inline: 6px;
+.code-line-fresh .code-wrap-line > span {
+  margin-inline: -4px;
+  padding: 2px 4px;
   border-radius: 3px;
-  animation: code-line-fresh 1200ms var(--ease-out-quint);
+  box-decoration-break: clone;
+  animation: code-line-fresh 1100ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .code-line-fresh {
+  .code-line-fresh .code-wrap-line > span {
     animation: none;
   }
 }
