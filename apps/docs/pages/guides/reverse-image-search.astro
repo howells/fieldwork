@@ -48,7 +48,11 @@ try {
   );
   console.log(results.map((hit) => hit.sourceUrl));
 } catch (error) {
-  if (error instanceof FieldworkError && error.jobId) {
+  if (
+    error instanceof FieldworkError &&
+    error.code === "Timeout" &&
+    error.jobId
+  ) {
     console.error("Resume with", error.jobId);
   }
   throw error;
