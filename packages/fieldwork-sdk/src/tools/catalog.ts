@@ -222,7 +222,12 @@ const describeMultiProviderTool = (
       ? "Name a provider explicitly."
       : `Defaults to ${defaultProvider}.`;
 
-  return `${first.description}${guidance} ${routing} Set provider to choose another supported provider; Fieldwork never switches providers after an error.`;
+  const choice =
+    defaultProvider !== undefined && providers.length > 1
+      ? " Set provider to choose another supported provider."
+      : "";
+
+  return `${first.description}${guidance} ${routing}${choice} Fieldwork never switches providers after an error.`;
 };
 
 const collectToolVariants = (

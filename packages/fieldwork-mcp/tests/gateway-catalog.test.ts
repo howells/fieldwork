@@ -53,6 +53,33 @@ const Described = z.object({
 });
 
 describe("gateway configuration and advertised options", () => {
+  it("offers a choice of provider only on a tool that has one", async () => {
+    const handle = gatewayFromEnvironment({
+      EXA_API_KEY: "test-exa-key",
+      FIELDWORK_AGENT_CODEX_API_KEY: ACCESS_KEY,
+      PARALLEL_API_KEY: "test-parallel-key",
+    });
+
+    const response = await handle(request("/api/v1/tools"));
+
+    const { tools } = z.parse(
+      z.object({
+        tools: z.array(z.object({ description: z.string(), name: z.string() })),
+      }),
+      await response.json()
+    );
+
+    const described = (name: string) =>
+      tools.find((tool) => tool.name === name)?.description;
+
+    expect(described("search_web")).toContain(
+      "Set provider to choose another supported provider."
+    );
+    expect(described("find_entities")).toMatch(
+      /Defaults to parallel\. Fieldwork never switches providers after an error\.$/u
+    );
+  });
+
   it("describes every tool with a request its own schema accepts", async () => {
     const handle = gatewayFromEnvironment({
       BROWSERBASE_API_KEY: "test-browserbase-key",

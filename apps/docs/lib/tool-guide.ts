@@ -157,7 +157,7 @@ export const GUIDE_TASKS: GuideTask[] = [
     id: "site-urls",
     providers: ["Firecrawl"],
     title: "Find pages within a site",
-    why: "Firecrawl lists a site's URLs quickly, limited to the section you name.",
+    why: "Firecrawl lists a site's URLs quickly, up to the limit you set.",
   },
   {
     capabilities: ["crawl"],

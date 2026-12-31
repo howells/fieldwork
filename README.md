@@ -113,7 +113,7 @@ Every result is normalized and keeps the provider's response in `raw`. Most also
 - `search` returns `{ results, answer, images, meta, raw }`. Every result has `url`. The provider may also supply `title`, `snippet`, `content`, `publishedAt`, `author`, `image`, `favicon` and `score`. Shopping, place, news, scholar and patent results set `kind` and carry `price`, `rating`, `reviewCount` and `place`.
 - `reverseImage` returns `{ results, meta, raw }`. Each match has `sourceUrl` and, when the provider has them, `url` (the matched image), `thumbnailUrl`, `title`, `description`, `width`, `height` and `kind`.
 - `read` returns a `Page`: `url`, `title`, `description`, `markdown`, `html`, `links`, `images`, `image` (the page's main image), `excerpts`, `summary`, `publishedAt`, `author`, `language`, `statusCode` and `screenshot`, as the provider has them. A page that answered 404 or 410 is not returned: `read` throws `NotFound` on every provider, and `readMany` lists the URL in `failed`.
-- `readMany` returns `{ pages, failed }`. A URL that could not be read is listed in `failed` with the reason; it does not throw.
+- `readMany` returns `{ pages, failed }`. A URL that could not be read is listed in `failed` with the reason; `readMany` does not throw.
 - `extract` returns `{ data, fields }`. `data` follows your schema; `fields` lists each field's citations when the provider returns them.
 - `product` returns the selected product and a `variants` array. Each can have a `url`, `sku`, `mpn`, `gtin`, option `values`, `price` (`amount`, `currency`, `formatted`), `originalPrice`, `availability`, `inStock`, `images` and `properties`.
 - `answer` returns `{ answer, output, citations, continuationId }`.
