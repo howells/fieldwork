@@ -1064,9 +1064,9 @@ pre,
   }
 }
 
-/* Changing page. The old page clears before the new one arrives, so two texts
-   never show through each other; the header and the docs sidebar stay put. A
-   click during the change goes to the new page. */
+/* Changing page. The new page fades in straight over the old one, so the
+   paper never shows through between them; the header and the docs sidebar stay
+   put. A click during the change goes to the new page. */
 [data-blume-header] {
   view-transition-name: site-header;
 }
@@ -1089,17 +1089,12 @@ pre,
   }
 
   ::view-transition-old(root) {
-    animation: page-out 80ms ease both;
+    animation: none;
   }
 
   ::view-transition-new(root) {
-    animation: page-in 180ms var(--ease-out-quint) 60ms both;
-  }
-}
-
-@keyframes page-out {
-  to {
-    opacity: 0;
+    mix-blend-mode: normal;
+    animation: page-in 160ms ease both;
   }
 }
 
@@ -1315,10 +1310,30 @@ body:has([data-blume-nav-tree] a[aria-current="page"][href^="/reference"])
 /* A line a code sample gains, or one that differs from the provider before,
    lights up long enough to find, then settles. */
 @keyframes code-line-fresh {
-  from,
-  30% {
+  from {
+    background-color: transparent;
+  }
+
+  15%,
+  45% {
     background-color: var(--color-contour);
   }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+/* A changed line's words arrive; the lines that stayed never move. */
+@keyframes code-line-arrive {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.code-line-fresh .code-wrap-line {
+  animation: code-line-arrive 220ms var(--ease-out-quint) backwards;
 }
 
 .code-line-fresh .code-wrap-line > span {
@@ -1330,6 +1345,7 @@ body:has([data-blume-nav-tree] a[aria-current="page"][href^="/reference"])
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .code-line-fresh .code-wrap-line,
   .code-line-fresh .code-wrap-line > span {
     animation: none;
   }
